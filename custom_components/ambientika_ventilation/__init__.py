@@ -341,4 +341,9 @@ async def async_remove_config_entry_device(
     device_entry: dr.DeviceEntry,
 ) -> bool:
     """Allow removal only after a device disappeared from the cloud account."""
-    return is_removable(entry.runtime_data.coordinator.data.devices, device_entry)
+    runtime = getattr(entry, "runtime_data", None)
+    if runtime is None:
+        # The entry is not loaded (setup failed or is being retried), so the
+        # cloud topology is unknown and nothing can be called gone.
+        return False
+    return is_removable(runtime.coordinator.data.devices, device_entry)

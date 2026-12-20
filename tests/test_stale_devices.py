@@ -67,6 +67,15 @@ async def test_manual_removal_only_for_unreported_devices(hass) -> None:
     assert await async_remove_config_entry_device(hass, entry, devices[GONE]) is True
 
 
+async def test_device_removal_is_refused_while_the_entry_is_not_loaded(hass) -> None:
+    """Without runtime data the topology is unknown, so nothing may be removed."""
+    entry = MockConfigEntry(domain=DOMAIN, data={})
+    entry.add_to_hass(hass)
+    devices = _add_devices(hass, entry, GONE)
+
+    assert await async_remove_config_entry_device(hass, entry, devices[GONE]) is False
+
+
 async def test_device_is_removed_after_enough_discoveries_and_time(hass) -> None:
     """Both the discovery count and the minimum age must be reached."""
     entry = MockConfigEntry(domain=DOMAIN, data={})
