@@ -86,7 +86,8 @@ def coordinator_with_status():
                     turbo_available=True,
                 ),
             )
-        }
+        },
+        feature_flags={"turboMode": True},
     )
     coordinator.async_add_topology_listener = MagicMock(return_value=MagicMock())
     coordinator.async_write_state = AsyncMock()

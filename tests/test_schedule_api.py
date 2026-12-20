@@ -83,7 +83,7 @@ async def test_update_puts_the_complete_slot() -> None:
     assert call.args[0] == "PUT"
     assert call.args[1].endswith("/Schedule/101/timeslots/4")
     assert call.kwargs["json"]["id"] == 4
-    assert call.kwargs["json"]["scheduleId"] == 0
+    assert call.kwargs["json"]["scheduleId"] == -1
     assert call.kwargs["json"]["fanSpeed"] == "Medium"
 
 

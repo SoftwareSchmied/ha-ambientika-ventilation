@@ -13,6 +13,22 @@ All notable changes to this project are documented here. The format follows
 
 ### Vendor parity (1.0.0-beta.2)
 
+- Parity with the official app 1.5.3: the dusk setting is called "Twilight
+  sensor" (German "Dämmerungssensor") in the select and in the reported sensor;
+  a missing `turboMode` feature flag now counts as off (as in the app), and the
+  last feature flags that were read successfully are stored, so one failed
+  request no longer hides Turbo; time slots send `scheduleId` -1 when no
+  schedule id is known (the app does the same) instead of 0.
+- New actions `rename_device`, `rename_zone` and `rename_house` (from the
+  official app, `POST /house/rename-*`; validate on your installation). The
+  name is trimmed, not empty and at most 50 characters. The device registry
+  name follows unless you set your own, and an early discovery runs.
+- New action `copy_schedule_day` (`source_day`, `target_days`, `confirm`):
+  validates everything first, replaces the target days sequentially and restores
+  them from a snapshot if a request fails.
+- The README documents why the filter reset is offered at Medium and at Bad,
+  while the app offers it only at Bad.
+
 - The filter reset button returns right after the reset was sent. The read-back
   verification (up to three reads) runs in the background; the disabled
   diagnostic sensor `<serial>_filter_reset_status` follows it, and the task is
@@ -95,8 +111,9 @@ All notable changes to this project are documented here. The format follows
   12/2025); the state keys are unchanged, so automations keep working:
   humidity target Low (40 %), Medium (60 %), High (75 %); dusk sensor Off,
   Low sensitivity, High sensitivity; filter OK, Dirty, Needs cleaning (the
-  filters are cleaned, not replaced); air quality Very good, Good, Fair,
-  Insufficient, Poor.
+  filters are cleaned, not replaced); air quality Very good, Good, Medium,
+  Poor, Bad (German: Sehr gut, Gut, Mittelmäßig, Wenig, Schlecht), which are
+  the app's own words.
 - Add the logo files (`logo*.png`, `dark_logo*.png`) to the brand folder.
 - Verify (with a test) that deleted entities come back with their entity ID,
   name and area when the integration is deleted and set up again, and document

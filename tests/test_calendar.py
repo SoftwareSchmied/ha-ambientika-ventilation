@@ -138,6 +138,7 @@ async def test_setup_registers_actions_and_adds_calendars_with_a_schedule() -> N
         "set_time_slot",
         "delete_time_slot",
         "clear_schedule",
+        "copy_schedule_day",
         "get_schedule",
     }
     assert (

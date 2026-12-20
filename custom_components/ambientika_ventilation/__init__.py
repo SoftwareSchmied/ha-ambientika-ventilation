@@ -10,11 +10,14 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, EVENT_HOMEASSISTANT_CLOSE
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.ssl import client_context
 
+from .actions import async_register_actions
 from .analytics_manager import AmbientikaAnalytics, make_analytics_store
 from .api import (
     AmbientikaApiClient,
@@ -44,7 +47,7 @@ from .const import (
     TOKEN_CHECK_INTERVAL,
     TOKEN_RENEW_BEFORE,
 )
-from .coordinator import AmbientikaCoordinator
+from .coordinator import AmbientikaCoordinator, make_feature_flags_store
 from .datapoints import variant_keys
 from .hub import EVALUATE_INTERVAL_S, AmbientikaHub
 from .local_manager import AmbientikaLocal, make_store
@@ -52,6 +55,14 @@ from .neuracell_ha import NeuraCellManager, make_neuracell_store
 from .stale import is_removable
 
 LOGGER = logging.getLogger(__name__)
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the integration-level actions (rename)."""
+    async_register_actions(hass)
+    return True
 
 
 def create_session(hass: HomeAssistant) -> aiohttp.ClientSession:
@@ -317,6 +328,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) 
     await make_store(hass, entry).async_remove()
     await make_analytics_store(hass, entry).async_remove()
     await make_neuracell_store(hass, entry).async_remove()
+    await make_feature_flags_store(hass, entry).async_remove()
 
 
 async def async_remove_config_entry_device(

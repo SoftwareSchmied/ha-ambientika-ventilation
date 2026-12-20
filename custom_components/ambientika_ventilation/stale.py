@@ -22,7 +22,7 @@ from .const import (
 LOGGER = logging.getLogger(__name__)
 
 
-def device_serials(device_entry: dr.DeviceEntry) -> set[str]:
+def device_serials(device_entry: dr.DeviceEntry | dr.ChildDeviceEntry) -> set[str]:
     """Return the Ambientika serial numbers of a device registry entry.
 
     The account-level cloud service device and the house devices have no serial

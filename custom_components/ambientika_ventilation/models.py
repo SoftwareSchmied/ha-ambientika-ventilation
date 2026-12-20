@@ -524,12 +524,13 @@ def turbo_usable(
     """Return whether Turbo may be offered, as the official app decides.
 
     The unit must report ``isTurboAvailable`` and the server feature flag
-    ``turboMode`` must not be switched off; a missing flag counts as enabled.
+    ``turboMode`` must be switched on; like in the app, a missing flag counts as
+    off (the coordinator falls back to the last flags it read successfully).
     """
     return (
         status is not None
         and status.turbo_available
-        and feature_flags.get("turboMode", True)
+        and feature_flags.get("turboMode", False)
     )
 
 

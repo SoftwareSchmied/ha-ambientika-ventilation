@@ -27,7 +27,10 @@ that every firmware or account supports every field.
 | `POST /Schedule/{deviceId}/timeslots` | object `TimeSlot` | Create one weekly slot | Write | On demand + schedule re-read | Calendar, actions | Enabled |
 | `PUT /Schedule/{deviceId}/timeslots/{id}` | object `TimeSlot` | Replace one slot | Write | On demand + schedule re-read | Calendar, actions | Enabled |
 | `DELETE /Schedule/{deviceId}/timeslots/{id}` | none | Delete one slot | Write | On demand + schedule re-read | Calendar, actions | Enabled |
-| `/Users/feature-flags` | booleans | Server features | Read | Start + 6 h | Diagnostics | N/A |
+| `POST /house/rename-house` | `{houseId, newName}` | Rename a house (**from the official app; validate on your installation**) | Write | On demand + early discovery | Action `rename_house` | Enabled |
+| `POST /house/rename-zone` | `{zoneId, newName}` | Rename a zone (**from the official app; validate on your installation**) | Write | On demand + early discovery | Action `rename_zone` | Enabled |
+| `POST /house/rename-device` | `{deviceId, newName}` | Rename a device (**from the official app; validate on your installation**) | Write | On demand + early discovery | Action `rename_device` | Enabled |
+| `/Users/feature-flags` | booleans | Server features (`turboMode`, `weeklyScheduler`, ...); a missing `turboMode` counts as off; the last successful read is stored | Read | Start + 6 h | Diagnostics, Turbo | N/A |
 | `/Users/refresh-token` | token | JWT expiry | Read | Before expiry | Internal | N/A |
 
 The client classifies unsuccessful responses as follows:
@@ -201,7 +204,7 @@ not yet been exercised against a unit that reports a schedule.
 | `fanSpeed` | `Low`, `Medium`, `High`, `Turbo` | Never `Night`; `Turbo` only when the unit allows it |
 | `humidityLevel` | `Dry`, `Normal`, `Moist` | |
 | `lightSensorLevel` | `NotAvailable`, `Off`, `Low`, `Medium` | |
-| `scheduleId` | The schedule id, `0` if unknown | |
+| `scheduleId` | The `id` of the schedule read from the cloud, `-1` when no schedule could be read (as the app) | |
 
 Behavior:
 
@@ -219,14 +222,20 @@ Behavior:
 - 406 means the unit did not answer, 401 triggers the normal login recovery,
   429 and 5xx are retried like any command.
 - Every successful write is followed by a `GET /Schedule/{deviceId}`.
+- **Copy day** (`copy_schedule_day`, from the official app's "Copy day";
+  validate on your installation) is built from the same three endpoints: the
+  target days are validated first (including overlaps after the copy), their
+  slots are deleted, and the copies are created, all sequentially under the
+  unit's write lock. A failed create restores the target days from the snapshot
+  taken before and the schedule is read again at the end.
 - Writes need the account feature flag `weeklyScheduler` and a unit that
   reports `isScheduled` other than `NotAvailable`; otherwise the schedule is
   read-only.
 
 ## Deliberately excluded writes
 
-Factory/device reset, role configuration, house/room/zone mutation, email and
-password changes, and account deletion are not
-exposed. They are either destructive, administrative, insufficiently verified,
+Factory/device reset, role configuration, creating or deleting houses, rooms
+and zones, email and password changes, and account deletion are not
+exposed. Renaming a house, zone or device is exposed (see the table above). They are either destructive, administrative, insufficiently verified,
 or not needed for normal Home Assistant automations. Enabling or disabling an
 existing schedule is supported through the documented `isScheduleMode` field.

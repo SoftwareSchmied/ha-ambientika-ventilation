@@ -653,6 +653,39 @@ def _load(name: str) -> dict:
     return json.loads((ROOT / name).read_text("utf-8"))
 
 
+def test_air_quality_labels_use_the_app_words() -> None:
+    """The app prints the API value as text; keys stay very_good ... bad."""
+    english = _load("translations/en.json")["entity"]["sensor"]["air_quality"]
+    german = _load("translations/de.json")["entity"]["sensor"]["air_quality"]
+    assert english["state"] == {
+        "very_good": "Very good",
+        "good": "Good",
+        "medium": "Medium",
+        "poor": "Poor",
+        "bad": "Bad",
+    }
+    assert german["state"] == {
+        "very_good": "Sehr gut",
+        "good": "Gut",
+        "medium": "Mittelmäßig",
+        "poor": "Wenig",
+        "bad": "Schlecht",
+    }
+
+
+def test_twilight_sensor_names_use_the_app_words() -> None:
+    """Display names only; the translation keys stay light_sensor_level*."""
+    for name, select_name, reported_name in (
+        ("strings.json", "Twilight sensor", "Twilight sensor (reported)"),
+        ("translations/en.json", "Twilight sensor", "Twilight sensor (reported)"),
+        ("translations/de.json", "Dämmerungssensor", "Dämmerungssensor (gemeldet)"),
+    ):
+        entity = _load(name)["entity"]
+        assert entity["select"]["light_sensor_level"]["name"] == select_name
+        sensor = entity["sensor"]["light_sensor_level_reported"]
+        assert sensor["name"] == reported_name
+
+
 def test_humidity_labels_carry_the_thresholds() -> None:
     """Texts only (wording of the official app): the keys stay dry, normal, moist."""
     english = _load("translations/en.json")["entity"]["select"]["humidity_level"]

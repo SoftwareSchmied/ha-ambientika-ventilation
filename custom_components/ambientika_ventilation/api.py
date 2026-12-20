@@ -26,6 +26,7 @@ from .const import (
     WRITABLE_FAN_SPEEDS,
 )
 from .models import AmbientikaTimeSlot
+from .naming import clean_name
 from .schedule import ScheduleValidationError, SlotSpec, find_overlap, validate_slot
 
 LOGGER = logging.getLogger(__name__)
@@ -153,6 +154,7 @@ CONTEXT_DEVICE_STATUS = "device_status"
 CONTEXT_HOUSE_STATUS = "house_status"
 CONTEXT_SCHEDULE = "schedule"
 CONTEXT_SCHEDULE_WRITE = "schedule_write"
+CONTEXT_RENAME = "rename"
 
 TRANSIENT_ERRORS = (
     AmbientikaConnectionError,
@@ -481,6 +483,33 @@ class AmbientikaApiClient:
             context=CONTEXT_SCHEDULE_WRITE,
         )
 
+    async def async_rename_house(self, house_id: int, new_name: str) -> None:
+        """Rename a house (``POST /house/rename-house``, as the official app)."""
+        await self._rename(
+            "/house/rename-house", {"houseId": _positive_id(house_id)}, new_name
+        )
+
+    async def async_rename_zone(self, zone_id: int, new_name: str) -> None:
+        """Rename a zone (``POST /house/rename-zone``, as the official app)."""
+        await self._rename(
+            "/house/rename-zone", {"zoneId": _positive_id(zone_id)}, new_name
+        )
+
+    async def async_rename_device(self, device_id: int, new_name: str) -> None:
+        """Rename a device (``POST /house/rename-device``, as the official app)."""
+        await self._rename(
+            "/house/rename-device", {"deviceId": _positive_id(device_id)}, new_name
+        )
+
+    async def _rename(self, path: str, target: dict[str, int], new_name: str) -> None:
+        """Validate the name like the app does, then send the rename."""
+        await self._request(
+            "POST",
+            path,
+            json_body={**target, "newName": clean_name(new_name)},
+            context=CONTEXT_RENAME,
+        )
+
     async def async_feature_flags(self) -> dict[str, bool]:
         """Return account-independent server feature flags."""
         payload = await self._request("GET", "/Users/feature-flags")
@@ -562,7 +591,7 @@ class AmbientikaApiClient:
         endpoint = _endpoint_label(path)
         pool = (
             self._command_semaphore
-            if context in (CONTEXT_COMMAND, CONTEXT_SCHEDULE_WRITE)
+            if context in (CONTEXT_COMMAND, CONTEXT_SCHEDULE_WRITE, CONTEXT_RENAME)
             else self._semaphore
         )
         attempt = 0
