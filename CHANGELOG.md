@@ -103,6 +103,22 @@ tested on hardware, see "Known limitations".
   `<serial>_operating_mode_reported`, `<serial>_humidity_level_reported` and
   `<serial>_light_sensor_level_reported`, which show exactly what the cloud
   reports, for masters and slaves.
+- Zone and house energy, air volume and recovered heat energy are now
+  accumulated from the increments of the units and kept in the store (format
+  version 2, version 1 is migrated without a jump). A unit that joins, leaves or
+  loses its role no longer makes them jump or drop, so the Energy dashboard shows
+  no phantom days or resets.
+- Zone and house airflow, power and recovered heat power add the units that have
+  a value and carry the attribute `partial` while a unit has none.
+- `commands_confirmed` never decreases any more: a confirmed command that is
+  rejected afterwards stays counted in both counters.
+- Time between two updates that crosses local midnight is split at the local
+  midnight (daylight saving time aware) instead of going to the new day.
+- A change inside the recorder throttle window is written when the window ends
+  and is no longer held back until the next update; values are still not
+  smoothed.
+- The sliding mean of the averages updates in constant time instead of walking
+  the whole window.
 
 ### Schedules
 
