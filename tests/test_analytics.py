@@ -870,3 +870,32 @@ def test_stopped_while_coupled_moves_no_air(
     ).values
     assert values["airflow"] == 0
     assert values["power_estimate"] == 0.5
+
+
+# --------------------------------------------------------- derived-value review
+
+
+def test_import_ignores_non_finite_numbers(
+    engine: AnalyticsEngine, clock: Clock
+) -> None:
+    inf = float("inf")
+    engine.import_state(
+        {
+            "version": 1,
+            "devices": {
+                "S1": {
+                    "operating_s": inf,
+                    "reversals": inf,
+                    "energy_kwh": float("nan"),
+                    "held": {"temperature": inf, "humidity": inf},
+                    "commands": {"sent": inf},
+                }
+            },
+        }
+    )
+    values = step(engine, clock, snap(**STOPPED)).values
+    assert values["operating_hours"] == 0.0
+    assert values["reversals"] == 0
+    assert values["energy_estimate"] == pytest.approx(0.0, abs=0.001)
+    assert values["room_temperature"] is None
+    assert values["commands_sent"] == 0
