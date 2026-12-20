@@ -8,6 +8,8 @@ from typing import Final
 from homeassistant.const import Platform
 
 DOMAIN: Final = "ambientika_ventilation"
+INTEGRATION_TITLE: Final = "Ambientika Integration"
+LEGACY_INTEGRATION_TITLES: Final = frozenset({"Ambientika Ventilation"})
 INTEGRATION_VERSION: Final = "1.0.0-beta.1"
 DEFAULT_BASE_URL: Final = "https://app.ambientika.eu:4521"
 DEFAULT_SCAN_INTERVAL: Final = timedelta(seconds=60)

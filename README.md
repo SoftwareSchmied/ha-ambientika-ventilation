@@ -1,14 +1,14 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="custom_components/ambientika_ventilation/brand/dark_icon@2x.png">
-    <img src="custom_components/ambientika_ventilation/brand/icon@2x.png" alt="Ambientika Ventilation" width="128">
+    <img src="custom_components/ambientika_ventilation/brand/icon@2x.png" alt="Ambientika Integration" width="128">
   </picture>
 </p>
 
-<h1 align="center">Ambientika Ventilation for Home Assistant</h1>
+<h1 align="center">Ambientika Integration for Home Assistant</h1>
 
 <p align="center">
-  A modern, independent Home Assistant integration for cloud-connected<br>
+  A modern Home Assistant integration for cloud-connected<br>
   Südwind Ambientika ventilation systems.
 </p>
 
@@ -23,7 +23,7 @@
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=SoftwareSchmied&repository=ha-ambientika-ventilation&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open this repository in HACS"></a>
 </p>
 
-Ambientika Ventilation discovers the supported devices on an Ambientika
+Ambientika Integration discovers the supported devices on an Ambientika
 account and provides monitoring and safe controls without YAML.
 
 > [!IMPORTANT]
@@ -39,14 +39,14 @@ account and provides monitoring and safe controls without YAML.
 
 ### HACS
 
-Ambientika Ventilation is included in the
+Ambientika Integration (named Ambientika Ventilation up to 1.0.0-beta.1) is included in the
 [default HACS catalog](https://github.com/hacs/default/pull/10223).
 
-1. Open **HACS** and search for **Ambientika Ventilation**, or use the
+1. Open **HACS** and search for **Ambientika Integration**, or use the
    **Open this repository in HACS** button above.
-2. Install **Ambientika Ventilation** and restart Home Assistant.
+2. Install **Ambientika Integration** and restart Home Assistant.
 3. Open **Settings → Devices & services → Add integration** and select
-   **Ambientika Ventilation**.
+   **Ambientika Integration**.
 
 ### Manual
 

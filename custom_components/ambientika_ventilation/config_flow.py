@@ -55,6 +55,7 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     FILTER_BASES,
+    INTEGRATION_TITLE,
     LOCAL_UDP_MODES,
     MAX_ROOM_VOLUME,
     MAX_SCAN_INTERVAL,
@@ -160,9 +161,7 @@ class AmbientikaConfigFlow(ConfigFlow, domain=DOMAIN):
             if data is not None:
                 await self.async_set_unique_id(f"{DOMAIN}_{data[CONF_USER_ID]}")
                 self._abort_if_unique_id_configured()
-                return self.async_create_entry(
-                    title="Ambientika Ventilation", data=data
-                )
+                return self.async_create_entry(title=INTEGRATION_TITLE, data=data)
 
         return self.async_show_form(
             step_id="user",
