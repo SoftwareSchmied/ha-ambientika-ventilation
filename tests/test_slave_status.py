@@ -311,10 +311,17 @@ async def test_slave_platforms_remain_read_only_with_conflicting_roles(
     # Exercise dynamic platform discovery without scheduling real polling timers.
     coordinator.async_add_topology_listener = MagicMock(return_value=MagicMock())
     entry = fake_entry(coordinator)
-    for setup in (setup_fans, setup_selects, setup_switches, setup_buttons):
+    for setup in (setup_fans, setup_selects, setup_switches):
         entities = []
         await setup(hass, entry, entities.extend)
         assert all(entity._serial != SLAVE for entity in entities)
+    # The only control of a slave is the filter reset, which also reaches the
+    # master of its zone (see tests/test_slave_filter.py).
+    entities = []
+    await setup_buttons(hass, entry, entities.extend)
+    assert [e.unique_id for e in entities if e._serial == SLAVE] == [
+        f"{SLAVE}_reset_filter"
+    ]
 
     for setup in (setup_sensors, setup_binary_sensors):
         entities = []
@@ -360,11 +367,7 @@ async def test_slave_platforms_remain_read_only_with_conflicting_roles(
         with pytest.raises(ServiceValidationError) as error:
             await coordinator.async_write_state(SLAVE, **command)
         assert error.value.translation_key == "device_not_controllable"
-    with pytest.raises(ServiceValidationError) as error:
-        await coordinator.async_reset_filter(SLAVE)
-    assert error.value.translation_key == "device_not_controllable"
     api.async_change_mode.assert_not_awaited()
-    api.async_reset_filter.assert_not_awaited()
 
 
 async def test_house_outage_falls_back_to_master_and_slave(slave_coordinator):

@@ -460,6 +460,18 @@ def is_controllable_device(
     )
 
 
+SLAVE_ROLES = ("SlaveEqualMaster", "SlaveOppositeMaster")
+
+
+def is_slave_device(
+    device: AmbientikaDevice, status: AmbientikaStatus | None = None
+) -> bool:
+    """Return whether discovery or the status says the unit is a slave."""
+    return device.role in SLAVE_ROLES or (
+        status is not None and status.device_role in SLAVE_ROLES
+    )
+
+
 def parse_status(payload: object, fallback_serial: str) -> AmbientikaStatus:
     """Parse a status payload while accepting missing and unknown values."""
     raw = _casefolded(_mapping(payload))

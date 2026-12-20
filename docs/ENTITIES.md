@@ -13,7 +13,7 @@ Renaming a room or device therefore does not create duplicate entities.
 | Select | `humidity_level` | Low (40 %) / Medium (60 %) / High (75 %) humidity target | When the active mode permits it |
 | Select | `light_sensor_level` | "Twilight sensor" (German: Dämmerungssensor): Off / Low sensitivity / High sensitivity | When reported and permitted |
 | Switch | `schedule_control` | Enable or disable an existing weekly schedule | Devices with schedule support |
-| Button | `reset_filter` | Reset filter status after replacement | Only while filter status is Bad |
+| Button | `reset_filter` | Reset filter status after replacement | Only while filter status is Bad (slaves: see "Filter reset of slaves") |
 | Calendar | `schedule_calendar` | Weekly schedule as recurring events; editable when the account and unit allow it | Units with a loaded schedule |
 
 Manual controls are intentionally rejected while a schedule is active or the
@@ -65,7 +65,8 @@ section "Schedules".
 | Sensor | `humidity` | Relative humidity in % (plausibility-filtered; 100 when the sensor is saturated) |
 | Sensor | `humidity_raw` | Relative humidity as reported, unfiltered (diagnostic, disabled by default) |
 | Sensor | `air_quality` | Vendor air-quality classification, shown with the app's words: Very good / Good / Medium / Poor / Bad (German: Sehr gut / Gut / Mittelmäßig / Wenig / Schlecht) |
-| Sensor | `filter_status` | Good, replace soon, or replace |
+| Sensor | `filter_status` | Good, replace soon, or replace. For a slave whose filter maintenance is recorded (option) it reads Good while the record holds |
+| Sensor | `filter_status_raw` | The filter status the unit itself reports, never changed by a maintenance record (diagnostic, disabled by default) |
 | Sensor | `fan_speed` | Fan speed reported by the unit: low, medium, high, night or turbo (also the automatic Night and Turbo speeds); masters and slaves |
 | Sensor | `zone_operating_mode` | Slave units only: operating mode of the zone master (same house and zone); unavailable while the master has no status |
 | Binary sensor | `humidity_alarm` | High-humidity condition |
@@ -136,13 +137,28 @@ Per-unit diagnostics, disabled by default:
 | Entity | Meaning |
 | --- | --- |
 | `<serial>_failed_readings` | Failed status readings since start (total increasing). Attributes: current streak, last failure kind and time, start and end of the running and the last outage. |
-| `<serial>_filter_reset_status` | Outcome of the last filter reset: idle, running (being verified), confirmed, not confirmed. |
+| `<serial>_filter_reset_status` | Outcome of the last filter reset: idle, running (being verified), confirmed, not confirmed, maintenance recorded (slaves with the option). |
 
 The reset button (`<serial>_reset_filter`) is available when the filter status
 is Medium or Bad. The press returns once the reset is sent. In the background
 the unit is then read back up to three times, about 12 s apart; the status is
 shown as reported, never assumed to be Good. A second press while this runs is
 ignored.
+
+### Filter reset of slaves
+
+A slave has the same reset button; the other controls of a slave stay
+read-only. The reset goes to the slave and to the master of its zone. A slave
+keeps its own filter counter, which the cloud cannot clear, so the read-back
+normally finds it unchanged: the status is then "not confirmed" and the log
+explains it once. With the option "Record the filter maintenance of slaves" a
+maintenance record (time and the unit's value at that time, stored per entry)
+is written instead, the status is "maintenance recorded", and `filter_status`,
+`filter_problem` and the derived filter values read Good for that slave.
+`filter_status_raw` and `filter_status_num` keep the unit's own value. The
+record ends after "Validity of the maintenance record" days (1 to 3650,
+default 90) or when the unit's own value changes. The filter lock of the
+controls applies to masters only. Untested on hardware.
 
 ### Reported values
 

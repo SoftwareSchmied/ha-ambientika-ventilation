@@ -176,7 +176,9 @@ def _strings(value, prefix="") -> dict[str, str]:
         return {
             item: text
             for key, child in value.items()
-            for item, text in _strings(child, f"{prefix}.{key}" if prefix else key).items()
+            for item, text in _strings(
+                child, f"{prefix}.{key}" if prefix else key
+            ).items()
         }
     return {prefix: value}
 
