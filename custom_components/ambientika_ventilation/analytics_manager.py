@@ -291,6 +291,7 @@ class AmbientikaAnalytics:
         self._active = False
         self._save_pending = False
         self._poll_refreshed = False
+        self._refresh_failing = False
         self.updates = 0
 
     # ------------------------------------------------------------------ setup
@@ -504,7 +505,23 @@ class AmbientikaAnalytics:
         )
 
     def refresh(self) -> None:
-        """Update every unit, then the zone and house totals; notify changes."""
+        """Update every unit, then the zone and house totals; notify changes.
+
+        Called from coordinator listeners and timers, so a failure is logged
+        (once until the next success) and never reaches them.
+        """
+        try:
+            self._refresh()
+        except Exception:
+            if self._refresh_failing:
+                _LOGGER.debug("Derived data update failed again", exc_info=True)
+            else:
+                self._refresh_failing = True
+                _LOGGER.exception("Derived data update failed")
+        else:
+            self._refresh_failing = False
+
+    def _refresh(self) -> None:
         now = self._clock()
         wall = self._wall_clock()
         self._read_outdoor()

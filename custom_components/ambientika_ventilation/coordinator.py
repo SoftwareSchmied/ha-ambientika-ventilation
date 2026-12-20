@@ -448,7 +448,10 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             return
         self._topology = topology
         for listener in list(self._topology_listeners.values()):
-            listener()
+            try:
+                listener()
+            except Exception:
+                LOGGER.exception("Topology listener failed")
 
     def _topology_signature(self) -> object:
         """Summarize everything that decides which entities exist."""
@@ -1933,6 +1936,13 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             if serial in self._filter_reset_status:  # not for a removed unit
                 self._set_filter_reset_status(serial, "idle")
             raise
+        except Exception:
+            LOGGER.exception(
+                "Ambientika filter reset verification of %s failed unexpectedly",
+                mask_serial(serial),
+            )
+            if serial in self._filter_reset_status:
+                self._set_filter_reset_status(serial, "unconfirmed")
         finally:
             self._filter_reset_tasks.pop(serial, None)
 
