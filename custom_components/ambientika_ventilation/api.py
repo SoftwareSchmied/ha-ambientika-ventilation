@@ -11,7 +11,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, TypeGuard
 
 from aiohttp import ClientError, ClientResponse, ClientSession, ClientTimeout
 
@@ -911,7 +911,7 @@ def _http_error(
     )
 
 
-def _is_id(value: object) -> bool:
+def _is_id(value: object) -> TypeGuard[int]:
     """Return whether ``value`` is an integer identifier (a bool is not)."""
     return isinstance(value, int) and not isinstance(value, bool)
 
