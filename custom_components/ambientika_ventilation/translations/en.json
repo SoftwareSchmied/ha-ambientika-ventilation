@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "The Ambientika cloud could not be reached. Try again later."
     },
+    "write_cancelled": {
+      "message": "The integration was reloaded while the command was being sent. Check the state of the unit and try again."
+    },
+    "duplicate_account": {
+      "message": "This Ambientika account is already set up in another entry. Remove this entry."
+    },
     "schedule_cloud_unreachable": {
       "message": "The Ambientika cloud could not be reached. The schedule may have changed; check it before trying again."
     },

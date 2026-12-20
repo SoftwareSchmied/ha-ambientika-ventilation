@@ -15,12 +15,16 @@ from custom_components.ambientika_ventilation.api import (
     AmbientikaApiClient,
     AmbientikaServerError,
 )
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from .hub_helpers import HOUSE, MASTER, SLAVE, cloud, device, local, make_hub
 from .test_api import BASE_URL, FakeResponse, future_expiry
 from .test_coordinator_fixes import make
 from .test_coordinator_robustness import batch
+from .test_offline_readback import OFF_STATUS
+from .test_resilience import MASTER as WRITE_UNIT
+from .test_resilience import write_coordinator
 
 API = "custom_components.ambientika_ventilation.api"
 
@@ -225,3 +229,49 @@ async def test_a_rejected_refresh_still_falls_back_to_the_login() -> None:
     )
     assert await client.async_houses_info() == []
     assert "/Users/authenticate" in calls
+
+
+# --- a write whose task is cancelled by a reload ---------------------------
+
+
+async def test_a_write_on_the_wire_tells_its_caller_about_the_reload(
+    hass, houses_payload
+) -> None:
+    coordinator, api = write_coordinator(hass, OFF_STATUS)
+    started = asyncio.Event()
+
+    async def hang(*_args: Any, **_kwargs: Any) -> None:
+        started.set()
+        await asyncio.Event().wait()
+
+    api.async_change_mode.side_effect = hang
+    caller = asyncio.ensure_future(
+        coordinator.async_write_state(WRITE_UNIT, operating_mode="Auto")
+    )
+    await asyncio.wait_for(started.wait(), 5)
+    for task in list(coordinator.config_entry._background_tasks):
+        task.cancel()  # what the unload of the entry does
+
+    with pytest.raises(HomeAssistantError) as error:
+        await asyncio.wait_for(caller, 5)
+    assert error.value.translation_key == "write_cancelled"
+
+
+async def test_a_cancelled_caller_still_gets_its_own_cancellation(hass) -> None:
+    coordinator, api = write_coordinator(hass, OFF_STATUS)
+    started = asyncio.Event()
+
+    async def slow(*_args: Any, **_kwargs: Any) -> None:
+        started.set()
+        await asyncio.sleep(0.05)
+
+    api.async_change_mode.side_effect = slow
+    caller = asyncio.ensure_future(
+        coordinator.async_write_state(WRITE_UNIT, operating_mode="Auto")
+    )
+    await asyncio.wait_for(started.wait(), 5)
+    caller.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await caller
+    await asyncio.sleep(0.1)
+    api.async_change_mode.assert_awaited_once()  # the command itself went on

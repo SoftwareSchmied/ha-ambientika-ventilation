@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "Impossibile raggiungere il cloud Ambientika. Riprovi più tardi."
     },
+    "write_cancelled": {
+      "message": "L'integrazione è stata ricaricata durante l'invio del comando. Verifichi lo stato dell'unità e riprovi."
+    },
+    "duplicate_account": {
+      "message": "Questo account Ambientika è già configurato in un'altra voce. Rimuova questa voce."
+    },
     "schedule_cloud_unreachable": {
       "message": "Impossibile raggiungere il cloud Ambientika. La programmazione potrebbe essere cambiata; la controlli prima di riprovare."
     },

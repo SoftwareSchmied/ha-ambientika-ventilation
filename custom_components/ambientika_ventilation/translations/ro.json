@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "Cloud-ul Ambientika nu a putut fi contactat. Încercați din nou mai târziu."
     },
+    "write_cancelled": {
+      "message": "Integrarea a fost reîncărcată în timp ce comanda se trimitea. Verificați starea unității și încercați din nou."
+    },
+    "duplicate_account": {
+      "message": "Acest cont Ambientika este deja configurat într-o altă intrare. Eliminați această intrare."
+    },
     "schedule_cloud_unreachable": {
       "message": "Cloud-ul Ambientika nu a putut fi contactat. Programul s-ar putea să se fi schimbat; verificați-l înainte de a încerca din nou."
     },

@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "Nie udało się połączyć z chmurą Ambientika. Spróbuj ponownie później."
     },
+    "write_cancelled": {
+      "message": "Integracja została przeładowana podczas wysyłania polecenia. Sprawdź stan urządzenia i spróbuj ponownie."
+    },
+    "duplicate_account": {
+      "message": "To konto Ambientika jest już skonfigurowane w innym wpisie. Usuń ten wpis."
+    },
     "schedule_cloud_unreachable": {
       "message": "Nie udało się połączyć z chmurą Ambientika. Harmonogram mógł się zmienić; sprawdź go przed ponowną próbą."
     },

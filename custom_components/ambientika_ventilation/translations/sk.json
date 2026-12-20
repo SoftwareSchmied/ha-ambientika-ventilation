@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "K cloudu Ambientika sa nepodarilo pripojiť. Skúste to neskôr."
     },
+    "write_cancelled": {
+      "message": "Integrácia sa znova načítala počas odosielania príkazu. Skontrolujte stav jednotky a skúste to znova."
+    },
+    "duplicate_account": {
+      "message": "Tento účet Ambientika je už nastavený v inom zázname. Odstráňte tento záznam."
+    },
     "schedule_cloud_unreachable": {
       "message": "K cloudu Ambientika sa nepodarilo pripojiť. Plán sa mohol zmeniť; skontrolujte ho skôr, než to skúsite znova."
     },

@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "Ambientika-skyen kunne ikke nås. Prøv igen senere."
     },
+    "write_cancelled": {
+      "message": "Integrationen blev genindlæst, mens kommandoen blev sendt. Kontrollér enhedens tilstand, og prøv igen."
+    },
+    "duplicate_account": {
+      "message": "Denne Ambientika-konto er allerede konfigureret i en anden post. Fjern denne post."
+    },
     "schedule_cloud_unreachable": {
       "message": "Ambientika-skyen kunne ikke nås. Tidsplanen kan være ændret; kontrollér den, før du prøver igen."
     },

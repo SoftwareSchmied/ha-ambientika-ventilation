@@ -379,8 +379,11 @@ async def test_command_is_sent_even_if_the_caller_goes_away(hass) -> None:
     assert api.async_change_mode.await_count == 2
 
 
-async def test_cancelled_command_task_cancels_its_callers(hass) -> None:
-    """A command task cancelled during the batching window is not reported done."""
+async def test_cancelled_command_task_tells_its_callers_why(hass) -> None:
+    """A command task cancelled during the batching window is not reported done.
+
+    The caller gets a translated error, not a raw cancellation.
+    """
     coordinator, api = write_coordinator(hass, OFF_STATUS)
 
     with (
@@ -388,10 +391,11 @@ async def test_cancelled_command_task_cancels_its_callers(hass) -> None:
             "custom_components.ambientika_ventilation.coordinator.asyncio.sleep",
             side_effect=asyncio.CancelledError,
         ),
-        pytest.raises(asyncio.CancelledError),
+        pytest.raises(HomeAssistantError) as error,
     ):
         await coordinator.async_write_state(MASTER, operating_mode="Auto")
 
+    assert error.value.translation_key == "write_cancelled"
     api.async_change_mode.assert_not_awaited()
 
 

@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "Nevarēja sazināties ar Ambientika mākoni. Mēģiniet vēlreiz vēlāk."
     },
+    "write_cancelled": {
+      "message": "Integrācija tika pārlādēta komandas sūtīšanas laikā. Pārbaudiet iekārtas stāvokli un mēģiniet vēlreiz."
+    },
+    "duplicate_account": {
+      "message": "Šis Ambientika konts jau ir iestatīts citā ierakstā. Noņemiet šo ierakstu."
+    },
     "schedule_cloud_unreachable": {
       "message": "Nevarēja sazināties ar Ambientika mākoni. Grafiks, iespējams, ir mainījies; pārbaudiet to, pirms mēģināt vēlreiz."
     },

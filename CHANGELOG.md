@@ -203,6 +203,10 @@ tested on hardware, see "Known limitations".
   token keeps being used and the refresh is retried with a growing pause. A
   login or reauthentication only follows when the token really expired or the
   cloud rejected it.
+- A command that is queued or on the wire when the entry reloads now ends for
+  its caller with a translated error ("The integration was reloaded while the
+  command was being sent") instead of a raw cancellation that a script could
+  mistake for its own. A caller that is cancelled itself still is cancelled.
 
 ### NeuraCell-X
 

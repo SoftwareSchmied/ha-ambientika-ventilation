@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "Ambientika-pilveen ei saatu yhteyttä. Yritä myöhemmin uudelleen."
     },
+    "write_cancelled": {
+      "message": "Integraatio ladattiin uudelleen komentoa lähetettäessä. Tarkista laitteen tila ja yritä uudelleen."
+    },
+    "duplicate_account": {
+      "message": "Tämä Ambientika-tili on jo otettu käyttöön toisessa merkinnässä. Poista tämä merkintä."
+    },
     "schedule_cloud_unreachable": {
       "message": "Ambientika-pilveen ei saatu yhteyttä. Aikataulu on voinut muuttua; tarkista se ennen kuin yrität uudelleen."
     },

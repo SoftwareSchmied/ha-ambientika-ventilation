@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "Oblaka Ambientika ni bilo mogoče doseči. Poskusite znova pozneje."
     },
+    "write_cancelled": {
+      "message": "Integracija se je med pošiljanjem ukaza znova naložila. Preverite stanje enote in poskusite znova."
+    },
+    "duplicate_account": {
+      "message": "Ta račun Ambientika je že nastavljen v drugem vnosu. Odstranite ta vnos."
+    },
     "schedule_cloud_unreachable": {
       "message": "Oblaka Ambientika ni bilo mogoče doseči. Urnik se je morda spremenil; preverite ga, preden poskusite znova."
     },

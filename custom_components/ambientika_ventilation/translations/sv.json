@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "Det gick inte att nå Ambientika-molnet. Försök igen senare."
     },
+    "write_cancelled": {
+      "message": "Integrationen laddades om medan kommandot skickades. Kontrollera enhetens status och försök igen."
+    },
+    "duplicate_account": {
+      "message": "Det här Ambientika-kontot är redan konfigurerat i en annan post. Ta bort den här posten."
+    },
     "schedule_cloud_unreachable": {
       "message": "Det gick inte att nå Ambientika-molnet. Schemat kan ha ändrats; kontrollera det innan du försöker igen."
     },
