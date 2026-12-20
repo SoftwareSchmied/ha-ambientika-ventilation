@@ -1,0 +1,1252 @@
+{
+  "title": "Ambientika Integration",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Anslut till Ambientika",
+        "description": "Ange de inloggningsuppgifter som du använder i Ambientika-appen.",
+        "data": {
+          "username": "E-postadress",
+          "password": "Lösenord",
+          "token_only": "Spara inte lösenordet"
+        },
+        "data_description": {
+          "username": "E-postadressen som är registrerad i Ambientika-appen.",
+          "password": "Lösenord för Ambientika-molnkontot.",
+          "token_only": "Spara endast den förnybara åtkomsttoken. Lösenordet lagras inte i Home Assistants lagring. Om token inte kan förnyas i tid måste du logga in igen. Home Assistant måste köras minst en gång var några månader."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Anslut Ambientika igen",
+        "description": "Ange giltiga Ambientika-inloggningsuppgifter för att återställa åtkomsten.",
+        "data": {
+          "username": "E-postadress",
+          "password": "Lösenord",
+          "token_only": "Spara inte lösenordet"
+        },
+        "data_description": {
+          "username": "E-postadressen som är registrerad i Ambientika-appen.",
+          "password": "Aktuellt lösenord för Ambientika-molnkontot.",
+          "token_only": "Spara endast den förnybara åtkomsttoken. Lösenordet lagras inte i Home Assistants lagring. Om token inte kan förnyas i tid måste du logga in igen. Home Assistant måste köras minst en gång var några månader."
+        }
+      },
+      "reconfigure": {
+        "title": "Uppdatera Ambientika-inloggningsuppgifter",
+        "description": "Ange de aktuella inloggningsuppgifterna för samma Ambientika-konto.",
+        "data": {
+          "username": "E-postadress",
+          "password": "Lösenord",
+          "token_only": "Spara inte lösenordet"
+        },
+        "data_description": {
+          "username": "E-postadressen som är registrerad i Ambientika-appen.",
+          "password": "Aktuellt lösenord för Ambientika-molnkontot.",
+          "token_only": "Spara endast den förnybara åtkomsttoken. Lösenordet lagras inte i Home Assistants lagring. Om token inte kan förnyas i tid måste du logga in igen. Home Assistant måste köras minst en gång var några månader."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Det går inte att ansluta till Ambientika-molnet",
+      "invalid_auth": "Inloggningsuppgifterna är ogiltiga",
+      "invalid_response": "Ambientika-molnet returnerade ett ogiltigt svar",
+      "no_devices": "Inga enheter som stöds hittades i det här kontot",
+      "wrong_account": "Inloggningsuppgifterna tillhör ett annat konto",
+      "unknown": "Oväntat fel"
+    },
+    "abort": {
+      "already_configured": "Det här Ambientika-kontot är redan konfigurerat",
+      "reauth_successful": "Autentiseringen förnyades",
+      "reconfigure_successful": "Inloggningsuppgifterna har uppdaterats",
+      "already_in_progress": "Konfigurationen av den här integrationen pågår redan"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Ventilationsenheten har ingen läsbar status."
+    },
+    "device_not_controllable": {
+      "message": "Endast zonmasterenheter kan styras."
+    },
+    "controls_locked_filter": {
+      "message": "Enhetens kontroller är låsta tills filterstatusen har återställts."
+    },
+    "controls_locked_schedule": {
+      "message": "Inaktivera veckoschemat innan du ändrar manuella inställningar."
+    },
+    "unsupported_operating_mode": {
+      "message": "Driftläget {mode} stöds inte av den här enhetstypen."
+    },
+    "setting_unavailable": {
+      "message": "{setting} kan inte ändras i läget {mode}."
+    },
+    "schedule_unsupported": {
+      "message": "Veckoschema stöds inte av den här enheten."
+    },
+    "incomplete_writable_state": {
+      "message": "Enheten rapporterade ingen fullständig skrivbar status."
+    },
+    "cloud_command_failed": {
+      "message": "Ambientika-molnet godtog inte kommandot."
+    },
+    "filter_reset_failed": {
+      "message": "Filterstatusen kunde inte återställas via Ambientika-molnet."
+    },
+    "unsupported_preset_mode": {
+      "message": "Fläktläget {preset} stöds inte."
+    },
+    "invalid_fan_percentage": {
+      "message": "Fläktens procentvärde måste ligga mellan 1 och 100."
+    },
+    "unsupported_select_option": {
+      "message": "Alternativet {option} stöds inte."
+    },
+    "device_offline": {
+      "message": "Ventilationsenheten svarade inte på kommandot. Kontrollera att den är online i Ambientika-appen."
+    },
+    "auth_failed": {
+      "message": "Ambientika-molnet avvisade de lagrade inloggningsuppgifterna. Autentisera integrationen igen."
+    },
+    "set_state_empty": {
+      "message": "Ange minst ett värde."
+    },
+    "update_failed": {
+      "message": "Det gick inte att uppdatera från Ambientika-molnet: {details}"
+    },
+    "schedule_read_only": {
+      "message": "Enhetens veckoschema är skrivskyddat. Kontot behöver funktionen veckoschema och enheten måste rapportera ett schema."
+    },
+    "schedule_write_failed": {
+      "message": "Ambientika-molnet godtog inte ändringen av schemat."
+    },
+    "schedule_invalid_id": {
+      "message": "{value} är inte ett giltigt ID."
+    },
+    "schedule_invalid_day": {
+      "message": "{value} är inte en giltig veckodag."
+    },
+    "schedule_invalid_time": {
+      "message": "Tiden för {field} måste vara en tidpunkt med noll sekunder, till exempel 07:30."
+    },
+    "schedule_time_order": {
+      "message": "Starttiden måste infalla före sluttiden samma dag. Tidsintervall kan inte passera midnatt."
+    },
+    "schedule_invalid_value": {
+      "message": "{value} är inte tillåtet för {field} i ett tidsintervall."
+    },
+    "time_slot_overlap": {
+      "message": "Tidsintervallet överlappar ett annat tidsintervall samma dag."
+    },
+    "time_slot_not_found": {
+      "message": "Tidsintervallet finns inte."
+    },
+    "time_slot_incomplete": {
+      "message": "Ett nytt tidsintervall behöver en dag, en starttid, en sluttid och ett driftläge."
+    },
+    "clear_schedule_not_confirmed": {
+      "message": "Aktivera bekräftelsen för att ta bort alla tidsintervall."
+    },
+    "calendar_event_not_weekly": {
+      "message": "Endast händelser som upprepas varje vecka på sin egen veckodag kan sparas som tidsintervall, utan slutdatum, antal eller intervall."
+    },
+    "calendar_event_not_representable": {
+      "message": "Ett tidsintervall börjar och slutar samma dag på en hel minut. Heldagshändelser kan inte sparas."
+    },
+    "calendar_event_mode_missing": {
+      "message": "Ange driftläget i händelsens titel (till exempel Natt) eller skriv mode: night i beskrivningen."
+    },
+    "calendar_recurrence_unsupported": {
+      "message": "En enskild förekomst kan inte ändras. Redigera eller ta bort hela den veckovisa händelsen."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Aktivera bekräftelsen för att ersätta tidsintervallen för måldagarna."
+    },
+    "copy_day_no_target": {
+      "message": "Välj minst en måldag."
+    },
+    "copy_day_same_day": {
+      "message": "Källdagen kan inte också vara en måldag."
+    },
+    "copy_day_no_slots": {
+      "message": "Källdagen har inga tidsintervall att kopiera."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "Kopieringen av dagen misslyckades och de tidigare tidsintervallen kunde inte återställas helt. Kontrollera schemat i Ambientika-appen."
+    },
+    "rename_name_empty": {
+      "message": "Det nya namnet får inte vara tomt."
+    },
+    "rename_name_too_long": {
+      "message": "Det nya namnet får vara högst 50 tecken långt."
+    },
+    "rename_target_unknown": {
+      "message": "Molnet rapporterade inget ID för enhetens {kind}. Försök igen efter nästa enhetssökning."
+    },
+    "rename_no_target": {
+      "message": "Välj en entitet eller enhet för en Ambientika-enhet."
+    },
+    "rename_one_target": {
+      "message": "Välj entiteter eller enheter för exakt en enhet, zon eller bostad per anrop."
+    },
+    "rename_rejected": {
+      "message": "Ambientika-molnet avvisade det nya namnet."
+    },
+    "rename_failed": {
+      "message": "Det gick inte att nå Ambientika-molnet för att byta namn. Försök igen senare."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Ventilation",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "night": "Natt"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "humidity": {
+        "name": "Luftfuktighet"
+      },
+      "signal_strength": {
+        "name": "Signalstyrka"
+      },
+      "air_quality": {
+        "name": "Luftkvalitet",
+        "state": {
+          "very_good": "Mycket bra",
+          "good": "Bra",
+          "medium": "Medel",
+          "poor": "Dålig",
+          "bad": "Mycket dålig"
+        }
+      },
+      "filter_status": {
+        "name": "Filterstatus",
+        "state": {
+          "good": "OK",
+          "medium": "Smutsigt",
+          "bad": "Behöver rengöras"
+        }
+      },
+      "packet_type": {
+        "name": "Pakettyp"
+      },
+      "last_operating_mode": {
+        "name": "Senaste driftläge",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatisk",
+          "heat_recovery": "Värmeåtervinning",
+          "night": "Natt",
+          "away": "Borta",
+          "surveillance": "Övervakning",
+          "timed_extraction": "Tidsstyrd frånluft",
+          "extraction": "Frånluft",
+          "intake": "Tilluft",
+          "master_slave_flow": "Flöde Master–Slave",
+          "slave_master_flow": "Flöde Slave–Master",
+          "off": "Av",
+          "turbo": "Turbo (äldre)"
+        }
+      },
+      "device_type": {
+        "name": "Enhetstyp"
+      },
+      "device_subtype": {
+        "name": "Enhetens undertyp"
+      },
+      "device_role": {
+        "name": "Enhetens roll",
+        "state": {
+          "master": "Master",
+          "slave_equal_master": "Slave lika med Master",
+          "slave_opposite_master": "Slave motsatt Master",
+          "not_configured": "Inte konfigurerad"
+        }
+      },
+      "installation": {
+        "name": "Installation"
+      },
+      "micro_firmware": {
+        "name": "Styrenhetens firmware"
+      },
+      "radio_firmware": {
+        "name": "Radiofirmware"
+      },
+      "radio_at_firmware": {
+        "name": "Radio-AT-firmware"
+      },
+      "house": {
+        "name": "Bostad"
+      },
+      "zone": {
+        "name": "Zon"
+      },
+      "room": {
+        "name": "Rum"
+      },
+      "device_id": {
+        "name": "Moln-ID för enhet"
+      },
+      "house_id": {
+        "name": "Moln-ID för bostad"
+      },
+      "room_id": {
+        "name": "Moln-ID för rum"
+      },
+      "zone_id": {
+        "name": "Moln-ID för zon"
+      },
+      "zone_index": {
+        "name": "Zonindex"
+      },
+      "schedule_entries": {
+        "name": "Schemaposter"
+      },
+      "direction": {
+        "name": "Fysisk riktning",
+        "state": {
+          "stopped": "Stoppad",
+          "exhaust": "Frånluft",
+          "intake": "Tilluft"
+        }
+      },
+      "physical_stage": {
+        "name": "Fysiskt fläktsteg",
+        "state": {
+          "night": "Natt",
+          "low": "Låg",
+          "medium": "Medel",
+          "high": "Hög"
+        }
+      },
+      "coupling": {
+        "name": "Zonkoppling",
+        "state": {
+          "idle": "Inaktiv",
+          "opposite": "Motsatt",
+          "same": "Samma"
+        }
+      },
+      "data_source": {
+        "name": "Datakälla",
+        "state": {
+          "local_udp": "Lokal (UDP)",
+          "cloud": "Moln",
+          "degraded": "Försämrad",
+          "offline": "Offline"
+        }
+      },
+      "heartbeat_age": {
+        "name": "Lokal hjärtslagsålder"
+      },
+      "last_seen": {
+        "name": "Senast sedd"
+      },
+      "last_seen_cloud": {
+        "name": "Senast sedd (moln)"
+      },
+      "last_seen_local": {
+        "name": "Senast sedd (lokalt)"
+      },
+      "cloud_consecutive_failures": {
+        "name": "Fel i följd i molnet"
+      },
+      "cloud_success_rate": {
+        "name": "Molnets lyckade andel"
+      },
+      "cloud_last_latency": {
+        "name": "Molnets senaste latens"
+      },
+      "cloud_last_success": {
+        "name": "Molnets senaste lyckade anrop"
+      },
+      "cloud_last_failure_kind": {
+        "name": "Typ av molnets senaste fel"
+      },
+      "operating_hours": {
+        "name": "Drifttimmar"
+      },
+      "on_hours": {
+        "name": "Timmar påslagen"
+      },
+      "operating_hours_today": {
+        "name": "Drifttimmar idag"
+      },
+      "runtime_mode_smart": {
+        "name": "Körtid Smart"
+      },
+      "runtime_mode_auto": {
+        "name": "Körtid Automatisk"
+      },
+      "runtime_mode_heat_recovery": {
+        "name": "Körtid Värmeåtervinning"
+      },
+      "runtime_mode_night": {
+        "name": "Körtid Natt"
+      },
+      "runtime_mode_away": {
+        "name": "Körtid Borta"
+      },
+      "runtime_mode_surveillance": {
+        "name": "Körtid Övervakning"
+      },
+      "runtime_mode_timed_extraction": {
+        "name": "Körtid Tidsstyrd frånluft"
+      },
+      "runtime_mode_extraction": {
+        "name": "Körtid Frånluft"
+      },
+      "runtime_mode_intake": {
+        "name": "Körtid Tilluft"
+      },
+      "runtime_mode_master_slave_flow": {
+        "name": "Körtid Flöde Master–Slave"
+      },
+      "runtime_mode_slave_master_flow": {
+        "name": "Körtid Flöde Slave–Master"
+      },
+      "runtime_mode_off": {
+        "name": "Avtid"
+      },
+      "runtime_mode_turbo": {
+        "name": "Körtid Turbo"
+      },
+      "runtime_stage_night": {
+        "name": "Körtid steg Natt"
+      },
+      "runtime_stage_low": {
+        "name": "Körtid steg Låg"
+      },
+      "runtime_stage_medium": {
+        "name": "Körtid steg Medel"
+      },
+      "runtime_stage_high": {
+        "name": "Körtid steg Hög"
+      },
+      "runtime_stage_turbo": {
+        "name": "Körtid steg Turbo"
+      },
+      "runtime_direction_exhaust": {
+        "name": "Körtid frånluft"
+      },
+      "runtime_direction_intake": {
+        "name": "Körtid tilluft"
+      },
+      "runtime_direction_stopped": {
+        "name": "Körtid stoppad eller växlande"
+      },
+      "reversals": {
+        "name": "Riktningsbyten"
+      },
+      "heat_recovery_cycles": {
+        "name": "Värmeåtervinningscykler"
+      },
+      "half_cycle_duration": {
+        "name": "Halvcykelns varaktighet"
+      },
+      "airflow": {
+        "name": "Luftflöde"
+      },
+      "fresh_air_flow": {
+        "name": "Friskluftsflöde"
+      },
+      "air_volume": {
+        "name": "Förflyttad luftvolym"
+      },
+      "air_change_rate": {
+        "name": "Luftomsättning"
+      },
+      "power_estimate": {
+        "name": "Uppskattad effekt"
+      },
+      "energy_estimate": {
+        "name": "Uppskattad energi"
+      },
+      "heat_recovered_power": {
+        "name": "Återvunnen värmeeffekt"
+      },
+      "heat_recovered_energy": {
+        "name": "Återvunnen värmeenergi"
+      },
+      "ventilation_loss_power": {
+        "name": "Ventilationens värmeförlusteffekt"
+      },
+      "ventilation_loss_energy": {
+        "name": "Ventilationens värmeförlustenergi"
+      },
+      "moisture_recovered": {
+        "name": "Återvunnen fukt"
+      },
+      "dew_point": {
+        "name": "Daggpunkt"
+      },
+      "absolute_humidity": {
+        "name": "Absolut luftfuktighet"
+      },
+      "humidity_setpoint": {
+        "name": "Börvärde för luftfuktighet"
+      },
+      "humidity_setpoint_distance": {
+        "name": "Luftfuktighetens avstånd till börvärdet"
+      },
+      "comfort": {
+        "name": "Fuktkomfort",
+        "state": {
+          "too_dry": "För torrt",
+          "dry": "Torrt",
+          "comfortable": "Behagligt",
+          "humid": "Fuktigt",
+          "too_humid": "För fuktigt"
+        }
+      },
+      "room_temperature": {
+        "name": "Rumstemperatur (senaste giltiga)"
+      },
+      "room_humidity": {
+        "name": "Rumsluftfuktighet (senaste giltiga)"
+      },
+      "measurement_context": {
+        "name": "Mätkontext",
+        "state": {
+          "stopped": "Stoppad",
+          "settling": "Stabiliserar",
+          "exhaust": "Frånluft",
+          "intake": "Tilluft",
+          "reversing": "Växlar riktning",
+          "running": "Körs",
+          "unknown": "Okänd"
+        }
+      },
+      "measurement_last_valid": {
+        "name": "Senaste giltiga mätning"
+      },
+      "drying_potential": {
+        "name": "Torkpotential"
+      },
+      "air_quality_index": {
+        "name": "Luftkvalitetsindex"
+      },
+      "filter_hours": {
+        "name": "Filtrets drifttimmar"
+      },
+      "filter_remaining_hours": {
+        "name": "Filtrets återstående timmar"
+      },
+      "filter_alarm_predicted": {
+        "name": "Filterlarm väntas"
+      },
+      "filter_clean_due": {
+        "name": "Filterrengöring förfaller"
+      },
+      "filter_replace_due": {
+        "name": "Filterbyte förfaller"
+      },
+      "filter_last_reset": {
+        "name": "Filtret senast återställt"
+      },
+      "filter_medium_hours": {
+        "name": "Filtertimmar på Medel"
+      },
+      "filter_alarm_hours": {
+        "name": "Filtertimmar vid larm"
+      },
+      "smart_behaviour": {
+        "name": "Smart-beteende",
+        "state": {
+          "idle": "Inaktiv",
+          "heat_recovery": "Värmeåtervinning",
+          "night_heat_recovery": "Värmeåtervinning på natten",
+          "free_cooling": "Free cooling"
+        }
+      },
+      "timed_exhaust_ends": {
+        "name": "Tidsstyrd frånluft slutar"
+      },
+      "damper_state": {
+        "name": "Spjällets status",
+        "state": {
+          "closed": "Stängt",
+          "opening": "Öppnar",
+          "open": "Öppet",
+          "closing": "Stänger"
+        }
+      },
+      "humidity_alarm_duration": {
+        "name": "Varaktighet för fuktlarm"
+      },
+      "humidity_alarm_today": {
+        "name": "Fuktlarm idag"
+      },
+      "humidity_alarm_current": {
+        "name": "Fuktlarm just nu"
+      },
+      "night_alarm_duration": {
+        "name": "Varaktighet för nattlarm"
+      },
+      "night_alarm_today": {
+        "name": "Nattlarm idag"
+      },
+      "night_alarm_current": {
+        "name": "Nattlarm just nu"
+      },
+      "command_latency": {
+        "name": "Senaste kommandots latens"
+      },
+      "command_latency_cloud": {
+        "name": "Kommandolatens (moln)"
+      },
+      "command_latency_local": {
+        "name": "Kommandolatens (lokalt)"
+      },
+      "command_latency_average": {
+        "name": "Genomsnittlig kommandolatens"
+      },
+      "commands_sent": {
+        "name": "Skickade kommandon"
+      },
+      "commands_confirmed": {
+        "name": "Bekräftade kommandon"
+      },
+      "commands_unconfirmed": {
+        "name": "Obekräftade kommandon"
+      },
+      "commands_rejected": {
+        "name": "Avvisade kommandon"
+      },
+      "zone_airflow": {
+        "name": "Luftflöde i zonen"
+      },
+      "zone_power": {
+        "name": "Zonens uppskattade effekt"
+      },
+      "zone_energy": {
+        "name": "Zonens uppskattade energi"
+      },
+      "zone_air_volume": {
+        "name": "Förflyttad luftvolym i zonen"
+      },
+      "zone_running_units": {
+        "name": "Körande enheter i zonen"
+      },
+      "zone_units": {
+        "name": "Enheter i zonen"
+      },
+      "zone_heat_recovered_power": {
+        "name": "Zonens återvunna värmeeffekt"
+      },
+      "zone_heat_recovered_energy": {
+        "name": "Zonens återvunna värmeenergi"
+      },
+      "house_airflow": {
+        "name": "Luftflöde i bostaden"
+      },
+      "house_power": {
+        "name": "Bostadens uppskattade effekt"
+      },
+      "house_energy": {
+        "name": "Bostadens uppskattade energi"
+      },
+      "house_air_volume": {
+        "name": "Förflyttad luftvolym i bostaden"
+      },
+      "house_running_units": {
+        "name": "Körande enheter i bostaden"
+      },
+      "house_units": {
+        "name": "Enheter i bostaden"
+      },
+      "house_heat_recovered_power": {
+        "name": "Bostadens återvunna värmeeffekt"
+      },
+      "house_heat_recovered_energy": {
+        "name": "Bostadens återvunna värmeenergi"
+      },
+      "outdoor_dew_point": {
+        "name": "Daggpunkt ute"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Absolut luftfuktighet ute"
+      },
+      "house_address": {
+        "name": "Bostadens adress"
+      },
+      "house_latitude": {
+        "name": "Bostadens latitud"
+      },
+      "house_longitude": {
+        "name": "Bostadens longitud"
+      },
+      "house_time_zone": {
+        "name": "Bostadens tidszon"
+      },
+      "house_time": {
+        "name": "Bostadens tid"
+      },
+      "filter_reset_status": {
+        "name": "Status för filteråterställning",
+        "state": {
+          "idle": "Inaktiv",
+          "running": "Verifierar",
+          "confirmed": "Bekräftad",
+          "unconfirmed": "Inte bekräftad"
+        }
+      },
+      "failed_readings": {
+        "name": "Misslyckade avläsningar"
+      },
+      "humidity_raw": {
+        "name": "Luftfuktighet (rå)"
+      },
+      "temperature_avg": {
+        "name": "Temperatur (medelvärde)"
+      },
+      "humidity_avg": {
+        "name": "Luftfuktighet (medelvärde)"
+      },
+      "fan_speed": {
+        "name": "Fläkthastighet",
+        "state": {
+          "low": "Låg",
+          "medium": "Medel",
+          "high": "Hög",
+          "night": "Natt",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Signalstyrka (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Driftläge (nummer)"
+      },
+      "fan_speed_num": {
+        "name": "Fläkthastighet (nummer)"
+      },
+      "humidity_level_num": {
+        "name": "Fuktmål (nummer)"
+      },
+      "filter_status_num": {
+        "name": "Filterstatus (nummer)"
+      },
+      "zone_operating_mode": {
+        "name": "Zonmasterns driftläge",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatisk",
+          "heat_recovery": "Värmeåtervinning",
+          "night": "Natt",
+          "away": "Borta",
+          "surveillance": "Övervakning",
+          "timed_extraction": "Tidsstyrd frånluft",
+          "extraction": "Frånluft",
+          "intake": "Tilluft",
+          "master_slave_flow": "Flöde Master–Slave",
+          "slave_master_flow": "Flöde Slave–Master",
+          "off": "Av",
+          "turbo": "Turbo (äldre)"
+        }
+      },
+      "radon_level": {
+        "name": "Radonnivå"
+      },
+      "dewpoint_indoor": {
+        "name": "Daggpunkt inne"
+      },
+      "dewpoint_outdoor": {
+        "name": "Daggpunkt ute"
+      },
+      "operating_mode_reported": {
+        "name": "Driftläge (rapporterat)",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatisk",
+          "heat_recovery": "Värmeåtervinning",
+          "night": "Natt",
+          "away": "Borta",
+          "surveillance": "Övervakning",
+          "timed_extraction": "Tidsstyrd frånluft",
+          "extraction": "Frånluft",
+          "intake": "Tilluft",
+          "master_slave_flow": "Flöde Master–Slave",
+          "slave_master_flow": "Flöde Slave–Master",
+          "off": "Av",
+          "turbo": "Turbo (äldre)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Fuktmål (rapporterat)",
+        "state": {
+          "dry": "Låg (40 %)",
+          "normal": "Medel (60 %)",
+          "moist": "Hög (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Skymningssensor (rapporterad)",
+        "state": {
+          "off": "Av",
+          "low": "Låg känslighet",
+          "medium": "Hög känslighet",
+          "not_available": "Inte tillgänglig"
+        }
+      }
+    },
+    "binary_sensor": {
+      "humidity_alarm": {
+        "name": "Fuktlarm"
+      },
+      "filter_problem": {
+        "name": "Filtret kräver åtgärd"
+      },
+      "night": {
+        "name": "Natt upptäckt"
+      },
+      "schedule": {
+        "name": "Schema"
+      },
+      "cloud_connection": {
+        "name": "Molnanslutning"
+      },
+      "power": {
+        "name": "Ström"
+      },
+      "power_cloud": {
+        "name": "Ström (moln)"
+      },
+      "power_local": {
+        "name": "Ström (lokalt)"
+      },
+      "running": {
+        "name": "Körs"
+      },
+      "running_cloud": {
+        "name": "Körs (moln)"
+      },
+      "running_local": {
+        "name": "Körs (lokalt)"
+      },
+      "cloud_reachable": {
+        "name": "Molnet nåbart"
+      },
+      "measurement_valid": {
+        "name": "Mätningen representativ"
+      },
+      "outdoor_humidifies": {
+        "name": "Uteluften skulle fukta"
+      },
+      "humidity_exhaust_active": {
+        "name": "Fuktstyrd frånluft aktiv"
+      },
+      "night_reduction_active": {
+        "name": "Nattsänkning aktiv"
+      },
+      "timed_exhaust_active": {
+        "name": "Tidsstyrd frånluft aktiv"
+      },
+      "free_cooling_active": {
+        "name": "Free cooling aktiv"
+      },
+      "radon_protection": {
+        "name": "Radonskydd aktivt"
+      },
+      "radon_meter_connected": {
+        "name": "Radonmätare ansluten"
+      },
+      "dewpoint_block": {
+        "name": "Ventilation blockerad (daggpunkt)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Daggpunktsregulator ansluten"
+      },
+      "dewpoint_fallback": {
+        "name": "Reservventilation aktiv"
+      }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Driftläge",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatisk",
+          "heat_recovery": "Värmeåtervinning",
+          "night": "Natt",
+          "away": "Borta",
+          "surveillance": "Övervakning",
+          "timed_extraction": "Tidsstyrd frånluft",
+          "extraction": "Frånluft",
+          "intake": "Tilluft",
+          "master_slave_flow": "Flöde Master–Slave",
+          "slave_master_flow": "Flöde Slave–Master",
+          "off": "Av"
+        }
+      },
+      "humidity_level": {
+        "name": "Fuktmål",
+        "state": {
+          "dry": "Låg (40 %)",
+          "normal": "Medel (60 %)",
+          "moist": "Hög (75 %)"
+        }
+      },
+      "light_sensor_level": {
+        "name": "Skymningssensor",
+        "state": {
+          "off": "Av",
+          "low": "Låg känslighet",
+          "medium": "Hög känslighet"
+        }
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Schemastyrning"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Återställ filterstatus"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Schema"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Smart",
+              "auto": "Automatisk",
+              "heat_recovery": "Värmeåtervinning",
+              "night": "Natt",
+              "away": "Borta",
+              "surveillance": "Övervakning",
+              "timed_extraction": "Tidsstyrd frånluft",
+              "extraction": "Frånluft",
+              "intake": "Tilluft",
+              "master_slave_flow": "Flöde Master–Slave",
+              "slave_master_flow": "Flöde Slave–Master"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Låg",
+              "medium": "Medel",
+              "high": "Hög",
+              "night": "Natt",
+              "turbo": "Turbo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ambientika-alternativ",
+        "description": "Välj vilka alternativ du vill ändra. Varje sida sparas för sig.",
+        "menu_options": {
+          "general": "Allmänt",
+          "averaging": "Medelvärde per enhet",
+          "radon": "NeuraCell-X-radonskydd",
+          "dewpoint": "NeuraCell-X-daggpunktsstyrning"
+        }
+      },
+      "volumes": {
+        "title": "Rumsvolymer",
+        "description": "Valfritt: ange luftvolymen i m³ för det rum som varje enhet betjänar. Den används för luftomsättningen. Lämna ett fält tomt för att hoppa över enheten."
+      },
+      "general": {
+        "title": "Ambientika-alternativ",
+        "description": "Välj hur ofta Ambientika-molnet ska frågas. Enheten rapporterar ungefär var 30:e sekund, så kortare intervall tillför ingenting. Efter ett kommando frågar integrationen var 30:e sekund i tre minuter och går automatiskt långsammare medan molnet inte kan nås. Lokal UDP-mottagning lägger till livevärden från enheternas broadcasts i ditt nätverk. Utekällan och filterunderlaget styr de härledda värdena. Nästa steg frågar efter rumsvolymerna.",
+        "data": {
+          "scan_interval": "Pollningsintervall",
+          "local_udp": "Lokal UDP-mottagning",
+          "raw_variants": "Skapa råa källvarianter",
+          "outdoor_weather": "Väderentitet för utomhus",
+          "outdoor_temperature": "Temperatursensor utomhus",
+          "outdoor_humidity": "Luftfuktighetssensor utomhus",
+          "filter_basis": "Räkning av filtertimmar",
+          "availability_failure_threshold": "Misslyckade pollningar före otillgänglig",
+          "command_coalesce_ms": "Sammanslagningsfönster för kommandon",
+          "average_window_min": "Medelvärdesfönster",
+          "humidity_avg_hysteresis": "Hysteres för luftfuktighetens medelvärde",
+          "temperature_avg_hysteresis": "Hysteres för temperaturens medelvärde"
+        },
+        "data_description": {
+          "scan_interval": "Sekunder mellan molnuppdateringar (30 till 600).",
+          "local_udp": "Automatisk lyssnar i upp till 60 sekunder efter varje start och fortsätter bara lyssna om dina enheter hörs. På lyssnar alltid och rapporterar ett problem om inget kommer in. Av lyssnar aldrig.",
+          "raw_variants": "Aktivera de extra moln- och lokalvarianterna av ström, körs och senast sedd. De skapas inaktiverade som standard.",
+          "outdoor_weather": "En väderentitet för utomhustemperatur och luftfuktighet. Aktiverar värmeåtervinning, daggpunkt ute och torkpotential.",
+          "outdoor_temperature": "Valfri temperatursensor. Används i stället för väderentitetens temperatur.",
+          "outdoor_humidity": "Valfri luftfuktighetssensor. Används i stället för väderentitetens luftfuktighet.",
+          "filter_basis": "Drifttimmar räknas bara medan fläkten flyttar luft. Tid påslagen räknas så länge enheten är på.",
+          "availability_failure_threshold": "Antal misslyckade molnpollningar i rad (1 till 10) efter vilka entiteterna blir otillgängliga. Tills dess behåller de sina senaste värden. En enhet som rapporterar sig själv som offline visas som otillgänglig direkt.",
+          "command_coalesce_ms": "Millisekunder (0 till 10000) inom vilka flera kommandon till en enhet slås ihop till en begäran. 0 skickar varje kommando för sig.",
+          "average_window_min": "Minuter av giltiga rumsavläsningar i medelvärdet för temperatur och luftfuktighet (1 till 240).",
+          "humidity_avg_hysteresis": "Behåll luftfuktighetens medelvärde tills det ändras med minst så många procentenheter (0 = av, upp till 10).",
+          "temperature_avg_hysteresis": "Behåll temperaturens medelvärde tills det ändras med minst så många kelvin (0 = av, upp till 5)."
+        }
+      },
+      "radon": {
+        "title": "NeuraCell-X-radonskydd",
+        "description": "Valfritt och av tills en källa har valts. Så länge radonhalten är hög körs varje styrbar enhet i Tilluft med vald fläkthastighet. Därefter får varje enhet tillbaka sitt tidigare läge, sin fläkthastighet och sin fuktnivå. Inte testat på verklig hårdvara: använd det bara som en bekvämlighet, aldrig som ditt enda radonskydd.",
+        "data": {
+          "radon_entities": "Radonsensorer",
+          "radon_alarm_entity": "Radonlarmentitet",
+          "radon_threshold": "Larmgräns",
+          "radon_hysteresis": "Hysteres",
+          "radon_protection_fan": "Fläkthastighet under skyddet",
+          "radon_meter_timeout": "Mätarens tidsgräns"
+        },
+        "data_description": {
+          "radon_entities": "En eller flera sensorer i Bq/m³ (pCi/L omvandlas). Det högsta värdet gäller.",
+          "radon_alarm_entity": "En binär entitet som är på medan ett radonlarm är aktivt. Den kan kombineras med sensorerna. Någon av dem håller skyddet påslaget.",
+          "radon_threshold": "Skyddet startar vid det här värdet (50 till 1000 Bq/m³, standard 300).",
+          "radon_hysteresis": "Skyddet slutar när värdet ligger så här långt under gränsen (standard 50).",
+          "radon_protection_fan": "Fläkthastighet i läget Tilluft.",
+          "radon_meter_timeout": "Minuter utan användbart värde tills mätaren räknas som frånkopplad (0 = så fort den är otillgänglig, standard 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "NeuraCell-X-daggpunktsstyrning",
+        "description": "Valfritt och av tills en källa har valts. Välj exakt en källa: en blockeringsentitet, en daggpunktsregulator eller de fyra sensorerna. Så länge ventilation skulle föra in fukt stängs de valda enheterna av. Därefter får de tillbaka sitt tidigare tillstånd. Inte testat på verklig hårdvara.",
+        "data": {
+          "dewpoint_block_entity": "Blockeringsentitet",
+          "dewpoint_controller_entity": "Daggpunktsregulatorns entitet",
+          "dewpoint_indoor_temp_entity": "Temperatursensor inomhus",
+          "dewpoint_indoor_humidity_entity": "Luftfuktighetssensor inomhus",
+          "dewpoint_outdoor_temp_entity": "Temperatursensor utomhus",
+          "dewpoint_outdoor_humidity_entity": "Luftfuktighetssensor utomhus",
+          "dewpoint_block_devices": "Enheter som ska stängas av",
+          "dewpoint_margin": "Marginal",
+          "dewpoint_hysteresis": "Hysteres",
+          "dewpoint_source_timeout": "Källans tidsgräns",
+          "dewpoint_lost_action": "När källan försvinner",
+          "dewpoint_fallback_timeout": "Reservventilation efter",
+          "dewpoint_fallback_fan": "Fläkthastighet för reservventilation"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "På betyder: ventilera inte.",
+          "dewpoint_controller_entity": "På medan regulatorn ventilerar. Av betyder: ventilera inte.",
+          "dewpoint_indoor_temp_entity": "Med de fyra sensorerna blockeras ventilationen när daggpunkten ute är lika med eller över daggpunkten inne minus marginalen. Alla fyra behövs.",
+          "dewpoint_indoor_humidity_entity": "Relativ luftfuktighet i procent.",
+          "dewpoint_outdoor_temp_entity": "Utomhustemperatur.",
+          "dewpoint_outdoor_humidity_entity": "Relativ luftfuktighet i procent.",
+          "dewpoint_block_devices": "Lämna tomt för alla enheter. Radonskyddet gäller alltid alla enheter.",
+          "dewpoint_margin": "Antal grader under daggpunkten inne där blockeringen startar (0 till 20, standard 1,0).",
+          "dewpoint_hysteresis": "Extra grader innan blockeringen slutar (standard 0,5).",
+          "dewpoint_source_timeout": "Minuter som en otillgänglig källa får vara tyst tills den räknas som frånkopplad (0 = direkt, standard 30).",
+          "dewpoint_lost_action": "Vad blockeringen gör medan källan är frånkopplad.",
+          "dewpoint_fallback_timeout": "Om blockeringen håller enheter avstängda och varken daggpunktskällan eller en radonmätare rapporterar på så här många minuter kör de blockerade enheterna värmeåtervinning på ett lågt steg (0 = aldrig, standard 30).",
+          "dewpoint_fallback_fan": "Fläkthastighet för reservventilationen."
+        }
+      },
+      "averaging": {
+        "title": "Medelvärde: {unit}",
+        "description": "Valfria åsidosättningar för enheten {unit}. Lämna ett fält tomt för att använda det globala värdet från den allmänna sidan. Sidan visas en gång för varje enhet.",
+        "data": {
+          "window_min": "Medelvärdesfönster",
+          "humidity_hysteresis": "Luftfuktighetshysteres",
+          "temperature_hysteresis": "Temperaturhysteres"
+        },
+        "data_description": {
+          "window_min": "Fönster för medelvärdet av temperatur och luftfuktighet, 1 till 240 minuter.",
+          "humidity_hysteresis": "Minsta ändring av luftfuktigheten som flyttar medelvärdet, 0 till 10 %.",
+          "temperature_hysteresis": "Minsta ändring av temperaturen som flyttar medelvärdet, 0 till 5 K."
+        }
+      }
+    },
+    "error": {
+      "dewpoint_one_source": "Välj bara en källa: en blockeringsentitet, en regulatorentitet eller de fyra sensorerna.",
+      "dewpoint_four_sensors": "De fyra sensorerna (temperatur och luftfuktighet inne och ute) behövs tillsammans."
+    },
+    "abort": {
+      "no_units": "Det här kontot har inga enheter att konfigurera"
+    }
+  },
+  "services": {
+    "set_state": {
+      "name": "Ställ in status",
+      "description": "Ställ in driftläge, fläkthastighet, fuktmål och skymningssensorns känslighet med ett enda kommando. Endast de angivna värdena ändras.",
+      "fields": {
+        "operating_mode": {
+          "name": "Driftläge",
+          "description": "Nytt driftläge."
+        },
+        "fan_speed": {
+          "name": "Fläkthastighet",
+          "description": "Ny fläkthastighet. Endast för lägen med valbar hastighet."
+        },
+        "humidity_level": {
+          "name": "Fuktmål",
+          "description": "Nytt fuktmål. Endast i läget Automatisk och Övervakning."
+        },
+        "light_sensor_level": {
+          "name": "Ljussensorns känslighet",
+          "description": "Ny känslighet för ljussensorn. Endast i läget Smart och Automatisk."
+        }
+      }
+    },
+    "set_time_slot": {
+      "name": "Ställ in tidsintervall",
+      "description": "Skapa ett veckovis tidsintervall eller ändra ett befintligt om ett ID för tidsintervallet anges. Värden du utelämnar förblir oförändrade. Tidsintervallet får inte överlappa ett annat intervall samma dag.",
+      "fields": {
+        "slot_id": {
+          "name": "Tidsintervall",
+          "description": "ID för ett befintligt tidsintervall som ska ändras. Lämna tomt för att skapa ett nytt. Använd Hämta schema för att lista ID:n."
+        },
+        "day": {
+          "name": "Dag",
+          "description": "Tidsintervallets veckodag."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Starttid. Sekunderna måste vara noll."
+        },
+        "end": {
+          "name": "Slut",
+          "description": "Sluttid samma dag, efter starten. Sekunderna måste vara noll."
+        },
+        "operating_mode": {
+          "name": "Driftläge",
+          "description": "Tidsintervallets driftläge."
+        },
+        "fan_speed": {
+          "name": "Fläkthastighet",
+          "description": "Fläkthastighet. Standard är låg för ett nytt tidsintervall. Turbo endast om enheten tillåter det."
+        },
+        "humidity_level": {
+          "name": "Fuktmål",
+          "description": "Fuktmål. Standard är normal för ett nytt tidsintervall."
+        },
+        "light_sensor_level": {
+          "name": "Ljussensorns känslighet",
+          "description": "Ljussensorns känslighet. Standard är av för ett nytt tidsintervall."
+        }
+      }
+    },
+    "delete_time_slot": {
+      "name": "Ta bort tidsintervall",
+      "description": "Ta bort ett veckovis tidsintervall.",
+      "fields": {
+        "slot_id": {
+          "name": "Tidsintervall",
+          "description": "ID för tidsintervallet som ska tas bort."
+        }
+      }
+    },
+    "clear_schedule": {
+      "name": "Rensa schema",
+      "description": "Ta bort alla veckovisa tidsintervall för enheten. Det går inte att ångra.",
+      "fields": {
+        "confirm": {
+          "name": "Bekräfta",
+          "description": "Måste vara aktiverat för att ta bort alla tidsintervall."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Hämta schema",
+      "description": "Returnera enhetens veckovisa tidsintervall med deras ID:n."
+    },
+    "copy_schedule_day": {
+      "name": "Kopiera schemadag",
+      "description": "Ersätt tidsintervallen för en eller flera dagar med en kopia av källdagens intervall. Allt kontrolleras först. Om en begäran misslyckas återställs de tidigare intervallen.",
+      "fields": {
+        "source_day": {
+          "name": "Källdag",
+          "description": "Veckodag vars tidsintervall kopieras."
+        },
+        "target_days": {
+          "name": "Måldagar",
+          "description": "Veckodagar vars tidsintervall tas bort och ersätts av kopiorna."
+        },
+        "confirm": {
+          "name": "Bekräfta",
+          "description": "Måste vara aktiverat: måldagarnas tidsintervall ersätts."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Byt namn på enhet",
+      "description": "Byt namn på enheten i Ambientika-molnet, som i den officiella appen (validera på din installation). Namnet trimmas och har 1 till 50 tecken.",
+      "fields": {
+        "name": {
+          "name": "Nytt namn",
+          "description": "Enhetens nya namn."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Byt namn på zon",
+      "description": "Byt namn på zonen för den valda enheten i Ambientika-molnet, som i den officiella appen (validera på din installation).",
+      "fields": {
+        "name": {
+          "name": "Nytt namn",
+          "description": "Zonens nya namn."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Byt namn på bostad",
+      "description": "Byt namn på bostaden för den valda enheten i Ambientika-molnet, som i den officiella appen (validera på din installation).",
+      "fields": {
+        "name": {
+          "name": "Nytt namn",
+          "description": "Bostadens nya namn."
+        }
+      }
+    }
+  },
+  "selector": {
+    "local_udp": {
+      "options": {
+        "auto": "Automatisk (identifiera)",
+        "on": "På",
+        "off": "Av"
+      }
+    },
+    "filter_basis": {
+      "options": {
+        "operating": "Drifttimmar (fläkten flyttar luft)",
+        "on_time": "Tid påslagen"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Låg",
+        "medium": "Medel",
+        "high": "Hög"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Behåll det senaste beslutet",
+        "release": "Häv blockeringen",
+        "block": "Blockera"
+      }
+    }
+  },
+  "issues": {
+    "local_udp_bind_failed": {
+      "title": "Lokal UDP-mottagning kan inte starta",
+      "description": "Integrationen kunde inte öppna den eller de lokala UDP-portarna {ports}. Kanske används de redan av ett annat program. Lokal mottagning kräver att enheternas broadcasts når Home Assistant: Home Assistant OS och Supervised fungerar direkt, en Docker-container behöver network_mode: host, och enheter i ett annat VLAN behöver ett gränssnitt för Home Assistant i det VLAN:et (på Home Assistant OS: ha network vlan) eller ett broadcast-relä. Brandväggsregler vidarebefordrar inte broadcasts. Ställ in alternativet på Av eller Automatisk om du inte vill ha lokala data. Molndata fortsätter att fungera."
+    },
+    "local_udp_no_frames": {
+      "title": "Inga lokala broadcasts mottagna",
+      "description": "Lokal UDP-mottagning är påslagen och lyssnar på port(ar) {ports}, men ingen broadcast från dina enheter har kommit in på flera minuter. Lokal mottagning kräver att broadcasts når Home Assistant: Home Assistant OS och Supervised fungerar direkt, en Docker-container behöver network_mode: host, och enheter i ett annat VLAN behöver ett gränssnitt för Home Assistant i det VLAN:et (på Home Assistant OS: ha network vlan) eller ett broadcast-relä. Brandväggsregler vidarebefordrar inte broadcasts. Det här problemet försvinner av sig självt så fort ramar kommer in. Molndata fortsätter att fungera."
+    }
+  }
+}
