@@ -14,8 +14,8 @@ from typing import Any
 from homeassistant.core import callback
 from homeassistant.helpers.entity import Entity
 
-from .analytics_manager import AVAILABILITY_KEY, AmbientikaAnalytics, DerivedTarget
 from .analytics_descriptions import TOTAL_INCREASING
+from .analytics_manager import AVAILABILITY_KEY, AmbientikaAnalytics, DerivedTarget
 
 
 class AmbientikaDerivedEntity(Entity):

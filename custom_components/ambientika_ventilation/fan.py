@@ -227,17 +227,21 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
             return
         speed = self._speed_for_percentage(percentage)
         status = self.status
-        fields: dict[str, str | None] = {"fan_speed": speed}
         if status is not None and not mode_allows_setting(
             status.operating_mode, "fan_speed"
         ):
-            fields["operating_mode"] = turn_on_mode(
-                status.operating_mode,
-                status.last_operating_mode,
-                self.device_data.device.device_type or status.device_type,
-                with_speed=True,
+            await self.coordinator.async_write_state(
+                self._serial,
+                fan_speed=speed,
+                operating_mode=turn_on_mode(
+                    status.operating_mode,
+                    status.last_operating_mode,
+                    self.device_data.device.device_type or status.device_type,
+                    with_speed=True,
+                ),
             )
-        await self.coordinator.async_write_state(self._serial, **fields)
+            return
+        await self.coordinator.async_write_state(self._serial, fan_speed=speed)
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         """Set the special low-noise Night operating state."""

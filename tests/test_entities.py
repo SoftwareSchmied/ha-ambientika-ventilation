@@ -465,7 +465,9 @@ async def test_all_platform_setup_callbacks(hass) -> None:
 
 def test_error_helpers_attach_translation_metadata() -> None:
     """Action validation errors are ready for frontend translation."""
-    error = validation_error("setting_unavailable_fan_speed", placeholders={"mode": "Auto"})
+    error = validation_error(
+        "setting_unavailable_fan_speed", placeholders={"mode": "Auto"}
+    )
 
     assert error.translation_domain == "ambientika_ventilation"
     assert error.translation_key == "setting_unavailable_fan_speed"
