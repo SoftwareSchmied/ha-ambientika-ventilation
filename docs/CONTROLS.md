@@ -23,6 +23,13 @@ is active and while the filter status is `Bad`; schedule deactivation and filter
 reset remain available. The two airflow-direction modes are offered only for
 non-Gemini units, while Gemini units also omit Away mode.
 
+While a lock is active the fan and climate entities keep their controls, so
+every call (also turning the unit off) is answered with the translated message
+that names the lock ("controls locked: schedule is active" or "filter needs
+cleaning") instead of Home Assistant's generic "does not support action". The
+attribute `controls_locked_by` (`filter` or `schedule`) of both entities lets
+automations check the lock first; it is absent while nothing is locked.
+
 ## Filter reset
 
 **Reset filter status** is offered when the filter status is **Medium** (the

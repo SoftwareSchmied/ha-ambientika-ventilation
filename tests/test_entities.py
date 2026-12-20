@@ -310,7 +310,9 @@ def test_fan_state_and_feature_variants() -> None:
         coordinator.data.devices[SERIAL],
         status=replace(fan.status, filter_status="Bad"),
     )
-    assert fan.supported_features == FanEntityFeature(0)
+    # A lock keeps the features: the write path explains it.
+    assert fan.supported_features & FanEntityFeature.TURN_OFF
+    assert fan.extra_state_attributes == {"controls_locked_by": "filter"}
 
 
 async def test_fan_actions_cover_restore_percentage_and_validation() -> None:

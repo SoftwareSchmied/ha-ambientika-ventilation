@@ -99,13 +99,14 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
 
     @property
     def supported_features(self) -> FanEntityFeature:
-        """Expose only controls currently enabled by the official app."""
+        """Expose the controls the unit's mode offers.
+
+        A filter or schedule lock does not remove them: the write path then
+        refuses with a translated error that names the lock, instead of Home
+        Assistant's generic "does not support action".
+        """
         status = self.status
-        if (
-            status is None
-            or status.filter_status == "Bad"
-            or status.schedule_state == "On"
-        ):
+        if status is None:
             return FanEntityFeature(0)
         features = (
             FanEntityFeature.TURN_ON
@@ -115,6 +116,12 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
         if mode_allows_setting(status.operating_mode, "fan_speed"):
             features |= FanEntityFeature.SET_SPEED
         return features
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str] | None:
+        """Name the lock (filter or schedule) that currently refuses writes."""
+        lock = self.controls_lock
+        return None if lock is None else {"controls_locked_by": lock}
 
     @property
     def percentage(self) -> int | None:
