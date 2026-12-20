@@ -1,0 +1,1252 @@
+{
+  "title": "Integracja Ambientika",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Połącz z Ambientika",
+        "description": "Wprowadź dane logowania używane w aplikacji Ambientika.",
+        "data": {
+          "username": "Adres e-mail",
+          "password": "Hasło",
+          "token_only": "Nie zapisuj hasła"
+        },
+        "data_description": {
+          "username": "Adres e-mail zarejestrowany w aplikacji Ambientika.",
+          "password": "Hasło do konta w chmurze Ambientika.",
+          "token_only": "Zapisywany jest tylko odnawialny token dostępu. Hasło nie trafia do pamięci Home Assistant; jeśli token nie zostanie odnowiony na czas, trzeba będzie zalogować się ponownie. Home Assistant musi być uruchamiany przynajmniej raz na kilka miesięcy."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Połącz ponownie z Ambientika",
+        "description": "Wprowadź prawidłowe dane logowania Ambientika, aby przywrócić dostęp.",
+        "data": {
+          "username": "Adres e-mail",
+          "password": "Hasło",
+          "token_only": "Nie zapisuj hasła"
+        },
+        "data_description": {
+          "username": "Adres e-mail zarejestrowany w aplikacji Ambientika.",
+          "password": "Aktualne hasło do konta w chmurze Ambientika.",
+          "token_only": "Zapisywany jest tylko odnawialny token dostępu. Hasło nie trafia do pamięci Home Assistant; jeśli token nie zostanie odnowiony na czas, trzeba będzie zalogować się ponownie. Home Assistant musi być uruchamiany przynajmniej raz na kilka miesięcy."
+        }
+      },
+      "reconfigure": {
+        "title": "Zaktualizuj dane logowania Ambientika",
+        "description": "Wprowadź aktualne dane logowania tego samego konta Ambientika.",
+        "data": {
+          "username": "Adres e-mail",
+          "password": "Hasło",
+          "token_only": "Nie zapisuj hasła"
+        },
+        "data_description": {
+          "username": "Adres e-mail zarejestrowany w aplikacji Ambientika.",
+          "password": "Aktualne hasło do konta w chmurze Ambientika.",
+          "token_only": "Zapisywany jest tylko odnawialny token dostępu. Hasło nie trafia do pamięci Home Assistant; jeśli token nie zostanie odnowiony na czas, trzeba będzie zalogować się ponownie. Home Assistant musi być uruchamiany przynajmniej raz na kilka miesięcy."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nie można połączyć się z chmurą Ambientika",
+      "invalid_auth": "Dane logowania są nieprawidłowe",
+      "invalid_response": "Chmura Ambientika zwróciła nieprawidłową odpowiedź",
+      "no_devices": "Na tym koncie nie znaleziono obsługiwanych urządzeń",
+      "wrong_account": "Te dane logowania należą do innego konta",
+      "unknown": "Nieoczekiwany błąd"
+    },
+    "abort": {
+      "already_configured": "To konto Ambientika jest już skonfigurowane",
+      "reauth_successful": "Uwierzytelnienie zostało pomyślnie odnowione",
+      "reconfigure_successful": "Dane logowania zostały pomyślnie zaktualizowane",
+      "already_in_progress": "Konfiguracja tej integracji jest już w toku"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Urządzenie wentylacyjne nie ma odczytywalnego stanu."
+    },
+    "device_not_controllable": {
+      "message": "Sterować można tylko urządzeniami master strefy."
+    },
+    "controls_locked_filter": {
+      "message": "Sterowanie urządzeniem jest zablokowane do czasu zresetowania stanu filtra."
+    },
+    "controls_locked_schedule": {
+      "message": "Wyłącz harmonogram tygodniowy przed zmianą ustawień ręcznych."
+    },
+    "unsupported_operating_mode": {
+      "message": "Tryb pracy {mode} nie jest obsługiwany przez ten typ urządzenia."
+    },
+    "setting_unavailable": {
+      "message": "Ustawienia {setting} nie można zmienić w trybie {mode}."
+    },
+    "schedule_unsupported": {
+      "message": "To urządzenie nie obsługuje harmonogramu tygodniowego."
+    },
+    "incomplete_writable_state": {
+      "message": "Urządzenie nie zgłosiło kompletnego stanu do zapisu."
+    },
+    "cloud_command_failed": {
+      "message": "Chmura Ambientika nie przyjęła polecenia."
+    },
+    "filter_reset_failed": {
+      "message": "Nie udało się zresetować stanu filtra za pośrednictwem chmury Ambientika."
+    },
+    "unsupported_preset_mode": {
+      "message": "Tryb wentylatora {preset} nie jest obsługiwany."
+    },
+    "invalid_fan_percentage": {
+      "message": "Procent prędkości wentylatora musi mieścić się w zakresie od 1 do 100."
+    },
+    "unsupported_select_option": {
+      "message": "Opcja {option} nie jest obsługiwana."
+    },
+    "device_offline": {
+      "message": "Urządzenie wentylacyjne nie odpowiedziało na polecenie. Sprawdź, czy jest online w aplikacji Ambientika."
+    },
+    "auth_failed": {
+      "message": "Chmura Ambientika odrzuciła zapisane dane logowania. Uwierzytelnij integrację ponownie."
+    },
+    "set_state_empty": {
+      "message": "Ustaw co najmniej jedną wartość."
+    },
+    "update_failed": {
+      "message": "Nie można pobrać aktualizacji z chmury Ambientika: {details}"
+    },
+    "schedule_read_only": {
+      "message": "Harmonogram tygodniowy tego urządzenia jest tylko do odczytu. Konto musi mieć funkcję harmonogramu tygodniowego, a urządzenie musi zgłaszać harmonogram."
+    },
+    "schedule_write_failed": {
+      "message": "Chmura Ambientika nie przyjęła zmiany harmonogramu."
+    },
+    "schedule_invalid_id": {
+      "message": "{value} nie jest prawidłowym identyfikatorem."
+    },
+    "schedule_invalid_day": {
+      "message": "{value} nie jest prawidłowym dniem tygodnia."
+    },
+    "schedule_invalid_time": {
+      "message": "Czas {field} musi być porą dnia z zerem sekund, na przykład 07:30."
+    },
+    "schedule_time_order": {
+      "message": "Godzina rozpoczęcia musi być wcześniejsza niż godzina zakończenia tego samego dnia. Przedziały czasowe nie mogą przechodzić przez północ."
+    },
+    "schedule_invalid_value": {
+      "message": "Wartość {value} nie jest dozwolona dla pola {field} w przedziale czasowym."
+    },
+    "time_slot_overlap": {
+      "message": "Przedział czasowy nakłada się na inny przedział czasowy tego samego dnia."
+    },
+    "time_slot_not_found": {
+      "message": "Ten przedział czasowy nie istnieje."
+    },
+    "time_slot_incomplete": {
+      "message": "Nowy przedział czasowy wymaga dnia, godziny rozpoczęcia, godziny zakończenia i trybu pracy."
+    },
+    "clear_schedule_not_confirmed": {
+      "message": "Włącz potwierdzenie, aby usunąć wszystkie przedziały czasowe."
+    },
+    "calendar_event_not_weekly": {
+      "message": "Jako przedział czasowy można zapisać tylko wydarzenia powtarzane co tydzień w ich własny dzień tygodnia, bez daty końca, liczby powtórzeń i interwału."
+    },
+    "calendar_event_not_representable": {
+      "message": "Przedział czasowy zaczyna się i kończy tego samego dnia o pełnej minucie. Wydarzeń całodniowych nie można zapisać."
+    },
+    "calendar_event_mode_missing": {
+      "message": "Podaj tryb pracy w tytule wydarzenia (na przykład Night) lub wpisz w opisie mode: night."
+    },
+    "calendar_recurrence_unsupported": {
+      "message": "Pojedynczego wystąpienia nie można zmienić. Edytuj lub usuń całe wydarzenie tygodniowe."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Włącz potwierdzenie, aby zastąpić przedziały czasowe dni docelowych."
+    },
+    "copy_day_no_target": {
+      "message": "Wybierz co najmniej jeden dzień docelowy."
+    },
+    "copy_day_same_day": {
+      "message": "Dzień źródłowy nie może być jednocześnie dniem docelowym."
+    },
+    "copy_day_no_slots": {
+      "message": "Dzień źródłowy nie ma przedziałów czasowych do skopiowania."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "Kopiowanie dnia nie powiodło się, a poprzednie przedziały czasowe nie zostały w pełni przywrócone. Sprawdź harmonogram w aplikacji Ambientika."
+    },
+    "rename_name_empty": {
+      "message": "Nowa nazwa nie może być pusta."
+    },
+    "rename_name_too_long": {
+      "message": "Nowa nazwa może mieć maksymalnie 50 znaków."
+    },
+    "rename_target_unknown": {
+      "message": "Chmura nie zgłosiła identyfikatora dla elementu „{kind}” tego urządzenia. Spróbuj ponownie po następnym wykryciu urządzeń."
+    },
+    "rename_no_target": {
+      "message": "Wybierz encję lub urządzenie Ambientika."
+    },
+    "rename_one_target": {
+      "message": "Wybierz encje lub urządzenia dokładnie jednego urządzenia, strefy lub domu na wywołanie."
+    },
+    "rename_rejected": {
+      "message": "Chmura Ambientika odrzuciła nową nazwę."
+    },
+    "rename_failed": {
+      "message": "Nie udało się połączyć z chmurą Ambientika, aby zmienić nazwę. Spróbuj ponownie później."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Wentylacja",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "night": "Noc"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperatura"
+      },
+      "humidity": {
+        "name": "Wilgotność"
+      },
+      "signal_strength": {
+        "name": "Siła sygnału"
+      },
+      "air_quality": {
+        "name": "Jakość powietrza",
+        "state": {
+          "very_good": "Bardzo dobra",
+          "good": "Dobra",
+          "medium": "Średnia",
+          "poor": "Słaba",
+          "bad": "Zła"
+        }
+      },
+      "filter_status": {
+        "name": "Stan filtra",
+        "state": {
+          "good": "OK",
+          "medium": "Zabrudzony",
+          "bad": "Wymaga czyszczenia"
+        }
+      },
+      "packet_type": {
+        "name": "Typ pakietu"
+      },
+      "last_operating_mode": {
+        "name": "Ostatni tryb pracy",
+        "state": {
+          "smart": "Smart",
+          "auto": "Auto",
+          "heat_recovery": "Odzysk ciepła",
+          "night": "Noc",
+          "away": "Poza domem",
+          "surveillance": "Nadzór",
+          "timed_extraction": "Wyciąg czasowy",
+          "extraction": "Wyciąg",
+          "intake": "Nawiew",
+          "master_slave_flow": "Przepływ Master-Slave",
+          "slave_master_flow": "Przepływ Slave-Master",
+          "off": "Wył.",
+          "turbo": "Turbo (starsze)"
+        }
+      },
+      "device_type": {
+        "name": "Typ urządzenia"
+      },
+      "device_subtype": {
+        "name": "Podtyp urządzenia"
+      },
+      "device_role": {
+        "name": "Rola urządzenia",
+        "state": {
+          "master": "Master",
+          "slave_equal_master": "Slave zgodny z Master",
+          "slave_opposite_master": "Slave przeciwny do Master",
+          "not_configured": "Nieskonfigurowane"
+        }
+      },
+      "installation": {
+        "name": "Instalacja"
+      },
+      "micro_firmware": {
+        "name": "Oprogramowanie sterownika"
+      },
+      "radio_firmware": {
+        "name": "Oprogramowanie modułu radiowego"
+      },
+      "radio_at_firmware": {
+        "name": "Oprogramowanie AT modułu radiowego"
+      },
+      "house": {
+        "name": "Dom"
+      },
+      "zone": {
+        "name": "Strefa"
+      },
+      "room": {
+        "name": "Pomieszczenie"
+      },
+      "device_id": {
+        "name": "ID urządzenia w chmurze"
+      },
+      "house_id": {
+        "name": "ID domu w chmurze"
+      },
+      "room_id": {
+        "name": "ID pomieszczenia w chmurze"
+      },
+      "zone_id": {
+        "name": "ID strefy w chmurze"
+      },
+      "zone_index": {
+        "name": "Indeks strefy"
+      },
+      "schedule_entries": {
+        "name": "Wpisy harmonogramu"
+      },
+      "direction": {
+        "name": "Kierunek fizyczny",
+        "state": {
+          "stopped": "Zatrzymany",
+          "exhaust": "Wywiew",
+          "intake": "Nawiew"
+        }
+      },
+      "physical_stage": {
+        "name": "Fizyczny stopień wentylatora",
+        "state": {
+          "night": "Noc",
+          "low": "Niska",
+          "medium": "Średnia",
+          "high": "Wysoka"
+        }
+      },
+      "coupling": {
+        "name": "Sprzężenie stref",
+        "state": {
+          "idle": "Bezczynne",
+          "opposite": "Przeciwne",
+          "same": "Zgodne"
+        }
+      },
+      "data_source": {
+        "name": "Źródło danych",
+        "state": {
+          "local_udp": "Lokalnie (UDP)",
+          "cloud": "Chmura",
+          "degraded": "Ograniczone",
+          "offline": "Offline"
+        }
+      },
+      "heartbeat_age": {
+        "name": "Wiek lokalnego sygnału aktywności"
+      },
+      "last_seen": {
+        "name": "Ostatnio widziano"
+      },
+      "last_seen_cloud": {
+        "name": "Ostatnio widziano (chmura)"
+      },
+      "last_seen_local": {
+        "name": "Ostatnio widziano (lokalnie)"
+      },
+      "cloud_consecutive_failures": {
+        "name": "Kolejne błędy chmury"
+      },
+      "cloud_success_rate": {
+        "name": "Skuteczność chmury"
+      },
+      "cloud_last_latency": {
+        "name": "Ostatnie opóźnienie chmury"
+      },
+      "cloud_last_success": {
+        "name": "Ostatni sukces chmury"
+      },
+      "cloud_last_failure_kind": {
+        "name": "Rodzaj ostatniego błędu chmury"
+      },
+      "operating_hours": {
+        "name": "Godziny pracy"
+      },
+      "on_hours": {
+        "name": "Godziny włączenia"
+      },
+      "operating_hours_today": {
+        "name": "Godziny pracy dzisiaj"
+      },
+      "runtime_mode_smart": {
+        "name": "Czas pracy Smart"
+      },
+      "runtime_mode_auto": {
+        "name": "Czas pracy Auto"
+      },
+      "runtime_mode_heat_recovery": {
+        "name": "Czas pracy Odzysk ciepła"
+      },
+      "runtime_mode_night": {
+        "name": "Czas pracy Noc"
+      },
+      "runtime_mode_away": {
+        "name": "Czas pracy Poza domem"
+      },
+      "runtime_mode_surveillance": {
+        "name": "Czas pracy Nadzór"
+      },
+      "runtime_mode_timed_extraction": {
+        "name": "Czas pracy Wyciąg czasowy"
+      },
+      "runtime_mode_extraction": {
+        "name": "Czas pracy Wyciąg"
+      },
+      "runtime_mode_intake": {
+        "name": "Czas pracy Nawiew"
+      },
+      "runtime_mode_master_slave_flow": {
+        "name": "Czas pracy Przepływ Master-Slave"
+      },
+      "runtime_mode_slave_master_flow": {
+        "name": "Czas pracy Przepływ Slave-Master"
+      },
+      "runtime_mode_off": {
+        "name": "Czas wyłączenia"
+      },
+      "runtime_mode_turbo": {
+        "name": "Czas pracy Turbo"
+      },
+      "runtime_stage_night": {
+        "name": "Czas pracy na stopniu Noc"
+      },
+      "runtime_stage_low": {
+        "name": "Czas pracy na stopniu Niska"
+      },
+      "runtime_stage_medium": {
+        "name": "Czas pracy na stopniu Średnia"
+      },
+      "runtime_stage_high": {
+        "name": "Czas pracy na stopniu Wysoka"
+      },
+      "runtime_stage_turbo": {
+        "name": "Czas pracy na stopniu Turbo"
+      },
+      "runtime_direction_exhaust": {
+        "name": "Czas pracy wywiewu"
+      },
+      "runtime_direction_intake": {
+        "name": "Czas pracy nawiewu"
+      },
+      "runtime_direction_stopped": {
+        "name": "Czas postoju lub zmiany kierunku"
+      },
+      "reversals": {
+        "name": "Zmiany kierunku"
+      },
+      "heat_recovery_cycles": {
+        "name": "Cykle odzysku ciepła"
+      },
+      "half_cycle_duration": {
+        "name": "Czas półcyklu"
+      },
+      "airflow": {
+        "name": "Przepływ powietrza"
+      },
+      "fresh_air_flow": {
+        "name": "Przepływ świeżego powietrza"
+      },
+      "air_volume": {
+        "name": "Przemieszczona objętość powietrza"
+      },
+      "air_change_rate": {
+        "name": "Krotność wymiany powietrza"
+      },
+      "power_estimate": {
+        "name": "Szacowana moc"
+      },
+      "energy_estimate": {
+        "name": "Szacowana energia"
+      },
+      "heat_recovered_power": {
+        "name": "Moc odzyskanego ciepła"
+      },
+      "heat_recovered_energy": {
+        "name": "Energia odzyskanego ciepła"
+      },
+      "ventilation_loss_power": {
+        "name": "Moc strat ciepła wentylacji"
+      },
+      "ventilation_loss_energy": {
+        "name": "Energia strat ciepła wentylacji"
+      },
+      "moisture_recovered": {
+        "name": "Odzyskana wilgoć"
+      },
+      "dew_point": {
+        "name": "Punkt rosy"
+      },
+      "absolute_humidity": {
+        "name": "Wilgotność bezwzględna"
+      },
+      "humidity_setpoint": {
+        "name": "Zadana wilgotność"
+      },
+      "humidity_setpoint_distance": {
+        "name": "Odległość wilgotności od wartości zadanej"
+      },
+      "comfort": {
+        "name": "Komfort wilgotności",
+        "state": {
+          "too_dry": "Zbyt sucho",
+          "dry": "Sucho",
+          "comfortable": "Komfortowo",
+          "humid": "Wilgotno",
+          "too_humid": "Zbyt wilgotno"
+        }
+      },
+      "room_temperature": {
+        "name": "Temperatura pomieszczenia (ostatnia prawidłowa)"
+      },
+      "room_humidity": {
+        "name": "Wilgotność pomieszczenia (ostatnia prawidłowa)"
+      },
+      "measurement_context": {
+        "name": "Kontekst pomiaru",
+        "state": {
+          "stopped": "Zatrzymany",
+          "settling": "Stabilizacja",
+          "exhaust": "Wywiew",
+          "intake": "Nawiew",
+          "reversing": "Zmiana kierunku",
+          "running": "Pracuje",
+          "unknown": "Nieznany"
+        }
+      },
+      "measurement_last_valid": {
+        "name": "Ostatni prawidłowy pomiar"
+      },
+      "drying_potential": {
+        "name": "Potencjał osuszania"
+      },
+      "air_quality_index": {
+        "name": "Indeks jakości powietrza"
+      },
+      "filter_hours": {
+        "name": "Godziny pracy filtra"
+      },
+      "filter_remaining_hours": {
+        "name": "Pozostałe godziny pracy filtra"
+      },
+      "filter_alarm_predicted": {
+        "name": "Spodziewany alarm filtra dnia"
+      },
+      "filter_clean_due": {
+        "name": "Termin czyszczenia filtra"
+      },
+      "filter_replace_due": {
+        "name": "Termin wymiany filtra"
+      },
+      "filter_last_reset": {
+        "name": "Ostatni reset filtra"
+      },
+      "filter_medium_hours": {
+        "name": "Godziny filtra przy stanie Średni"
+      },
+      "filter_alarm_hours": {
+        "name": "Godziny filtra przy alarmie"
+      },
+      "smart_behaviour": {
+        "name": "Zachowanie trybu Smart",
+        "state": {
+          "idle": "Bezczynne",
+          "heat_recovery": "Odzysk ciepła",
+          "night_heat_recovery": "Nocny odzysk ciepła",
+          "free_cooling": "Wychładzanie nocne"
+        }
+      },
+      "timed_exhaust_ends": {
+        "name": "Koniec wyciągu czasowego"
+      },
+      "damper_state": {
+        "name": "Stan przepustnicy",
+        "state": {
+          "closed": "Zamknięta",
+          "opening": "Otwieranie",
+          "open": "Otwarta",
+          "closing": "Zamykanie"
+        }
+      },
+      "humidity_alarm_duration": {
+        "name": "Czas trwania alarmu wilgotności"
+      },
+      "humidity_alarm_today": {
+        "name": "Alarm wilgotności dzisiaj"
+      },
+      "humidity_alarm_current": {
+        "name": "Bieżący alarm wilgotności"
+      },
+      "night_alarm_duration": {
+        "name": "Czas trwania alarmu nocnego"
+      },
+      "night_alarm_today": {
+        "name": "Alarm nocny dzisiaj"
+      },
+      "night_alarm_current": {
+        "name": "Bieżący alarm nocny"
+      },
+      "command_latency": {
+        "name": "Opóźnienie ostatniego polecenia"
+      },
+      "command_latency_cloud": {
+        "name": "Opóźnienie poleceń (chmura)"
+      },
+      "command_latency_local": {
+        "name": "Opóźnienie poleceń (lokalnie)"
+      },
+      "command_latency_average": {
+        "name": "Średnie opóźnienie poleceń"
+      },
+      "commands_sent": {
+        "name": "Wysłane polecenia"
+      },
+      "commands_confirmed": {
+        "name": "Potwierdzone polecenia"
+      },
+      "commands_unconfirmed": {
+        "name": "Niepotwierdzone polecenia"
+      },
+      "commands_rejected": {
+        "name": "Odrzucone polecenia"
+      },
+      "zone_airflow": {
+        "name": "Przepływ powietrza w strefie"
+      },
+      "zone_power": {
+        "name": "Szacowana moc strefy"
+      },
+      "zone_energy": {
+        "name": "Szacowana energia strefy"
+      },
+      "zone_air_volume": {
+        "name": "Przemieszczona objętość powietrza w strefie"
+      },
+      "zone_running_units": {
+        "name": "Działające urządzenia w strefie"
+      },
+      "zone_units": {
+        "name": "Urządzenia w strefie"
+      },
+      "zone_heat_recovered_power": {
+        "name": "Moc odzyskanego ciepła w strefie"
+      },
+      "zone_heat_recovered_energy": {
+        "name": "Energia odzyskanego ciepła w strefie"
+      },
+      "house_airflow": {
+        "name": "Przepływ powietrza w domu"
+      },
+      "house_power": {
+        "name": "Szacowana moc domu"
+      },
+      "house_energy": {
+        "name": "Szacowana energia domu"
+      },
+      "house_air_volume": {
+        "name": "Przemieszczona objętość powietrza w domu"
+      },
+      "house_running_units": {
+        "name": "Działające urządzenia w domu"
+      },
+      "house_units": {
+        "name": "Urządzenia w domu"
+      },
+      "house_heat_recovered_power": {
+        "name": "Moc odzyskanego ciepła w domu"
+      },
+      "house_heat_recovered_energy": {
+        "name": "Energia odzyskanego ciepła w domu"
+      },
+      "outdoor_dew_point": {
+        "name": "Punkt rosy na zewnątrz"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Wilgotność bezwzględna na zewnątrz"
+      },
+      "house_address": {
+        "name": "Adres domu"
+      },
+      "house_latitude": {
+        "name": "Szerokość geograficzna domu"
+      },
+      "house_longitude": {
+        "name": "Długość geograficzna domu"
+      },
+      "house_time_zone": {
+        "name": "Strefa czasowa domu"
+      },
+      "house_time": {
+        "name": "Czas w domu"
+      },
+      "filter_reset_status": {
+        "name": "Stan resetu filtra",
+        "state": {
+          "idle": "Bezczynne",
+          "running": "Weryfikacja",
+          "confirmed": "Potwierdzono",
+          "unconfirmed": "Niepotwierdzono"
+        }
+      },
+      "failed_readings": {
+        "name": "Nieudane odczyty"
+      },
+      "humidity_raw": {
+        "name": "Wilgotność (surowa)"
+      },
+      "temperature_avg": {
+        "name": "Temperatura (średnia)"
+      },
+      "humidity_avg": {
+        "name": "Wilgotność (średnia)"
+      },
+      "fan_speed": {
+        "name": "Prędkość wentylatora",
+        "state": {
+          "low": "Niska",
+          "medium": "Średnia",
+          "high": "Wysoka",
+          "night": "Noc",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Siła sygnału (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Tryb pracy (liczba)"
+      },
+      "fan_speed_num": {
+        "name": "Prędkość wentylatora (liczba)"
+      },
+      "humidity_level_num": {
+        "name": "Docelowa wilgotność (liczba)"
+      },
+      "filter_status_num": {
+        "name": "Stan filtra (liczba)"
+      },
+      "zone_operating_mode": {
+        "name": "Tryb pracy master strefy",
+        "state": {
+          "smart": "Smart",
+          "auto": "Auto",
+          "heat_recovery": "Odzysk ciepła",
+          "night": "Noc",
+          "away": "Poza domem",
+          "surveillance": "Nadzór",
+          "timed_extraction": "Wyciąg czasowy",
+          "extraction": "Wyciąg",
+          "intake": "Nawiew",
+          "master_slave_flow": "Przepływ Master-Slave",
+          "slave_master_flow": "Przepływ Slave-Master",
+          "off": "Wył.",
+          "turbo": "Turbo (starsze)"
+        }
+      },
+      "radon_level": {
+        "name": "Poziom radonu"
+      },
+      "dewpoint_indoor": {
+        "name": "Punkt rosy wewnątrz"
+      },
+      "dewpoint_outdoor": {
+        "name": "Punkt rosy na zewnątrz"
+      },
+      "operating_mode_reported": {
+        "name": "Tryb pracy (zgłoszony)",
+        "state": {
+          "smart": "Smart",
+          "auto": "Auto",
+          "heat_recovery": "Odzysk ciepła",
+          "night": "Noc",
+          "away": "Poza domem",
+          "surveillance": "Nadzór",
+          "timed_extraction": "Wyciąg czasowy",
+          "extraction": "Wyciąg",
+          "intake": "Nawiew",
+          "master_slave_flow": "Przepływ Master-Slave",
+          "slave_master_flow": "Przepływ Slave-Master",
+          "off": "Wył.",
+          "turbo": "Turbo (starsze)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Docelowa wilgotność (zgłoszona)",
+        "state": {
+          "dry": "Niska (40 %)",
+          "normal": "Średnia (60 %)",
+          "moist": "Wysoka (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Czujnik zmierzchowy (zgłoszony)",
+        "state": {
+          "off": "Wył.",
+          "low": "Niska czułość",
+          "medium": "Wysoka czułość",
+          "not_available": "Niedostępny"
+        }
+      }
+    },
+    "binary_sensor": {
+      "humidity_alarm": {
+        "name": "Alarm wilgotności"
+      },
+      "filter_problem": {
+        "name": "Filtr wymaga uwagi"
+      },
+      "night": {
+        "name": "Wykryto noc"
+      },
+      "schedule": {
+        "name": "Harmonogram"
+      },
+      "cloud_connection": {
+        "name": "Połączenie z chmurą"
+      },
+      "power": {
+        "name": "Zasilanie"
+      },
+      "power_cloud": {
+        "name": "Zasilanie (chmura)"
+      },
+      "power_local": {
+        "name": "Zasilanie (lokalnie)"
+      },
+      "running": {
+        "name": "Pracuje"
+      },
+      "running_cloud": {
+        "name": "Praca (chmura)"
+      },
+      "running_local": {
+        "name": "Praca (lokalnie)"
+      },
+      "cloud_reachable": {
+        "name": "Chmura osiągalna"
+      },
+      "measurement_valid": {
+        "name": "Pomiar reprezentatywny"
+      },
+      "outdoor_humidifies": {
+        "name": "Powietrze zewnętrzne by nawilżało"
+      },
+      "humidity_exhaust_active": {
+        "name": "Wywiew wilgoci aktywny"
+      },
+      "night_reduction_active": {
+        "name": "Redukcja nocna aktywna"
+      },
+      "timed_exhaust_active": {
+        "name": "Wyciąg czasowy aktywny"
+      },
+      "free_cooling_active": {
+        "name": "Wychładzanie nocne aktywne"
+      },
+      "radon_protection": {
+        "name": "Ochrona przed radonem aktywna"
+      },
+      "radon_meter_connected": {
+        "name": "Miernik radonu połączony"
+      },
+      "dewpoint_block": {
+        "name": "Wentylacja zablokowana (punkt rosy)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Regulator punktu rosy połączony"
+      },
+      "dewpoint_fallback": {
+        "name": "Wentylacja awaryjna aktywna"
+      }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Tryb pracy",
+        "state": {
+          "smart": "Smart",
+          "auto": "Auto",
+          "heat_recovery": "Odzysk ciepła",
+          "night": "Noc",
+          "away": "Poza domem",
+          "surveillance": "Nadzór",
+          "timed_extraction": "Wyciąg czasowy",
+          "extraction": "Wyciąg",
+          "intake": "Nawiew",
+          "master_slave_flow": "Przepływ Master-Slave",
+          "slave_master_flow": "Przepływ Slave-Master",
+          "off": "Wył."
+        }
+      },
+      "humidity_level": {
+        "name": "Docelowa wilgotność",
+        "state": {
+          "dry": "Niska (40 %)",
+          "normal": "Średnia (60 %)",
+          "moist": "Wysoka (75 %)"
+        }
+      },
+      "light_sensor_level": {
+        "name": "Czujnik zmierzchowy",
+        "state": {
+          "off": "Wył.",
+          "low": "Niska czułość",
+          "medium": "Wysoka czułość"
+        }
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Sterowanie harmonogramem"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Zresetuj stan filtra"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Harmonogram"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Smart",
+              "auto": "Auto",
+              "heat_recovery": "Odzysk ciepła",
+              "night": "Noc",
+              "away": "Poza domem",
+              "surveillance": "Nadzór",
+              "timed_extraction": "Wyciąg czasowy",
+              "extraction": "Wyciąg",
+              "intake": "Nawiew",
+              "master_slave_flow": "Przepływ Master-Slave",
+              "slave_master_flow": "Przepływ Slave-Master"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Niska",
+              "medium": "Średnia",
+              "high": "Wysoka",
+              "night": "Noc",
+              "turbo": "Turbo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje Ambientika",
+        "description": "Wybierz opcje do zmiany. Każda strona jest zapisywana osobno.",
+        "menu_options": {
+          "general": "Ogólne",
+          "averaging": "Uśrednianie dla urządzenia",
+          "radon": "Ochrona przed radonem NeuraCell-X",
+          "dewpoint": "Sterowanie punktem rosy NeuraCell-X"
+        }
+      },
+      "volumes": {
+        "title": "Kubatury pomieszczeń",
+        "description": "Opcjonalnie: podaj objętość powietrza w m³ pomieszczenia obsługiwanego przez każde urządzenie. Służy do obliczenia krotności wymiany powietrza. Pozostaw pole puste, aby pominąć urządzenie."
+      },
+      "general": {
+        "title": "Opcje Ambientika",
+        "description": "Wybierz, jak często odpytywana jest chmura Ambientika. Urządzenie zgłasza dane mniej więcej co 30 sekund, więc krótsze interwały nic nie dają. Po poleceniu integracja odpytuje chmurę co 30 sekund przez trzy minuty i automatycznie zwalnia, gdy chmura jest niedostępna. Lokalny odbiór UDP dodaje bieżące wartości z komunikatów rozgłoszeniowych urządzeń w Twojej sieci. Źródło danych zewnętrznych i podstawa liczenia filtra sterują wartościami pochodnymi; następny krok pyta o kubatury pomieszczeń.",
+        "data": {
+          "scan_interval": "Interwał odpytywania",
+          "local_udp": "Lokalny odbiór UDP",
+          "raw_variants": "Twórz warianty surowych źródeł",
+          "outdoor_weather": "Encja pogody zewnętrznej",
+          "outdoor_temperature": "Czujnik temperatury zewnętrznej",
+          "outdoor_humidity": "Czujnik wilgotności zewnętrznej",
+          "filter_basis": "Liczenie godzin filtra",
+          "availability_failure_threshold": "Nieudane odpytania do utraty dostępności",
+          "command_coalesce_ms": "Okno łączenia poleceń",
+          "average_window_min": "Okno uśredniania",
+          "humidity_avg_hysteresis": "Histereza uśrednionej wilgotności",
+          "temperature_avg_hysteresis": "Histereza uśrednionej temperatury"
+        },
+        "data_description": {
+          "scan_interval": "Sekundy między aktualizacjami z chmury (od 30 do 600).",
+          "local_udp": "Automatycznie nasłuchuje do 60 sekund po każdym uruchomieniu i nasłuchuje dalej tylko wtedy, gdy słychać Twoje urządzenia. Włączone nasłuchuje zawsze i zgłasza problem, jeśli nic nie dociera. Wyłączone nigdy nie nasłuchuje.",
+          "raw_variants": "Włącz dodatkowe warianty chmurowe i lokalne zasilania, pracy i ostatniej aktywności. Domyślnie są tworzone jako wyłączone.",
+          "outdoor_weather": "Encja pogody dla temperatury i wilgotności na zewnątrz. Umożliwia odzysk ciepła, punkt rosy na zewnątrz i potencjał osuszania.",
+          "outdoor_temperature": "Opcjonalny czujnik temperatury; używany zamiast temperatury z encji pogody.",
+          "outdoor_humidity": "Opcjonalny czujnik wilgotności; używany zamiast wilgotności z encji pogody.",
+          "filter_basis": "Godziny pracy liczą się tylko wtedy, gdy wentylator przemieszcza powietrze; czas włączenia liczy się zawsze, gdy urządzenie jest włączone.",
+          "availability_failure_threshold": "Liczba kolejnych nieudanych odpytań chmury (od 1 do 10), po których encje stają się niedostępne. Do tego czasu zachowują ostatnie wartości. Urządzenie zgłaszające się jako offline jest od razu pokazywane jako niedostępne.",
+          "command_coalesce_ms": "Milisekundy (od 0 do 10000), w których kilka poleceń dla jednego urządzenia jest łączonych w jedno żądanie. 0 wysyła każde polecenie osobno.",
+          "average_window_min": "Minuty prawidłowych odczytów pomieszczenia w uśrednionej temperaturze i wilgotności (od 1 do 240).",
+          "humidity_avg_hysteresis": "Zachowaj uśrednioną wilgotność, dopóki nie zmieni się o co najmniej tyle punktów procentowych (0 = wyłączone, do 10).",
+          "temperature_avg_hysteresis": "Zachowaj uśrednioną temperaturę, dopóki nie zmieni się o co najmniej tyle kelwinów (0 = wyłączone, do 5)."
+        }
+      },
+      "radon": {
+        "title": "Ochrona przed radonem NeuraCell-X",
+        "description": "Opcjonalne i wyłączone, dopóki nie wybierzesz źródła. Gdy poziom radonu jest wysoki, każde sterowalne urządzenie pracuje w trybie Nawiew z wybraną prędkością wentylatora; potem każde urządzenie odzyskuje poprzedni tryb, prędkość wentylatora i poziom wilgotności. Nie testowano na prawdziwym sprzęcie: używaj wyłącznie jako udogodnienia, nigdy jako jedynego zabezpieczenia przed radonem.",
+        "data": {
+          "radon_entities": "Czujniki radonu",
+          "radon_alarm_entity": "Encja alarmu radonowego",
+          "radon_threshold": "Próg alarmu",
+          "radon_hysteresis": "Histereza",
+          "radon_protection_fan": "Prędkość wentylatora podczas ochrony",
+          "radon_meter_timeout": "Limit czasu miernika"
+        },
+        "data_description": {
+          "radon_entities": "Jeden lub więcej czujników w Bq/m³ (pCi/L jest przeliczane). Liczy się najwyższa wartość.",
+          "radon_alarm_entity": "Encja binarna, która jest włączona, gdy aktywny jest alarm radonowy. Można ją łączyć z czujnikami; każde z nich utrzymuje ochronę.",
+          "radon_threshold": "Ochrona rozpoczyna się przy tej wartości (od 50 do 1000 Bq/m³, domyślnie 300).",
+          "radon_hysteresis": "Ochrona kończy się, gdy wartość jest tyle poniżej progu (domyślnie 50).",
+          "radon_protection_fan": "Prędkość wentylatora w trybie Nawiew.",
+          "radon_meter_timeout": "Minuty bez użytecznej wartości, po których miernik uznawany jest za rozłączony (0 = od razu, gdy jest niedostępny, domyślnie 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "Sterowanie punktem rosy NeuraCell-X",
+        "description": "Opcjonalne i wyłączone, dopóki nie wybierzesz źródła. Wybierz dokładnie jedno źródło: encję blokady, regulator punktu rosy lub cztery czujniki. Gdy wentylacja wprowadzałaby wilgoć, wybrane urządzenia są wyłączane; potem odzyskują poprzedni stan. Nie testowano na prawdziwym sprzęcie.",
+        "data": {
+          "dewpoint_block_entity": "Encja blokady",
+          "dewpoint_controller_entity": "Encja regulatora punktu rosy",
+          "dewpoint_indoor_temp_entity": "Czujnik temperatury wewnętrznej",
+          "dewpoint_indoor_humidity_entity": "Czujnik wilgotności wewnętrznej",
+          "dewpoint_outdoor_temp_entity": "Czujnik temperatury zewnętrznej",
+          "dewpoint_outdoor_humidity_entity": "Czujnik wilgotności zewnętrznej",
+          "dewpoint_block_devices": "Urządzenia do wyłączenia",
+          "dewpoint_margin": "Margines",
+          "dewpoint_hysteresis": "Histereza",
+          "dewpoint_source_timeout": "Limit czasu źródła",
+          "dewpoint_lost_action": "Gdy źródło zostanie utracone",
+          "dewpoint_fallback_timeout": "Wentylacja awaryjna po",
+          "dewpoint_fallback_fan": "Prędkość wentylatora w trybie awaryjnym"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "Włączone oznacza: nie wentyluj.",
+          "dewpoint_controller_entity": "Włączone, gdy regulator wentyluje; wyłączone oznacza: nie wentyluj.",
+          "dewpoint_indoor_temp_entity": "Przy czterech czujnikach wentylacja jest blokowana, gdy punkt rosy na zewnątrz jest równy punktowi rosy wewnątrz pomniejszonemu o margines lub od niego wyższy. Potrzebne są wszystkie cztery.",
+          "dewpoint_indoor_humidity_entity": "Wilgotność względna w procentach.",
+          "dewpoint_outdoor_temp_entity": "Temperatura zewnętrzna.",
+          "dewpoint_outdoor_humidity_entity": "Wilgotność względna w procentach.",
+          "dewpoint_block_devices": "Pozostaw puste dla wszystkich urządzeń. Ochrona przed radonem zawsze obejmuje każde urządzenie.",
+          "dewpoint_margin": "Stopnie poniżej punktu rosy wewnątrz, od których zaczyna się blokada (od 0 do 20, domyślnie 1,0).",
+          "dewpoint_hysteresis": "Dodatkowe stopnie przed zakończeniem blokady (domyślnie 0,5).",
+          "dewpoint_source_timeout": "Minuty, przez które niedostępne źródło może milczeć, zanim zostanie uznane za rozłączone (0 = od razu, domyślnie 30).",
+          "dewpoint_lost_action": "Co robi blokada, gdy źródło jest rozłączone.",
+          "dewpoint_fallback_timeout": "Jeśli blokada utrzymuje urządzenia wyłączone, a ani źródło punktu rosy, ani miernik radonu nie zgłasza się przez tyle minut, zablokowane urządzenia pracują w trybie odzysku ciepła na niskim stopniu (0 = nigdy, domyślnie 30).",
+          "dewpoint_fallback_fan": "Prędkość wentylatora podczas wentylacji awaryjnej."
+        }
+      },
+      "averaging": {
+        "title": "Uśrednianie: {unit}",
+        "description": "Opcjonalne wartości dla urządzenia {unit}. Pozostaw pole puste, aby użyć wartości globalnej ze strony ogólnej. Strona jest wyświetlana raz dla każdego urządzenia.",
+        "data": {
+          "window_min": "Okno uśredniania",
+          "humidity_hysteresis": "Histereza wilgotności",
+          "temperature_hysteresis": "Histereza temperatury"
+        },
+        "data_description": {
+          "window_min": "Okno uśrednionej temperatury i wilgotności, od 1 do 240 minut.",
+          "humidity_hysteresis": "Najmniejsza zmiana wilgotności, która przesuwa średnią, od 0 do 10 %.",
+          "temperature_hysteresis": "Najmniejsza zmiana temperatury, która przesuwa średnią, od 0 do 5 K."
+        }
+      }
+    },
+    "error": {
+      "dewpoint_one_source": "Wybierz tylko jedno źródło: encję blokady, encję regulatora lub cztery czujniki.",
+      "dewpoint_four_sensors": "Cztery czujniki (temperatura i wilgotność wewnątrz i na zewnątrz) są potrzebne razem."
+    },
+    "abort": {
+      "no_units": "To konto nie ma urządzeń do skonfigurowania"
+    }
+  },
+  "services": {
+    "set_state": {
+      "name": "Ustaw stan",
+      "description": "Ustawia tryb pracy, prędkość wentylatora, docelową wilgotność i czułość czujnika zmierzchowego jednym poleceniem. Zmieniane są tylko podane wartości.",
+      "fields": {
+        "operating_mode": {
+          "name": "Tryb pracy",
+          "description": "Nowy tryb pracy."
+        },
+        "fan_speed": {
+          "name": "Prędkość wentylatora",
+          "description": "Nowa prędkość wentylatora; tylko dla trybów z wybieraną prędkością."
+        },
+        "humidity_level": {
+          "name": "Docelowa wilgotność",
+          "description": "Nowa docelowa wilgotność; tylko w trybach Auto i Nadzór."
+        },
+        "light_sensor_level": {
+          "name": "Czułość czujnika zmierzchowego",
+          "description": "Nowa czułość czujnika zmierzchowego; tylko w trybach Smart i Auto."
+        }
+      }
+    },
+    "set_time_slot": {
+      "name": "Ustaw przedział czasowy",
+      "description": "Tworzy tygodniowy przedział czasowy lub zmienia istniejący, gdy podano jego identyfikator. Pominięte wartości pozostają bez zmian. Przedział nie może nakładać się na inny przedział tego samego dnia.",
+      "fields": {
+        "slot_id": {
+          "name": "Przedział czasowy",
+          "description": "Identyfikator istniejącego przedziału czasowego do zmiany. Pozostaw puste, aby utworzyć nowy. Identyfikatory wyświetla usługa Pobierz harmonogram."
+        },
+        "day": {
+          "name": "Dzień",
+          "description": "Dzień tygodnia przedziału czasowego."
+        },
+        "start": {
+          "name": "Początek",
+          "description": "Godzina rozpoczęcia. Sekundy muszą wynosić zero."
+        },
+        "end": {
+          "name": "Koniec",
+          "description": "Godzina zakończenia tego samego dnia, po rozpoczęciu. Sekundy muszą wynosić zero."
+        },
+        "operating_mode": {
+          "name": "Tryb pracy",
+          "description": "Tryb pracy przedziału czasowego."
+        },
+        "fan_speed": {
+          "name": "Prędkość wentylatora",
+          "description": "Prędkość wentylatora. Dla nowego przedziału czasowego domyślnie niska. Turbo tylko wtedy, gdy urządzenie na to pozwala."
+        },
+        "humidity_level": {
+          "name": "Docelowa wilgotność",
+          "description": "Docelowa wilgotność. Dla nowego przedziału czasowego domyślnie normalna."
+        },
+        "light_sensor_level": {
+          "name": "Czułość czujnika zmierzchowego",
+          "description": "Czułość czujnika zmierzchowego. Dla nowego przedziału czasowego domyślnie wyłączona."
+        }
+      }
+    },
+    "delete_time_slot": {
+      "name": "Usuń przedział czasowy",
+      "description": "Usuwa jeden tygodniowy przedział czasowy.",
+      "fields": {
+        "slot_id": {
+          "name": "Przedział czasowy",
+          "description": "Identyfikator przedziału czasowego do usunięcia."
+        }
+      }
+    },
+    "clear_schedule": {
+      "name": "Wyczyść harmonogram",
+      "description": "Usuwa wszystkie tygodniowe przedziały czasowe urządzenia. Tej operacji nie można cofnąć.",
+      "fields": {
+        "confirm": {
+          "name": "Potwierdź",
+          "description": "Musi być włączone, aby usunąć wszystkie przedziały czasowe."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Pobierz harmonogram",
+      "description": "Zwraca tygodniowe przedziały czasowe urządzenia wraz z ich identyfikatorami."
+    },
+    "copy_schedule_day": {
+      "name": "Kopiuj dzień harmonogramu",
+      "description": "Zastępuje przedziały czasowe jednego lub kilku dni kopią przedziałów dnia źródłowego. Wszystko jest najpierw sprawdzane; jeśli żądanie się nie powiedzie, poprzednie przedziały są przywracane.",
+      "fields": {
+        "source_day": {
+          "name": "Dzień źródłowy",
+          "description": "Dzień tygodnia, którego przedziały czasowe są kopiowane."
+        },
+        "target_days": {
+          "name": "Dni docelowe",
+          "description": "Dni tygodnia, których przedziały czasowe są usuwane i zastępowane kopiami."
+        },
+        "confirm": {
+          "name": "Potwierdź",
+          "description": "Musi być włączone: przedziały czasowe dni docelowych zostaną zastąpione."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Zmień nazwę urządzenia",
+      "description": "Zmienia nazwę urządzenia w chmurze Ambientika, tak jak w oficjalnej aplikacji (sprawdź w swojej instalacji). Nazwa jest przycinana i ma od 1 do 50 znaków.",
+      "fields": {
+        "name": {
+          "name": "Nowa nazwa",
+          "description": "Nowa nazwa urządzenia."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Zmień nazwę strefy",
+      "description": "Zmienia w chmurze Ambientika nazwę strefy wybranego urządzenia, tak jak w oficjalnej aplikacji (sprawdź w swojej instalacji).",
+      "fields": {
+        "name": {
+          "name": "Nowa nazwa",
+          "description": "Nowa nazwa strefy."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Zmień nazwę domu",
+      "description": "Zmienia w chmurze Ambientika nazwę domu wybranego urządzenia, tak jak w oficjalnej aplikacji (sprawdź w swojej instalacji).",
+      "fields": {
+        "name": {
+          "name": "Nowa nazwa",
+          "description": "Nowa nazwa domu."
+        }
+      }
+    }
+  },
+  "selector": {
+    "local_udp": {
+      "options": {
+        "auto": "Automatycznie (wykrywanie)",
+        "on": "Włączone",
+        "off": "Wył."
+      }
+    },
+    "filter_basis": {
+      "options": {
+        "operating": "Godziny pracy (wentylator przemieszcza powietrze)",
+        "on_time": "Czas włączenia"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Niska",
+        "medium": "Średnia",
+        "high": "Wysoka"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Zachowaj ostatnią decyzję",
+        "release": "Zwolnij blokadę",
+        "block": "Blokuj"
+      }
+    }
+  },
+  "issues": {
+    "local_udp_bind_failed": {
+      "title": "Lokalny odbiór UDP nie może się uruchomić",
+      "description": "Integracja nie mogła otworzyć lokalnych portów UDP {ports}. Być może używa ich już inny program. Odbiór lokalny wymaga, aby komunikaty rozgłoszeniowe urządzeń docierały do Home Assistant: Home Assistant OS i Supervised działają od razu, kontener Docker wymaga network_mode: host, a urządzenia w innej sieci VLAN wymagają interfejsu Home Assistant w tej sieci VLAN (w Home Assistant OS: ha network vlan) lub przekaźnika rozgłoszeń; reguły zapory nie przekazują rozgłoszeń. Ustaw opcję na Wyłączone lub Automatycznie, jeśli nie chcesz danych lokalnych. Dane z chmury nadal działają."
+    },
+    "local_udp_no_frames": {
+      "title": "Nie odebrano lokalnych komunikatów rozgłoszeniowych",
+      "description": "Lokalny odbiór UDP jest włączony i nasłuchuje na portach {ports}, ale od kilku minut nie dotarł żaden komunikat rozgłoszeniowy z Twoich urządzeń. Odbiór lokalny wymaga, aby komunikaty docierały do Home Assistant: Home Assistant OS i Supervised działają od razu, kontener Docker wymaga network_mode: host, a urządzenia w innej sieci VLAN wymagają interfejsu Home Assistant w tej sieci VLAN (w Home Assistant OS: ha network vlan) lub przekaźnika rozgłoszeń; reguły zapory nie przekazują rozgłoszeń. Ten problem zniknie sam, gdy tylko napłyną ramki. Dane z chmury nadal działają."
+    }
+  }
+}
