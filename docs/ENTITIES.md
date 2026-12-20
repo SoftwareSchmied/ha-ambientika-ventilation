@@ -219,6 +219,11 @@ They are created only when the cloud reports the value. The privacy rule is
 unchanged: address, coordinates and time are never attributes of any entity and
 never part of the diagnostics download.
 
+The disabled diagnostic sensor `house` on each unit is different: its state is
+the house name exactly as the cloud holds it, so it is recorded in the history
+and logbook like any state. If you named the house after its address, either
+rename the house (the `rename_house` action) or leave this sensor disabled.
+
 ## NeuraCell-X
 
 On the device `neuracell_x_<entry id>` ("NeuraCell-X"). Optional: nothing is

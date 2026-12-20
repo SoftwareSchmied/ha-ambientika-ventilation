@@ -59,6 +59,18 @@ suffixes and omit user-created names and full cloud payloads. The vendor API
 does not currently offer OAuth/PKCE; this limitation is documented rather than
 hidden behind a custom token scheme.
 
+## Integration type (`iot_class`)
+
+The manifest says `cloud_polling` although the optional local UDP broadcast
+pushes data as well. Home Assistant allows only one class per integration, and
+the rule is to describe the primary connection. The cloud is the one source
+that is always required: the account is the config entry, setup needs one
+successful cloud poll, all controls and writes go through it, and several
+values (temperature, humidity, air quality, filter state) exist only there.
+The UDP listener is optional, can be switched off and only adds the physical
+state. `local_push` would claim that the integration works without the cloud,
+and a mixed class does not exist, so `cloud_polling` is the honest choice.
+
 ## Hybrid data model (cloud + local)
 
 `datapoints.py` and `hub.py` are pure Python (no Home Assistant imports); the

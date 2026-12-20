@@ -103,7 +103,7 @@ class AmbientikaClimate(AmbientikaEntity, ClimateEntity):
     if NATIVE_TEMPERATURE_API:
         _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     else:
-        _attr_temperature_unit = UnitOfTemperature.CELSIUS
+        _attr_temperature_unit = UnitOfTemperature.CELSIUS  # type: ignore[misc,unused-ignore]
     _attr_min_humidity = CLIMATE_MIN_HUMIDITY
     _attr_max_humidity = CLIMATE_MAX_HUMIDITY
     _attr_target_humidity_step = CLIMATE_HUMIDITY_STEP
@@ -217,7 +217,7 @@ class AmbientikaClimate(AmbientikaEntity, ClimateEntity):
 
     else:
 
-        @property
+        @property  # type: ignore[misc,unused-ignore]
         def current_temperature(self) -> float | None:
             """Return the room temperature (Home Assistant before 2026.11)."""
             return self._room_temperature()
