@@ -86,8 +86,12 @@ All notable changes to this project are documented here. The format follows
   class signal strength) and the numeric twins `operating_mode_num`,
   `fan_speed_num`, `humidity_level_num` and `filter_status_num` for long-term
   statistics. The indexes are documented in `docs/ENTITIES.md`.
-- The humidity target labels show their thresholds: Dry (40 %), Normal (60 %),
-  Moist (75 %). The state keys are unchanged.
+- Labels follow the wording of the official Ambientika app (user manual
+  12/2025); the state keys are unchanged, so automations keep working:
+  humidity target Low (40 %), Medium (60 %), High (75 %); dusk sensor Off,
+  Low sensitivity, High sensitivity; filter OK, Dirty, Needs cleaning (the
+  filters are cleaned, not replaced); air quality Very good, Good, Fair,
+  Insufficient, Poor.
 - Add the logo files (`logo*.png`, `dark_logo*.png`) to the brand folder.
 - Verify (with a test) that deleted entities come back with their entity ID,
   name and area when the integration is deleted and set up again, and document

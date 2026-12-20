@@ -10,7 +10,7 @@ Renaming a room or device therefore does not create duplicate entities.
 | Fan | `ventilation` | Power, Low/Medium/High/Turbo speed, Night preset | Zone masters and Gemini devices |
 | Climate | `climate` | One card for the unit: off / fan only, operating modes as presets, Low/Medium/High (Turbo when allowed) as fan modes, humidity target | Zone masters and Gemini devices |
 | Select | `operating_mode` | Supported operating modes for the device family | Zone masters and Gemini devices |
-| Select | `humidity_level` | Dry (40 %) / Normal (60 %) / Moist (75 %) humidity target | When the active mode permits it |
+| Select | `humidity_level` | Low (40 %) / Medium (60 %) / High (75 %) humidity target | When the active mode permits it |
 | Select | `light_sensor_level` | Off/Low/Medium light sensitivity | When reported and permitted |
 | Switch | `schedule_control` | Enable or disable an existing weekly schedule | Devices with schedule support |
 | Button | `reset_filter` | Reset filter status after replacement | Only while filter status is Bad |
@@ -153,7 +153,7 @@ for masters and slaves alike (a slave reports its own values, see also
 | Entity | Shows |
 | --- | --- |
 | `<serial>_operating_mode_reported` | Operating mode of the unit, including a reported Turbo (the select cannot show it). `last_operating_mode` is a different value: the mode before the unit was switched off. |
-| `<serial>_humidity_level_reported` | Humidity target as "Dry (40 %)", "Normal (60 %)", "Moist (75 %)" |
+| `<serial>_humidity_level_reported` | Humidity target as "Low (40 %)", "Medium (60 %)", "High (75 %)" |
 | `<serial>_light_sensor_level_reported` | Light sensor sensitivity: Off, Low, Medium or Not available |
 
 ### Signal strength in dBm
