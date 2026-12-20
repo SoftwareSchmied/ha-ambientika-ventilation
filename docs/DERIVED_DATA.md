@@ -393,3 +393,37 @@ configured), `room_volume`, `udp` (meaningful only with the local source).
 | `house_heat_recovered_energy` | house | kWh | energy | total_increasing | no | yes | 3 | 0.001 | 60 s | House recovered heat energy (estimate) | Haus zurückgewonnene Wärme Energie | outdoor |
 | `outdoor_dew_point` | house | °C | temperature | measurement | yes | yes | 1 | 0.1 | 60 s | Outdoor dew point | Außentaupunkt | outdoor |
 | `outdoor_absolute_humidity` | house | g/m³ | absolute_humidity | measurement | yes | yes | 1 | 0.1 | 60 s | Outdoor absolute humidity | Absolute Außenfeuchte | outdoor |
+
+## Options and counter persistence
+
+The counters (runtimes, energy, filter hours, command statistics) are kept in
+Home Assistant's `.storage` every five minutes and when the integration
+unloads, and continue after a restart. Time while Home Assistant was down is
+never credited.
+
+Options in the same dialog as above (**Configure**):
+
+| Option | Values | Effect |
+| --- | --- | --- |
+| Outdoor weather entity | Any `weather` entity | Outdoor temperature and humidity. Enables recovered heat, ventilation heat loss, drying potential, the "outdoor air would humidify" warning and the outdoor dew point and absolute humidity. Units °C, °F and K are converted; an unavailable entity leaves the values unknown. |
+| Outdoor temperature sensor, outdoor humidity sensor | Any temperature or humidity sensor | Optional. Replace the temperature or the humidity of the weather entity, or work without one. |
+| Filter hours count | Operating hours (default), Powered-on time | Whether the filter hours count only while the fan moves air or whenever the unit is on. |
+| Record the filter maintenance of slaves | Off (default), on | Shows the filter reset button on slaves; its press records the maintenance instead of expecting the unit's own counter to clear. The zone master is never reset implicitly. Untested on hardware. See "Filter reset of slaves". |
+| Validity of the maintenance record | 1 to 3650 days (default 90) | How long a recorded maintenance counts. It also ends when the unit's own filter status changes. |
+| Failed polls before unavailable | 1 to 10 (default 3) | Failed cloud polls in a row after which the entities become unavailable; until then they keep their last values. A unit that reports itself offline is unavailable at once. |
+| Command merge window | 0 to 10000 ms (default 400) | Commands for one unit within this window are sent as one request; 0 sends each command alone. |
+| Create raw source variants | On, off | Enables the additional cloud and local variants. Switching it off disables again the variants the integration enabled; your own choices stay. |
+| Averaging per unit (own menu entry) | Window 1 to 240 min, humidity hysteresis 0 to 10 %, temperature hysteresis 0 to 5 K, one page per unit | Overrides the global averaging values for that unit. An empty field uses the global value. |
+| Room volumes (second step) | m³ per unit, listed by unit name | Enables the air change rate of that unit. Leave a unit empty to skip it. |
+
+Values that need a missing precondition are not created: outdoor values need
+an outdoor source, the air change rate a room volume, and the direction-based
+values (cycle counters, Smart behaviour, free cooling, night reduction) need
+the local reception to be on. Changing an option reloads the integration.
+The vendor's embedded weather key is never used; weather data comes only from
+the entities you choose.
+
+Address, coordinates, time zone and house time of the installation are
+available as five separate diagnostic sensors on the "house" device, disabled by
+default. They are never attributes of other entities and never part of the
+diagnostics download.

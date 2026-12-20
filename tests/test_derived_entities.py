@@ -503,4 +503,4 @@ def test_entity_documentation_lists_every_derived_entity() -> None:
     for key in ("address", "latitude", "longitude", "time_zone", "time"):
         assert f"`<house>_{key}`" in text
     assert "last_local_frame" not in text.replace("former `last_local_frame`", "")
-    assert "## Derived data" in (root / "README.md").read_text("utf-8")
+    assert "# Derived data" in (root / "docs" / "DERIVED_DATA.md").read_text("utf-8")

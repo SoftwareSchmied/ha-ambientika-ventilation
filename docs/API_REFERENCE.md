@@ -5,6 +5,10 @@ The resource map is based on the public OpenAPI document served by
 integration treats this document as a capability description, not as a promise
 that every firmware or account supports every field.
 
+Device factory reset, account management, house/zone reconfiguration, and
+firmware operations are deliberately not exposed. Local TCP control is a
+separate architecture and is not part of this cloud integration.
+
 | Resource | Type | Unit / states | Access | Polling | HA platform | Default |
 | --- | --- | --- | --- | --- | --- | --- |
 | `/House/houses-info` | object list | Houses, rooms, zones, devices | Read | Start + 6 h | Device discovery | N/A |

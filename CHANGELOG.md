@@ -213,7 +213,10 @@ limitations".
   with their entity ID, name and area when the integration is deleted and set up
   again (tested and documented). The light sensor select is created as soon as a
   unit reports a level other than `NotAvailable`, and never for units without it.
-- The logo files (`logo*.png`, `dark_logo*.png`) are part of the brand folder.
+- Own icon and logo instead of the vendor mark. The brand folder holds the
+  project's own icon and logo.
+- README redesigned; details moved to docs/ (install, local data, schedules,
+  NeuraCell-X, reliability, controls, troubleshooting).
 - The README and `docs/ENTITIES.md` document the new entities, options and
   actions.
 

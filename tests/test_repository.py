@@ -62,31 +62,21 @@ def test_local_brand_assets(filename: str, size: tuple[int, int]) -> None:
 @pytest.mark.parametrize(
     ("filename", "height"),
     [
-        ("logo.png", 256),
-        ("logo@2x.png", 512),
-        ("dark_logo.png", 256),
-        ("dark_logo@2x.png", 512),
+        ("logo.png", 128),
+        ("logo@2x.png", 256),
+        ("dark_logo.png", 128),
+        ("dark_logo@2x.png", 256),
     ],
 )
 def test_local_brand_logos(filename: str, height: int) -> None:
-    """The wordmark logos are wide, transparent and drawn in one colour."""
+    """The wordmark logos are wide, transparent PNG images."""
     with Image.open(COMPONENT / "brand" / filename) as image:
         assert image.format == "PNG"
         assert image.mode == "RGBA"
         assert image.height == height
         assert image.width > 3 * image.height
         assert image.getpixel((0, 0))[3] == 0
-        colours = {
-            pixel[:3]
-            for _, pixel in image.getcolors(maxcolors=image.width * image.height)
-            if pixel[3] == 255
-        }
-        shades = {channel for colour in colours for channel in colour}
-        assert shades
-        if "dark" in filename:
-            assert min(shades) >= 245
-        else:
-            assert max(shades) <= 10
+        assert any(pixel[3] == 255 for pixel in image.getdata())
 
 
 def test_release_archive_is_deterministic_and_component_rooted(tmp_path) -> None:
