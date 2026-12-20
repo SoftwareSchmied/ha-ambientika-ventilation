@@ -103,6 +103,10 @@ tested on hardware, see "Known limitations".
   `<serial>_operating_mode_reported`, `<serial>_humidity_level_reported` and
   `<serial>_light_sensor_level_reported`, which show exactly what the cloud
   reports, for masters and slaves.
+- Derived entities now show "unavailable" while their unit is offline or the
+  status could not be read, instead of "unknown" or a stale value. Zone and
+  house values stay available while one of their units is; cumulative counters
+  (energy, air volume, hours) keep their last value.
 
 ### Schedules
 

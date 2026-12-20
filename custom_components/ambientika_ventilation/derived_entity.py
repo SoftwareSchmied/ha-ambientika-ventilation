@@ -14,7 +14,8 @@ from typing import Any
 from homeassistant.core import callback
 from homeassistant.helpers.entity import Entity
 
-from .analytics_manager import AmbientikaAnalytics, DerivedTarget
+from .analytics_manager import AVAILABILITY_KEY, AmbientikaAnalytics, DerivedTarget
+from .analytics_descriptions import TOTAL_INCREASING
 
 
 class AmbientikaDerivedEntity(Entity):
@@ -34,6 +35,17 @@ class AmbientikaDerivedEntity(Entity):
         self._attr_unique_id = target.unique_id
         self._attr_device_info = target.device_info
         self._value: Any = analytics.values(target.scope_id).get(description.key)
+
+    @property
+    def available(self) -> bool:
+        """Follow the unit (or any unit of the zone or house) that delivers the data.
+
+        Cumulative counters are totals: they keep their last value, so they stay
+        available when the unit is not.
+        """
+        if self._derived.state_class == TOTAL_INCREASING:
+            return True
+        return self._analytics.scope_available(self._scope_id)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
@@ -56,6 +68,8 @@ class AmbientikaDerivedEntity(Entity):
     @callback
     def _on_changed(self, changed: Mapping[str, Any]) -> None:
         key = self._derived.key
-        if key in changed:
+        if AVAILABILITY_KEY in changed:
+            self.async_write_ha_state()
+        elif key in changed:
             self._value = changed[key]
             self.async_write_ha_state()
