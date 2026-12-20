@@ -27,6 +27,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from .options_helpers import open_general
 from .test_entities import SERIAL, coordinator_with_status
 from .test_local_wiring import DATA, GEMINI, entity_id, setup_entry, state_of
 from .wiring_helpers import (
@@ -85,8 +86,8 @@ async def test_options_flow_collects_outdoor_basis_and_room_volumes(
 ) -> None:
     """The second step lists the units by name and stores volumes by serial."""
     entry = await setup_entry(hass)
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert result["step_id"] == "init"
+    result = await open_general(hass, entry.entry_id)
+    assert result["step_id"] == "general"
     keys = {str(key) for key in result["data_schema"].schema}
     assert {
         "outdoor_weather",
@@ -144,7 +145,7 @@ async def test_options_flow_shows_stored_values_and_allows_clearing(
             "filter_basis": "on_time",
         },
     )
-    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await open_general(hass, entry.entry_id)
     suggested = {
         str(key): key.description["suggested_value"]
         for key in result["data_schema"].schema
@@ -189,7 +190,7 @@ async def test_options_flow_disambiguates_equal_unit_names(
     api = mock_api(houses_payload, status_payload)
     with patch_session(api), fake_listeners():
         entry = await setup_entry(hass)
-        result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await open_general(hass, entry.entry_id)
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
             {
@@ -221,7 +222,7 @@ async def test_options_flow_of_an_unloaded_entry_keeps_the_stored_volumes(
     )
     entry.add_to_hass(hass)
     with patch.object(hass.config_entries, "async_schedule_reload"):
-        result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await open_general(hass, entry.entry_id)
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
             {

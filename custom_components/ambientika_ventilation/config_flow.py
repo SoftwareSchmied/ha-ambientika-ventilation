@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from typing import Any
 
 import voluptuous as vol
@@ -22,6 +23,7 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
+    SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -36,12 +38,31 @@ from .api import (
 )
 from .const import (
     CONF_BASE_URL,
+    CONF_DEW_BLOCK_DEVICES,
+    CONF_DEW_BLOCK_ENTITY,
+    CONF_DEW_CONTROLLER_ENTITY,
+    CONF_DEW_FALLBACK_FAN,
+    CONF_DEW_FALLBACK_TIMEOUT,
+    CONF_DEW_HYSTERESIS,
+    CONF_DEW_INDOOR_HUMIDITY,
+    CONF_DEW_INDOOR_TEMP,
+    CONF_DEW_LOST_ACTION,
+    CONF_DEW_MARGIN,
+    CONF_DEW_OUTDOOR_HUMIDITY,
+    CONF_DEW_OUTDOOR_TEMP,
+    CONF_DEW_TIMEOUT,
     CONF_EXPIRES_AT,
     CONF_FILTER_BASIS,
     CONF_LOCAL_UDP,
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
     CONF_OUTDOOR_WEATHER,
+    CONF_RADON_ALARM_ENTITY,
+    CONF_RADON_ENTITIES,
+    CONF_RADON_FAN,
+    CONF_RADON_HYSTERESIS,
+    CONF_RADON_THRESHOLD,
+    CONF_RADON_TIMEOUT,
     CONF_RAW_VARIANTS,
     CONF_ROOM_VOLUMES,
     CONF_SCAN_INTERVAL,
@@ -49,10 +70,18 @@ from .const import (
     CONF_TOKEN_ONLY,
     CONF_USER_ID,
     DEFAULT_BASE_URL,
+    DEFAULT_DEW_FALLBACK_TIMEOUT,
+    DEFAULT_DEW_HYSTERESIS,
+    DEFAULT_DEW_MARGIN,
+    DEFAULT_DEW_TIMEOUT,
     DEFAULT_FILTER_BASIS,
     DEFAULT_LOCAL_UDP,
+    DEFAULT_RADON_HYSTERESIS,
+    DEFAULT_RADON_THRESHOLD,
+    DEFAULT_RADON_TIMEOUT,
     DEFAULT_RAW_VARIANTS,
     DEFAULT_SCAN_INTERVAL,
+    DEW_OPTION_KEYS,
     DOMAIN,
     FILTER_BASES,
     INTEGRATION_TITLE,
@@ -60,9 +89,13 @@ from .const import (
     MAX_ROOM_VOLUME,
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
+    NEURACELL_OPTION_KEYS,
+    PROTECTION_FANS,
+    RADON_OPTION_KEYS,
 )
 from .entity import hub_device_serials
 from .models import parse_houses
+from .neuracell import LOST_ACTIONS, LOST_KEEP
 
 LOGGER = logging.getLogger(__name__)
 
@@ -248,9 +281,23 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Show and store the options; the entry reloads afterwards."""
+        """Offer the option pages: general, radon protection, dew-point control."""
+        return self.async_show_menu(
+            step_id="init", menu_options=["general", "radon", "dewpoint"]
+        )
+
+    def _neuracell_options(self) -> dict[str, Any]:
+        """Return the stored NeuraCell-X options (kept by the general page)."""
+        stored = self.config_entry.options
+        return {key: stored[key] for key in NEURACELL_OPTION_KEYS if key in stored}
+
+    async def async_step_general(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show and store the general options; the entry reloads afterwards."""
         if user_input is not None:
             self._options = {
+                **self._neuracell_options(),
                 CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
                 CONF_LOCAL_UDP: user_input[CONF_LOCAL_UDP],
                 CONF_RAW_VARIANTS: bool(user_input[CONF_RAW_VARIANTS]),
@@ -272,7 +319,7 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
 
         options = self.config_entry.options
         return self.async_show_form(
-            step_id="init",
+            step_id="general",
             data_schema=vol.Schema(
                 {
                     vol.Required(
@@ -396,3 +443,220 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
         if volumes:
             data[CONF_ROOM_VOLUMES] = volumes
         return self.async_create_entry(data=data)
+
+    # ------------------------------------------------------------------
+    # NeuraCell-X pages
+    # ------------------------------------------------------------------
+
+    def _save_page(
+        self, keys: tuple[str, ...], user_input: dict[str, Any]
+    ) -> ConfigFlowResult:
+        """Replace the keys of one page, keep every other option."""
+        data = {k: v for k, v in self.config_entry.options.items() if k not in keys}
+        data.update(
+            {
+                k: v
+                for k, v in user_input.items()
+                if k in keys and v not in (None, "", [])
+            }
+        )
+        return self.async_create_entry(data=data)
+
+    async def async_step_radon(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Configure the radon protection (off while no source is set)."""
+        options = self.config_entry.options
+        if user_input is not None:
+            return self._save_page(RADON_PAGE_KEYS, user_input)
+        return self.async_show_form(
+            step_id="radon",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(
+                        CONF_RADON_ENTITIES,
+                        description={
+                            "suggested_value": options.get(CONF_RADON_ENTITIES)
+                        },
+                    ): EntitySelector(
+                        EntitySelectorConfig(
+                            domain=["sensor", "number", "input_number"], multiple=True
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_RADON_ALARM_ENTITY,
+                        description={
+                            "suggested_value": options.get(CONF_RADON_ALARM_ENTITY)
+                        },
+                    ): EntitySelector(
+                        EntitySelectorConfig(
+                            domain=["binary_sensor", "input_boolean", "switch"]
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_RADON_THRESHOLD,
+                        default=options.get(
+                            CONF_RADON_THRESHOLD, DEFAULT_RADON_THRESHOLD
+                        ),
+                    ): _number(50, 1000, 1, "Bq/m\u00b3"),
+                    vol.Optional(
+                        CONF_RADON_HYSTERESIS,
+                        default=options.get(
+                            CONF_RADON_HYSTERESIS, DEFAULT_RADON_HYSTERESIS
+                        ),
+                    ): _number(0, 500, 1, "Bq/m\u00b3"),
+                    vol.Optional(
+                        CONF_RADON_FAN,
+                        default=options.get(CONF_RADON_FAN, PROTECTION_FANS[0]),
+                    ): _fan_selector(),
+                    vol.Optional(
+                        CONF_RADON_TIMEOUT,
+                        default=options.get(CONF_RADON_TIMEOUT, DEFAULT_RADON_TIMEOUT),
+                    ): _number(0, 1440, 1, "min"),
+                }
+            ),
+        )
+
+    async def async_step_dewpoint(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Configure the dew-point control (off while no source is set)."""
+        options: Mapping[str, Any] = self.config_entry.options
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            errors = _dewpoint_errors(user_input)
+            if not errors:
+                return self._save_page(DEW_PAGE_KEYS, user_input)
+            options = {**options, **user_input}
+        units = self._unit_labels()
+
+        def entity(key: str, domain: list[str], device_class: str | None = None) -> Any:
+            config = EntitySelectorConfig(domain=domain)
+            if device_class:
+                config["device_class"] = device_class
+            return (
+                vol.Optional(key, description={"suggested_value": options.get(key)}),
+                EntitySelector(config),
+            )
+
+        fields: dict[Any, Any] = dict(
+            [
+                entity(
+                    CONF_DEW_BLOCK_ENTITY, ["binary_sensor", "input_boolean", "switch"]
+                ),
+                entity(
+                    CONF_DEW_CONTROLLER_ENTITY,
+                    ["binary_sensor", "input_boolean", "switch"],
+                ),
+                entity(CONF_DEW_INDOOR_TEMP, ["sensor"], "temperature"),
+                entity(CONF_DEW_INDOOR_HUMIDITY, ["sensor"], "humidity"),
+                entity(CONF_DEW_OUTDOOR_TEMP, ["sensor"], "temperature"),
+                entity(CONF_DEW_OUTDOOR_HUMIDITY, ["sensor"], "humidity"),
+            ]
+        )
+        if units:
+            fields[
+                vol.Optional(
+                    CONF_DEW_BLOCK_DEVICES,
+                    description={
+                        "suggested_value": options.get(CONF_DEW_BLOCK_DEVICES)
+                    },
+                )
+            ] = SelectSelector(
+                SelectSelectorConfig(
+                    options=[
+                        SelectOptionDict(value=serial, label=label)
+                        for label, serial in units.items()
+                    ],
+                    multiple=True,
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            )
+        fields.update(
+            {
+                vol.Optional(
+                    CONF_DEW_MARGIN,
+                    default=options.get(CONF_DEW_MARGIN, DEFAULT_DEW_MARGIN),
+                ): _number(0, 20, 0.1, "\u00b0C"),
+                vol.Optional(
+                    CONF_DEW_HYSTERESIS,
+                    default=options.get(CONF_DEW_HYSTERESIS, DEFAULT_DEW_HYSTERESIS),
+                ): _number(0, 20, 0.1, "\u00b0C"),
+                vol.Optional(
+                    CONF_DEW_TIMEOUT,
+                    default=options.get(CONF_DEW_TIMEOUT, DEFAULT_DEW_TIMEOUT),
+                ): _number(0, 1440, 1, "min"),
+                vol.Optional(
+                    CONF_DEW_LOST_ACTION,
+                    default=options.get(CONF_DEW_LOST_ACTION, LOST_KEEP),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=list(LOST_ACTIONS),
+                        mode=SelectSelectorMode.DROPDOWN,
+                        translation_key=CONF_DEW_LOST_ACTION,
+                    )
+                ),
+                vol.Optional(
+                    CONF_DEW_FALLBACK_TIMEOUT,
+                    default=options.get(
+                        CONF_DEW_FALLBACK_TIMEOUT, DEFAULT_DEW_FALLBACK_TIMEOUT
+                    ),
+                ): _number(0, 1440, 1, "min"),
+                vol.Optional(
+                    CONF_DEW_FALLBACK_FAN,
+                    default=options.get(CONF_DEW_FALLBACK_FAN, PROTECTION_FANS[0]),
+                ): _fan_selector(),
+            }
+        )
+        return self.async_show_form(
+            step_id="dewpoint", data_schema=vol.Schema(fields), errors=errors
+        )
+
+
+RADON_PAGE_KEYS = RADON_OPTION_KEYS
+DEW_PAGE_KEYS = DEW_OPTION_KEYS
+_COMPUTED_PAGE_KEYS = (
+    CONF_DEW_INDOOR_TEMP,
+    CONF_DEW_INDOOR_HUMIDITY,
+    CONF_DEW_OUTDOOR_TEMP,
+    CONF_DEW_OUTDOOR_HUMIDITY,
+)
+
+
+def _number(minimum: float, maximum: float, step: float, unit: str) -> NumberSelector:
+    return NumberSelector(
+        NumberSelectorConfig(
+            min=minimum,
+            max=maximum,
+            step=step,
+            unit_of_measurement=unit,
+            mode=NumberSelectorMode.BOX,
+        )
+    )
+
+
+def _fan_selector() -> SelectSelector:
+    return SelectSelector(
+        SelectSelectorConfig(
+            options=list(PROTECTION_FANS),
+            mode=SelectSelectorMode.DROPDOWN,
+            translation_key="protection_fan",
+        )
+    )
+
+
+def _dewpoint_errors(user_input: dict[str, Any]) -> dict[str, str]:
+    """Return form errors: exactly one source kind, the four sensors together."""
+    sensors = [bool(user_input.get(key)) for key in _COMPUTED_PAGE_KEYS]
+    kinds = sum(
+        (
+            bool(user_input.get(CONF_DEW_BLOCK_ENTITY)),
+            bool(user_input.get(CONF_DEW_CONTROLLER_ENTITY)),
+            any(sensors),
+        )
+    )
+    if kinds > 1:
+        return {"base": "dewpoint_one_source"}
+    if any(sensors) and not all(sensors):
+        return {"base": "dewpoint_four_sensors"}
+    return {}
