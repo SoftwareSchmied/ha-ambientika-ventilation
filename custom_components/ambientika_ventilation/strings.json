@@ -674,6 +674,49 @@
       },
       "humidity_avg": {
         "name": "Humidity (average)"
+      },
+      "fan_speed": {
+        "name": "Fan speed",
+        "state": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "night": "Night",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Signal strength (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Operating mode (number)"
+      },
+      "fan_speed_num": {
+        "name": "Fan speed (number)"
+      },
+      "humidity_level_num": {
+        "name": "Humidity target (number)"
+      },
+      "filter_status_num": {
+        "name": "Filter status (number)"
+      },
+      "zone_operating_mode": {
+        "name": "Zone master operating mode",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatic",
+          "heat_recovery": "Heat recovery",
+          "night": "Night",
+          "away": "Away",
+          "surveillance": "Surveillance",
+          "timed_extraction": "Timed extraction",
+          "extraction": "Extraction",
+          "intake": "Intake",
+          "master_slave_flow": "Master to slave flow",
+          "slave_master_flow": "Slave to master flow",
+          "off": "Off",
+          "turbo": "Turbo (legacy)"
+        }
       }
     },
     "binary_sensor": {
@@ -753,9 +796,9 @@
       "humidity_level": {
         "name": "Humidity target",
         "state": {
-          "dry": "Dry",
-          "normal": "Normal",
-          "moist": "Moist"
+          "dry": "Dry (40 %)",
+          "normal": "Normal (60 %)",
+          "moist": "Moist (75 %)"
         }
       },
       "light_sensor_level": {
@@ -780,6 +823,36 @@
     "calendar": {
       "schedule": {
         "name": "Schedule"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Smart",
+              "auto": "Automatic",
+              "heat_recovery": "Heat recovery",
+              "night": "Night",
+              "away": "Away",
+              "surveillance": "Surveillance",
+              "timed_extraction": "Timed extraction",
+              "extraction": "Extraction",
+              "intake": "Intake",
+              "master_slave_flow": "Master to slave flow",
+              "slave_master_flow": "Slave to master flow"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Low",
+              "medium": "Medium",
+              "high": "High",
+              "night": "Night",
+              "turbo": "Turbo"
+            }
+          }
+        }
       }
     }
   },

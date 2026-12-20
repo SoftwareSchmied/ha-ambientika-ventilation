@@ -427,6 +427,27 @@
       },
       "cloud_last_failure_kind": {
         "default": "mdi:cloud-alert-outline"
+      },
+      "fan_speed": {
+        "default": "mdi:speedometer"
+      },
+      "signal_strength_dbm": {
+        "default": "mdi:signal"
+      },
+      "operating_mode_num": {
+        "default": "mdi:numeric"
+      },
+      "fan_speed_num": {
+        "default": "mdi:numeric"
+      },
+      "humidity_level_num": {
+        "default": "mdi:numeric"
+      },
+      "filter_status_num": {
+        "default": "mdi:numeric"
+      },
+      "zone_operating_mode": {
+        "default": "mdi:fan-clock"
       }
     },
     "binary_sensor": {
@@ -539,6 +560,30 @@
     "calendar": {
       "schedule": {
         "default": "mdi:calendar-clock"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "default": "mdi:hvac",
+        "state_attributes": {
+          "preset_mode": {
+            "default": "mdi:fan",
+            "state": {
+              "night": "mdi:weather-night",
+              "away": "mdi:home-export-outline"
+            }
+          },
+          "fan_mode": {
+            "default": "mdi:fan",
+            "state": {
+              "low": "mdi:fan-speed-1",
+              "medium": "mdi:fan-speed-2",
+              "high": "mdi:fan-speed-3",
+              "night": "mdi:weather-night",
+              "turbo": "mdi:fan-plus"
+            }
+          }
+        }
       }
     }
   }

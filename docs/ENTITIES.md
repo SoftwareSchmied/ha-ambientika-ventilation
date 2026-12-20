@@ -8,8 +8,9 @@ Renaming a room or device therefore does not create duplicate entities.
 | Platform | Key | Purpose | Availability |
 | --- | --- | --- | --- |
 | Fan | `ventilation` | Power, Low/Medium/High/Turbo speed, Night preset | Zone masters and Gemini devices |
+| Climate | `climate` | One card for the unit: off / fan only, operating modes as presets, Low/Medium/High (Turbo when allowed) as fan modes, humidity target | Zone masters and Gemini devices |
 | Select | `operating_mode` | Supported operating modes for the device family | Zone masters and Gemini devices |
-| Select | `humidity_level` | Dry/Normal/Moist humidity target | When the active mode permits it |
+| Select | `humidity_level` | Dry (40 %) / Normal (60 %) / Moist (75 %) humidity target | When the active mode permits it |
 | Select | `light_sensor_level` | Off/Low/Medium light sensitivity | When reported and permitted |
 | Switch | `schedule_control` | Enable or disable an existing weekly schedule | Devices with schedule support |
 | Button | `reset_filter` | Reset filter status after replacement | Only while filter status is Bad |
@@ -18,6 +19,29 @@ Renaming a room or device therefore does not create duplicate entities.
 Manual controls are intentionally rejected while a schedule is active or the
 filter state is `Bad`. The schedule can still be disabled and the filter can
 still be reset.
+
+### Climate entity
+
+A ventilation unit is not a thermostat, so the climate entity has no target
+temperature and no `hvac_action`. It mirrors the fan and the selects on one
+card and uses the same write path (merging, locks, read-back):
+
+- **HVAC modes:** `off` and `fan_only`. Turning on from Off restores the last
+  operating mode, like the fan entity does (fallback: heat recovery).
+- **Presets:** the writable operating modes of the device family, without Off.
+- **Fan modes:** low, medium, high, plus turbo while the unit allows it. Night
+  and Turbo are shown read-only when the unit reports them; writing Night is
+  refused. Fan modes are offered only in modes that accept a speed.
+- **Target humidity:** the three real levels, shown as 40, 60 and 75 %
+  (minimum 40, maximum 75, step 5). A value in between selects the nearest
+  level (a tie goes to the drier one). The target humidity is offered only in
+  modes that accept a humidity target. This is deliberately not the vendor's
+  1..3 scale.
+- **Current temperature and humidity:** the last valid room values of the
+  derived data (`room_temperature`, `room_humidity`) when the engine has one,
+  otherwise the unit's raw readings.
+- The card is locked like the fan while a schedule is active or the filter is
+  `Bad`.
 
 ## Schedule calendar
 
@@ -42,6 +66,8 @@ section "Schedules".
 | Sensor | `humidity_raw` | Relative humidity as reported, unfiltered (diagnostic, disabled by default) |
 | Sensor | `air_quality` | Vendor air-quality classification |
 | Sensor | `filter_status` | Good, replace soon, or replace |
+| Sensor | `fan_speed` | Fan speed reported by the unit: low, medium, high, night or turbo (also the automatic Night and Turbo speeds); masters and slaves |
+| Sensor | `zone_operating_mode` | Slave units only: operating mode of the zone master (same house and zone); unavailable while the master has no status |
 | Binary sensor | `humidity_alarm` | High-humidity condition |
 | Binary sensor | `filter_problem` | Filter needs attention |
 | Binary sensor | `night` | Night detected by the unit |
@@ -89,7 +115,8 @@ that idles in Away mode is not shown as off.
 ## Diagnostic entities
 
 The following entities are disabled by default to limit state-history and UI
-clutter: packet type, last operating mode, signal strength, schedule entries,
+clutter: packet type, last operating mode, signal strength (raw and in dBm),
+the numeric twins below, schedule entries,
 device type/subtype/role, installation time, controller/radio firmware, house,
 zone, room, cloud IDs, and zone index. Enable only the diagnostics needed for a
 specific dashboard or automation.
@@ -114,6 +141,29 @@ Per-unit diagnostics, disabled by default:
 The reset button (`<serial>_reset_filter`) is available when the filter status
 is Medium or Bad. After a reset the unit is read back up to three times, about
 12 s apart; the status is shown as reported, never assumed to be Good.
+
+### Signal strength in dBm
+
+`signal_strength` keeps the raw cloud value. `signal_strength_dbm` is the same
+value as a signed byte: dBm = raw - 256 (raw 204 is -52 dBm), shown only for raw
+128..255. It was checked against access point readings of the same units.
+
+### Numeric twins
+
+Enum sensors have no long-term statistics. The disabled diagnostic sensors
+`operating_mode_num`, `fan_speed_num`, `humidity_level_num` and
+`filter_status_num` (state class measurement) carry the same values as numbers.
+The index of each value is fixed and never reordered:
+
+| Twin | Index |
+| --- | --- |
+| `operating_mode_num` | Smart 0, Auto 1, Heat recovery 2, Night 3, Away 4, Surveillance 5, Timed extraction 6, Extraction 7, Intake 8, Master to slave flow 9, Slave to master flow 10, Off 11, Turbo (retired) 12 |
+| `fan_speed_num` | Low 0, Medium 1, High 2, Night 3, Turbo 4 |
+| `humidity_level_num` | Dry 0, Normal 1, Moist 2 |
+| `filter_status_num` | Good 0, Medium 1, Bad 2 |
+
+There is no `air_quality_num`: the derived `air_quality_index` already is the
+numeric air quality.
 
 ## House device
 

@@ -17,6 +17,7 @@ from homeassistant.components.sensor import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     PERCENTAGE,
+    SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
     EntityCategory,
     UnitOfTemperature,
     UnitOfTime,
@@ -32,9 +33,16 @@ from .analytics_manager import AmbientikaAnalytics, DerivedTarget
 from .const import (
     AIR_QUALITY_LEVELS,
     API_TO_HA,
+    FAN_SPEED_INDEX,
+    FAN_SPEEDS,
+    FILTER_STATUS_INDEX,
     FILTER_STATUSES,
+    HUMIDITY_LEVEL_INDEX,
     LOCAL_UDP_OFF,
+    OPERATING_MODE_INDEX,
     REPORTED_OPERATING_MODES,
+    SIGNAL_RAW_OFFSET,
+    SLAVE_ROLES,
 )
 from .coordinator import AmbientikaCoordinator
 from .derived_entity import AmbientikaDerivedEntity
@@ -56,7 +64,7 @@ from .hub import (
     AmbientikaHub,
 )
 from .local.models import Coupling, Direction, LocalSpeed
-from .models import AmbientikaDevice, AmbientikaStatus
+from .models import AmbientikaDevice, AmbientikaDeviceData, AmbientikaStatus
 from .unit_sensors import new_unit_health_sensors
 
 PARALLEL_UPDATES = 0
@@ -101,6 +109,31 @@ class AmbientikaHouseSensorDescription(SensorEntityDescription):
 
     value_fn: DeviceValueFn
 
+
+def signal_dbm(raw: int | None) -> int | None:
+    """Return the signal in dBm: the raw byte is a signed 8-bit value.
+
+    The cloud sends it unsigned (``dBm + 256``); only 128..255 (-128..-1 dBm)
+    are plausible, anything else is a bad packet and stays unknown.
+    """
+    if raw is None or not 128 <= raw <= 255:
+        return None
+    return raw - SIGNAL_RAW_OFFSET
+
+
+def _index_value(field: str, index: dict[str, int]) -> ValueFn:
+    """Return the reader of the numeric twin of one status field."""
+    return lambda status: index.get(getattr(status, field))
+
+
+# (key prefix, status field, index of the value) of the numeric twins. The twins
+# let long-term statistics follow an enum; the indexes are in ``const``.
+NUMERIC_TWINS: tuple[tuple[str, str, dict[str, int]], ...] = (
+    ("operating_mode", "operating_mode", OPERATING_MODE_INDEX),
+    ("fan_speed", "fan_speed", FAN_SPEED_INDEX),
+    ("humidity_level", "humidity_level", HUMIDITY_LEVEL_INDEX),
+    ("filter_status", "filter_status", FILTER_STATUS_INDEX),
+)
 
 SENSORS = (
     AmbientikaSensorDescription(
@@ -166,6 +199,34 @@ SENSORS = (
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
         value_fn=lambda status: status.humidity_raw,
+    ),
+    AmbientikaSensorDescription(
+        key="signal_strength_dbm",
+        translation_key="signal_strength_dbm",
+        device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+        native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda status: signal_dbm(status.signal_strength),
+    ),
+    AmbientikaSensorDescription(
+        key="fan_speed",
+        translation_key="fan_speed",
+        device_class=SensorDeviceClass.ENUM,
+        value_fn=lambda status: status.fan_speed,
+        enum_values=FAN_SPEEDS,
+    ),
+    *(
+        AmbientikaSensorDescription(
+            key=f"{key}_num",
+            translation_key=f"{key}_num",
+            state_class=SensorStateClass.MEASUREMENT,
+            entity_category=EntityCategory.DIAGNOSTIC,
+            entity_registry_enabled_default=False,
+            value_fn=_index_value(field, index),
+        )
+        for key, field, index in NUMERIC_TWINS
     ),
 )
 
@@ -557,6 +618,7 @@ async def async_setup_entry(
     known_devices: set[str] = set()
     known_diagnostics: set[tuple[str, str]] = set()
     known_schedules: set[str] = set()
+    known_zone_mode: set[str] = set()
     known_hub: set[str] = set()
     known_derived: set[str] = set()
     known_house: set[tuple[int, str]] = set()
@@ -591,6 +653,9 @@ async def async_setup_entry(
             if device_data.schedule is not None and serial not in known_schedules:
                 entities.append(AmbientikaScheduleSensor(coordinator, serial))
                 known_schedules.add(serial)
+            if serial not in known_zone_mode and is_slave(device_data):
+                entities.append(AmbientikaZoneModeSensor(coordinator, serial))
+                known_zone_mode.add(serial)
         hub_serials = hub_device_serials(coordinator) - known_hub
         entities.extend(
             AmbientikaHubSensor(
@@ -717,6 +782,64 @@ class AmbientikaDeviceSensor(AmbientikaEntity, SensorEntity):
         """Expose related topology metadata without creating entity clutter."""
         attributes_fn = self.entity_description.attributes_fn
         return attributes_fn(self.device_data.device) if attributes_fn else None
+
+
+def is_slave(device_data: AmbientikaDeviceData) -> bool:
+    """Return whether the unit follows a zone master (by discovery or status)."""
+    status = device_data.status
+    return device_data.device.role in SLAVE_ROLES or (
+        status is not None and status.device_role in SLAVE_ROLES
+    )
+
+
+class AmbientikaZoneModeSensor(AmbientikaEntity, SensorEntity):
+    """Operating mode of the zone master, shown on a slave unit.
+
+    A slave has no mode of its own; it runs along with the master of its zone
+    (same house and zone). The state is unavailable while no master is known or
+    the master has no status.
+    """
+
+    _attr_translation_key = "zone_operating_mode"
+    _attr_device_class = SensorDeviceClass.ENUM
+
+    def __init__(self, coordinator: AmbientikaCoordinator, serial: str) -> None:
+        """Initialize the zone master mode sensor of one slave."""
+        super().__init__(coordinator, serial, "zone_operating_mode")
+        self._attr_options = [API_TO_HA[mode] for mode in REPORTED_OPERATING_MODES]
+
+    @property
+    def _master_status(self) -> AmbientikaStatus | None:
+        """Return the status of the master of this unit's zone, if it has one."""
+        device = self.device_data.device
+        if device.house_id is None or device.zone_index is None:
+            return None
+        for serial, item in self.coordinator.data.devices.items():
+            if (
+                item.device.role == "Master"
+                and item.device.house_id == device.house_id
+                and item.device.zone_index == device.zone_index
+                and serial not in self.coordinator.data.failed_devices
+            ):
+                return item.status
+        return None
+
+    @property
+    def available(self) -> bool:
+        """Follow the master's status instead of this unit's own."""
+        return (
+            self.coordinator.last_update_success
+            and self._serial in self.coordinator.data.devices
+            and self._master_status is not None
+        )
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the master's operating mode (unknown values stay unknown)."""
+        status = self._master_status
+        if status is None:
+            return None
+        return _enum_state(status.operating_mode, REPORTED_OPERATING_MODES)
 
 
 class AmbientikaScheduleSensor(AmbientikaEntity, SensorEntity):
