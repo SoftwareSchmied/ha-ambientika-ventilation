@@ -335,7 +335,7 @@ async def test_invalid_command_fails_without_blocking_the_pending_ones(hass) -> 
         await coordinator.async_write_state(MASTER, humidity_level="Moist")
     await good
 
-    assert error.value.translation_key == "setting_unavailable"
+    assert error.value.translation_key == "setting_unavailable_humidity_level"
     api.async_change_mode.assert_awaited_once()
 
 

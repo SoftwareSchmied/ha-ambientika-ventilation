@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "El mode de funcionament {mode} no és compatible amb aquest tipus de dispositiu."
     },
-    "setting_unavailable": {
-      "message": "{setting} no es pot canviar en el mode {mode}."
+    "setting_unavailable_fan_speed": {
+      "message": "La velocitat del ventilador no es pot canviar en el mode {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "La humitat objectiu no es pot canviar en el mode {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "El sensor crepuscular no es pot canviar en el mode {mode}."
     },
     "schedule_unsupported": {
       "message": "Aquest dispositiu no admet la programació setmanal."

@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "Darbības režīmu {mode} šis ierīces tips neatbalsta."
     },
-    "setting_unavailable": {
-      "message": "{setting} nevar mainīt režīmā {mode}."
+    "setting_unavailable_fan_speed": {
+      "message": "Ventilatora ātrumu nevar mainīt režīmā {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Mitruma mērķi nevar mainīt režīmā {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Krēslas sensoru nevar mainīt režīmā {mode}."
     },
     "schedule_unsupported": {
       "message": "Šī ierīce neatbalsta iknedēļas grafiku."

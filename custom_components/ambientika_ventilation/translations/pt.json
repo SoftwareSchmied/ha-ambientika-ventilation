@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "O modo de funcionamento {mode} não é suportado por este tipo de dispositivo."
     },
-    "setting_unavailable": {
-      "message": "{setting} não pode ser alterado no modo {mode}."
+    "setting_unavailable_fan_speed": {
+      "message": "A velocidade do ventilador não pode ser alterada no modo {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "A humidade pretendida não pode ser alterada no modo {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "O sensor crepuscular não pode ser alterado no modo {mode}."
     },
     "schedule_unsupported": {
       "message": "A programação semanal não é suportada por este dispositivo."

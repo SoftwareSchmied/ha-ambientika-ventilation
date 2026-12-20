@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
+from custom_components.ambientika_ventilation.const import DOMAIN
 from custom_components.ambientika_ventilation.climate import AmbientikaClimate
 from custom_components.ambientika_ventilation.fan import AmbientikaFan
 from homeassistant.components.climate import ClimateEntityFeature
 from homeassistant.components.fan import FanEntityFeature
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers.translation import async_get_translations
 
 from .test_offline_readback import MASTER, OFF_STATUS
 from .test_resilience import sent, write_coordinator
@@ -115,3 +119,65 @@ async def test_set_percentage_keeps_the_mode_when_it_takes_a_speed(hass) -> None
 
     assert sent(api)["operating_mode"] == "Intake"
     assert sent(api)["fan_speed"] == "High"
+
+
+# --- O3: setting and mode names in the error texts are translated -------------
+
+LANGUAGE_FILES = sorted(
+    (Path(__file__).parents[1] / "custom_components/ambientika_ventilation").glob(
+        "translations/*.json"
+    )
+)
+SETTING_KEYS = (
+    "setting_unavailable_fan_speed",
+    "setting_unavailable_humidity_level",
+    "setting_unavailable_light_sensor_level",
+)
+
+
+def test_every_language_translates_the_setting_errors() -> None:
+    """Each setting has its own message, with the mode placeholder, in 25 languages."""
+    assert len(LANGUAGE_FILES) == 25
+    english = json.loads(LANGUAGE_FILES[0].parent.parent.joinpath("strings.json").read_text("utf-8"))
+    for path in LANGUAGE_FILES:
+        exceptions = json.loads(path.read_text("utf-8"))["exceptions"]
+        assert "setting_unavailable" not in exceptions, path.name
+        for key in SETTING_KEYS:
+            message = exceptions[key]["message"]
+            assert "{mode}" in message and "{setting}" not in message, (path.name, key)
+            if path.stem != "en":
+                assert message != english["exceptions"][key]["message"], (path.name, key)
+        assert len({exceptions[key]["message"] for key in SETTING_KEYS}) == 3
+
+
+@pytest.mark.parametrize(
+    ("field", "key"),
+    [
+        ("fan_speed", "setting_unavailable_fan_speed"),
+        ("humidity_level", "setting_unavailable_humidity_level"),
+        ("light_sensor_level", "setting_unavailable_light_sensor_level"),
+    ],
+)
+async def test_setting_error_has_a_key_per_setting(hass, field: str, key: str) -> None:
+    coordinator, _api = write_coordinator(
+        hass, replace(OFF_STATUS, operating_mode="Night")
+    )
+    value = {"fan_speed": "High", "humidity_level": "Moist", "light_sensor_level": "High"}
+    with pytest.raises(ServiceValidationError) as error:
+        await coordinator.async_write_state(MASTER, **{field: value[field]})
+
+    assert error.value.translation_key == key
+    assert error.value.translation_placeholders == {"mode": "night"}
+
+
+async def test_mode_name_in_the_error_follows_the_language(hass) -> None:
+    """The mode is named as the select option is in the system language."""
+    await async_get_translations(hass, "de", "entity", {DOMAIN})
+    hass.config.language = "de"
+    coordinator, _api = write_coordinator(
+        hass, replace(OFF_STATUS, operating_mode="ManualHeatRecovery")
+    )
+    with pytest.raises(ServiceValidationError) as error:
+        await coordinator.async_write_state(MASTER, humidity_level="Moist")
+
+    assert error.value.translation_placeholders == {"mode": "Wärmerückgewinnung"}

@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "Veikos režimas {mode} šio tipo įrenginyje nepalaikomas."
     },
-    "setting_unavailable": {
-      "message": "{setting} negalima keisti režimu {mode}."
+    "setting_unavailable_fan_speed": {
+      "message": "Ventiliatoriaus greičio negalima keisti režimu {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Drėgmės tikslo negalima keisti režimu {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Prieblandos jutiklio negalima keisti režimu {mode}."
     },
     "schedule_unsupported": {
       "message": "Šis įrenginys nepalaiko savaitinio tvarkaraščio."

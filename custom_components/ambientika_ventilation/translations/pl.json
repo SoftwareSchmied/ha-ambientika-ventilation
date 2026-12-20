@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "Tryb pracy {mode} nie jest obsługiwany przez ten typ urządzenia."
     },
-    "setting_unavailable": {
-      "message": "Ustawienia {setting} nie można zmienić w trybie {mode}."
+    "setting_unavailable_fan_speed": {
+      "message": "Ustawienia „Prędkość wentylatora” nie można zmienić w trybie {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Ustawienia „Docelowa wilgotność” nie można zmienić w trybie {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Ustawienia „Czujnik zmierzchowy” nie można zmienić w trybie {mode}."
     },
     "schedule_unsupported": {
       "message": "To urządzenie nie obsługuje harmonogramu tygodniowego."

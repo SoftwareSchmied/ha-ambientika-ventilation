@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "Modul de funcționare {mode} nu este acceptat de acest tip de dispozitiv."
     },
-    "setting_unavailable": {
-      "message": "{setting} nu poate fi modificat în modul {mode}."
+    "setting_unavailable_fan_speed": {
+      "message": "Viteza ventilatorului nu poate fi modificată în modul {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Umiditatea țintă nu poate fi modificată în modul {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Senzorul crepuscular nu poate fi modificat în modul {mode}."
     },
     "schedule_unsupported": {
       "message": "Programarea săptămânală nu este acceptată de acest dispozitiv."

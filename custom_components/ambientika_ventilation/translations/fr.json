@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "Le mode de fonctionnement {mode} n'est pas pris en charge par ce type d'appareil."
     },
-    "setting_unavailable": {
-      "message": "{setting} ne peut pas être modifié en mode {mode}."
+    "setting_unavailable_fan_speed": {
+      "message": "La vitesse du ventilateur ne peut pas être modifiée en mode {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "La consigne d'humidité ne peut pas être modifiée en mode {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Le détecteur crépusculaire ne peut pas être modifié en mode {mode}."
     },
     "schedule_unsupported": {
       "message": "La programmation hebdomadaire n'est pas prise en charge par cet appareil."
