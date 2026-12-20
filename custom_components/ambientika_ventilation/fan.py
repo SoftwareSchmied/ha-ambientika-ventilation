@@ -156,6 +156,10 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
         if preset_mode is not None:
             await self.async_set_preset_mode(preset_mode)
             return
+        if percentage == 0:
+            # Home Assistant treats a speed of 0 percent as off.
+            await self.async_turn_off()
+            return
         status = self.status
         if status is None:
             return

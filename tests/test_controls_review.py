@@ -39,3 +39,12 @@ def test_every_reported_percentage_writes_the_same_speed_back(turbo: bool) -> No
             ),
         )
         assert fan._speed_for_percentage(fan.percentage) == speed
+
+
+async def test_turn_on_with_zero_percent_turns_off() -> None:
+    """Home Assistant treats a speed of 0 percent as off."""
+    fan = fan_with(operating_mode="Auto")
+    await fan.async_turn_on(percentage=0)
+    fan.coordinator.async_write_state.assert_awaited_once_with(
+        SERIAL, operating_mode="Off"
+    )
