@@ -58,6 +58,12 @@ entry title "Ambientika Ventilation" is renamed to "Ambientika Integration";
 a title you chose yourself is kept. HACS offers a beta only after you enable
 beta versions for the repository; the update then needs a restart.
 
+One limitation applies to an update from beta.1: raw source variants (the
+`_cloud` and `_local` entities) that you enabled under beta.1 are not disabled
+automatically when you later switch "Create raw source variants" off. From
+beta.2 on, the option disables only the variants the integration enabled
+itself; disable the older ones by hand in the entity list.
+
 ### Downgrading
 
 Going back to 0.9.3 (or to beta.1) works, but it is not a clean undo:
