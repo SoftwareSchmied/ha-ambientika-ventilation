@@ -898,6 +898,8 @@ class AmbientikaScheduleSensor(AmbientikaEntity, SensorEntity):
     _attr_translation_key = "schedule_entries"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_entity_registry_enabled_default = False
+    _unrecorded_attributes = frozenset({"time_slots"})
+    """The slot list can exceed the recorder's attribute size limit."""
 
     def __init__(self, coordinator: AmbientikaCoordinator, serial: str) -> None:
         """Initialize the schedule summary sensor."""
