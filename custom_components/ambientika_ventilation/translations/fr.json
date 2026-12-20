@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "Le cloud Ambientika n'a pas pu être joint. Réessayez plus tard."
     },
+    "write_cancelled": {
+      "message": "L'intégration a été rechargée pendant l'envoi de la commande. Vérifiez l'état de l'unité et réessayez."
+    },
+    "duplicate_account": {
+      "message": "Ce compte Ambientika est déjà configuré dans une autre entrée. Supprimez cette entrée."
+    },
     "schedule_cloud_unreachable": {
       "message": "Le cloud Ambientika n'a pas pu être joint. La programmation a peut-être changé ; vérifiez-la avant de réessayer."
     },

@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "Ambientika oblak nije bilo moguće dosegnuti. Pokušajte ponovno kasnije."
     },
+    "write_cancelled": {
+      "message": "Integracija je ponovno učitana dok se naredba slala. Provjerite stanje jedinice i pokušajte ponovno."
+    },
+    "duplicate_account": {
+      "message": "Ovaj Ambientika račun već je postavljen u drugom unosu. Uklonite ovaj unos."
+    },
     "schedule_cloud_unreachable": {
       "message": "Ambientika oblak nije bilo moguće dosegnuti. Raspored se možda promijenio; provjerite ga prije novog pokušaja."
     },

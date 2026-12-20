@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "Ambientika pilvega ei saanud ühendust. Proovi hiljem uuesti."
     },
+    "write_cancelled": {
+      "message": "Integratsioon laaditi uuesti, kui käsku saadeti. Kontrolli seadme olekut ja proovi uuesti."
+    },
+    "duplicate_account": {
+      "message": "See Ambientika konto on juba seadistatud teises kirjes. Eemalda see kirje."
+    },
     "schedule_cloud_unreachable": {
       "message": "Ambientika pilvega ei saanud ühendust. Ajakava võis muutuda; kontrolli seda enne uuesti proovimist."
     },

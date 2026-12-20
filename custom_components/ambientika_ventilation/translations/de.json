@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "Die Ambientika-Cloud ist nicht erreichbar. Versuche es später erneut."
     },
+    "write_cancelled": {
+      "message": "Die Integration wurde neu geladen, während der Befehl gesendet wurde. Prüfe den Zustand des Geräts und versuche es erneut."
+    },
+    "duplicate_account": {
+      "message": "Dieses Ambientika-Konto ist bereits in einem anderen Eintrag eingerichtet. Entferne diesen Eintrag."
+    },
     "schedule_cloud_unreachable": {
       "message": "Die Ambientika-Cloud ist nicht erreichbar. Der Zeitplan wurde eventuell geändert; prüfe ihn, bevor du es erneut versuchst."
     },

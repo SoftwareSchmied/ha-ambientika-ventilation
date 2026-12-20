@@ -1538,7 +1538,12 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 del self._pending_writes[serial]
             await self._async_execute_write(serial, pending.fields)
         except asyncio.CancelledError:
-            pending.future.cancel()
+            # The task is cancelled when the entry unloads. The callers get a
+            # translated error instead of a cancellation they did not ask for;
+            # a caller that is cancelled itself still gets its own
+            # CancelledError from the shield in async_write_state.
+            if not pending.future.done():
+                pending.future.set_exception(action_error("write_cancelled"))
             raise
         except Exception as err:
             pending.future.set_exception(err)

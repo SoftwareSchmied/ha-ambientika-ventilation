@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "De Ambientika-cloud kon niet worden bereikt. Probeer het later opnieuw."
     },
+    "write_cancelled": {
+      "message": "De integratie is opnieuw geladen terwijl de opdracht werd verzonden. Controleer de status van de eenheid en probeer het opnieuw."
+    },
+    "duplicate_account": {
+      "message": "Dit Ambientika-account is al ingesteld in een andere invoer. Verwijder deze invoer."
+    },
     "schedule_cloud_unreachable": {
       "message": "De Ambientika-cloud kon niet worden bereikt. Het schema is mogelijk gewijzigd; controleer het voordat er opnieuw wordt geprobeerd."
     },

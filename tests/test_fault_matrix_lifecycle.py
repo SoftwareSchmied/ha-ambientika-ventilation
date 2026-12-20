@@ -17,6 +17,7 @@ from custom_components.ambientika_ventilation.const import DOMAIN
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import CoreState, HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 
 from .ha_testing import (
@@ -209,9 +210,13 @@ async def test_reload_during_a_running_write_ends_cleanly(hass, cloud) -> None:
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
 
-    # The old caller is released, with a cancellation or an error, never hanging.
+    # The old caller is released with a translated error (never a raw
+    # cancellation), and it does not hang.
     done, pending = await asyncio.wait({write}, timeout=5)
     assert done and not pending
+    error = write.exception()
+    assert isinstance(error, HomeAssistantError)
+    assert error.translation_key == "write_cancelled"
     release.set()
     assert entry.runtime_data.coordinator is not coordinator
     assert fan_state(hass) != STATE_UNAVAILABLE

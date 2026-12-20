@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "Az Ambientika felhő nem érhető el. Próbálja újra később."
     },
+    "write_cancelled": {
+      "message": "Az integráció újratöltődött a parancs küldése közben. Ellenőrizze az egység állapotát, és próbálja újra."
+    },
+    "duplicate_account": {
+      "message": "Ez az Ambientika-fiók már be van állítva egy másik bejegyzésben. Távolítsa el ezt a bejegyzést."
+    },
     "schedule_cloud_unreachable": {
       "message": "Az Ambientika felhő nem érhető el. Az ütemezés megváltozhatott; ellenőrizze, mielőtt újra próbálkozik."
     },

@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "No s'ha pogut contactar amb el núvol d'Ambientika. Torna-ho a provar més tard."
     },
+    "write_cancelled": {
+      "message": "La integració s'ha tornat a carregar mentre s'enviava l'ordre. Comprova l'estat de la unitat i torna-ho a provar."
+    },
+    "duplicate_account": {
+      "message": "Aquest compte d'Ambientika ja està configurat en una altra entrada. Elimina aquesta entrada."
+    },
     "schedule_cloud_unreachable": {
       "message": "No s'ha pogut contactar amb el núvol d'Ambientika. És possible que la programació hagi canviat; comprova-la abans de tornar-ho a provar."
     },

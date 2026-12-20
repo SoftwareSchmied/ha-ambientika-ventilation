@@ -193,6 +193,12 @@
     "cloud_unreachable": {
       "message": "Nepavyko susisiekti su Ambientika debesimi. Bandykite vėliau."
     },
+    "write_cancelled": {
+      "message": "Integracija buvo iš naujo įkelta siunčiant komandą. Patikrinkite įrenginio būseną ir bandykite dar kartą."
+    },
+    "duplicate_account": {
+      "message": "Ši Ambientika paskyra jau nustatyta kitame įraše. Pašalinkite šį įrašą."
+    },
     "schedule_cloud_unreachable": {
       "message": "Nepavyko susisiekti su Ambientika debesimi. Tvarkaraštis galėjo pasikeisti; patikrinkite jį prieš bandydami dar kartą."
     },
