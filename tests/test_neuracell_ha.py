@@ -211,7 +211,7 @@ async def test_entities_exist_only_for_the_configured_sources(
     )
     protection = state_of(hass, "binary_sensor", prefix + "radon_protection")
     assert protection.attributes["radon_threshold"] == 300.0
-    assert protection.name == "NeuraCell-X Radon Protection Active"
+    assert protection.name == "NeuraCell-X Radon protection active"
 
 
 async def test_alarm_entity_alone_creates_no_radon_level(
