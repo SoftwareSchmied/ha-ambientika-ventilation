@@ -155,3 +155,17 @@ def test_counters_and_held_flag_per_unit() -> None:
     flt.forget("A")
     flt.forget("A")
     assert set(flt.held_back_counts()) == {"B"}
+
+
+def test_shower_curve_is_never_swallowed() -> None:
+    """Humidity rising 20 points in 5 minutes and falling back is genuine."""
+    readings = ReadingFilter()
+    curve = [48, 50, 54, 58, 63, 68, 72, 75, 77, 76, 72, 66, 60, 55, 52, 50]
+    for minute, value in enumerate(curve):
+        shown = readings.apply(
+            "S1", ("status", minute), 21.0, float(value), 60.0 * minute
+        )
+        assert shown == (21.0, float(value))
+    assert readings.total_held_back() == 0
+    # a steamed-up sensor saturates at 100 and stays genuine
+    assert readings.apply("S1", ("status", 99), 21.0, 100.0, 1000.0)[1] == 100.0

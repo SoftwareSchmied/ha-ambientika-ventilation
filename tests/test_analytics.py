@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 from custom_components.ambientika_ventilation.analytics import (
@@ -979,3 +980,38 @@ def test_filter_prediction_rate_uses_the_usage_window(clock: Clock) -> None:
     )
     out = step(engine, clock, snap())
     assert val(out, "filter_alarm_predicted") == WALL0 + timedelta(hours=100)
+
+
+def test_daylight_saving_change_credits_real_time(engine: AnalyticsEngine) -> None:
+    """Spring forward: 01:59:30 to 03:00:30 local are 60 s apart, one day."""
+    berlin = ZoneInfo("Europe/Berlin")
+    before = datetime(2026, 3, 29, 1, 59, 30, tzinfo=berlin)
+    after = datetime(2026, 3, 29, 3, 0, 30, tzinfo=berlin)
+    assert (after.astimezone(UTC) - before.astimezone(UTC)).total_seconds() == 60
+    engine.update("S1", snap(), 1000.0, before)
+    out = engine.update("S1", snap(), 1060.0, after)
+    assert val(out, "operating_hours") == pytest.approx(60 / 3600, abs=0.005)
+    assert engine.export_state()["devices"]["S1"]["today"] == "2026-03-29"
+    # next midnight: the daily counters start again, the totals stay
+    midnight = datetime(2026, 3, 30, 0, 0, 10, tzinfo=berlin)
+    out = engine.update("S1", snap(), 1120.0, midnight)
+    assert val(out, "operating_hours_today") == pytest.approx(0.0, abs=0.02)
+    assert val(out, "operating_hours") > 0
+
+
+def test_restore_never_lowers_a_total_increasing_value(clock: Clock) -> None:
+    """Counters that go through the store must continue, not restart."""
+    engine = AnalyticsEngine()
+    outdoor = OutdoorConditions(2.0, 80.0)
+    for _ in range(3):
+        before = run(engine, clock, snap(), 3600, every=60, outdoor=outdoor).values
+        stored = json.loads(json.dumps(engine.export_state()))
+        engine = AnalyticsEngine()
+        engine.import_state(stored)
+        clock.advance(120)
+        after = step(engine, clock, snap(), outdoor=outdoor).values
+        for key, description in BY_KEY.items():
+            if description.scope == "device" and description.state_class == (
+                "total_increasing"
+            ):
+                assert after[key] >= before[key], key
