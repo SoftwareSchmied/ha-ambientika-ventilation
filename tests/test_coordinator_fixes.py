@@ -45,8 +45,8 @@ from custom_components.ambientika_ventilation.unit_sensors import (
 )
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import UpdateFailed
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from .ha_testing import MockConfigEntry
 from .test_coordinator_robustness import batch
 from .test_offline_readback import OFF_STATUS, packet
 from .test_resilience import GEMINI, MASTER, write_coordinator

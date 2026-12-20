@@ -23,7 +23,8 @@ from custom_components.ambientika_ventilation.stale import (
 )
 from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from .ha_testing import MockConfigEntry
 
 KEPT = "AABBCCDDEEFF"
 GONE = "112233445566"

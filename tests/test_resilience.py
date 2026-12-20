@@ -45,8 +45,8 @@ from homeassistant.exceptions import (
     ServiceValidationError,
 )
 from homeassistant.helpers.update_coordinator import UpdateFailed
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from .ha_testing import MockConfigEntry
 from .test_api import FakeResponse, future_expiry
 
 MASTER = "AABBCCDDEEFF"

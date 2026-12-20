@@ -19,11 +19,11 @@ from custom_components.ambientika_ventilation.local_manager import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import (
+
+from .ha_testing import (
     MockConfigEntry,
     async_fire_time_changed,
 )
-
 from .hub_helpers import HOUSE, MASTER, SLAVE, cloud, device, local, make_hub
 from .wiring_helpers import FakeListener, fake_listeners, zone_state
 
