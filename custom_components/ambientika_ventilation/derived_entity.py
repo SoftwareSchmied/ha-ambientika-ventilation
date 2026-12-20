@@ -22,7 +22,9 @@ class AmbientikaDerivedEntity(Entity):
 
     _attr_has_entity_name = True
     _attr_should_poll = False
-    _unrecorded_attributes = frozenset({"measurement_context", "air_quality_raw"})
+    _unrecorded_attributes = frozenset(
+        {"measurement_context", "air_quality_raw", "partial"}
+    )
     """Volatile helper attributes; they must not fill the recorder."""
 
     def __init__(self, analytics: AmbientikaAnalytics, target: DerivedTarget) -> None:
@@ -45,6 +47,8 @@ class AmbientikaDerivedEntity(Entity):
         for key in self._derived.attributes:
             if (value := values.get(key)) is not None:
                 attributes[key] = value
+        if self._derived.partial and values.get(f"{self._derived.key}_partial"):
+            attributes["partial"] = True
         return attributes or None
 
     async def async_added_to_hass(self) -> None:

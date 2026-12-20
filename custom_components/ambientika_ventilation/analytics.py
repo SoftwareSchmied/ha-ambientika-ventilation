@@ -54,7 +54,12 @@ from .weather_input import (
     would_humidify,
 )
 
-STATE_VERSION: Final = 1
+STATE_VERSION: Final = 2
+"""Store format. 2 added the scope totals; version 1 is still read (the totals
+then start from the sum of the unit counters, as they were shown before)."""
+READABLE_VERSIONS: Final = (1, 2)
+SCOPE_GRACE_DAYS: Final = 7
+"""How long a unit that left a scope (or a scope without units) is remembered."""
 
 SNAPSHOT_KEYS: Final = (
     "power",
@@ -394,12 +399,12 @@ class _Device:
     # live-only state (not persisted)
     moment: _Moment | None = None
     last_now: float | None = None
+    last_wall: datetime | None = None
     vent_since: float | None = None
     stop_since: float | None = None
     damper_open_since: float | None = None
     hum_alarm_since: float | None = None
     night_alarm_since: float | None = None
-    last_wall: datetime | None = None
     dir_since: float | None = None
     last_dir: str | None = None
     last_moving_dir: str | None = None
@@ -417,6 +422,29 @@ class _Device:
     latency_cloud: float | None = None
     latency_local: float | None = None
     raw: dict[str, Any] = field(default_factory=dict)
+
+
+_COUNTERS: Final = ("energy_kwh", "volume_m3", "recovered_kwh")
+"""Unit counters the zone and house totals accumulate."""
+
+
+@dataclass(slots=True)
+class _Member:
+    """What a scope last saw of one of its units."""
+
+    base: dict[str, float]
+    away: bool = False
+    gone: bool = False
+    seen: datetime | None = None
+
+
+@dataclass(slots=True)
+class _Scope:
+    """Zone or house totals, accumulated from the increments of the units."""
+
+    totals: dict[str, float] = field(default_factory=dict)
+    members: dict[str, _Member] = field(default_factory=dict)
+    seen: datetime | None = None
 
 
 def _differs(key: str, value: Any, last: Any) -> bool:
@@ -454,6 +482,7 @@ class _Gate:
 
     def __init__(self) -> None:
         self._last: dict[tuple[str, str], tuple[Any, float]] = {}
+        self._pending: dict[tuple[str, str], Any] = {}
 
     def filter(
         self, scope_id: str, values: Mapping[str, Any], now: float
@@ -484,11 +513,33 @@ class _Gate:
                 changed[key] = value
         return changed
 
+    def flush(self, now: float) -> dict[str, dict[str, Any]]:
+        """Write the held back values whose throttle window has ended."""
+        written: dict[str, dict[str, Any]] = {}
+        for slot, value in list(self._pending.items()):
+            record = self._last.get(slot)
+            desc = BY_KEY.get(slot[1])
+            if record is None or desc is None:
+                del self._pending[slot]
+                continue
+            last, at = record
+            if now - at < desc.min_interval_s:
+                continue
+            del self._pending[slot]
+            if _differs(slot[1], value, last):
+                self._last[slot] = (value, now)
+                written.setdefault(slot[0], {})[slot[1]] = value
+        return written
+
+    def force(self, scope_id: str, key: str, value: Any, now: float) -> None:
+        """Record that ``value`` was written regardless of the budget."""
+        self._last[(scope_id, key)] = (value, now)
+        self._pending.pop((scope_id, key), None)
+
     def forget(self, scope_id: str) -> None:
         for slot in [k for k in self._last if k[0] == scope_id]:
             del self._last[slot]
             self._pending.pop(slot, None)
-        self._pending: dict[tuple[str, str], Any] = {}
 
 
 def _dt(raw: Any) -> datetime | None:
@@ -514,29 +565,6 @@ def _fl_map(raw: Any) -> dict[str, float]:
 def _opt_fl(raw: Any) -> float | None:
     number = _number(raw)
     return None if number is None else max(number, 0.0)
-    def flush(self, now: float) -> dict[str, dict[str, Any]]:
-        """Write the held back values whose throttle window has ended."""
-        written: dict[str, dict[str, Any]] = {}
-        for slot, value in list(self._pending.items()):
-            record = self._last.get(slot)
-            desc = BY_KEY.get(slot[1])
-            if record is None or desc is None:
-                del self._pending[slot]
-                continue
-            last, at = record
-            if now - at < desc.min_interval_s:
-                continue
-            del self._pending[slot]
-            if _differs(slot[1], value, last):
-                self._last[slot] = (value, now)
-                written.setdefault(slot[0], {})[slot[1]] = value
-        return written
-
-    def force(self, scope_id: str, key: str, value: Any, now: float) -> None:
-        """Record that ``value`` was written regardless of the budget."""
-        self._last[(scope_id, key)] = (value, now)
-        self._pending.pop((scope_id, key), None)
-
 
 
 def _int(raw: Any) -> int:
@@ -555,6 +583,9 @@ class AnalyticsEngine:
         """Create an engine with the given (or default) model parameters."""
         self.config = config or AnalyticsConfig()
         self._devices: dict[str, _Device] = {}
+        self._scopes: dict[str, _Scope] = {}
+        self._wall: datetime | None = None
+        self._partial: dict[str, frozenset[str]] = {}
         self._gate = _Gate()
 
     # ------------------------------------------------------------ public API
@@ -591,6 +622,7 @@ class AnalyticsEngine:
         dev.house = snapshot.house
         self._expire(dev, now)
         self._advance(dev, now, wall)
+        self._wall = wall
         if dev.tracking_since is None:
             dev.tracking_since = wall
 
@@ -603,6 +635,7 @@ class AnalyticsEngine:
         shown = self._shown(dev, snapshot, phase, moment, now)
         dev.moment = moment
         dev.last_now = now
+        dev.last_wall = wall
 
         context = self._context(phase, settled)
         raw = self._values(
@@ -613,8 +646,10 @@ class AnalyticsEngine:
 
     def zone_values(self, zone: str, now: float) -> Derived:
         """Return the totals of one zone from the units' latest values."""
-        devices = [d for d in self._devices.values() if d.zone == zone]
-        return self._finish(f"zone:{zone}", "zone", self._totals("zone", devices), now)
+        members = {s: d for s, d in self._devices.items() if d.zone == zone}
+        scope_id = f"zone:{zone}"
+        raw = self._totals(scope_id, "zone", members)
+        return self._finish(scope_id, "zone", raw, now)
 
     def house_values(
         self,
@@ -627,25 +662,21 @@ class AnalyticsEngine:
         ``house`` limits the totals to the units of that house; without it all
         units count (accounts with a single house).
         """
-        devices = [
-            d for d in self._devices.values() if house is None or d.house == house
-        ]
-        raw = self._totals("house", devices)
+        members = {
+            s: d for s, d in self._devices.items() if house is None or d.house == house
+        }
+        scope_id = "house" if house is None else f"house:{house}"
+        raw = self._totals(scope_id, "house", members)
         raw["outdoor_dew_point"] = outdoor.dew_point if outdoor else None
         raw["outdoor_absolute_humidity"] = (
             outdoor.absolute_humidity if outdoor else None
         )
-        scope_id = "house" if house is None else f"house:{house}"
         return self._finish(scope_id, "house", raw, now)
 
     def reset_filter(self, serial: str, wall: datetime) -> None:
         """Mark the filter as replaced/cleaned now (own reset button)."""
         dev = self._devices.setdefault(serial, _Device())
         self._reset_filter(dev, wall)
-
-    def flush(self, now: float) -> dict[str, dict[str, Any]]:
-        """Return the values the throttle held back whose window has ended."""
-        return self._gate.flush(now)
 
     # --------------------------------------------------- command statistics
 
@@ -675,7 +706,6 @@ class AnalyticsEngine:
             dev.latency_local = latency
         else:
             dev.latency_cloud = latency
-        dev.last_wall = wall
         if not command.confirmed:
             command.confirmed = True
             dev.cmd_confirmed += 1
@@ -749,11 +779,29 @@ class AnalyticsEngine:
                     "rejected": dev.cmd_rejected,
                 },
             }
-        return {"version": STATE_VERSION, "devices": devices}
+        scopes: dict[str, Any] = {}
+        for scope_id, scope in self._scopes.items():
+            scopes[scope_id] = {
+                "totals": dict(scope.totals),
+                "seen": _iso(scope.seen),
+                "members": {
+                    serial: {
+                        "base": dict(member.base),
+                        "away": member.away,
+                        "gone": member.gone,
+                        "seen": _iso(member.seen),
+                    }
+                    for serial, member in scope.members.items()
+                },
+            }
+        return {"version": STATE_VERSION, "devices": devices, "scopes": scopes}
 
     def import_state(self, data: Mapping[str, Any] | None) -> None:
         """Restore counters from :meth:`export_state`; bad data is ignored."""
-        if not isinstance(data, Mapping) or data.get("version") != STATE_VERSION:
+        if (
+            not isinstance(data, Mapping)
+            or data.get("version") not in READABLE_VERSIONS
+        ):
             return
         devices = data.get("devices")
         if not isinstance(devices, Mapping):
@@ -761,6 +809,33 @@ class AnalyticsEngine:
         for serial, stored in devices.items():
             if isinstance(stored, Mapping):
                 self._devices[str(serial)] = self._import_device(stored)
+        # Version 1 has no scope totals: they start from the unit counters.
+        scopes = data.get("scopes") if data.get("version") == STATE_VERSION else None
+        if isinstance(scopes, Mapping):
+            for scope_id, stored in scopes.items():
+                if isinstance(stored, Mapping):
+                    self._scopes[str(scope_id)] = self._import_scope(stored)
+
+    @staticmethod
+    def _import_scope(stored: Mapping[str, Any]) -> _Scope:
+        totals = _fl_map(stored.get("totals"))
+        scope = _Scope(
+            totals={c: max(totals.get(c, 0.0), 0.0) for c in _COUNTERS},
+            seen=_dt(stored.get("seen")),
+        )
+        members = stored.get("members")
+        if isinstance(members, Mapping):
+            for serial, raw in members.items():
+                if not isinstance(raw, Mapping):
+                    continue
+                base = _fl_map(raw.get("base"))
+                scope.members[str(serial)] = _Member(
+                    {c: base.get(c, 0.0) for c in _COUNTERS},
+                    away=raw.get("away") is True,
+                    gone=raw.get("gone") is True,
+                    seen=_dt(raw.get("seen")),
+                )
+        return scope
 
     @staticmethod
     def _import_device(stored: Mapping[str, Any]) -> _Device:
@@ -1417,24 +1492,105 @@ class AnalyticsEngine:
 
     # ------------------------------------------------------------ totals
 
-    @staticmethod
-    def _totals(scope: str, devices: list[_Device]) -> dict[str, Any]:
-        def total(key: str) -> float | None:
-            values = [d.raw[key] for d in devices if d.raw.get(key) is not None]
-            return sum(values) if values else None
+    def _totals(
+        self, scope_id: str, scope: str, devices: Mapping[str, _Device]
+    ) -> dict[str, Any]:
+        """Return the totals of a scope.
 
-        return {
-            f"{scope}_airflow": total("airflow"),
-            f"{scope}_power": total("power_estimate"),
-            f"{scope}_energy": total("energy_estimate"),
-            f"{scope}_air_volume": total("air_volume"),
-            f"{scope}_running_units": sum(
-                1 for d in devices if d.moment is not None and d.moment.ventilating
-            ),
-            f"{scope}_units": len(devices),
-            f"{scope}_heat_recovered_power": total("heat_recovered_power"),
-            f"{scope}_heat_recovered_energy": total("heat_recovered_energy"),
-        }
+        Instantaneous totals (airflow, power, recovered heat power) add the
+        units that have a value; ``<key>_partial`` is True when some unit has
+        none. Energy and volume totals are accumulated from the increments of
+        the units (:meth:`_accrue`), so a unit joining or leaving does not make
+        them jump.
+        """
+        units = list(devices.values())
+        raw: dict[str, Any] = {}
+
+        def total(key: str, name: str) -> None:
+            values = [d.raw[key] for d in units if d.raw.get(key) is not None]
+            raw[name] = sum(values) if values else None
+            raw[f"{name}_partial"] = (
+                True if values and len(values) < len(units) else None
+            )
+
+        total("airflow", f"{scope}_airflow")
+        total("power_estimate", f"{scope}_power")
+        total("heat_recovered_power", f"{scope}_heat_recovered_power")
+        totals = self._accrue(scope_id, devices)
+        raw[f"{scope}_energy"] = totals["energy_kwh"]
+        raw[f"{scope}_air_volume"] = totals["volume_m3"]
+        raw[f"{scope}_heat_recovered_energy"] = totals["recovered_kwh"]
+        raw[f"{scope}_running_units"] = sum(
+            1 for d in units if d.moment is not None and d.moment.ventilating
+        )
+        raw[f"{scope}_units"] = len(units)
+        return raw
+
+    def _accrue(
+        self, scope_id: str, devices: Mapping[str, _Device]
+    ) -> dict[str, float]:
+        """Add the increments of the scope's units to its totals.
+
+        A unit that appears starts at its current counters (its history is not
+        added), one that leaves keeps what it contributed, and a unit whose
+        counters restarted (forgotten and set up again) contributes from zero.
+        The totals therefore never decrease. Units that stay away longer than
+        the grace period are forgotten, and so are scopes without any visit.
+        """
+        wall = self._wall
+        scope = self._scopes.get(scope_id)
+        if scope is None:
+            scope = self._scopes[scope_id] = _Scope(
+                totals={
+                    c: sum(getattr(d, c) for d in devices.values()) for c in _COUNTERS
+                }
+            )
+            for serial, dev in devices.items():
+                scope.members[serial] = _Member({c: getattr(dev, c) for c in _COUNTERS})
+        else:
+            for serial, dev in devices.items():
+                member = scope.members.get(serial)
+                current = {c: getattr(dev, c) for c in _COUNTERS}
+                if member is None or (member.away and not member.gone):
+                    # New in the scope, or moved here from elsewhere: no history.
+                    scope.members[serial] = _Member(current)
+                    continue
+                for counter in _COUNTERS:
+                    gain = current[counter] - member.base.get(counter, 0.0)
+                    if member.gone or gain < 0:
+                        # The unit's counters restarted from zero.
+                        gain = current[counter]
+                    scope.totals[counter] = scope.totals.get(counter, 0.0) + gain
+                member.base = current
+                member.away = member.gone = False
+                member.seen = None
+            for serial, member in list(scope.members.items()):
+                if serial in devices:
+                    continue
+                member.away = True
+                member.gone = member.gone or serial not in self._devices
+                if wall is not None:
+                    if member.seen is None:
+                        member.seen = wall
+                    elif wall - member.seen > timedelta(days=SCOPE_GRACE_DAYS):
+                        del scope.members[serial]
+        if wall is not None:
+            scope.seen = wall
+            self._prune_scopes(wall)
+        return {c: scope.totals.get(c, 0.0) for c in _COUNTERS}
+
+    def _prune_scopes(self, wall: datetime) -> None:
+        limit = timedelta(days=SCOPE_GRACE_DAYS)
+        for scope_id in [
+            k
+            for k, v in self._scopes.items()
+            if v.seen is not None and wall - v.seen > limit
+        ]:
+            del self._scopes[scope_id]
+
+    def flush(self, now: float) -> dict[str, dict[str, Any]]:
+        """Return the values the throttle held back whose window has ended."""
+        return self._gate.flush(now)
 
     def _finish(
         self, scope_id: str, scope: str, raw: Mapping[str, Any], now: float
@@ -1446,4 +1602,15 @@ class AnalyticsEngine:
             if key not in BY_KEY:
                 values[key] = value
         changed = self._gate.filter(scope_id, values, now)
+        # A change of the "partial" mark is shown at once with the value.
+        partial = frozenset(
+            key.removesuffix("_partial")
+            for key, value in raw.items()
+            if key.endswith("_partial") and value
+        )
+        for key in partial ^ self._partial.get(scope_id, frozenset()):
+            if key in values and key not in changed:
+                changed[key] = values[key]
+                self._gate.force(scope_id, key, values[key], now)
+        self._partial[scope_id] = partial
         return Derived(values, changed)

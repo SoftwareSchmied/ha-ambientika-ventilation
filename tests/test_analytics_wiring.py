@@ -103,7 +103,7 @@ async def test_setup_restores_the_counters_and_unload_saves_them(
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     saved = hass_storage[f"{STORE_PREFIX}{entry_id}"]["data"]
-    assert saved["version"] == 1
+    assert saved["version"] == 2  # a version 1 store is read and saved as 2
     assert saved["devices"][MASTER]["operating_s"] >= 7200.0
 
 

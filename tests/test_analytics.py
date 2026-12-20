@@ -805,7 +805,7 @@ def test_persistence_round_trip(clock: Clock) -> None:
     medium = snap(filter_status="Medium", direction="intake")
     run(engine, clock, medium, 600, outdoor=outdoor)
     state = engine.export_state()
-    assert state["version"] == 1
+    assert state["version"] == 2
 
     restored = settled_engine()
     restored.import_state(json.loads(json.dumps(state)))

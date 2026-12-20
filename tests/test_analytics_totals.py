@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from custom_components.ambientika_ventilation.analytics import (
+    SCOPE_GRACE_DAYS,
     AnalyticsEngine,
 )
 
@@ -29,6 +30,155 @@ def two_units(clock: Clock) -> AnalyticsEngine:
         step(engine, clock, snap(physical_stage="high"), serial="B")
         clock.advance(60)
     return engine
+
+
+# ------------------------------------------------------------------ D7
+
+
+def test_total_does_not_drop_when_a_unit_leaves_the_zone() -> None:
+    clock = Clock()
+    engine = two_units(clock)
+    before = zone_energy(engine, clock)
+    assert before > 0
+    engine.forget("B")  # role set to NotConfigured: the engine loses its counters
+    assert zone_energy(engine, clock) == pytest.approx(before)
+    assert engine.house_values(clock.mono).values["house_units"] == 1
+
+
+def test_total_does_not_jump_when_a_unit_joins_the_zone() -> None:
+    clock = Clock()
+    engine = AnalyticsEngine()
+    run(engine, clock, snap(zone="z1"), 3600, serial="A")
+    run(engine, clock, snap(zone="z2"), 3600, serial="B")
+    z1 = zone_energy(engine, clock)
+    # B moves into zone z1: the zone keeps its total, B adds only what follows
+    step(engine, clock, snap(zone="z1"), serial="B")
+    assert zone_energy(engine, clock) == pytest.approx(z1, abs=0.001)
+    run(engine, clock, snap(zone="z1"), 3600, serial="B")
+    grown = zone_energy(engine, clock) - z1
+    assert grown == pytest.approx(0.0042, abs=0.0005)  # B's own hour (4.2 W)
+
+
+def test_total_never_decreases_when_a_forgotten_unit_returns() -> None:
+    clock = Clock()
+    engine = two_units(clock)
+    run(engine, clock, snap(physical_stage="high"), 3600, serial="B")
+    values = []
+    engine.forget("B")
+    values.append(zone_energy(engine, clock))
+    step(engine, clock, snap(physical_stage="high"), serial="B")
+    values.append(zone_energy(engine, clock))
+    run(engine, clock, snap(physical_stage="high"), 600, serial="B")
+    values.append(zone_energy(engine, clock))
+    assert values == sorted(values)
+    assert values[-1] > values[0]  # the new counters add from zero
+
+
+def test_house_totals_follow_the_same_rule() -> None:
+    clock = Clock()
+    engine = two_units(clock)
+    before = house_energy(engine, clock)
+    engine.forget("A")
+    assert house_energy(engine, clock) == pytest.approx(before)
+
+
+def test_totals_survive_a_restart_and_a_vanished_unit() -> None:
+    clock = Clock()
+    engine = two_units(clock)
+    before = zone_energy(engine, clock)
+    engine.forget("B")
+    zone_energy(engine, clock)
+    state = json.loads(json.dumps(engine.export_state()))
+    assert state["version"] == 2
+
+    restored = AnalyticsEngine()
+    restored.import_state(state)
+    assert restored.export_state() == state
+    step(restored, clock, snap(physical_stage="high"), serial="A")
+    assert zone_energy(restored, clock) >= before - 1e-9
+
+
+def test_version_one_store_starts_the_totals_from_the_unit_counters() -> None:
+    clock = Clock()
+    engine = two_units(clock)
+    state = json.loads(json.dumps(engine.export_state()))
+    expected = zone_energy(engine, clock)
+    state["version"] = 1
+    del state["scopes"]
+
+    migrated = AnalyticsEngine()
+    migrated.import_state(state)
+    step(migrated, clock, snap(physical_stage="high"), serial="A")
+    step(migrated, clock, snap(physical_stage="high"), serial="B")
+    assert zone_energy(migrated, clock) == pytest.approx(expected, abs=0.001)
+    assert migrated.export_state()["version"] == 2
+
+
+def test_units_away_longer_than_the_grace_period_are_forgotten() -> None:
+    clock = Clock()
+    engine = two_units(clock)
+    zone_energy(engine, clock)
+    engine.forget("B")
+    zone_energy(engine, clock)
+    scope = engine.export_state()["scopes"]["zone:z1"]
+    assert "B" in scope["members"]
+    clock.advance(SCOPE_GRACE_DAYS * 86400 + 3600)
+    step(engine, clock, snap(physical_stage="high"), serial="A")
+    zone_energy(engine, clock)
+    assert "B" not in engine.export_state()["scopes"]["zone:z1"]["members"]
+
+
+def test_scope_without_visits_is_dropped_after_the_grace_period() -> None:
+    clock = Clock()
+    engine = two_units(clock)
+    zone_energy(engine, clock)
+    step(engine, clock, snap(zone="z9"), serial="C")
+    zone_energy(engine, clock, "z9")
+    clock.advance(SCOPE_GRACE_DAYS * 86400 + 3600)
+    step(engine, clock, snap(physical_stage="high"), serial="A")
+    zone_energy(engine, clock)
+    assert "zone:z9" not in engine.export_state()["scopes"]
+
+
+# ------------------------------------------------------------------ D9
+
+
+def test_partial_total_is_marked() -> None:
+    clock = Clock()
+    engine = AnalyticsEngine()
+    step(engine, clock, snap(physical_stage="low"), serial="A")
+    step(engine, clock, snap(physical_stage=None, fan_speed=None), serial="B")
+    zone = engine.zone_values("z1", clock.mono).values
+    assert zone["zone_airflow"] == 20
+    assert zone["zone_airflow_partial"] is True
+    assert zone["zone_power_partial"] is True
+    step(engine, clock, snap(physical_stage="low"), serial="B")
+    zone = engine.zone_values("z1", clock.mono).values
+    assert zone["zone_airflow"] == 40
+    assert zone["zone_airflow_partial"] is None
+
+
+def test_all_unknown_total_is_unknown_not_partial() -> None:
+    clock = Clock()
+    engine = AnalyticsEngine()
+    step(engine, clock, snap(physical_stage=None, fan_speed=None), serial="A")
+    zone = engine.zone_values("z1", clock.mono).values
+    assert zone["zone_airflow"] is None
+    assert zone["zone_airflow_partial"] is None
+
+
+def test_a_change_of_the_partial_mark_is_reported_at_once() -> None:
+    clock = Clock()
+    engine = AnalyticsEngine()
+    step(engine, clock, snap(physical_stage="low"), serial="A")
+    step(engine, clock, snap(physical_stage="low"), serial="B")
+    engine.zone_values("z1", clock.mono)
+    # B's stage becomes unknown; A's 20 stays, so the value is unchanged
+    step(engine, clock, snap(physical_stage=None, fan_speed=None), serial="B")
+    derived = engine.zone_values("z1", clock.mono + 1)
+    assert derived.values["zone_airflow"] == 20  # 40 before: reported anyway
+    step(engine, clock, snap(physical_stage="low"), serial="B")
+    assert "zone_airflow" in engine.zone_values("z1", clock.mono + 2).changed
 
 
 # ------------------------------------------------------------------ D6
