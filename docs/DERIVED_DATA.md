@@ -283,6 +283,14 @@ A change between available and unavailable is reported immediately. Values with
 by default. Heartbeats never create a state write: the engine only reports
 meaningful changes.
 
+The throttle has a trailing edge: a change that falls inside the window of the
+last report is not dropped. The newest such value is kept and written when the
+window ends, by the next update or by the one-minute tick, whichever is first
+(a value that flaps back to the reported one is not written). Values are never
+smoothed; the throttle only decides when the current value is written. The
+reversal hold of 20 s (above) is a separate rule for the pause between two half
+cycles.
+
 Credit at local midnight: the time between two updates that crosses midnight is
 split at the local midnight (daylight saving time follows the zone's rules), so
 the per-day figures (`operating_hours_today`, alarm minutes, filter usage buckets)

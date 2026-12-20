@@ -597,6 +597,10 @@ class AmbientikaAnalytics:
             self._prune(serial, now)
         if self._active:
             self.refresh()
+        # Trailing edge of the recorder throttle: values held back during the
+        # last window are written now, even when nothing else triggers an update.
+        for scope_id, changed in self.engine.flush(now).items():
+            self._publish(scope_id, self._values.get(scope_id, {}), changed)
 
     @callback
     def _on_outdoor_event(self, _event: Event[EventStateChangedData]) -> None:
