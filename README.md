@@ -152,7 +152,7 @@ marked as not configured during discovery retain only their static diagnostics.
 | Binary sensor | Schedule active | Enabled |
 | Binary sensor | Cloud connection (diagnostic, stays available while a unit is offline) | Enabled |
 | Switch | Schedule control | Enabled when supported |
-| Button | Reset filter status | Available when replacement is due |
+| Button | Reset filter status | Available when the filter status is Medium or Bad |
 | Calendar | Weekly schedule (editable when supported) | Enabled when a schedule exists |
 | Sensor | Signal strength | Disabled |
 | Sensor | Last operating mode | Disabled |
@@ -315,6 +315,9 @@ Options in the same dialog as above (**Configure**):
 | Outdoor weather entity | Any `weather` entity | Outdoor temperature and humidity. Enables recovered heat, ventilation heat loss, drying potential, the "outdoor air would humidify" warning and the outdoor dew point and absolute humidity. Units °C, °F and K are converted; an unavailable entity leaves the values unknown. |
 | Outdoor temperature sensor, outdoor humidity sensor | Any temperature or humidity sensor | Optional. Replace the temperature or the humidity of the weather entity, or work without one. |
 | Filter hours count | Operating hours (default), Powered-on time | Whether the filter hours count only while the fan moves air or whenever the unit is on. |
+| Failed polls before unavailable | 1 to 10 (default 3) | Failed cloud polls in a row after which the entities become unavailable; until then they keep their last values. A unit that reports itself offline is unavailable at once. |
+| Command merge window | 0 to 10000 ms (default 400) | Commands for one unit within this window are sent as one request; 0 sends each command alone. |
+| Create raw source variants | On, off | Enables the additional cloud and local variants. Switching it off disables again the variants the integration enabled; your own choices stay. |
 | Room volumes (second step) | m³ per unit, listed by unit name | Enables the air change rate of that unit. Leave a unit empty to skip it. |
 
 Values that need a missing precondition are not created: outdoor values need

@@ -206,3 +206,33 @@ ANALYTICS_TICK: Final = timedelta(seconds=60)
 
 # Identifier prefix of the house devices (derived data of one installation).
 HOUSE_DEVICE_PREFIX: Final = "house_"
+
+# --- Robustness options and timers (1.0.0-beta.2) ---------------------------
+
+CONF_AVAILABILITY_FAILURE_THRESHOLD: Final = "availability_failure_threshold"
+DEFAULT_AVAILABILITY_FAILURE_THRESHOLD: Final = 3
+MIN_AVAILABILITY_FAILURE_THRESHOLD: Final = 1
+MAX_AVAILABILITY_FAILURE_THRESHOLD: Final = 10
+"""Failed full polls in a row before the entities become unavailable."""
+
+CONF_COMMAND_COALESCE_MS: Final = "command_coalesce_ms"
+DEFAULT_COMMAND_COALESCE_MS: Final = 400
+MIN_COMMAND_COALESCE_MS: Final = 0
+MAX_COMMAND_COALESCE_MS: Final = 10000
+"""Commands for one unit within this window are merged into one request."""
+
+CONF_VARIANTS_ENABLED: Final = "variants_enabled_by_integration"
+"""Entry data: unique ids of raw variant entities that the integration enabled."""
+
+# A schedule that is not touched is read again this often while the unit
+# reports a schedule state, so changes made in the app show up.
+SCHEDULE_REFRESH_INTERVAL: Final = timedelta(minutes=30)
+
+# The backoff exponent stops here: 2**16 times the base interval is far above
+# the ten minute limit and a larger exponent only risks an overflow.
+MAX_BACKOFF_EXPONENT: Final = 16
+
+# A filter reset is verified by reading the unit back this often.
+FILTER_RESET_VERIFY_ATTEMPTS: Final = 3
+FILTER_RESET_VERIFY_DELAY: Final = 12.0
+FILTER_RESET_STATES: Final = ("idle", "running", "confirmed", "unconfirmed")

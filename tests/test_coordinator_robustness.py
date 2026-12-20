@@ -431,7 +431,7 @@ async def test_filter_reset_read_back_is_dropped_after_a_newer_command(hass) -> 
         ),
     )
 
-    async def read_back(serial: str, matches: Any) -> Any:
+    async def read_back(serial: str, matches: Any, **_options: Any) -> Any:
         coordinator._mark_command(serial)
         return None, False
 
@@ -690,7 +690,7 @@ async def test_schedules_are_only_requested_for_units_that_report_one(
 async def test_missing_or_failing_schedules_are_not_requested_every_poll(
     hass, houses_payload, status_payload
 ) -> None:
-    """404 means no schedule; temporary errors wait for the next discovery."""
+    """404 means no schedule; temporary errors are retried with the next poll."""
     coordinator, api = polling_coordinator(hass, houses_payload)
     coordinator._feature_flags = {}
     api.async_house_devices_status.return_value = batch(
@@ -708,7 +708,8 @@ async def test_missing_or_failing_schedules_are_not_requested_every_poll(
     api.async_schedule.side_effect = AmbientikaServerError(status=503)
     for _ in range(2):
         await coordinator._async_update_data()
-    assert api.async_schedule.await_count == 2
+    assert api.async_schedule.await_count == 3
+    assert MASTER in coordinator._schedule_due
 
     coordinator._schedule_due = {MASTER}
     api.async_schedule.side_effect = AmbientikaAuthError

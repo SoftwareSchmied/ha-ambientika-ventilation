@@ -14,6 +14,7 @@ from custom_components.ambientika_ventilation.api import (
     AmbientikaAuthError,
     AmbientikaDeviceOfflineError,
     AmbientikaForbiddenError,
+    AmbientikaNoScheduleError,
     AmbientikaScheduleOverlapError,
     AmbientikaTimeSlotNotFoundError,
 )
@@ -158,7 +159,7 @@ async def test_create_sends_defaults_and_publishes_the_new_schedule(hass) -> Non
         2, "Monday", "10:00:00", "11:00:00", operating_mode="Night", fan_speed="Low"
     )
     coordinator, api = build(hass, slots=(slot(1),))
-    api.async_schedule.return_value = payload_of(slot(1), created)
+    api.async_schedule.side_effect = [payload_of(slot(1)), payload_of(slot(1), created)]
 
     await coordinator.async_create_time_slot(SERIAL, **NEW)
 
@@ -170,13 +171,18 @@ async def test_create_sends_defaults_and_publishes_the_new_schedule(hass) -> Non
     assert kwargs["light_sensor_level"] == "Off"
     assert kwargs["allow_turbo"] is False
     assert len(kwargs["existing_slots"]) == 1
-    api.async_schedule.assert_awaited_once_with(101)
+    # Once before the write (fresh slots for the overlap check), once after.
+    assert [call.args for call in api.async_schedule.await_args_list] == [
+        (101,),
+        (101,),
+    ]
     assert len(coordinator.data.devices[SERIAL].schedule.time_slots) == 2
     assert coordinator._schedules[SERIAL] is coordinator.data.devices[SERIAL].schedule
 
 
 async def test_create_without_schedule_or_light_sensor_uses_safe_defaults(hass) -> None:
     coordinator, api = build(hass, light="NotAvailable", with_schedule=False)
+    api.async_schedule.side_effect = AmbientikaNoScheduleError("none", status=404)
 
     await coordinator.async_create_time_slot(SERIAL, **NEW, fan_speed=None)
 
@@ -341,7 +347,7 @@ async def test_lost_first_attempt_that_created_the_slot_is_success(hass) -> None
     api.async_create_time_slot.side_effect = AmbientikaScheduleOverlapError(
         "o", status=400
     )
-    api.async_schedule.return_value = payload_of(slot(1), created)
+    api.async_schedule.side_effect = [payload_of(slot(1)), payload_of(slot(1), created)]
 
     await coordinator.async_create_time_slot(SERIAL, **NEW)
 
@@ -354,13 +360,15 @@ async def test_overlap_with_a_different_slot_is_still_an_error(hass) -> None:
     api.async_create_time_slot.side_effect = AmbientikaScheduleOverlapError(
         "o", status=400
     )
-    api.async_schedule.return_value = payload_of(slot(1), other)
+    api.async_schedule.side_effect = [payload_of(slot(1)), payload_of(slot(1), other)]
 
     assert (
         await key_of(coordinator.async_create_time_slot(SERIAL, **NEW))
         == "time_slot_overlap"
     )
-    assert len(coordinator.data.devices[SERIAL].schedule.time_slots) == 1
+    # The overlap showed that the known slots were outdated: the fresh ones
+    # are published although the write failed.
+    assert len(coordinator.data.devices[SERIAL].schedule.time_slots) == 2
 
 
 async def test_overlap_when_the_check_read_fails_is_an_error(hass) -> None:
@@ -401,7 +409,7 @@ async def test_update_keeps_unspecified_values_and_sends_the_slot_id(hass) -> No
     assert kwargs["fan_speed"] == "High"
     assert kwargs["humidity_level"] == "Dry"
     assert kwargs["light_sensor_level"] == "Low"
-    api.async_schedule.assert_awaited_once_with(101)
+    assert api.async_schedule.await_count == 2
 
 
 async def test_update_unknown_slot_is_rejected(hass) -> None:
@@ -414,6 +422,7 @@ async def test_update_unknown_slot_is_rejected(hass) -> None:
     coordinator.data.devices[SERIAL] = replace(
         coordinator.data.devices[SERIAL], schedule=None
     )
+    api.async_schedule.side_effect = AmbientikaApiError("down")
     assert (
         await key_of(coordinator.async_update_time_slot(SERIAL, 1, start_time="08:00"))
         == "time_slot_not_found"
@@ -514,7 +523,10 @@ async def test_clear_deletes_every_slot_and_counts(hass) -> None:
         AmbientikaTimeSlotNotFoundError("gone"),
         None,
     ]
-    api.async_schedule.return_value = payload_of()
+    api.async_schedule.side_effect = [
+        payload_of(slot(1), slot(2, "Tuesday"), slot(3, "Friday")),
+        payload_of(),
+    ]
 
     assert await coordinator.async_clear_schedule(SERIAL) == 2
 
@@ -537,7 +549,10 @@ async def test_clear_without_schedule_deletes_nothing(hass) -> None:
 async def test_clear_stops_at_the_first_failure_but_still_re_reads(hass) -> None:
     coordinator, api = build(hass, slots=(slot(1), slot(2, "Tuesday")))
     api.async_delete_time_slot.side_effect = [None, AmbientikaApiError("down")]
-    api.async_schedule.return_value = payload_of(slot(2, "Tuesday"))
+    api.async_schedule.side_effect = [
+        payload_of(slot(1), slot(2, "Tuesday")),
+        payload_of(slot(2, "Tuesday")),
+    ]
 
     assert (
         await key_of(coordinator.async_clear_schedule(SERIAL))

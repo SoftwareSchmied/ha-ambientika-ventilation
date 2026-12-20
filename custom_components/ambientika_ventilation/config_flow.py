@@ -35,7 +35,9 @@ from .api import (
     AmbientikaResponseError,
 )
 from .const import (
+    CONF_AVAILABILITY_FAILURE_THRESHOLD,
     CONF_BASE_URL,
+    CONF_COMMAND_COALESCE_MS,
     CONF_EXPIRES_AT,
     CONF_FILTER_BASIS,
     CONF_LOCAL_UDP,
@@ -48,7 +50,9 @@ from .const import (
     CONF_TOKEN,
     CONF_TOKEN_ONLY,
     CONF_USER_ID,
+    DEFAULT_AVAILABILITY_FAILURE_THRESHOLD,
     DEFAULT_BASE_URL,
+    DEFAULT_COMMAND_COALESCE_MS,
     DEFAULT_FILTER_BASIS,
     DEFAULT_LOCAL_UDP,
     DEFAULT_RAW_VARIANTS,
@@ -57,8 +61,12 @@ from .const import (
     FILTER_BASES,
     INTEGRATION_TITLE,
     LOCAL_UDP_MODES,
+    MAX_AVAILABILITY_FAILURE_THRESHOLD,
+    MAX_COMMAND_COALESCE_MS,
     MAX_ROOM_VOLUME,
     MAX_SCAN_INTERVAL,
+    MIN_AVAILABILITY_FAILURE_THRESHOLD,
+    MIN_COMMAND_COALESCE_MS,
     MIN_SCAN_INTERVAL,
 )
 from .entity import hub_device_serials
@@ -255,6 +263,17 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                 CONF_LOCAL_UDP: user_input[CONF_LOCAL_UDP],
                 CONF_RAW_VARIANTS: bool(user_input[CONF_RAW_VARIANTS]),
                 CONF_FILTER_BASIS: user_input[CONF_FILTER_BASIS],
+                CONF_AVAILABILITY_FAILURE_THRESHOLD: int(
+                    user_input.get(
+                        CONF_AVAILABILITY_FAILURE_THRESHOLD,
+                        DEFAULT_AVAILABILITY_FAILURE_THRESHOLD,
+                    )
+                ),
+                CONF_COMMAND_COALESCE_MS: int(
+                    user_input.get(
+                        CONF_COMMAND_COALESCE_MS, DEFAULT_COMMAND_COALESCE_MS
+                    )
+                ),
                 **{
                     key: user_input[key]
                     for key in (
@@ -327,6 +346,34 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                         },
                     ): EntitySelector(
                         EntitySelectorConfig(domain="sensor", device_class="humidity")
+                    ),
+                    vol.Required(
+                        CONF_AVAILABILITY_FAILURE_THRESHOLD,
+                        default=options.get(
+                            CONF_AVAILABILITY_FAILURE_THRESHOLD,
+                            DEFAULT_AVAILABILITY_FAILURE_THRESHOLD,
+                        ),
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=MIN_AVAILABILITY_FAILURE_THRESHOLD,
+                            max=MAX_AVAILABILITY_FAILURE_THRESHOLD,
+                            step=1,
+                            mode=NumberSelectorMode.BOX,
+                        )
+                    ),
+                    vol.Required(
+                        CONF_COMMAND_COALESCE_MS,
+                        default=options.get(
+                            CONF_COMMAND_COALESCE_MS, DEFAULT_COMMAND_COALESCE_MS
+                        ),
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=MIN_COMMAND_COALESCE_MS,
+                            max=MAX_COMMAND_COALESCE_MS,
+                            step=50,
+                            unit_of_measurement="ms",
+                            mode=NumberSelectorMode.BOX,
+                        )
                     ),
                     vol.Required(
                         CONF_FILTER_BASIS,

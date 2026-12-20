@@ -76,11 +76,25 @@ class ResolvedValue:
     """Age of the selected source; do not record, it changes constantly."""
     variants: Mapping[Source, Any]
     """Raw value per source (None when the source has nothing usable)."""
+    fresh: frozenset[Source] = frozenset()
+    """Sources that are usable now, whether or not they make a claim."""
 
     @property
     def available(self) -> bool:
         """Return whether a value exists."""
         return self.value is not None
+
+    def reachable(self, sources: Iterable[Source] | None = None) -> bool:
+        """Return whether a fresh source exists, even if it makes no claim.
+
+        ``sources`` limits the check to the sources of a raw variant.
+
+        A fresh source without a value means "unknown" (for example the idle
+        fan stage); no fresh source at all means "unavailable".
+        """
+        if sources is None:
+            return bool(self.fresh)
+        return any(source in self.fresh for source in sources)
 
 
 @dataclass(frozen=True, slots=True)
@@ -206,6 +220,9 @@ class AmbientikaHub:
         self._hub_subs: dict[int, Callable[[bool, CloudHealth], None]] = {}
         self._hub_signature: object = None
         self._token = 0
+        self.on_command_expired: Callable[[str, str, Any], None] | None = None
+        """Called with ``(serial, key, value)`` for a pending command value that
+        expired without the cloud confirming it."""
 
     # ------------------------------------------------------------------ inputs
 
@@ -245,12 +262,14 @@ class AmbientikaHub:
                 record.cloud_wall = wall
             record.cycles += 1
             records[serial] = record
+        removed = self._records.keys() - records.keys()
         self._cloud_received = True
         self._last_cloud_at = now
         self._records = records
         self._set_topology(topology)
         for serial, record in records.items():
             self._confirm_expected(serial, record, now)
+        self._notify_removed(removed)
         self._refresh_all(now)
         self._refresh_hub(now)
 
@@ -358,10 +377,16 @@ class AmbientikaHub:
         for zone, state in self._local.items():
             if self._freshness(state, current) is not Freshness.FRESH:
                 self._streak[zone] = 0
-        for record in self._records.values():
-            record.expected = {
-                key: item for key, item in record.expected.items() if item[2] > current
+        for serial, record in self._records.items():
+            expired = {
+                key: item for key, item in record.expected.items() if item[2] <= current
             }
+            record.expected = {
+                key: item for key, item in record.expected.items() if key not in expired
+            }
+            if self.on_command_expired is not None:
+                for key, item in expired.items():
+                    self._call(self.on_command_expired, serial, key, item[0])
         self._refresh_all(current)
         self._refresh_hub(current)
 
@@ -667,7 +692,11 @@ class AmbientikaHub:
             )
         if source is Source.EXPECTED:
             return True
-        return inputs.cloud_age_s is not None and inputs.cloud_age_s < ttl
+        return (
+            inputs.status is not None
+            and inputs.cloud_age_s is not None
+            and inputs.cloud_age_s < ttl
+        )
 
     def _resolve(
         self, description: DatapointDescription, context: _Context, now: float
@@ -678,6 +707,12 @@ class AmbientikaHub:
             assert description.derive is not None
             return ResolvedValue(key, description.derive(inputs), None, None, {})
         variants: dict[Source, Any] = {}
+        fresh = frozenset(
+            source
+            for source in description.sources
+            if source is not Source.EXPECTED
+            and self._usable(source, description, context)
+        )
         for source in description.sources:
             if source in description.stale_ok or self._usable(
                 source, description, context
@@ -697,14 +732,16 @@ class AmbientikaHub:
             else:
                 chosen = rest[0] if rest else None
         if chosen is None:
-            return ResolvedValue(key, description.stale_value, None, None, variants)
+            return ResolvedValue(
+                key, description.stale_value, None, None, variants, fresh
+            )
         if chosen in LOCAL_SOURCES:
             age = inputs.local.age_s if inputs.local is not None else None
         elif chosen is Source.EXPECTED:
             age = context.expected_age_s
         else:
             age = inputs.cloud_age_s
-        return ResolvedValue(key, variants[chosen], chosen, age, variants)
+        return ResolvedValue(key, variants[chosen], chosen, age, variants, fresh)
 
     @staticmethod
     def _signature(
@@ -722,6 +759,7 @@ class AmbientikaHub:
             resolved.value,
             resolved.source,
             tuple(resolved.variants.items()),
+            resolved.fresh,
         )
 
     def _confirm_expected(self, serial: str, record: _Record, now: float) -> None:
@@ -748,6 +786,22 @@ class AmbientikaHub:
         if disagree and not record.in_conflict:
             record.conflicts += 1
         record.in_conflict = disagree
+
+    def _notify_removed(self, serials: Iterable[str]) -> None:
+        """Tell the subscribers of devices that left the account.
+
+        The devices have no record any more, so their datapoints resolve to
+        "unavailable" at once instead of when the entities next refresh.
+        """
+        for serial in serials:
+            subscriptions = self._subs.get(serial)
+            if not subscriptions:
+                continue
+            for key, callbacks in list(subscriptions.items()):
+                resolved = ResolvedValue(key, None, None, None, {})
+                self._cache[(serial, key)] = self._signature(DATAPOINTS[key], resolved)
+                for callback in list(callbacks.values()):
+                    self._call(callback, resolved)
 
     def _refresh_all(self, now: float) -> None:
         for serial in list(self._records):
