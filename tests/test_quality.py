@@ -138,7 +138,7 @@ async def test_carried_over_status_is_not_judged_twice(coordinator) -> None:
     coordinator, _api = coordinator
     await coordinator.async_refresh()
     old = coordinator.data
-    filtered = coordinator._filter_readings({MASTER: old.devices[MASTER].status}, old)
+    filtered = coordinator._filter_readings({MASTER: old.devices[MASTER].status})
     assert filtered[MASTER] is old.devices[MASTER].status
     assert coordinator.reading_filter.total_held_back() == 0
 

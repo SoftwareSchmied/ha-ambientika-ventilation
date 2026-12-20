@@ -182,10 +182,10 @@
       "message": "The cloud did not report an identifier for the {kind} of this unit. Try again after the next device discovery."
     },
     "rename_no_target": {
-      "message": "Choose an entity or device of an Ambientika unit."
+      "message": "Choose an entity, device or area of an Ambientika unit."
     },
     "rename_one_target": {
-      "message": "Choose entities or devices of exactly one device, zone or house per call."
+      "message": "Choose a target that leads to exactly one device, zone or house per call. An area with several units cannot be used to rename a device."
     },
     "rename_rejected": {
       "message": "The Ambientika cloud rejected the new name."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "The four sensors (indoor and outdoor temperature and humidity) are needed together."
     },
     "abort": {
-      "no_units": "This account has no units to configure"
+      "no_units": "This account has no units to configure",
+      "entry_not_loaded": "The integration is not loaded. Wait until it has started, then open the options again"
     }
   },
   "services": {
