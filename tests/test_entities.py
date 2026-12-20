@@ -164,7 +164,7 @@ async def test_fan_represents_night_as_preset() -> None:
 
     assert fan.preset_mode == "night"
     assert fan.percentage is None
-    assert not fan.supported_features & FanEntityFeature.SET_SPEED
+    assert fan.supported_features & FanEntityFeature.SET_SPEED
     await fan.async_set_preset_mode("night")
     coordinator.async_write_state.assert_awaited_once_with(
         SERIAL,

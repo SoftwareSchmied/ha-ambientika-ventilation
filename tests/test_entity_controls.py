@@ -13,7 +13,7 @@ from homeassistant.components.fan import FanEntityFeature
 from homeassistant.exceptions import ServiceValidationError
 
 from .test_offline_readback import MASTER, OFF_STATUS
-from .test_resilience import write_coordinator
+from .test_resilience import sent, write_coordinator
 
 ON_STATUS = replace(OFF_STATUS, operating_mode="Auto", fan_speed="Low")
 
@@ -69,3 +69,49 @@ async def test_unlocked_units_name_no_lock(hass) -> None:
 
     assert AmbientikaFan(coordinator, MASTER).extra_state_attributes is None
     assert climate_of(coordinator).extra_state_attributes is None
+
+
+# --- O2 and F07: a speed request switches to a mode that takes a speed --------
+
+
+@pytest.mark.parametrize(
+    ("mode", "last", "written_mode"),
+    [
+        ("Auto", None, "ManualHeatRecovery"),
+        ("Night", "Intake", "ManualHeatRecovery"),
+        ("Off", "Intake", "Intake"),
+        ("Off", "Auto", "ManualHeatRecovery"),
+        ("Off", None, "ManualHeatRecovery"),
+    ],
+)
+async def test_set_percentage_switches_mode_like_turn_on(
+    hass, mode: str, last: str | None, written_mode: str
+) -> None:
+    """set_percentage and turn_on(percentage) write the same mode and speed."""
+    coordinator, api = write_coordinator(
+        hass, replace(OFF_STATUS, operating_mode=mode, last_operating_mode=last)
+    )
+    fan = AmbientikaFan(coordinator, MASTER)
+    await fan.async_set_percentage(100)
+    by_percentage = sent(api)
+
+    api.async_change_mode.reset_mock()
+    coordinator.data.devices[MASTER] = replace(
+        coordinator.data.devices[MASTER],
+        status=replace(OFF_STATUS, operating_mode=mode, last_operating_mode=last),
+    )
+    await fan.async_turn_on(percentage=100)
+
+    assert by_percentage == sent(api)
+    assert by_percentage["operating_mode"] == written_mode
+    assert by_percentage["fan_speed"] == "High"
+
+
+async def test_set_percentage_keeps_the_mode_when_it_takes_a_speed(hass) -> None:
+    coordinator, api = write_coordinator(
+        hass, replace(ON_STATUS, operating_mode="Intake", fan_speed="Low")
+    )
+    await AmbientikaFan(coordinator, MASTER).async_set_percentage(100)
+
+    assert sent(api)["operating_mode"] == "Intake"
+    assert sent(api)["fan_speed"] == "High"
