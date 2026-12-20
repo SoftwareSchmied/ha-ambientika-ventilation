@@ -1,6 +1,6 @@
 # Installation, migration and removal
 
-Installation with HACS or by hand, sign-in options, discovery, stale devices, and how to migrate from the former integration. Back to the [README](../README.md).
+Installation with HACS or by hand, sign-in options, discovery, stale devices, updating, downgrading, coexistence, and how to migrate from the former integration. Back to the [README](../README.md).
 
 ## Quick installation
 
@@ -42,6 +42,50 @@ the Ambientika cloud.
   manually. It is also removed automatically after it was missing from four
   consecutive successful discoveries (about 24 hours). Failed or empty
   discoveries never remove anything.
+
+## Updating, downgrading and running next to the vendor integration
+
+### Updating
+
+An update from 0.9.x or from a beta keeps every existing unique ID, entity ID,
+device, name and area. Config entries need no migration (entry version 1.1 is
+unchanged), options that an older version did not know use their defaults, and
+the stores of earlier betas are read as they are. New entities are added next
+to the old ones; the raw `_cloud` and `_local` variants and most diagnostics
+start disabled. Entities that development builds had created and that no
+version provides any more are deleted from the registry at the next start. The
+entry title "Ambientika Ventilation" is renamed to "Ambientika Integration";
+a title you chose yourself is kept. HACS offers a beta only after you enable
+beta versions for the repository; the update then needs a restart.
+
+### Downgrading
+
+Going back to 0.9.3 (or to beta.1) works, but it is not a clean undo:
+
+- The entry data and its version stay readable; the options and the extra
+  entry data key of newer versions are ignored by older ones.
+- Entities and devices that only the newer version provides (climate,
+  calendar, house, cloud service and NeuraCell-X devices, derived data) stay in
+  the registry and show as "no longer provided" until you delete them. Their
+  history stays, and they come back when you update again.
+- The newer version keeps up to five small files in `.storage`
+  (`ambientika_ventilation.*`: topology, counters, NeuraCell-X baselines, cloud
+  feature flags and filter records). An older version neither reads nor deletes
+  them; removing the entry with an older version leaves them behind. They are
+  safe to delete while Home Assistant is stopped.
+- Back up the Home Assistant configuration before a downgrade.
+
+### Running next to the vendor integration
+
+The vendor integration (`ambientika`) and this one use different domains, so
+they share no config entry, device, entity or unique ID and can be installed at
+the same time. Both read the same cloud account and therefore poll the cloud
+twice, which doubles the load on the vendor's servers and may make updates a
+little slower; use only one of them in the long run. The optional local UDP
+listeners bind their ports with `SO_REUSEPORT`, so another listener on the
+same host can receive the broadcasts as well. Whether the cloud accepts two
+parallel sign-ins of the same account has not been verified on hardware; if
+one integration is signed out repeatedly, remove one of them.
 
 ## Migrating from the former integration
 
