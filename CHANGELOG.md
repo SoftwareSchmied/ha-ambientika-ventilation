@@ -190,6 +190,9 @@ tested on hardware, see "Known limitations".
 - Answers with undecodable bytes, oversized numbers or extreme nesting, and a
   login answer with an unusable expiry, are handled as cloud faults.
 - Requests rejected together no longer repeat a login the cloud just refused.
+- An unexpected error inside a poll is now a regular failed poll: it is logged
+  once with its stack trace (then at debug level), counted as failure kind
+  "unexpected" and advances the failure counters and the cloud health.
 
 ### NeuraCell-X
 
