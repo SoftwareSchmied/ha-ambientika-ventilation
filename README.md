@@ -127,7 +127,7 @@ Please report unexpected behaviour with the diagnostics download.
 <details>
 <summary><b>Requirements</b></summary>
 
-- Home Assistant 2026.9.0 or newer (tested with 2026.9.4, 2026.10.4 and 2026.11.1)
+- Home Assistant 2026.9.0 or newer. Every change is tested in CI with the pinned stack (2026.12.3) and with the minimum stack (2026.9.4); live it runs on 2026.12.2
 - An Ambientika cloud account with at least one configured unit
 - Internet access from Home Assistant to `app.ambientika.eu` on TCP port 4521
 - For local data (optional, recommended): Home Assistant in the same network or VLAN as the units
