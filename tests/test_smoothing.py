@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import random
+from collections import deque
+
+import pytest
 from custom_components.ambientika_ventilation.smoothing import MAX_AGE_S, WindowMean
 
 KW = {"window_s": 1800.0, "max_gap_s": 120.0}
@@ -100,3 +104,85 @@ def test_hysteresis_keeps_the_shown_value_until_it_moved_enough() -> None:
     # an unknown mean resets the held value
     assert mean.update(11 * 60.0 + MAX_AGE_S + 100, None, **kw) is None
     assert mean.update(11 * 60.0 + MAX_AGE_S + 160, 25.0, **kw) is None
+
+
+# ------------------------------------------------------------------ S11: O(1) updates
+
+
+class CountingRecords(deque):  # type: ignore[type-arg]
+    """Counts the full passes over the window records."""
+
+    passes = 0
+
+    def __iter__(self):  # type: ignore[no-untyped-def]
+        CountingRecords.passes += 1
+        return super().__iter__()
+
+
+def reference(
+    records: list[tuple[float, float | None]],
+    now: float,
+    *,
+    window_s: float,
+    max_gap_s: float,
+    max_age_s: float = MAX_AGE_S,
+) -> float | None:
+    """The definition in the module docstring, computed from scratch."""
+    start = now - window_s
+    total = weight_sum = 0.0
+    readings = 0
+    newest = None
+    for index, (at, value) in enumerate(records):
+        if value is None:
+            continue
+        end = records[index + 1][0] if index + 1 < len(records) else now
+        weight = min(end, at + max_gap_s) - max(at, start)
+        newest = at
+        if weight <= 0:
+            continue
+        total += value * weight
+        weight_sum += weight
+        readings += 1
+    if (
+        newest is None
+        or readings < 2
+        or weight_sum < min(120.0, window_s)
+        or now - newest > max_age_s
+    ):
+        return None
+    return round(total / weight_sum, 1)
+
+
+def test_update_does_not_walk_the_window() -> None:
+    mean = WindowMean()
+    mean._records = CountingRecords()
+    CountingRecords.passes = 0
+    for second in range(0, 4000):
+        mean.update(
+            float(second), 20.0 + (second % 7) / 10, window_s=600.0, max_gap_s=120.0
+        )
+    # only the rare exact rebuild of the running sums may pass over the records
+    assert CountingRecords.passes <= 5
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_running_sums_equal_the_definition(seed: int) -> None:
+    rnd = random.Random(seed)
+    mean = WindowMean()
+    records: list[tuple[float, float | None]] = []
+    window_s, max_gap_s = rnd.choice((300.0, 900.0, 1800.0)), 120.0
+    now = 0.0
+    for _ in range(1500):
+        now += rnd.choice((0.0, 10.0, 30.0, 60.0, 90.0, 400.0))
+        value = None if rnd.random() < 0.3 else round(rnd.uniform(15, 30), 1)
+        if records and records[-1][0] >= now:
+            records.pop()
+        records.append((now, value))
+        while len(records) > 1 and records[1][0] <= now - window_s:
+            records.pop(0)
+        got = mean.update(now, value, window_s=window_s, max_gap_s=max_gap_s)
+        expected = reference(records, now, window_s=window_s, max_gap_s=max_gap_s)
+        if got is None or expected is None:
+            assert got == expected
+        else:
+            assert got == pytest.approx(expected, abs=0.11)
