@@ -520,6 +520,9 @@ async def test_options_flow_offers_local_options_with_defaults(hass) -> None:
         "local_udp": "auto",
         "raw_variants": False,
         "filter_basis": "operating",
+        "average_window_min": 30,
+        "humidity_avg_hysteresis": 0.0,
+        "temperature_avg_hysteresis": 0.0,
     }
 
 
@@ -545,6 +548,9 @@ async def test_options_flow_saves_local_options(hass) -> None:
         "local_udp": "on",
         "raw_variants": True,
         "filter_basis": "operating",
+        "average_window_min": 30,
+        "humidity_avg_hysteresis": 0.0,
+        "temperature_avg_hysteresis": 0.0,
     }
     reload.assert_called_once_with(entry.entry_id)
 

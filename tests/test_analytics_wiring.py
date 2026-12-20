@@ -435,6 +435,7 @@ async def test_diagnostics_summarize_the_runtime_without_values(
         "outdoor_reading": False,
         "room_volumes_configured": 0,
         "filter_basis": "operating",
+        "average_window_min": 30.0,
         "pending_commands": 0,
     }
 

@@ -177,6 +177,9 @@
       "humidity": {
         "name": "Luftfeuchtigkeit"
       },
+      "humidity_raw": {
+        "name": "Luftfeuchtigkeit (Rohwert)"
+      },
       "signal_strength": {
         "name": "Signalstärke"
       },
@@ -476,6 +479,12 @@
       "room_humidity": {
         "name": "Raumfeuchte (zuletzt gültig)"
       },
+      "temperature_avg": {
+        "name": "Temperatur (Mittelwert)"
+      },
+      "humidity_avg": {
+        "name": "Feuchte (Mittelwert)"
+      },
       "measurement_context": {
         "name": "Messkontext",
         "state": {
@@ -773,7 +782,10 @@
           "outdoor_weather": "Wetter-Entität (außen)",
           "outdoor_temperature": "Außentemperatur-Sensor",
           "outdoor_humidity": "Außenfeuchte-Sensor",
-          "filter_basis": "Zählung der Filterstunden"
+          "filter_basis": "Zählung der Filterstunden",
+          "average_window_min": "Mittelungsfenster",
+          "humidity_avg_hysteresis": "Hysterese Feuchte-Mittelwert",
+          "temperature_avg_hysteresis": "Hysterese Temperatur-Mittelwert"
         },
         "data_description": {
           "scan_interval": "Sekunden zwischen den Cloud-Abfragen (30 bis 600).",
@@ -782,7 +794,10 @@
           "outdoor_weather": "Eine Wetter-Entität für Außentemperatur und -feuchte. Aktiviert Wärmerückgewinnung, Außentaupunkt und Trocknungspotenzial.",
           "outdoor_temperature": "Optionaler Temperatursensor; ersetzt die Temperatur der Wetter-Entität.",
           "outdoor_humidity": "Optionaler Feuchtesensor; ersetzt die Feuchte der Wetter-Entität.",
-          "filter_basis": "Betriebsstunden zählen nur, solange der Lüfter Luft bewegt; die Einschaltdauer zählt, solange das Gerät eingeschaltet ist."
+          "filter_basis": "Betriebsstunden zählen nur, solange der Lüfter Luft bewegt; die Einschaltdauer zählt, solange das Gerät eingeschaltet ist.",
+          "average_window_min": "Minuten gültiger Raummesswerte für den gemittelten Temperatur- und Feuchtewert (1 bis 240).",
+          "humidity_avg_hysteresis": "Den gemittelten Feuchtewert beibehalten, bis er sich um mindestens so viele Prozentpunkte ändert (0 = aus, bis 10).",
+          "temperature_avg_hysteresis": "Den gemittelten Temperaturwert beibehalten, bis er sich um mindestens so viele Kelvin ändert (0 = aus, bis 5)."
         }
       },
       "volumes": {

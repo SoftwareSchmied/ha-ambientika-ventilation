@@ -63,15 +63,28 @@ from .const import (
     ANALYTICS_STORE_KEY_PREFIX,
     ANALYTICS_STORE_VERSION,
     ANALYTICS_TICK,
+    CONF_AVERAGE_WINDOW_MIN,
     CONF_FILTER_BASIS,
+    CONF_HUMIDITY_AVG_HYSTERESIS,
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
     CONF_OUTDOOR_WEATHER,
     CONF_ROOM_VOLUMES,
+    CONF_SCAN_INTERVAL,
+    CONF_TEMPERATURE_AVG_HYSTERESIS,
+    DEFAULT_AVERAGE_WINDOW_MIN,
+    DEFAULT_AVG_HYSTERESIS,
     DEFAULT_FILTER_BASIS,
+    DEFAULT_SCAN_INTERVAL,
     FILTER_BASES,
     LOCAL_UDP_OFF,
+    MAX_AVERAGE_WINDOW_MIN,
+    MAX_HUMIDITY_AVG_HYSTERESIS,
     MAX_ROOM_VOLUME,
+    MAX_SCAN_INTERVAL,
+    MAX_TEMPERATURE_AVG_HYSTERESIS,
+    MIN_AVERAGE_WINDOW_MIN,
+    MIN_SCAN_INTERVAL,
 )
 from .coordinator import AmbientikaCoordinator
 from .datapoints import Source
@@ -128,10 +141,47 @@ def room_volumes(entry: ConfigEntry[Any]) -> dict[str, float]:
 def analytics_config(entry: ConfigEntry[Any]) -> AnalyticsConfig:
     """Build the engine parameters from the options of an entry."""
     basis = entry.options.get(CONF_FILTER_BASIS, DEFAULT_FILTER_BASIS)
+    options = entry.options
     return AnalyticsConfig(
         room_volumes=room_volumes(entry),
         filter_basis=basis if basis in FILTER_BASES else DEFAULT_FILTER_BASIS,
+        average_window_s=60.0
+        * _bounded(
+            options.get(CONF_AVERAGE_WINDOW_MIN),
+            MIN_AVERAGE_WINDOW_MIN,
+            MAX_AVERAGE_WINDOW_MIN,
+            DEFAULT_AVERAGE_WINDOW_MIN,
+        ),
+        humidity_avg_hysteresis=_bounded(
+            options.get(CONF_HUMIDITY_AVG_HYSTERESIS),
+            0.0,
+            MAX_HUMIDITY_AVG_HYSTERESIS,
+            DEFAULT_AVG_HYSTERESIS,
+        ),
+        temperature_avg_hysteresis=_bounded(
+            options.get(CONF_TEMPERATURE_AVG_HYSTERESIS),
+            0.0,
+            MAX_TEMPERATURE_AVG_HYSTERESIS,
+            DEFAULT_AVG_HYSTERESIS,
+        ),
+        poll_interval_s=_bounded(
+            options.get(CONF_SCAN_INTERVAL),
+            MIN_SCAN_INTERVAL,
+            MAX_SCAN_INTERVAL,
+            DEFAULT_SCAN_INTERVAL.total_seconds(),
+        ),
     )
+
+
+def _bounded(raw: object, low: float, high: float, default: float) -> float:
+    """Return an option number clamped to its range (default if unusable)."""
+    try:
+        number = float(raw)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return float(default)
+    if number != number:
+        return float(default)
+    return min(max(number, float(low)), float(high))
 
 
 @dataclass(frozen=True, slots=True)
@@ -397,6 +447,7 @@ class AmbientikaAnalytics:
             zone=unit.zone,
             house=unit.house,
             reversals=None if local is None else local.reversals,
+            readings_held=self._coordinator.reading_filter.is_held(unit.serial),
         )
 
     def refresh(self) -> None:
@@ -588,5 +639,6 @@ class AmbientikaAnalytics:
             "outdoor_reading": self.weather.current(self._clock()) is not None,
             "room_volumes_configured": len(self.config.room_volumes),
             "filter_basis": self.config.filter_basis,
+            "average_window_min": self.config.average_window_s / 60.0,
             "pending_commands": sum(len(p) for p in self._pending.values()),
         }

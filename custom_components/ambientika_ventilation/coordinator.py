@@ -72,6 +72,7 @@ from .models import (
     parse_status,
     turbo_usable,
 )
+from .plausibility import ReadingFilter
 from .schedule import (
     DEFAULT_FAN_SPEED,
     DEFAULT_HUMIDITY_LEVEL,
@@ -258,6 +259,8 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         self.next_discovery_attempt: datetime | None = None
         self._rediscovery_requested = False
         self.stale_devices = StaleDeviceTracker(hass, entry)
+        self.reading_filter = ReadingFilter()
+        """Plausibility filter of temperature and humidity (w4c quality hook)."""
         self.last_successful_update: datetime | None = None
         self.last_update_duration_ms: int | None = None
         self.cycle_durations_ms: deque[int] = deque(maxlen=MAX_CYCLE_HISTORY)
@@ -504,6 +507,11 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
 
         self._apply_metadata(self._cycle_metadata)
 
+        # --- w4c quality hook: filter the readings of freshly fetched statuses
+        # before AmbientikaData is built (sensors, hub, analytics see them).
+        statuses = self._filter_readings(statuses, old_data)
+        # --- end w4c quality hook
+
         # Results fetched before or right after a command may still carry the
         # old state; the commanded state stays until a later poll confirms it.
         current = self.data or AmbientikaData()
@@ -538,6 +546,27 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             failed_devices=frozenset(failed_devices),
             offline_devices=frozenset(self.offline_devices),
         )
+
+    def _filter_readings(
+        self, statuses: dict[str, AmbientikaStatus], old_data: AmbientikaData
+    ) -> dict[str, AmbientikaStatus]:
+        """Apply the plausibility filter to statuses read in this cycle.
+
+        A status carried over from the previous cycle (the very same object) was
+        filtered already and is not judged a second time.
+        """
+        now = time.monotonic()
+        result: dict[str, AmbientikaStatus] = {}
+        for serial, status in statuses.items():
+            previous = old_data.devices.get(serial)
+            if previous is not None and previous.status is status:
+                result[serial] = status
+                continue
+            temperature, humidity = self.reading_filter.apply(
+                serial, status, status.temperature, status.humidity, now
+            )
+            result[serial] = replace(status, temperature=temperature, humidity=humidity)
+        return result
 
     def _poll_superseded(
         self, serial: str, generations: dict[str, int], started: float
