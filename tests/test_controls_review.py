@@ -48,3 +48,11 @@ async def test_turn_on_with_zero_percent_turns_off() -> None:
     fan.coordinator.async_write_state.assert_awaited_once_with(
         SERIAL, operating_mode="Off"
     )
+
+
+def test_turn_on_with_a_speed_keeps_a_last_mode_that_takes_one() -> None:
+    """A speed request from Off returns to the last mode if it has a speed."""
+    assert turn_on_mode("Off", "Intake", "Diamond", with_speed=True) == "Intake"
+    assert turn_on_mode("Off", "Auto", "Diamond", with_speed=True) == (
+        "ManualHeatRecovery"
+    )

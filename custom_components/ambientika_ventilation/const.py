@@ -157,18 +157,20 @@ def turn_on_mode(
 ) -> str | None:
     """Return the mode a "turn on" request writes (None keeps the current mode).
 
-    A speed request outside a mode that accepts one needs heat recovery; from
-    Off the last user operating mode comes back when the device type offers it.
+    From Off the last user operating mode comes back when the device type
+    offers it. A speed request in a mode that takes no speed needs heat recovery.
     """
-    if with_speed and not mode_allows_setting(current_mode, "fan_speed"):
-        return "ManualHeatRecovery"
     if current_mode != "Off":
-        return current_mode
-    if last_mode in USER_OPERATING_MODES and last_mode in operating_modes_for_device(
+        mode = current_mode
+    elif last_mode in USER_OPERATING_MODES and last_mode in operating_modes_for_device(
         device_type
     ):
-        return last_mode
-    return "ManualHeatRecovery"
+        mode = last_mode
+    else:
+        mode = "ManualHeatRecovery"
+    if with_speed and not mode_allows_setting(mode, "fan_speed"):
+        return "ManualHeatRecovery"
+    return mode
 
 
 def mode_allows_setting(mode: str | None, field: str) -> bool:
