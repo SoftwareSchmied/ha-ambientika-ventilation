@@ -193,6 +193,8 @@ tested on hardware, see "Known limitations".
 - An unexpected error inside a poll is now a regular failed poll: it is logged
   once with its stack trace (then at debug level), counted as failure kind
   "unexpected" and advances the failure counters and the cloud health.
+- The 10 s hub and local-data timer contains exceptions: each step is guarded,
+  a failure is logged once with its stack trace and the timer keeps running.
 
 ### NeuraCell-X
 
