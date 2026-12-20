@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import ssl
 from collections.abc import Awaitable, Callable
 from typing import Any
@@ -169,10 +170,8 @@ BAD_BODIES = [
 async def test_wrong_shaped_bodies_never_escape(read, body) -> None:
     """A wrong JSON type raises a typed error or returns a usable value."""
     client = make_client([FakeResponse(200, body)])
-    try:
+    with contextlib.suppress(AmbientikaResponseError):
         await READS[read](client)
-    except AmbientikaResponseError:
-        pass
 
 
 @pytest.mark.parametrize(
@@ -183,10 +182,8 @@ async def test_wrong_shaped_bodies_never_escape(read, body) -> None:
 async def test_invalid_json_in_a_success_is_a_response_error(text) -> None:
     """Syntax errors in a 200 answer are typed; in an error answer they are ignored."""
     client = make_client([RawResponse(200, text)])
-    try:
+    with contextlib.suppress(AmbientikaResponseError):
         await client.async_feature_flags()
-    except AmbientikaResponseError:
-        pass
     client = make_client([RawResponse(500, text)] * 3)
     with patch(SLEEP, new=AsyncMock()), pytest.raises(AmbientikaServerError):
         await client.async_houses_info()

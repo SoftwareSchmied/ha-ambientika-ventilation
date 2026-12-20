@@ -19,7 +19,7 @@ async def async_load_store(store: Store[Any]) -> Any:
     """
     try:
         return await store.async_load()
-    except Exception as err:  # noqa: BLE001 - any storage fault is survivable
+    except Exception as err:  # any storage fault is survivable
         LOGGER.warning(
             "Ignoring the stored data %s, it cannot be read (%s: %s)",
             store.key,
