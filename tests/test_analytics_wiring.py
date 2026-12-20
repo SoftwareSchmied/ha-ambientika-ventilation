@@ -552,3 +552,19 @@ async def test_local_change_listeners_survive_errors(
     assert "Local change listener failed" in caplog.text
     remove()
     remove()
+
+
+async def test_a_failing_update_is_logged_once_and_spares_the_listeners(
+    hass: HomeAssistant, cloud, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The derived data never raises into the coordinator or its timer."""
+    entry = await setup_entry(hass)
+    analytics = entry.runtime_data.analytics
+    with patch.object(analytics.engine, "update", side_effect=RuntimeError("odd")):
+        for _ in range(20):
+            analytics.refresh()
+            analytics._on_coordinator()
+    errors = [r for r in caplog.records if "Derived data update failed" in r.message]
+    assert len([r for r in errors if r.levelname == "ERROR"]) == 1
+    analytics.refresh()
+    assert analytics._refresh_failing is False
