@@ -30,6 +30,8 @@ from homeassistant.components.calendar.const import CalendarEntityFeature
 from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
 
+from .ha_testing import device_info_field
+
 SERIAL = "AABBCCDDEEFF"
 BERLIN = ZoneInfo("Europe/Berlin")
 CALENDAR = "custom_components.ambientika_ventilation.calendar"
@@ -149,7 +151,9 @@ async def test_setup_registers_actions_and_adds_calendars_with_a_schedule() -> N
     assert len(entities) == 1
     assert entities[0].unique_id == f"{SERIAL}_schedule_calendar"
     assert entities[0].translation_key == "schedule"
-    assert ("ambientika_ventilation", SERIAL) in entities[0].device_info["identifiers"]
+    assert ("ambientika_ventilation", SERIAL) in device_info_field(
+        entities[0].device_info, "identifiers"
+    )
     entry.async_on_unload.assert_called_once()
 
 

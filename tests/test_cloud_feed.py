@@ -26,8 +26,8 @@ from custom_components.ambientika_ventilation.models import (
 )
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import UpdateFailed
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from .ha_testing import MockConfigEntry
 from .wiring_helpers import MASTER, mock_api
 
 

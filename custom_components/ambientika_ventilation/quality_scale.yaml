@@ -4,10 +4,11 @@
 rules:
   # Bronze
   action-setup:
-    status: exempt
+    status: done
     comment: >-
-      The only action (set_state) is an entity service registered by the fan
-      platform, not an integration-wide service.
+      The integration-wide actions (rename_device, rename_zone, rename_house)
+      are registered in async_setup. The other actions are entity services
+      registered by their platforms.
   appropriate-polling:
     status: done
     comment: >-

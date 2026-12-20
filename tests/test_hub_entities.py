@@ -187,6 +187,7 @@ async def test_hub_diagnostics_hide_identifiers(hass) -> None:
         ),
         version=1,
         minor_version=1,
+        options={},
         data={},
     )
 

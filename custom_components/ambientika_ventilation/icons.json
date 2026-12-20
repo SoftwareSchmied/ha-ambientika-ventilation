@@ -627,5 +627,34 @@
         }
       }
     }
+  },
+  "services": {
+    "set_state": {
+      "service": "mdi:fan-auto"
+    },
+    "set_time_slot": {
+      "service": "mdi:calendar-plus"
+    },
+    "delete_time_slot": {
+      "service": "mdi:calendar-remove"
+    },
+    "clear_schedule": {
+      "service": "mdi:calendar-remove-outline"
+    },
+    "copy_schedule_day": {
+      "service": "mdi:calendar-multiple"
+    },
+    "get_schedule": {
+      "service": "mdi:calendar-search"
+    },
+    "rename_device": {
+      "service": "mdi:rename"
+    },
+    "rename_zone": {
+      "service": "mdi:rename"
+    },
+    "rename_house": {
+      "service": "mdi:rename"
+    }
   }
 }

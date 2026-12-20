@@ -27,8 +27,8 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from .ha_testing import MockConfigEntry
 from .options_helpers import open_page
 from .test_resilience import MASTER, write_coordinator
 from .test_schedule_coordinator import SERIAL, build
