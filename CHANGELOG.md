@@ -107,6 +107,9 @@ tested on hardware, see "Known limitations".
   status could not be read, instead of "unknown" or a stale value. Zone and
   house values stay available while one of their units is; cumulative counters
   (energy, air volume, hours) keep their last value.
+- The `schedule` binary sensor shows "off" for units without a schedule (slaves)
+  instead of "unknown" forever. The entity is still created for every unit, as
+  in 0.9.3, so no existing entity disappears.
 
 ### Schedules
 
