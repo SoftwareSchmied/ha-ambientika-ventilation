@@ -19,7 +19,12 @@ def auto_enable_custom_integrations(enable_custom_integrations: Any) -> None:
 @pytest.fixture(autouse=True)
 def instant_read_back(monkeypatch: pytest.MonkeyPatch) -> None:
     """Skip the real delays before reading a device back and merging commands."""
-    for name in ("READBACK_DELAY", "FILTER_RESET_VERIFY_DELAY", "STATUS_SETTLE_TIME"):
+    for name in (
+        "READBACK_DELAY",
+        "FILTER_RESET_VERIFY_DELAY",
+        "STATUS_SETTLE_TIME",
+        "SLOT_CREATE_RETRY_DELAY",
+    ):
         monkeypatch.setattr(
             f"custom_components.ambientika_ventilation.coordinator.{name}", 0
         )
