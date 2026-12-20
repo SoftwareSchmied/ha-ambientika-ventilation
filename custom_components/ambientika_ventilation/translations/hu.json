@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "A(z) {mode} üzemmódot ez az eszköztípus nem támogatja."
     },
-    "setting_unavailable": {
-      "message": "A(z) {setting} nem módosítható {mode} üzemmódban."
+    "setting_unavailable_fan_speed": {
+      "message": "A ventilátor fordulatszáma nem módosítható {mode} üzemmódban."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "A páratartalom célértéke nem módosítható {mode} üzemmódban."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Az alkonyatérzékelő nem módosítható {mode} üzemmódban."
     },
     "schedule_unsupported": {
       "message": "A heti ütemezést ez az eszköz nem támogatja."

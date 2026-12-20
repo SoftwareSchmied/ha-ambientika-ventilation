@@ -7,7 +7,14 @@ import contextlib
 import logging
 import time
 from collections import deque
-from collections.abc import AsyncIterator, Callable, Collection, Mapping, Sequence
+from collections.abc import (
+    AsyncIterator,
+    Callable,
+    Collection,
+    Iterable,
+    Mapping,
+    Sequence,
+)
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
@@ -24,6 +31,7 @@ from homeassistant.exceptions import (
 )
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.storage import Store
+from homeassistant.helpers.translation import async_get_cached_translations
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import (
@@ -88,6 +96,7 @@ from .errors import (
     validation_error,
 )
 from .filter_ack import FilterAcknowledgements, make_filter_ack_store
+from .datapoints import Source
 from .hub import AmbientikaHub, CloudHealth
 from .models import (
     DAYS_OF_WEEK,
@@ -1637,16 +1646,15 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         if operating_mode is not None and operating_mode not in allowed_modes:
             raise validation_error(
                 "unsupported_operating_mode",
-                placeholders={"mode": _readable(operating_mode)},
+                placeholders={"mode": _readable(self.hass, operating_mode)},
             )
         for field in explicitly_changed - {"operating_mode"}:
             if not force and not mode_allows_setting(target_mode, field):
+                # One key per setting: the setting name is part of the
+                # translated message, the mode is the translated option name.
                 raise validation_error(
-                    "setting_unavailable",
-                    placeholders={
-                        "setting": field.replace("_", " "),
-                        "mode": _readable(target_mode),
-                    },
+                    f"setting_unavailable_{field}",
+                    placeholders={"mode": _readable(self.hass, target_mode)},
                 )
 
         if schedule_mode is not None and status.schedule_state in (
@@ -1929,6 +1937,28 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         if remembered is None or remembered == status.last_operating_mode:
             return status
         return replace(status, last_operating_mode=remembered)
+
+    @callback
+    def note_local_activity(self, serials: Iterable[str]) -> None:
+        """Remember the mode of units a fresh local frame shows running.
+
+        A frame that moves air proves the unit is on in the mode the cloud
+        status holds, so that mode is the one to restore after an off, also when
+        the cloud never shows the unit in it (hook of the local manager).
+        """
+        hub = self.hub
+        if hub is None or self.data is None:
+            return
+        for serial in serials:
+            device_data = self.data.devices.get(serial)
+            status = None if device_data is None else device_data.status
+            if (
+                status is None
+                or status.operating_mode not in USER_OPERATING_MODES
+                or hub.resolve(serial, "power").variants.get(Source.LOCAL_UDP) is not True
+            ):
+                continue
+            self._mode_before_off[serial] = status.operating_mode
 
     def zone_master_serial(self, serial: str) -> str | None:
         """Return the serial of the master of the zone a unit belongs to."""
@@ -2724,9 +2754,22 @@ def _failure_kind(result: object) -> str:
     return "house_status_outage"
 
 
-def _readable(mode: str | None) -> str:
-    """Return a mode as words, as the entity options name it (``heat recovery``)."""
-    return API_TO_HA.get(mode or "", "unknown").replace("_", " ")
+def _readable(hass: HomeAssistant, mode: str | None) -> str:
+    """Return a mode as the entity options name it, in the language of the system.
+
+    Falls back to English words (``heat recovery``) while the translations are
+    not loaded or for a mode without an option (the retired Turbo mode).
+    """
+    slug = API_TO_HA.get(mode or "", "unknown")
+    translations = async_get_cached_translations(
+        hass, hass.config.language, "entity", DOMAIN
+    )
+    name = translations.get(
+        f"component.{DOMAIN}.entity.select.operating_mode.state.{slug}",
+        slug.replace("_", " "),
+    )
+    # English reads "in heat recovery mode"; other languages keep their spelling.
+    return name.lower() if hass.config.language.split("-")[0] == "en" else name
 
 
 def _with_expected(

@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "Driftstilstanden {mode} understøttes ikke af denne enhedstype."
     },
-    "setting_unavailable": {
-      "message": "{setting} kan ikke ændres i tilstanden {mode}."
+    "setting_unavailable_fan_speed": {
+      "message": "Ventilatorhastigheden kan ikke ændres i tilstanden {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Fugtmålet kan ikke ændres i tilstanden {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Skumringssensoren kan ikke ændres i tilstanden {mode}."
     },
     "schedule_unsupported": {
       "message": "Ugeplanlægning understøttes ikke af denne enhed."

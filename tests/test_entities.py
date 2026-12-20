@@ -164,7 +164,7 @@ async def test_fan_represents_night_as_preset() -> None:
 
     assert fan.preset_mode == "night"
     assert fan.percentage is None
-    assert not fan.supported_features & FanEntityFeature.SET_SPEED
+    assert fan.supported_features & FanEntityFeature.SET_SPEED
     await fan.async_set_preset_mode("night")
     coordinator.async_write_state.assert_awaited_once_with(
         SERIAL,
@@ -310,7 +310,9 @@ def test_fan_state_and_feature_variants() -> None:
         coordinator.data.devices[SERIAL],
         status=replace(fan.status, filter_status="Bad"),
     )
-    assert fan.supported_features == FanEntityFeature(0)
+    # A lock keeps the features: the write path explains it.
+    assert fan.supported_features & FanEntityFeature.TURN_OFF
+    assert fan.extra_state_attributes == {"controls_locked_by": "filter"}
 
 
 async def test_fan_actions_cover_restore_percentage_and_validation() -> None:
@@ -463,10 +465,10 @@ async def test_all_platform_setup_callbacks(hass) -> None:
 
 def test_error_helpers_attach_translation_metadata() -> None:
     """Action validation errors are ready for frontend translation."""
-    error = validation_error("setting_unavailable", placeholders={"mode": "Auto"})
+    error = validation_error("setting_unavailable_fan_speed", placeholders={"mode": "Auto"})
 
     assert error.translation_domain == "ambientika_ventilation"
-    assert error.translation_key == "setting_unavailable"
+    assert error.translation_key == "setting_unavailable_fan_speed"
     assert error.translation_placeholders == {"mode": "Auto"}
 
 
@@ -556,3 +558,21 @@ def test_device_info_and_metadata_optional_branches() -> None:
         device=replace(coordinator.data.devices[SERIAL].device, device_subtype=None),
     )
     assert entity.available is False
+
+
+@pytest.mark.parametrize(
+    ("schedule_state", "expected"),
+    [("On", True), ("Off", False), ("NotAvailable", False), (None, None)],
+)
+def test_schedule_binary_sensor_is_off_for_units_without_schedule(
+    schedule_state: str | None, expected: bool | None
+) -> None:
+    """A unit without a schedule has none running; only a missing value is unknown."""
+    coordinator = coordinator_with_status()
+    device_data = coordinator.data.devices[SERIAL]
+    coordinator.data.devices[SERIAL] = replace(
+        device_data, status=replace(device_data.status, schedule_state=schedule_state)
+    )
+    description = next(item for item in BINARY_SENSORS if item.key == "schedule")
+
+    assert AmbientikaBinarySensor(coordinator, SERIAL, description).is_on is expected

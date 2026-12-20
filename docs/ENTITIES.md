@@ -41,7 +41,8 @@ card and uses the same write path (merging, locks, read-back):
   derived data (`room_temperature`, `room_humidity`) when the engine has one,
   otherwise the unit's raw readings.
 - The card is locked like the fan while a schedule is active or the filter is
-  `Bad`.
+  `Bad`: calls are refused with a message that names the lock, and the
+  attribute `controls_locked_by` (`filter` or `schedule`) shows it.
 
 ## Schedule calendar
 
@@ -72,7 +73,7 @@ the slots). See [Schedules](SCHEDULES.md).
 | Binary sensor | `humidity_alarm` | High-humidity condition |
 | Binary sensor | `filter_problem` | Filter needs attention |
 | Binary sensor | `night` | Night detected by the unit |
-| Binary sensor | `schedule` | Weekly schedule is active |
+| Binary sensor | `schedule` | Weekly schedule is active; off for a unit without a schedule (slaves, units reporting `NotAvailable`) |
 | Binary sensor | `cloud_connection` | The cloud has current status data for the unit (diagnostic; available while the unit is offline) |
 
 ## Local data and data sources

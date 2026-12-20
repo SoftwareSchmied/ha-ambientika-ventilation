@@ -187,7 +187,7 @@ async def test_write_rejects_setting_disabled_for_mode(
     with pytest.raises(ServiceValidationError) as error:
         await coordinator.async_write_state("AABBCCDDEEFF", fan_speed="High")
 
-    assert error.value.translation_key == "setting_unavailable"
+    assert error.value.translation_key == "setting_unavailable_fan_speed"
 
 
 async def test_write_rejects_controls_with_bad_filter(

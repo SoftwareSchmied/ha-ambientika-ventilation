@@ -119,6 +119,30 @@ tested on hardware, see "Known limitations".
   smoothed.
 - The sliding mean of the averages updates in constant time instead of walking
   the whole window.
+- Derived entities now show "unavailable" while their unit is offline or the
+  status could not be read, instead of "unknown" or a stale value. Zone and
+  house values stay available while one of their units is; cumulative counters
+  (energy, air volume, hours) keep their last value.
+- The `schedule` binary sensor shows "off" for units without a schedule (slaves)
+  instead of "unknown" forever. The entity is still created for every unit, as
+  in 0.9.3, so no existing entity disappears.
+- The operating-mode select, the climate preset and the zone mode sensor of
+  slaves keep the cloud's text in a `raw_value` attribute when they show
+  "unknown" for a mode they do not know, as the status sensors already did.
+- While the filter is Bad or a schedule is active, the fan and climate entities
+  keep their controls and refuse a call with the translated message that names
+  the lock (also when turning the unit off), instead of Home Assistant's generic
+  "does not support action". The new attribute `controls_locked_by` (`filter` or
+  `schedule`) shows the lock.
+- `fan.set_percentage` now behaves like `fan.turn_on` with a percentage: in a mode
+  without a speed (or while off) it switches to the last mode that takes a speed,
+  else heat recovery, instead of failing. The fan always offers the speed control.
+- The error "setting cannot be changed in this mode" is now translated completely
+  in all 25 languages: the setting name is part of a message of its own for fan
+  speed, humidity target and twilight sensor, and the mode is named as the
+  operating-mode select names it in the system language.
+- With local UDP, a frame that shows a unit running now also feeds the memory of
+  the mode to restore after an off, not only own writes and cloud polls.
 
 ### Schedules
 
