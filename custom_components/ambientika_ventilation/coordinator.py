@@ -1804,8 +1804,11 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             self.hub.update_cloud_status(serial, status, at=time.monotonic())
         if confirmed:
             self.filter_acks.observe(serial, status.filter_status)
-        status = self._track_mode_before_off(
-            serial, self.data.devices[serial].status, status
+        status = (
+            self._track_mode_before_off(
+                serial, self.data.devices[serial].status, status
+            )
+            or status
         )
         devices = dict(self.data.devices)
         devices[serial] = replace(devices[serial], status=status)
