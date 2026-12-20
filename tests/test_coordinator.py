@@ -492,6 +492,8 @@ async def test_filter_reset_updates_data_and_auth_failure_reauthenticates(hass) 
     }
 
     await coordinator.async_reset_filter("serial")
+    for task in list(coordinator._filter_reset_tasks.values()):
+        await task
     assert coordinator.data.devices["serial"].status.filter_status == "Good"
 
     api.async_reset_filter.side_effect = AmbientikaAuthError

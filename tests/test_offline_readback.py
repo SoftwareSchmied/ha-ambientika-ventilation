@@ -250,6 +250,8 @@ async def test_filter_reset_read_back(
     api.async_device_status.side_effect = read_back
 
     await coordinator.async_reset_filter(MASTER)
+    for task in list(coordinator._filter_reset_tasks.values()):
+        await task
 
     status = coordinator.data.devices[MASTER].status
     assert status.filter_status == read_back[-1]["filtersStatus"]

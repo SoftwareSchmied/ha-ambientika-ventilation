@@ -726,6 +726,41 @@
       },
       "dewpoint_outdoor": {
         "name": "Dew Point Outdoor"
+      },
+      "operating_mode_reported": {
+        "name": "Operating mode (reported)",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatic",
+          "heat_recovery": "Heat recovery",
+          "night": "Night",
+          "away": "Away",
+          "surveillance": "Surveillance",
+          "timed_extraction": "Timed extraction",
+          "extraction": "Extraction",
+          "intake": "Intake",
+          "master_slave_flow": "Master to slave flow",
+          "slave_master_flow": "Slave to master flow",
+          "off": "Off",
+          "turbo": "Turbo (legacy)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Humidity target (reported)",
+        "state": {
+          "dry": "Dry (40 %)",
+          "normal": "Normal (60 %)",
+          "moist": "Moist (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Light sensor sensitivity (reported)",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "not_available": "Not available"
+        }
       }
     },
     "binary_sensor": {
@@ -887,6 +922,7 @@
         "description": "Choose which options to change. Each page is saved on its own.",
         "menu_options": {
           "general": "General",
+          "averaging": "Averaging per unit",
           "radon": "NeuraCell-X radon protection",
           "dewpoint": "NeuraCell-X dew-point control"
         }
@@ -980,11 +1016,28 @@
           "dewpoint_fallback_timeout": "If the block holds units off and neither the dew-point source nor a radon meter reports for this many minutes, the blocked units run heat recovery at a low step (0 = never, default 30).",
           "dewpoint_fallback_fan": "Fan speed of the fallback ventilation."
         }
+      },
+      "averaging": {
+        "title": "Averaging: {unit}",
+        "description": "Optional overrides for the unit {unit}. Leave a field empty to use the global value from the general page. The page is shown once for every unit.",
+        "data": {
+          "window_min": "Averaging window",
+          "humidity_hysteresis": "Humidity hysteresis",
+          "temperature_hysteresis": "Temperature hysteresis"
+        },
+        "data_description": {
+          "window_min": "Window of the averaged temperature and humidity, 1 to 240 minutes.",
+          "humidity_hysteresis": "Smallest humidity change that moves the average, 0 to 10 %.",
+          "temperature_hysteresis": "Smallest temperature change that moves the average, 0 to 5 K."
+        }
       }
     },
     "error": {
       "dewpoint_one_source": "Choose only one source: a block entity, a controller entity, or the four sensors.",
       "dewpoint_four_sensors": "The four sensors (indoor and outdoor temperature and humidity) are needed together."
+    },
+    "abort": {
+      "no_units": "This account has no units to configure"
     }
   },
   "services": {

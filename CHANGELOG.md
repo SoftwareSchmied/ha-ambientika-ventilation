@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Vendor parity (1.0.0-beta.2)
+
+- The filter reset button returns right after the reset was sent. The read-back
+  verification (up to three reads) runs in the background; the disabled
+  diagnostic sensor `<serial>_filter_reset_status` follows it, and the task is
+  cancelled when the integration unloads. Errors of the reset request itself are
+  still shown to you.
+- New options page **Averaging per unit**: window (1 to 240 min), humidity
+  hysteresis (0 to 10 %) and temperature hysteresis (0 to 5 K) for each unit,
+  one page per unit. An empty field uses the global value of the general page.
+- New disabled sensors `<serial>_operating_mode_reported`,
+  `<serial>_humidity_level_reported` and `<serial>_light_sensor_level_reported`
+  show exactly what the cloud reports, for masters and slaves.
+
 ### Robustness (1.0.0-beta.2)
 
 - Fix an `OverflowError` in the poll backoff after about 44 failed polls in a

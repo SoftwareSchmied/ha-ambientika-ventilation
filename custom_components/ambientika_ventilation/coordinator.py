@@ -329,6 +329,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         self.unconfirmed_modes = 0
         self.unconfirmed_modes_by_serial: dict[str, int] = {}
         self._filter_reset_status: dict[str, str] = {}
+        self._filter_reset_tasks: dict[str, asyncio.Task[None]] = {}
 
     # ------------------------------------------------------------------
     # Topology signal
@@ -1577,7 +1578,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         )
 
     async def async_reset_filter(self, serial: str) -> None:
-        """Reset the filter and verify the resulting device state."""
+        """Send the filter reset and verify the outcome in the background."""
         device_data = self.data.devices.get(serial) if self.data else None
         if device_data is None or not is_controllable_device(
             device_data.device, device_data.status
@@ -1609,6 +1610,28 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             if self.command_observer is not None:
                 self.command_observer.filter_reset(serial)
 
+        self._filter_reset_tasks[serial] = (
+            self.config_entry.async_create_background_task(
+                self.hass,
+                self._async_verify_filter_reset(serial, generation),
+                f"{DOMAIN}_filter_reset_{mask_serial(serial)}",
+            )
+        )
+
+    async def _async_verify_filter_reset(self, serial: str, generation: int) -> None:
+        """Read the unit back after a reset and publish the outcome."""
+        try:
+            await self._async_verify_filter_reset_inner(serial, generation)
+        except asyncio.CancelledError:
+            self._set_filter_reset_status(serial, "idle")
+            raise
+        finally:
+            self._filter_reset_tasks.pop(serial, None)
+
+    async def _async_verify_filter_reset_inner(
+        self, serial: str, generation: int
+    ) -> None:
+        """Run the read-backs of a filter reset."""
         latest, matched = await self._async_read_back(
             serial,
             lambda candidate: candidate.filter_status == "Good",

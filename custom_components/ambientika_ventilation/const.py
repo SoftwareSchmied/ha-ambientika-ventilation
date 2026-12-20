@@ -227,6 +227,11 @@ DEFAULT_AVERAGE_WINDOW_MIN: Final = 30
 MAX_HUMIDITY_AVG_HYSTERESIS: Final = 10.0
 MAX_TEMPERATURE_AVG_HYSTERESIS: Final = 5.0
 DEFAULT_AVG_HYSTERESIS: Final = 0.0
+CONF_AVERAGING_OVERRIDES: Final = "averaging_overrides"
+"""Serial -> {window_min, humidity_hysteresis, temperature_hysteresis}."""
+CONF_UNIT_WINDOW_MIN: Final = "window_min"
+CONF_UNIT_HUMIDITY_HYSTERESIS: Final = "humidity_hysteresis"
+CONF_UNIT_TEMPERATURE_HYSTERESIS: Final = "temperature_hysteresis"
 MAX_ROOM_VOLUME: Final = 1000.0
 """Upper bound (m3) accepted for the room volume of one unit."""
 
