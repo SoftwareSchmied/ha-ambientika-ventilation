@@ -943,10 +943,12 @@ def test_documentation_covers_every_entity_and_warns_about_hardware() -> None:
     root = Path(__file__).parents[1]
     entities = (root / "docs" / "ENTITIES.md").read_text("utf-8")
     readme = (root / "README.md").read_text("utf-8")
+    guide = (root / "docs" / "NEURACELL_X.md").read_text("utf-8")
     for description in (
         *neuracell_ha.BINARY_DESCRIPTIONS,
         *neuracell_ha.SENSOR_DESCRIPTIONS,
     ):
         assert f"`<entry id>_neuracell_{description.key}`" in entities
-    assert "## NeuraCell-X" in readme
-    assert "untested on real hardware" in readme.lower()
+    assert "NeuraCell-X" in readme
+    assert "not yet tested on hardware" in readme.lower()
+    assert "untested on real hardware" in guide.lower()

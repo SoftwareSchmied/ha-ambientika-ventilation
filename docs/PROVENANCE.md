@@ -12,9 +12,9 @@ The polling, validation, and role-guard changes are independently implemented
 and tested with synthetic packets. The report does not establish support or
 measurement freshness for every device/firmware combination.
 
-The Ambientika/Südwind mark included as local Home Assistant brand imagery is
-used solely for product identification. It remains the property of its
-respective owner and is excluded from the project's MIT license.
+The integration's icon and logo are the project's own design. Ambientika and
+Südwind are trademarks of their owner and are used only to name the supported
+products.
 
 ## Sources of API and protocol semantics
 

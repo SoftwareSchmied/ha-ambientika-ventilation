@@ -80,7 +80,7 @@ section "Schedules".
 Every value that both the cloud and the local UDP broadcast can provide has an
 effective entity (the existing unique ID `<serial>_<key>`), which prefers the
 local value while it is fresh, plus a cloud and a local variant. See
-[Local data](../README.md#local-data) for the setup and the options.
+[Local data](LOCAL_DATA.md) for the setup and the options.
 
 | Platform | Unique ID | Meaning | Default | Recorded |
 | --- | --- | --- | --- | --- |
@@ -374,3 +374,38 @@ A room volume adds one enabled air change rate per unit that has one.
 | Sensor | `<house>_house_heat_recovered_energy` | House recovered heat energy | kWh | Disabled | Yes | outdoor |
 | Sensor | `<house>_outdoor_dew_point` | Outdoor dew point | °C | Enabled | Yes | outdoor |
 | Sensor | `<house>_outdoor_absolute_humidity` | Outdoor absolute humidity | g/m³ | Enabled | Yes | outdoor |
+
+## Default entities per unit
+
+Each controllable zone master or Gemini unit receives the entities below. Configured slave units receive sensor and binary-sensor entities only (see [CONTROLS.md](CONTROLS.md)).
+
+| Platform | Entity | Default |
+| --- | --- | --- |
+| Fan | Ventilation power and speed | Enabled |
+| Fan preset | Night operation | Enabled |
+| Climate | One card per unit: off / fan only, operating modes, fan speed, humidity target | Enabled |
+| Select | Operating mode | Enabled |
+| Select | Humidity target | Enabled |
+| Select | Light sensor sensitivity | Enabled when supported |
+| Sensor | Temperature | Enabled |
+| Sensor | Humidity | Enabled |
+| Sensor | Air quality | Enabled |
+| Sensor | Filter status | Enabled |
+| Sensor | Fan speed (as reported, including automatic Night and Turbo) | Enabled |
+| Sensor | Zone master operating mode (slave units only) | Enabled |
+| Binary sensor | Humidity alarm | Enabled |
+| Binary sensor | Filter attention | Enabled |
+| Binary sensor | Night detected | Enabled |
+| Binary sensor | Schedule active | Enabled |
+| Binary sensor | Cloud connection (diagnostic, stays available while a unit is offline) | Enabled |
+| Switch | Schedule control | Enabled when supported |
+| Button | Reset filter status | Available when the filter status is Medium or Bad |
+| Calendar | Weekly schedule (editable when supported) | Enabled when a schedule exists |
+| Sensor | Signal strength, raw and in dBm | Disabled |
+| Sensors | Numeric twins of operating mode, fan speed, humidity target and filter status (long-term statistics) | Disabled |
+| Sensor | Last operating mode | Disabled |
+| Sensors | Reported operating mode, humidity target and light sensor sensitivity (exactly as the cloud reports them) | Disabled |
+| Sensor | Weekly schedule entries and details | Disabled when available |
+| Sensors | Device role, type, subtype, and cloud IDs | Disabled |
+| Sensors | Installation and firmware versions | Disabled |
+| Sensors | House, zone, and room assignment | Disabled when available |
