@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import logging
+from datetime import UTC, datetime
 from unittest.mock import MagicMock
+
+from custom_components.ambientika_ventilation import make_evaluate_hub
 
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
@@ -50,3 +53,27 @@ async def test_an_unexpected_poll_exception_is_a_counted_failure(
     caplog.clear()
     await coordinator.async_refresh()
     assert len(unexpected_errors(caplog)) == 1
+
+
+def test_the_hub_timer_contains_exceptions(caplog) -> None:
+    """A failing hub evaluation is logged once, and the local check still runs."""
+    hub = MagicMock()
+    local = MagicMock()
+    hub.evaluate.side_effect = RuntimeError("boom")
+    tick = make_evaluate_hub(hub, local)
+
+    with caplog.at_level(logging.DEBUG):
+        for _ in range(3):
+            tick(datetime.now(UTC))
+
+    assert local.check.call_count == 3
+    errors = [r for r in caplog.records if r.levelno >= logging.ERROR]
+    assert len(errors) == 1
+    assert errors[0].exc_info is not None
+
+    hub.evaluate.side_effect = None
+    local.check.side_effect = ValueError("bad")
+    caplog.clear()
+    tick(datetime.now(UTC))
+    tick(datetime.now(UTC))
+    assert len([r for r in caplog.records if r.levelno >= logging.ERROR]) == 1

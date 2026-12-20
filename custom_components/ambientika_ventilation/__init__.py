@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -198,14 +199,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) -
     analytics.refresh()
     entry.async_on_unload(analytics.async_stop)
 
-    @callback
-    def evaluate_hub(_now: datetime) -> None:
-        hub.evaluate()
-        local.check()
-
     entry.async_on_unload(
         async_track_time_interval(
-            hass, evaluate_hub, timedelta(seconds=EVALUATE_INTERVAL_S)
+            hass,
+            make_evaluate_hub(hub, local),
+            timedelta(seconds=EVALUATE_INTERVAL_S),
         )
     )
     entry.async_on_unload(local.async_stop)
@@ -239,6 +237,41 @@ async def async_setup_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) -
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await local.async_start()
     return True
+
+
+def make_evaluate_hub(
+    hub: AmbientikaHub, local: AmbientikaLocal
+) -> Callable[[datetime], None]:
+    """Return the 10 s timer callback that cannot be stopped by an exception.
+
+    Each step is guarded on its own, so a failing hub evaluation does not skip
+    the local check. A failure is logged with its stack trace once per step and
+    then at debug level until the step works again; the timer keeps running.
+    """
+    failing: set[str] = set()
+
+    def step(name: str, action: Callable[[], None]) -> None:
+        try:
+            action()
+        except Exception:
+            if name in failing:
+                LOGGER.debug("Ambientika %s check failed again", name, exc_info=True)
+            else:
+                failing.add(name)
+                LOGGER.exception(
+                    "Ambientika %s check failed; further failures are logged "
+                    "at debug level",
+                    name,
+                )
+        else:
+            failing.discard(name)
+
+    @callback
+    def evaluate_hub(_now: datetime) -> None:
+        step("hub", hub.evaluate)
+        step("local", local.check)
+
+    return evaluate_hub
 
 
 def cloud_ttl(scan_interval: timedelta) -> float:
