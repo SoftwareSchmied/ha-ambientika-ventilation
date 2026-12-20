@@ -1099,7 +1099,7 @@
   "services": {
     "set_state": {
       "name": "Iestatīt stāvokli",
-      "description": "Iestatiet darbības režīmu, ventilatora ātrumu, mitruma mērķi un gaismas sensora jutību ar vienu komandu. Mainās tikai norādītās vērtības.",
+      "description": "Iestatiet darbības režīmu, ventilatora ātrumu, mitruma mērķi un krēslas sensora iestatījumu ar vienu komandu. Mainās tikai norādītās vērtības.",
       "fields": {
         "operating_mode": {
           "name": "Darbības režīms",
@@ -1114,8 +1114,8 @@
           "description": "Jaunais mitruma mērķis; tikai režīmos Automātisks un Uzraudzība."
         },
         "light_sensor_level": {
-          "name": "Gaismas sensora jutība",
-          "description": "Jaunā gaismas sensora jutība; tikai režīmos Viedais un Automātisks."
+          "name": "Krēslas sensors",
+          "description": "Jaunais krēslas sensora iestatījums; tikai režīmos Viedais un Automātisks."
         }
       }
     },
@@ -1152,8 +1152,8 @@
           "description": "Mitruma mērķis. Jaunam laika intervālam pēc noklusējuma ir normāls."
         },
         "light_sensor_level": {
-          "name": "Gaismas sensora jutība",
-          "description": "Gaismas sensora jutība. Jaunam laika intervālam pēc noklusējuma ir izslēgts."
+          "name": "Krēslas sensors",
+          "description": "Krēslas sensora iestatījums. Jaunam laika intervālam pēc noklusējuma ir izslēgts."
         }
       }
     },

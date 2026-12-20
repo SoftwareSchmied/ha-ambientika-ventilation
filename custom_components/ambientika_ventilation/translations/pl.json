@@ -1099,7 +1099,7 @@
   "services": {
     "set_state": {
       "name": "Ustaw stan",
-      "description": "Ustawia tryb pracy, prędkość wentylatora, docelową wilgotność i czułość czujnika zmierzchowego jednym poleceniem. Zmieniane są tylko podane wartości.",
+      "description": "Ustawia tryb pracy, prędkość wentylatora, docelową wilgotność i ustawienie czujnika zmierzchowego jednym poleceniem. Zmieniane są tylko podane wartości.",
       "fields": {
         "operating_mode": {
           "name": "Tryb pracy",
@@ -1114,8 +1114,8 @@
           "description": "Nowa docelowa wilgotność; tylko w trybach Auto i Nadzór."
         },
         "light_sensor_level": {
-          "name": "Czułość czujnika zmierzchowego",
-          "description": "Nowa czułość czujnika zmierzchowego; tylko w trybach Smart i Auto."
+          "name": "Czujnik zmierzchowy",
+          "description": "Nowe ustawienie czujnika zmierzchowego; tylko w trybach Smart i Auto."
         }
       }
     },
@@ -1152,8 +1152,8 @@
           "description": "Docelowa wilgotność. Dla nowego przedziału czasowego domyślnie normalna."
         },
         "light_sensor_level": {
-          "name": "Czułość czujnika zmierzchowego",
-          "description": "Czułość czujnika zmierzchowego. Dla nowego przedziału czasowego domyślnie wyłączona."
+          "name": "Czujnik zmierzchowy",
+          "description": "Ustawienie czujnika zmierzchowego. Dla nowego przedziału czasowego domyślnie wyłączone."
         }
       }
     },

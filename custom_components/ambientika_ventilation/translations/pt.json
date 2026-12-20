@@ -1099,7 +1099,7 @@
   "services": {
     "set_state": {
       "name": "Definir estado",
-      "description": "Define num único comando o modo de funcionamento, a velocidade do ventilador, a humidade pretendida e a sensibilidade do sensor de luz. Só os valores indicados são alterados.",
+      "description": "Define num único comando o modo de funcionamento, a velocidade do ventilador, a humidade pretendida e a definição do sensor crepuscular. Só os valores indicados são alterados.",
       "fields": {
         "operating_mode": {
           "name": "Modo de funcionamento",
@@ -1114,8 +1114,8 @@
           "description": "Nova humidade pretendida; apenas nos modos Automático e Vigilância."
         },
         "light_sensor_level": {
-          "name": "Sensibilidade do sensor crepuscular",
-          "description": "Nova sensibilidade do sensor crepuscular; apenas nos modos Smart e Automático."
+          "name": "Sensor crepuscular",
+          "description": "Nova definição do sensor crepuscular; apenas nos modos Smart e Automático."
         }
       }
     },
@@ -1152,8 +1152,8 @@
           "description": "Humidade pretendida. Para um novo intervalo horário, a predefinição é normal."
         },
         "light_sensor_level": {
-          "name": "Sensibilidade do sensor crepuscular",
-          "description": "Sensibilidade do sensor crepuscular. Para um novo intervalo horário, a predefinição é desligado."
+          "name": "Sensor crepuscular",
+          "description": "Definição do sensor crepuscular. Para um novo intervalo horário, a predefinição é desligado."
         }
       }
     },

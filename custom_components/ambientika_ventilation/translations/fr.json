@@ -1099,7 +1099,7 @@
   "services": {
     "set_state": {
       "name": "Définir l'état",
-      "description": "Définit en une seule commande le mode de fonctionnement, la vitesse du ventilateur, la consigne d'humidité et la sensibilité du détecteur de luminosité. Seules les valeurs indiquées sont modifiées.",
+      "description": "Définit en une seule commande le mode de fonctionnement, la vitesse du ventilateur, la consigne d'humidité et le réglage du détecteur crépusculaire. Seules les valeurs indiquées sont modifiées.",
       "fields": {
         "operating_mode": {
           "name": "Mode de fonctionnement",
@@ -1114,8 +1114,8 @@
           "description": "Nouvelle consigne d'humidité ; uniquement en mode Automatique et Surveillance."
         },
         "light_sensor_level": {
-          "name": "Sensibilité du détecteur de luminosité",
-          "description": "Nouvelle sensibilité du détecteur de luminosité ; uniquement en mode Smart et Automatique."
+          "name": "Détecteur crépusculaire",
+          "description": "Nouveau réglage du détecteur crépusculaire ; uniquement en mode Smart et Automatique."
         }
       }
     },
@@ -1152,8 +1152,8 @@
           "description": "Consigne d'humidité. Normale par défaut pour une nouvelle plage horaire."
         },
         "light_sensor_level": {
-          "name": "Sensibilité du détecteur de luminosité",
-          "description": "Sensibilité du détecteur de luminosité. Désactivée par défaut pour une nouvelle plage horaire."
+          "name": "Détecteur crépusculaire",
+          "description": "Réglage du détecteur crépusculaire. Désactivé par défaut pour une nouvelle plage horaire."
         }
       }
     },

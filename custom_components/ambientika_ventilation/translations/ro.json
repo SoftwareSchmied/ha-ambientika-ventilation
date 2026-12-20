@@ -1099,7 +1099,7 @@
   "services": {
     "set_state": {
       "name": "Setare stare",
-      "description": "Setează într-o singură comandă modul de funcționare, viteza ventilatorului, umiditatea țintă și sensibilitatea senzorului de lumină. Se modifică doar valorile indicate.",
+      "description": "Setează într-o singură comandă modul de funcționare, viteza ventilatorului, umiditatea țintă și setarea senzorului crepuscular. Se modifică doar valorile indicate.",
       "fields": {
         "operating_mode": {
           "name": "Mod de funcționare",
@@ -1114,8 +1114,8 @@
           "description": "Noua umiditate țintă; doar în modurile Automat și Supraveghere."
         },
         "light_sensor_level": {
-          "name": "Sensibilitatea senzorului crepuscular",
-          "description": "Noua sensibilitate a senzorului crepuscular; doar în modurile Smart și Automat."
+          "name": "Senzor crepuscular",
+          "description": "Noua setare a senzorului crepuscular; doar în modurile Smart și Automat."
         }
       }
     },
@@ -1152,8 +1152,8 @@
           "description": "Umiditate țintă. Pentru un interval orar nou, valoarea implicită este normală."
         },
         "light_sensor_level": {
-          "name": "Sensibilitatea senzorului crepuscular",
-          "description": "Sensibilitatea senzorului crepuscular. Pentru un interval orar nou, valoarea implicită este oprit."
+          "name": "Senzor crepuscular",
+          "description": "Setarea senzorului crepuscular. Pentru un interval orar nou, valoarea implicită este oprit."
         }
       }
     },

@@ -1099,7 +1099,7 @@
   "services": {
     "set_state": {
       "name": "Defineix l'estat",
-      "description": "Defineix en una sola ordre el mode de funcionament, la velocitat del ventilador, la humitat objectiu i la sensibilitat del sensor de llum. Només canvien els valors indicats.",
+      "description": "Defineix en una sola ordre el mode de funcionament, la velocitat del ventilador, la humitat objectiu i la configuració del sensor crepuscular. Només canvien els valors indicats.",
       "fields": {
         "operating_mode": {
           "name": "Mode de funcionament",
@@ -1114,8 +1114,8 @@
           "description": "Nova humitat objectiu; només en els modes Automàtic i Vigilància."
         },
         "light_sensor_level": {
-          "name": "Sensibilitat del sensor crepuscular",
-          "description": "Nova sensibilitat del sensor crepuscular; només en els modes Smart i Automàtic."
+          "name": "Sensor crepuscular",
+          "description": "Nova configuració del sensor crepuscular; només en els modes Smart i Automàtic."
         }
       }
     },
@@ -1152,8 +1152,8 @@
           "description": "Humitat objectiu. Per a una franja horària nova, el valor per defecte és normal."
         },
         "light_sensor_level": {
-          "name": "Sensibilitat del sensor crepuscular",
-          "description": "Sensibilitat del sensor crepuscular. Per a una franja horària nova, el valor per defecte és desactivat."
+          "name": "Sensor crepuscular",
+          "description": "Configuració del sensor crepuscular. Per a una franja horària nova, el valor per defecte és desactivat."
         }
       }
     },

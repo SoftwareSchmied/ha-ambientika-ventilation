@@ -1099,7 +1099,7 @@
   "services": {
     "set_state": {
       "name": "Status instellen",
-      "description": "Stel de bedrijfsmodus, ventilatorsnelheid, vochtigheidsdoel en gevoeligheid van de lichtsensor in met één opdracht. Alleen de opgegeven waarden veranderen.",
+      "description": "Stel de bedrijfsmodus, ventilatorsnelheid, vochtigheidsdoel en instelling van de schemersensor in met één opdracht. Alleen de opgegeven waarden veranderen.",
       "fields": {
         "operating_mode": {
           "name": "Bedrijfsmodus",
@@ -1114,8 +1114,8 @@
           "description": "Nieuw vochtigheidsdoel; alleen in de modus Automatisch en Bewaking."
         },
         "light_sensor_level": {
-          "name": "Gevoeligheid lichtsensor",
-          "description": "Nieuwe gevoeligheid van de lichtsensor; alleen in de modus Smart en Automatisch."
+          "name": "Schemersensor",
+          "description": "Nieuwe instelling van de schemersensor; alleen in de modus Smart en Automatisch."
         }
       }
     },
@@ -1152,8 +1152,8 @@
           "description": "Vochtigheidsdoel. Standaard normaal voor een nieuw tijdvak."
         },
         "light_sensor_level": {
-          "name": "Gevoeligheid lichtsensor",
-          "description": "Gevoeligheid van de lichtsensor. Standaard uit voor een nieuw tijdvak."
+          "name": "Schemersensor",
+          "description": "Instelling van de schemersensor. Standaard uit voor een nieuw tijdvak."
         }
       }
     },
