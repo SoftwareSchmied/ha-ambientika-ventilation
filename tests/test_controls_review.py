@@ -67,3 +67,15 @@ async def test_setting_error_names_the_mode_readably(hass) -> None:
         )
     placeholders = error.value.translation_placeholders
     assert placeholders == {"setting": "fan speed", "mode": "timed extraction"}
+
+
+async def test_turn_on_after_a_quick_off_returns_to_the_mode_before(hass) -> None:
+    """The cloud updates its last mode late: the integration remembers it."""
+    coordinator, api = write_coordinator(
+        hass, replace(OFF_STATUS, operating_mode="Auto", last_operating_mode=None)
+    )
+    api.async_device_status.return_value = packet(operatingMode="Off")
+    await coordinator.async_write_state(MASTER, operating_mode="Off")
+    status = coordinator.data.devices[MASTER].status
+    assert status.operating_mode == "Off"
+    assert status.last_operating_mode == "Auto"
