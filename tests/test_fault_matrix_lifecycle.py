@@ -18,11 +18,11 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import (
+
+from .ha_testing import (
     MockConfigEntry,
     async_fire_time_changed,
 )
-
 from .test_app_parity import MON_A, MON_B, TUE_OLD
 from .test_fault_matrix_cloud import fan_state, noisy, poll
 from .test_local_wiring import DATA, MASTER, setup_entry

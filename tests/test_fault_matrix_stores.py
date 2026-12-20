@@ -10,8 +10,8 @@ from custom_components.ambientika_ventilation.const import DOMAIN
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store, UnsupportedStorageVersionError
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from .ha_testing import MockConfigEntry
 from .test_local_wiring import DATA
 from .wiring_helpers import fake_listeners, mock_api, patch_session
 
