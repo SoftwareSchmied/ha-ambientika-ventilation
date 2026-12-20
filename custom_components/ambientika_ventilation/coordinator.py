@@ -446,7 +446,10 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             return
         self._topology = topology
         for listener in list(self._topology_listeners.values()):
-            listener()
+            try:
+                listener()
+            except Exception:
+                LOGGER.exception("Topology listener failed")
 
     def _topology_signature(self) -> object:
         """Summarize everything that decides which entities exist."""

@@ -787,3 +787,23 @@ async def test_publishing_a_status_without_data_is_ignored(hass) -> None:
     coordinator._apply_status(MASTER, AmbientikaStatus(serial_number=MASTER))
 
     assert coordinator.data is None
+
+
+async def test_a_failing_topology_listener_does_not_stop_the_others(
+    hass, caplog
+) -> None:
+    """One broken platform callback neither raises nor hides the other callbacks."""
+    coordinator, _api = write_coordinator(hass, OFF_STATUS)
+    calls: list[str] = []
+
+    def broken() -> None:
+        raise RuntimeError("platform")
+
+    coordinator.async_add_topology_listener(broken)
+    coordinator.async_add_topology_listener(lambda: calls.append("second"))
+    coordinator._topology = object()
+
+    coordinator.async_update_listeners()
+
+    assert calls == ["second"]
+    assert "Topology listener failed" in caplog.text
