@@ -152,6 +152,9 @@ WRITE_FALLBACKS: dict[str, str] = {
     "fan_speed": "Low",
     "humidity_level": "Normal",
 }
+HELD_FIELDS: frozenset[str] = frozenset(
+    {"operating_mode", "fan_speed", "humidity_level"}
+)
 WRITABLE_CHOICES: dict[str, tuple[str, ...]] = {
     "fan_speed": WRITABLE_FAN_SPEEDS,
     "humidity_level": HUMIDITY_LEVELS,
@@ -204,6 +207,9 @@ class CommandObserver(Protocol):
 
 class WriteProtection(Protocol):
     """NeuraCell-X hook: holds a user's write back while protection holds a unit."""
+
+    def held_baseline(self, serial: str) -> Mapping[str, str | None] | None:
+        """Return the mode, speed and humidity a held unit returns to, or None."""
 
     def defer_write(self, serial: str, fields: Mapping[str, Any]) -> bool:
         """Return True when the write was deferred and must not be sent now."""
@@ -630,7 +636,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
 
         # --- w4c quality hook: filter the readings of freshly fetched statuses
         # before AmbientikaData is built (sensors, hub, analytics see them).
-        statuses = self._filter_readings(statuses, old_data)
+        statuses = self._filter_readings(statuses)
         # --- end w4c quality hook
 
         # Results fetched before or right after a command may still carry the
@@ -718,26 +724,35 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             except Exception:
                 LOGGER.exception("Health listener failed")
 
+    def _filter_status(self, serial: str, status: AmbientikaStatus) -> AmbientikaStatus:
+        """Return a status whose temperature and humidity passed the filter."""
+        temperature, humidity = self.reading_filter.apply(
+            serial, status, status.temperature, status.humidity, time.monotonic()
+        )
+        return replace(
+            status,
+            temperature=temperature,
+            humidity=humidity,
+            plausibility_checked=True,
+        )
+
     def _filter_readings(
-        self, statuses: dict[str, AmbientikaStatus], old_data: AmbientikaData
+        self, statuses: dict[str, AmbientikaStatus]
     ) -> dict[str, AmbientikaStatus]:
         """Apply the plausibility filter to statuses read in this cycle.
 
-        A status carried over from the previous cycle (the very same object) was
-        filtered already and is not judged a second time.
+        A status that already carries the ``plausibility_checked`` marker (kept
+        from the previous cycle or read back after a command) is not judged a
+        second time; every other status is raw and is always filtered.
         """
-        now = time.monotonic()
-        result: dict[str, AmbientikaStatus] = {}
-        for serial, status in statuses.items():
-            previous = old_data.devices.get(serial)
-            if previous is not None and previous.status is status:
-                result[serial] = status
-                continue
-            temperature, humidity = self.reading_filter.apply(
-                serial, status, status.temperature, status.humidity, now
+        return {
+            serial: (
+                status
+                if status.plausibility_checked
+                else self._filter_status(serial, status)
             )
-            result[serial] = replace(status, temperature=temperature, humidity=humidity)
-        return result
+            for serial, status in statuses.items()
+        }
 
     def _poll_superseded(
         self, serial: str, generations: dict[str, int], started: float
@@ -854,7 +869,9 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             # problem, not a reason to remove every device.
             raise AmbientikaResponseError("Discovery returned no devices")
         changes = self._diff_devices(self._known_devices, devices)
+        removed = set(self._known_devices) - set(devices)
         self._known_devices = devices
+        self._forget_units(removed)
         for serial, device in devices.items():
             self.firmware_history.setdefault(serial, [self._firmware_entry(device)])
         self._publish_device_changes(changes)
@@ -1008,6 +1025,37 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             if changed:
                 changes[serial] = changed
         return changes
+
+    def _forget_units(self, serials: set[str]) -> None:
+        """Drop all per-unit state of units that left the account."""
+        for serial in sorted(serials):
+            self.reading_filter.forget(serial)
+            self.failed_readings.forget(serial)
+            self.unconfirmed_modes_by_serial.pop(serial, None)
+            self.firmware_history.pop(serial, None)
+            for tracked in (
+                self._status_errors,
+                self._status_retry_at,
+                self._schedules,
+                self._schedule_states,
+                self._schedule_read_at,
+                self._last_writable,
+                self._generation,
+                self._command_time,
+                self._write_locks,
+                self._filter_reset_status,
+            ):
+                tracked.pop(serial, None)
+            for tracked_set in (
+                self._unsupported_status,
+                self._schedule_due,
+                self._failed_devices,
+                self.offline_devices,
+            ):
+                tracked_set.discard(serial)
+            task = self._filter_reset_tasks.pop(serial, None)
+            if task is not None:
+                task.cancel()
 
     def _apply_metadata(self, metadata: dict[str, AmbientikaDeviceMetadata]) -> None:
         """Merge metadata from the house status tree into the known devices.
@@ -1293,16 +1341,10 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             return await self._async_execute_write(serial, requested, force=True)
         # --- NeuraCell-X protection hook: while protection holds the unit, a
         # change of mode, fan speed or humidity is kept and applied on release.
-        if (
-            self.protection is not None
-            and requested.keys() & {"operating_mode", "fan_speed", "humidity_level"}
-            and self.protection.defer_write(serial, requested)
-        ):
-            LOGGER.debug(
-                "Ambientika change for %s deferred: protection holds the unit",
-                mask_serial(serial),
-            )
+        held_back = self._hold_back(serial, requested)
+        if requested and not held_back:
             return None
+        requested = held_back
         # --- end of the protection hook
         pending = self._pending_writes.get(serial)
         if pending is not None:
@@ -1331,6 +1373,35 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         await asyncio.shield(pending.future)
         return None
 
+    def _hold_back(self, serial: str, fields: dict[str, Any]) -> dict[str, Any]:
+        """Keep the part of a write that protection holds back; return the rest.
+
+        While NeuraCell-X protection holds the unit, a change of mode, fan speed
+        or humidity is validated like any other and then stored as the new
+        baseline of the protection. It never reaches the unit, so it cannot
+        overwrite the protective mode. Invalid requests raise the same error as
+        without protection.
+        """
+        protection = self.protection
+        held = {key: value for key, value in fields.items() if key in HELD_FIELDS}
+        if protection is None or not held:
+            return fields
+        baseline = protection.held_baseline(serial)
+        if baseline is None:
+            return fields
+        self._plan_write(serial, held, ignore_locks=True, baseline=baseline)
+        rest = {key: value for key, value in fields.items() if key not in HELD_FIELDS}
+        if rest:
+            # Nothing is held back when the rest is not valid on its own.
+            self._plan_write(serial, rest)
+        if not protection.defer_write(serial, held):
+            return fields  # pragma: no cover - the hold ended in the meantime
+        LOGGER.debug(
+            "Ambientika change for %s deferred: protection holds the unit",
+            mask_serial(serial),
+        )
+        return rest
+
     async def _async_flush_write(self, serial: str, pending: _PendingWrite) -> None:
         """Send the collected commands and report the outcome to every caller."""
         try:
@@ -1347,16 +1418,32 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             pending.future.set_result(None)
 
     def _plan_write(
-        self, serial: str, fields: dict[str, Any], *, force: bool = False
+        self,
+        serial: str,
+        fields: dict[str, Any],
+        *,
+        force: bool = False,
+        ignore_locks: bool = False,
+        baseline: Mapping[str, str | None] | None = None,
     ) -> _WritePlan:
         """Validate commands against the current state and build the full state.
 
         ``force`` skips the locks and the per-mode setting check (protection).
+        ``ignore_locks`` skips only the locks; ``baseline`` validates against the
+        state a protected unit returns to instead of its protective state.
         """
         device_data = self.data.devices.get(serial) if self.data else None
         status = device_data.status if device_data else None
         if device_data is None or status is None:
             raise validation_error("device_unavailable")
+        if baseline is not None:
+            status = replace(
+                status,
+                operating_mode=baseline.get("operating_mode") or status.operating_mode,
+                fan_speed=baseline.get("fan_speed") or status.fan_speed,
+                humidity_level=baseline.get("humidity_level") or status.humidity_level,
+            )
+        skip_locks = force or ignore_locks
 
         if not is_controllable_device(device_data.device, status):
             raise validation_error("device_not_controllable")
@@ -1376,11 +1463,11 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             field for field, value in requested_settings.items() if value is not None
         }
 
-        if explicitly_changed and status.filter_status == "Bad" and not force:
+        if explicitly_changed and status.filter_status == "Bad" and not skip_locks:
             raise validation_error("controls_locked_filter")
         if (
             explicitly_changed
-            and not force
+            and not skip_locks
             and status.schedule_state == "On"
             and schedule_mode is not False
         ):
@@ -1458,6 +1545,12 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         Returns whether the read-back showed the written values.
         """
         async with self._write_lock(serial):
+            if not force:
+                # Protection may have engaged while this write was queued.
+                held_back = self._hold_back(serial, fields)
+                if fields and not held_back:
+                    return False
+                fields = held_back
             plan = self._plan_write(serial, fields, force=force)
             if self.hub is not None:
                 self.hub.set_expected(serial, plan.expected, ttl=EXPECTED_COMMAND_TTL)
@@ -1586,6 +1679,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                     describe_error(err),
                 )
                 continue
+            latest = self._filter_status(serial, latest)
             if matches(latest):
                 return latest, True
         return latest, False
@@ -1664,7 +1758,8 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         try:
             await self._async_verify_filter_reset_inner(serial, generation)
         except asyncio.CancelledError:
-            self._set_filter_reset_status(serial, "idle")
+            if serial in self._filter_reset_status:  # not for a removed unit
+                self._set_filter_reset_status(serial, "idle")
             raise
         finally:
             self._filter_reset_tasks.pop(serial, None)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import timedelta
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
@@ -806,9 +807,17 @@ async def test_radon_page_saves_its_keys_and_keeps_the_others(
     assert "radon_entities" not in entry.options
 
 
-async def test_dewpoint_page_validates_the_source_choice(hass: HomeAssistant) -> None:
+async def test_dewpoint_page_validates_the_source_choice(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
     entry = MockConfigEntry(domain=DOMAIN, data=DATA, options={"scan_interval": 90})
     entry.add_to_hass(hass)
+    entry.runtime_data = SimpleNamespace()
+    monkeypatch.setattr(
+        "custom_components.ambientika_ventilation.config_flow."
+        "AmbientikaOptionsFlow._unit_labels",
+        lambda self: {},
+    )
     result = await open_page(hass, entry.entry_id, "dewpoint")
     assert result["step_id"] == "dewpoint"
     assert "dewpoint_block_devices" not in {

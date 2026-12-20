@@ -11,6 +11,27 @@ All notable changes to this project are documented here. The format follows
   Home Assistant no longer logs deprecation warnings at import. Older versions
   (from 2026.9) keep using the classic names.
 
+### Final review fixes (1.0.0-beta.2)
+
+- Statuses read back after a command now pass the plausibility filter too, and
+  a status that was not filtered can never be carried over unfiltered (an
+  explicit marker replaces the identity check).
+- Writes that were queued (or waiting for the unit's write lock) when NeuraCell-X
+  protection engaged are held back as the new baseline instead of overwriting
+  the protective mode.
+- A change held back by protection is validated like a normal one (invalid
+  requests fail with the usual error) and is logged once per hold.
+- The dew-point options page no longer drops the unit selection when it cannot
+  offer it, and aborts with a clear reason while the entry is not loaded.
+- Baselines and restores ignore fan speeds that cannot be written (Night,
+  Standby, Turbo without permission), so a restore no longer waits for them.
+- The rename actions accept an area as target when it leads to one device,
+  zone or house.
+- Per-unit state of units that left the account is dropped (plausibility
+  filter, failed readings, unconfirmed modes, filter-reset status and more).
+- README: languages note (25 languages).
+- Tests: every test module now also passes when run on its own.
+
 ### Vendor parity (1.0.0-beta.2)
 
 - Parity with the official app 1.5.3: the dusk setting is called "Twilight

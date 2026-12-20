@@ -92,6 +92,8 @@ class AmbientikaStatus:
     signal_strength: int | None = None
     schedule_state: str | None = None
     turbo_available: bool = False
+    plausibility_checked: bool = field(default=False, compare=False)
+    """Set once the temperature and humidity went through the plausibility filter."""
 
     @property
     def has_values(self) -> bool:
