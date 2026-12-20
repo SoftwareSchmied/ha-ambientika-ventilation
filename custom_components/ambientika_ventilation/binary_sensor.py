@@ -97,10 +97,11 @@ BINARY_SENSORS = (
     AmbientikaBinarySensorDescription(
         key="schedule",
         translation_key="schedule",
+        # A unit without a schedule (NotAvailable, for example a slave) has no
+        # schedule running: "off" is true and keeps the entity of earlier
+        # versions meaningful. Only a missing value stays unknown.
         is_on_fn=lambda status: (
-            status.schedule_state == "On"
-            if status.schedule_state not in (None, "NotAvailable")
-            else None
+            None if status.schedule_state is None else status.schedule_state == "On"
         ),
     ),
 )

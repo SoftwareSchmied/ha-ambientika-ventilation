@@ -556,3 +556,21 @@ def test_device_info_and_metadata_optional_branches() -> None:
         device=replace(coordinator.data.devices[SERIAL].device, device_subtype=None),
     )
     assert entity.available is False
+
+
+@pytest.mark.parametrize(
+    ("schedule_state", "expected"),
+    [("On", True), ("Off", False), ("NotAvailable", False), (None, None)],
+)
+def test_schedule_binary_sensor_is_off_for_units_without_schedule(
+    schedule_state: str | None, expected: bool | None
+) -> None:
+    """A unit without a schedule has none running; only a missing value is unknown."""
+    coordinator = coordinator_with_status()
+    device_data = coordinator.data.devices[SERIAL]
+    coordinator.data.devices[SERIAL] = replace(
+        device_data, status=replace(device_data.status, schedule_state=schedule_state)
+    )
+    description = next(item for item in BINARY_SENSORS if item.key == "schedule")
+
+    assert AmbientikaBinarySensor(coordinator, SERIAL, description).is_on is expected

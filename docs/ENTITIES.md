@@ -72,7 +72,7 @@ the slots). See [Schedules](SCHEDULES.md).
 | Binary sensor | `humidity_alarm` | High-humidity condition |
 | Binary sensor | `filter_problem` | Filter needs attention |
 | Binary sensor | `night` | Night detected by the unit |
-| Binary sensor | `schedule` | Weekly schedule is active |
+| Binary sensor | `schedule` | Weekly schedule is active; off for a unit without a schedule (slaves, units reporting `NotAvailable`) |
 | Binary sensor | `cloud_connection` | The cloud has current status data for the unit (diagnostic; available while the unit is offline) |
 
 ## Local data and data sources
