@@ -1934,6 +1934,13 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             if serial in self._filter_reset_status:  # not for a removed unit
                 self._set_filter_reset_status(serial, "idle")
             raise
+        except Exception:
+            LOGGER.exception(
+                "Ambientika filter reset verification of %s failed unexpectedly",
+                mask_serial(serial),
+            )
+            if serial in self._filter_reset_status:
+                self._set_filter_reset_status(serial, "unconfirmed")
         finally:
             self._filter_reset_tasks.pop(serial, None)
 
