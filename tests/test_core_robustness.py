@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import UTC, datetime
 from unittest.mock import MagicMock
@@ -10,6 +11,7 @@ from custom_components.ambientika_ventilation import make_evaluate_hub
 
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
+from .hub_helpers import HOUSE, MASTER, SLAVE, cloud, device, local, make_hub
 from .test_coordinator_fixes import make
 from .test_coordinator_robustness import batch
 
@@ -77,3 +79,47 @@ def test_the_hub_timer_contains_exceptions(caplog) -> None:
     tick(datetime.now(UTC))
     tick(datetime.now(UTC))
     assert len([r for r in caplog.records if r.levelno >= logging.ERROR]) == 1
+
+
+def test_the_hub_forgets_the_local_state_of_zones_that_left() -> None:
+    hub, clock = make_hub()
+    hub.update_cloud(cloud(device(MASTER, zone=1), device(SLAVE, zone=2)))
+    hub.update_local(local(clock, zone=1))
+    hub.update_local(local(clock, zone=2))
+    assert hub.local_state(HOUSE, 2) is not None
+
+    hub.update_cloud(cloud(device(MASTER, zone=1)))
+
+    assert hub.local_state(HOUSE, 2) is None
+    assert (HOUSE, 2) not in hub._streak
+    assert hub.local_state(HOUSE, 1) is not None
+    assert (HOUSE, 1) in hub._streak
+
+
+async def test_forgetting_units_prunes_the_remaining_per_unit_entries(
+    hass, houses_payload
+) -> None:
+    coordinator, _api = make(hass, houses_payload)
+    serials = set(coordinator._known_devices)
+    gone = sorted(serials)[0]
+    kept = {s: coordinator._known_devices[s] for s in serials if s != gone}
+    old = coordinator._known_devices[gone]
+    coordinator._mode_before_off[gone] = "Auto"
+    coordinator._rename_locks[("device", old.device_id)] = asyncio.Lock()
+    coordinator._rename_locks[("zone", old.zone_id)] = asyncio.Lock()
+    busy = asyncio.Lock()
+    await busy.acquire()
+    coordinator._rename_locks[("device", 999_999)] = busy
+    still_used = next(iter(kept.values()))
+    coordinator._rename_locks[("house", still_used.house_id)] = asyncio.Lock()
+
+    coordinator._known_devices = kept
+    coordinator._forget_units({gone})
+
+    assert gone not in coordinator._mode_before_off
+    assert ("device", old.device_id) not in coordinator._rename_locks
+    assert ("zone", old.zone_id) not in coordinator._rename_locks or any(
+        d.zone_id == old.zone_id for d in kept.values()
+    )
+    assert ("device", 999_999) in coordinator._rename_locks  # still in use
+    assert ("house", still_used.house_id) in coordinator._rename_locks

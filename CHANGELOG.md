@@ -195,6 +195,9 @@ tested on hardware, see "Known limitations".
   "unexpected" and advances the failure counters and the cloud health.
 - The 10 s hub and local-data timer contains exceptions: each step is guarded,
   a failure is logged once with its stack trace and the timer keeps running.
+- When a unit leaves the account, the last per-unit and per-zone leftovers are
+  dropped as well (remembered mode before off, idle rename locks, local state
+  and streak of the zone in the hub).
 
 ### NeuraCell-X
 
