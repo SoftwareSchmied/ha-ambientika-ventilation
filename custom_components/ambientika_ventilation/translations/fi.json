@@ -190,6 +190,12 @@
     "rename_rejected": {
       "message": "Ambientika-pilvi hylkäsi uuden nimen."
     },
+    "cloud_unreachable": {
+      "message": "Ambientika-pilveen ei saatu yhteyttä. Yritä myöhemmin uudelleen."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Ambientika-pilveen ei saatu yhteyttä. Aikataulu on voinut muuttua; tarkista se ennen kuin yrität uudelleen."
+    },
     "rename_failed": {
       "message": "Ambientika-pilveen ei saatu yhteyttä nimen muuttamiseksi. Yritä myöhemmin uudelleen."
     }
@@ -696,7 +702,8 @@
           "idle": "Lepotilassa",
           "running": "Vahvistetaan",
           "confirmed": "Vahvistettu",
-          "unconfirmed": "Ei vahvistettu"
+          "unconfirmed": "Ei vahvistettu",
+          "acknowledged": "Huolto tallennettu"
         }
       },
       "failed_readings": {
@@ -732,6 +739,9 @@
       },
       "humidity_level_num": {
         "name": "Kosteustavoite (numero)"
+      },
+      "filter_status_raw": {
+        "name": "Suodattimen tila (raaka)"
       },
       "filter_status_num": {
         "name": "Suodattimen tila (numero)"
@@ -978,6 +988,8 @@
           "outdoor_temperature": "Ulkolämpötila-anturi",
           "outdoor_humidity": "Ulkoilman kosteusanturi",
           "filter_basis": "Suodattimen tuntien laskenta",
+          "slave_filter_soft_reset": "Tallenna slave-laitteiden suodatinhuolto",
+          "filter_ack_ttl_days": "Huoltotallenteen voimassaolo",
           "availability_failure_threshold": "Epäonnistuneet kyselyt ennen kuin ei saatavilla",
           "command_coalesce_ms": "Komentojen yhdistämisikkuna",
           "average_window_min": "Keskiarvoikkuna",
@@ -992,6 +1004,8 @@
           "outdoor_temperature": "Valinnainen lämpötila-anturi; sitä käytetään sääentiteetin lämpötilan sijaan.",
           "outdoor_humidity": "Valinnainen kosteusanturi; sitä käytetään sääentiteetin kosteuden sijaan.",
           "filter_basis": "Käyttötunnit lasketaan vain, kun tuuletin siirtää ilmaa; päällä-aika lasketaan aina, kun laite on päällä.",
+          "slave_filter_soft_reset": "Slave-laite pitää omaa suodatinlaskuriaan, jota pilvi ei voi nollata. Kun asetus on päällä, slave-laitteilla on suodattimen nollauspainike, ja sen painaminen tallentaa huollon: suodattimen tila on silloin OK. Vyöhykkeen masteria ei nollata samalla; sillä on oma painike. Laitteen oma arvo näkyy edelleen käytöstä poistetussa Suodattimen tila (raaka) -anturissa. Testaamatta laitteistolla.",
+          "filter_ack_ttl_days": "Päivää (1–3650), jonka tallennettu huolto on voimassa. Se päättyy myös, kun laitteen oman suodattimen tila muuttuu.",
           "availability_failure_threshold": "Peräkkäisten epäonnistuneiden pilvikyselyjen määrä (1–10), jonka jälkeen entiteetit muuttuvat ei-saataville. Siihen asti ne säilyttävät viimeiset arvonsa. Laite, joka ilmoittaa itsensä offline-tilaan, näytetään heti ei-saatavilla.",
           "command_coalesce_ms": "Millisekunteja (0–10000), joiden aikana useat yhden laitteen komennot yhdistetään yhdeksi pyynnöksi. Arvolla 0 jokainen komento lähetetään erikseen.",
           "average_window_min": "Kelvollisten huonelukemien minuutit keskimääräisessä lämpötilassa ja ilmankosteudessa (1–240).",

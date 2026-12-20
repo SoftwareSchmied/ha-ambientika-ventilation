@@ -169,14 +169,14 @@ def reported(coordinator: AmbientikaCoordinator, serial: str = SLAVE) -> str | N
 # --- reset path --------------------------------------------------------------
 
 
-async def test_slave_reset_goes_to_the_unit_and_its_zone_master(hass, clock) -> None:
+async def test_slave_reset_goes_to_the_slave_only(hass, clock) -> None:
     coordinator, api, _values = make(hass)
 
     await coordinator.async_reset_filter(SLAVE)
     await finish(coordinator)
 
     sent = [call.args[0] for call in api.async_reset_filter.await_args_list]
-    assert sent == [SLAVE, MASTER]
+    assert sent == [SLAVE]  # the zone master is never reset implicitly
 
 
 async def test_master_reset_goes_to_the_master_only(hass, clock) -> None:
@@ -188,16 +188,6 @@ async def test_master_reset_goes_to_the_master_only(hass, clock) -> None:
 
     assert [c.args[0] for c in api.async_reset_filter.await_args_list] == [MASTER]
     assert coordinator.filter_reset_status(MASTER) == "confirmed"
-
-
-async def test_slave_without_master_is_reset_alone(hass, clock) -> None:
-    coordinator, api, _values = make(hass)
-    coordinator.data.devices.pop(MASTER)
-
-    await coordinator.async_reset_filter(SLAVE)
-    await finish(coordinator)
-
-    assert [c.args[0] for c in api.async_reset_filter.await_args_list] == [SLAVE]
 
 
 async def test_zone_master_is_found_by_zone_id_too(hass, clock) -> None:
@@ -290,58 +280,6 @@ async def test_a_slave_that_really_clears_is_confirmed(hass, clock) -> None:
     assert not coordinator.filter_acks.has_record(SLAVE)
     assert shown(coordinator) == "Good"
     assert reported(coordinator) == "Good"
-
-
-async def test_zone_master_is_read_again_after_the_reset(hass, clock) -> None:
-    coordinator, api, values = make(hass)
-    values[MASTER] = "Good"
-
-    await coordinator.async_reset_filter(SLAVE)
-    await finish(coordinator)
-
-    assert reported(coordinator, MASTER) == "Good"
-    assert [c.args[0] for c in api.async_device_status.await_args_list][-1] == MASTER
-
-
-async def test_failed_master_reread_is_tolerated(hass, clock) -> None:
-    coordinator, api, _values = make(hass, **ON)
-    real = api.async_device_status.side_effect
-
-    async def flaky(serial: str) -> dict[str, Any]:
-        if serial == MASTER:
-            raise AmbientikaApiError("down")
-        return await real(serial)
-
-    api.async_device_status.side_effect = flaky
-
-    await coordinator.async_reset_filter(SLAVE)
-    await finish(coordinator)
-
-    assert coordinator.filter_reset_status(SLAVE) == "acknowledged"
-    assert reported(coordinator, MASTER) == "Bad"
-
-
-async def test_master_reset_failure_does_not_fail_the_slave_reset(hass, clock) -> None:
-    coordinator, api, _values = make(hass, **ON)
-    api.async_reset_filter.side_effect = [None, AmbientikaApiError("no")]
-
-    await coordinator.async_reset_filter(SLAVE)
-    await finish(coordinator)
-
-    assert coordinator.filter_reset_status(SLAVE) == "acknowledged"
-    assert api.async_device_status.await_count == 3  # three reads of the slave
-
-
-async def test_master_reset_auth_failure_starts_reauth(hass, clock) -> None:
-    coordinator, api, _values = make(hass, **ON)
-    api.async_reset_filter.side_effect = [None, AmbientikaAuthError("no")]
-    coordinator.config_entry.async_start_reauth = MagicMock()
-
-    await coordinator.async_reset_filter(SLAVE)
-    await finish(coordinator)
-
-    coordinator.config_entry.async_start_reauth.assert_called_once()
-    assert coordinator.filter_reset_status(SLAVE) == "acknowledged"
 
 
 @pytest.mark.parametrize(
@@ -804,17 +742,14 @@ async def test_analytics_filter_counters_restart_for_the_maintained_units(
     await on.async_reset_filter(SLAVE)
     await finish(on)
     assert [c.args[0] for c in on.command_observer.filter_reset.call_args_list] == [
-        MASTER,
-        SLAVE,
+        SLAVE
     ]
 
     off, _api, _values = make(hass)
     off.command_observer = MagicMock()
     await off.async_reset_filter(SLAVE)
     await finish(off)
-    assert [c.args[0] for c in off.command_observer.filter_reset.call_args_list] == [
-        MASTER
-    ]
+    assert off.command_observer.filter_reset.call_args_list == []
 
 
 async def test_a_second_record_replaces_the_first(hass, clock) -> None:

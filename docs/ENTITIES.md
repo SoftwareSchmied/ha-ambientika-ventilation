@@ -13,7 +13,7 @@ Renaming a room or device therefore does not create duplicate entities.
 | Select | `humidity_level` | Low (40 %) / Medium (60 %) / High (75 %) humidity target | When the active mode permits it |
 | Select | `light_sensor_level` | "Twilight sensor" (German: Dämmerungssensor): Off / Low sensitivity / High sensitivity | When reported and permitted |
 | Switch | `schedule_control` | Enable or disable an existing weekly schedule | Devices with schedule support |
-| Button | `reset_filter` | Reset filter status after replacement | Only while filter status is Bad (slaves: see "Filter reset of slaves") |
+| Button | `reset_filter` | Reset filter status after replacement | Only while filter status is Medium or Bad (slaves: only with the option, see "Filter reset of slaves") |
 | Calendar | `schedule_calendar` | Weekly schedule as recurring events; editable when the account and unit allow it | Units with a loaded schedule |
 
 Manual controls are intentionally rejected while a schedule is active or the
@@ -147,8 +147,11 @@ ignored.
 
 ### Filter reset of slaves
 
-A slave has the same reset button; the other controls of a slave stay
-read-only. The reset goes to the slave and to the master of its zone. A slave
+A slave has the same reset button only while the option "Record the filter
+maintenance of slaves" is on; the other controls of a slave stay read-only. The
+reset goes to the slave alone. Unlike the vendor integration, the zone master
+is not reset implicitly: clearing the master's counter without cleaning its
+filter would hide a due cleaning, so the master keeps its own button. A slave
 keeps its own filter counter, which the cloud cannot clear, so the read-back
 normally finds it unchanged: the status is then "not confirmed" and the log
 explains it once. With the option "Record the filter maintenance of slaves" a

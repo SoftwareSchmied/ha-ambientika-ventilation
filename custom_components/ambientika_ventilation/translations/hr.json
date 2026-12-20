@@ -190,6 +190,12 @@
     "rename_rejected": {
       "message": "Ambientika oblak odbio je novo ime."
     },
+    "cloud_unreachable": {
+      "message": "Ambientika oblak nije bilo moguće dosegnuti. Pokušajte ponovno kasnije."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Ambientika oblak nije bilo moguće dosegnuti. Raspored se možda promijenio; provjerite ga prije novog pokušaja."
+    },
     "rename_failed": {
       "message": "Ambientika oblak nije bilo moguće dosegnuti radi preimenovanja. Pokušajte ponovno kasnije."
     }
@@ -696,7 +702,8 @@
           "idle": "Mirovanje",
           "running": "Provjera",
           "confirmed": "Potvrđeno",
-          "unconfirmed": "Nije potvrđeno"
+          "unconfirmed": "Nije potvrđeno",
+          "acknowledged": "Održavanje zabilježeno"
         }
       },
       "failed_readings": {
@@ -732,6 +739,9 @@
       },
       "humidity_level_num": {
         "name": "Ciljna vlažnost (broj)"
+      },
+      "filter_status_raw": {
+        "name": "Stanje filtra (sirovo)"
       },
       "filter_status_num": {
         "name": "Stanje filtra (broj)"
@@ -978,6 +988,8 @@
           "outdoor_temperature": "Senzor vanjske temperature",
           "outdoor_humidity": "Senzor vanjske vlažnosti",
           "filter_basis": "Brojanje sati filtra",
+          "slave_filter_soft_reset": "Bilježenje održavanja filtra slave jedinica",
+          "filter_ack_ttl_days": "Valjanost zapisa o održavanju",
           "availability_failure_threshold": "Neuspjela ispitivanja do nedostupnosti",
           "command_coalesce_ms": "Prozor spajanja naredbi",
           "average_window_min": "Prozor usrednjavanja",
@@ -992,6 +1004,8 @@
           "outdoor_temperature": "Neobavezni senzor temperature; koristi se umjesto temperature entiteta vremena.",
           "outdoor_humidity": "Neobavezni senzor vlažnosti; koristi se umjesto vlažnosti entiteta vremena.",
           "filter_basis": "Radni sati broje se samo dok ventilator pomiče zrak; sati uključenosti broje se kad god je jedinica uključena.",
+          "slave_filter_soft_reset": "Slave zadržava vlastiti brojač filtra koji oblak ne može obrisati. Ako je uključeno, slave jedinice dobivaju tipku za ponovno postavljanje filtra, a njezin pritisak bilježi održavanje: stanje filtra tada glasi U redu. Master zone ne postavlja se ponovno zajedno s njom; ima vlastitu tipku. Vlastita vrijednost jedinice ostaje vidljiva u isključenom senzoru Stanje filtra (sirovo). Nije testirano na hardveru.",
+          "filter_ack_ttl_days": "Dani (1 do 3650) tijekom kojih vrijedi zabilježeno održavanje. Završava i kada se promijeni vlastito stanje filtra jedinice.",
           "availability_failure_threshold": "Broj uzastopnih neuspjelih ispitivanja oblaka (1 do 10) nakon kojih entiteti postaju nedostupni. Do tada zadržavaju zadnje vrijednosti. Jedinica koja se prijavi kao izvan mreže odmah se prikazuje kao nedostupna.",
           "command_coalesce_ms": "Milisekunde (0 do 10000) u kojima se više naredbi za jednu jedinicu spaja u jedan zahtjev. 0 šalje svaku naredbu zasebno.",
           "average_window_min": "Minute važećih očitanja prostorije u prosječnoj temperaturi i vlažnosti (1 do 240).",

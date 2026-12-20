@@ -190,6 +190,12 @@
     "rename_rejected": {
       "message": "El núvol d'Ambientika ha rebutjat el nou nom."
     },
+    "cloud_unreachable": {
+      "message": "No s'ha pogut contactar amb el núvol d'Ambientika. Torna-ho a provar més tard."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "No s'ha pogut contactar amb el núvol d'Ambientika. És possible que la programació hagi canviat; comprova-la abans de tornar-ho a provar."
+    },
     "rename_failed": {
       "message": "No s'ha pogut contactar amb el núvol d'Ambientika per canviar el nom. Torna-ho a provar més tard."
     }
@@ -696,7 +702,8 @@
           "idle": "Inactiu",
           "running": "Verificant",
           "confirmed": "Confirmat",
-          "unconfirmed": "No confirmat"
+          "unconfirmed": "No confirmat",
+          "acknowledged": "Manteniment registrat"
         }
       },
       "failed_readings": {
@@ -732,6 +739,9 @@
       },
       "humidity_level_num": {
         "name": "Humitat objectiu (número)"
+      },
+      "filter_status_raw": {
+        "name": "Estat del filtre (brut)"
       },
       "filter_status_num": {
         "name": "Estat del filtre (número)"
@@ -978,6 +988,8 @@
           "outdoor_temperature": "Sensor de temperatura exterior",
           "outdoor_humidity": "Sensor d'humitat exterior",
           "filter_basis": "Recompte d'hores del filtre",
+          "slave_filter_soft_reset": "Registrar el manteniment del filtre dels slaves",
+          "filter_ack_ttl_days": "Validesa del registre de manteniment",
           "availability_failure_threshold": "Consultes fallides abans de no estar disponible",
           "command_coalesce_ms": "Finestra d'unió d'ordres",
           "average_window_min": "Finestra de la mitjana",
@@ -992,6 +1004,8 @@
           "outdoor_temperature": "Sensor de temperatura opcional; s'utilitza en lloc de la temperatura de l'entitat meteorològica.",
           "outdoor_humidity": "Sensor d'humitat opcional; s'utilitza en lloc de la humitat de l'entitat meteorològica.",
           "filter_basis": "Les hores de funcionament només compten mentre el ventilador mou aire; el temps encès compta sempre que la unitat està encesa.",
+          "slave_filter_soft_reset": "Un slave conserva el seu propi comptador del filtre, que el núvol no pot esborrar. Si està activat, els slaves tenen un botó de reinici del filtre, i en prémer-lo es registra el manteniment: l'estat del filtre passa a ser OK. El master de la zona no es reinicia amb ell; té el seu propi botó. El valor propi de la unitat continua visible al sensor desactivat Estat del filtre (brut). Sense provar en maquinari.",
+          "filter_ack_ttl_days": "Dies (d'1 a 3650) durant els quals val un manteniment registrat. També acaba quan canvia l'estat propi del filtre de la unitat.",
           "availability_failure_threshold": "Nombre de consultes fallides seguides al núvol (d'1 a 10) després de les quals les entitats deixen d'estar disponibles. Fins aleshores conserven els darrers valors. Una unitat que es notifica com a fora de línia es mostra de seguida com a no disponible.",
           "command_coalesce_ms": "Mil·lisegons (de 0 a 10000) en què diverses ordres per a una unitat s'uneixen en una sola sol·licitud. Amb 0, cada ordre s'envia per separat.",
           "average_window_min": "Minuts de lectures vàlides de l'habitació a la temperatura i la humitat mitjanes (d'1 a 240).",

@@ -190,6 +190,12 @@
     "rename_rejected": {
       "message": "Cloud Ambientika nový názov odmietol."
     },
+    "cloud_unreachable": {
+      "message": "K cloudu Ambientika sa nepodarilo pripojiť. Skúste to neskôr."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "K cloudu Ambientika sa nepodarilo pripojiť. Plán sa mohol zmeniť; skontrolujte ho skôr, než to skúsite znova."
+    },
     "rename_failed": {
       "message": "K cloudu Ambientika sa nepodarilo pripojiť kvôli premenovaniu. Skúste to neskôr."
     }
@@ -696,7 +702,8 @@
           "idle": "Nečinné",
           "running": "Overuje sa",
           "confirmed": "Potvrdené",
-          "unconfirmed": "Nepotvrdené"
+          "unconfirmed": "Nepotvrdené",
+          "acknowledged": "Údržba zaznamenaná"
         }
       },
       "failed_readings": {
@@ -732,6 +739,9 @@
       },
       "humidity_level_num": {
         "name": "Cieľová vlhkosť (číslo)"
+      },
+      "filter_status_raw": {
+        "name": "Stav filtra (surový)"
       },
       "filter_status_num": {
         "name": "Stav filtra (číslo)"
@@ -978,6 +988,8 @@
           "outdoor_temperature": "Senzor vonkajšej teploty",
           "outdoor_humidity": "Senzor vonkajšej vlhkosti",
           "filter_basis": "Počítanie hodín filtra",
+          "slave_filter_soft_reset": "Zaznamenávať údržbu filtra jednotiek Slave",
+          "filter_ack_ttl_days": "Platnosť záznamu o údržbe",
           "availability_failure_threshold": "Neúspešné dopyty do nedostupnosti",
           "command_coalesce_ms": "Okno zlučovania príkazov",
           "average_window_min": "Okno priemerovania",
@@ -992,6 +1004,8 @@
           "outdoor_temperature": "Voliteľný teplotný senzor; použije sa namiesto teploty z entity počasia.",
           "outdoor_humidity": "Voliteľný vlhkostný senzor; použije sa namiesto vlhkosti z entity počasia.",
           "filter_basis": "Prevádzkové hodiny sa počítajú len vtedy, keď ventilátor presúva vzduch; hodiny zapnutia sa počítajú vždy, keď je jednotka zapnutá.",
+          "slave_filter_soft_reset": "Jednotka Slave si ponecháva vlastné počítadlo filtra, ktoré cloud nemôže vynulovať. Ak je voľba zapnutá, majú jednotky Slave tlačidlo na reset filtra a jeho stlačenie zaznamená údržbu: stav filtra potom znie V poriadku. Master zóny sa tým nevynuluje; má vlastné tlačidlo. Vlastná hodnota jednotky zostáva viditeľná v deaktivovanom senzore Stav filtra (surový). Neotestované na hardvéri.",
+          "filter_ack_ttl_days": "Dni (1 až 3650), počas ktorých platí zaznamenaná údržba. Skončí aj vtedy, keď sa zmení vlastný stav filtra jednotky.",
           "availability_failure_threshold": "Počet po sebe idúcich neúspešných dopytov na cloud (1 až 10), po ktorých sa entity stanú nedostupnými. Dovtedy si ponechajú posledné hodnoty. Jednotka, ktorá hlási, že je offline, sa zobrazí ako nedostupná okamžite.",
           "command_coalesce_ms": "Milisekundy (0 až 10000), počas ktorých sa viaceré príkazy pre jednu jednotku zlúčia do jednej požiadavky. 0 odošle každý príkaz osobitne.",
           "average_window_min": "Minúty platných údajov z miestnosti v priemernej teplote a vlhkosti (1 až 240).",

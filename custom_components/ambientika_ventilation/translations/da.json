@@ -190,6 +190,12 @@
     "rename_rejected": {
       "message": "Ambientika-skyen afviste det nye navn."
     },
+    "cloud_unreachable": {
+      "message": "Ambientika-skyen kunne ikke nås. Prøv igen senere."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Ambientika-skyen kunne ikke nås. Tidsplanen kan være ændret; kontrollér den, før du prøver igen."
+    },
     "rename_failed": {
       "message": "Ambientika-skyen kunne ikke nås for at omdøbe. Prøv igen senere."
     }
@@ -696,7 +702,8 @@
           "idle": "Inaktiv",
           "running": "Verificerer",
           "confirmed": "Bekræftet",
-          "unconfirmed": "Ikke bekræftet"
+          "unconfirmed": "Ikke bekræftet",
+          "acknowledged": "Vedligeholdelse registreret"
         }
       },
       "failed_readings": {
@@ -732,6 +739,9 @@
       },
       "humidity_level_num": {
         "name": "Fugtmål (nummer)"
+      },
+      "filter_status_raw": {
+        "name": "Filterstatus (rå)"
       },
       "filter_status_num": {
         "name": "Filterstatus (nummer)"
@@ -978,6 +988,8 @@
           "outdoor_temperature": "Temperatursensor udendørs",
           "outdoor_humidity": "Luftfugtighedssensor udendørs",
           "filter_basis": "Optælling af filtertimer",
+          "slave_filter_soft_reset": "Registrer filtervedligeholdelse for slaves",
+          "filter_ack_ttl_days": "Gyldighed af vedligeholdelsesregistrering",
           "availability_failure_threshold": "Mislykkede forespørgsler før utilgængelig",
           "command_coalesce_ms": "Sammenlægningsvindue for kommandoer",
           "average_window_min": "Gennemsnitsvindue",
@@ -992,6 +1004,8 @@
           "outdoor_temperature": "Valgfri temperatursensor. Bruges i stedet for vejrentitetens temperatur.",
           "outdoor_humidity": "Valgfri luftfugtighedssensor. Bruges i stedet for vejrentitetens luftfugtighed.",
           "filter_basis": "Driftstimer tæller kun, mens ventilatoren flytter luft. Timer tændt tæller, så længe enheden er tændt.",
+          "slave_filter_soft_reset": "En slave beholder sin egen filtertæller, som skyen ikke kan nulstille. Hvis aktiveret, får slaves en knap til nulstilling af filteret, og et tryk på den registrerer vedligeholdelsen: Filterstatus lyder så OK. Zone-masteren nulstilles ikke samtidig; den har sin egen knap. Enhedens egen værdi forbliver synlig i den deaktiverede sensor Filterstatus (rå). Ikke testet på hardware.",
+          "filter_ack_ttl_days": "Dage (1 til 3650), som en registreret vedligeholdelse gælder. Den ophører også, når enhedens egen filterstatus ændres.",
           "availability_failure_threshold": "Antal mislykkede skyforespørgsler i træk (1 til 10), hvorefter entiteterne bliver utilgængelige. Indtil da beholder de deres seneste værdier. En enhed, der melder sig selv offline, vises straks som utilgængelig.",
           "command_coalesce_ms": "Millisekunder (0 til 10000), inden for hvilke flere kommandoer til én enhed slås sammen til én anmodning. 0 sender hver kommando for sig.",
           "average_window_min": "Minutter med gyldige rumaflæsninger i gennemsnittet af temperatur og luftfugtighed (1 til 240).",

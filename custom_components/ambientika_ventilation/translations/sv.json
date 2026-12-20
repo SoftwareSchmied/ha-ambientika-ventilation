@@ -190,6 +190,12 @@
     "rename_rejected": {
       "message": "Ambientika-molnet avvisade det nya namnet."
     },
+    "cloud_unreachable": {
+      "message": "Det gick inte att nå Ambientika-molnet. Försök igen senare."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Det gick inte att nå Ambientika-molnet. Schemat kan ha ändrats; kontrollera det innan du försöker igen."
+    },
     "rename_failed": {
       "message": "Det gick inte att nå Ambientika-molnet för att byta namn. Försök igen senare."
     }
@@ -696,7 +702,8 @@
           "idle": "Inaktiv",
           "running": "Verifierar",
           "confirmed": "Bekräftad",
-          "unconfirmed": "Inte bekräftad"
+          "unconfirmed": "Inte bekräftad",
+          "acknowledged": "Underhåll registrerat"
         }
       },
       "failed_readings": {
@@ -732,6 +739,9 @@
       },
       "humidity_level_num": {
         "name": "Fuktmål (nummer)"
+      },
+      "filter_status_raw": {
+        "name": "Filterstatus (rå)"
       },
       "filter_status_num": {
         "name": "Filterstatus (nummer)"
@@ -978,6 +988,8 @@
           "outdoor_temperature": "Temperatursensor utomhus",
           "outdoor_humidity": "Luftfuktighetssensor utomhus",
           "filter_basis": "Räkning av filtertimmar",
+          "slave_filter_soft_reset": "Registrera filterunderhåll för slaves",
+          "filter_ack_ttl_days": "Giltighet för underhållsregistrering",
           "availability_failure_threshold": "Misslyckade pollningar före otillgänglig",
           "command_coalesce_ms": "Sammanslagningsfönster för kommandon",
           "average_window_min": "Medelvärdesfönster",
@@ -992,6 +1004,8 @@
           "outdoor_temperature": "Valfri temperatursensor. Används i stället för väderentitetens temperatur.",
           "outdoor_humidity": "Valfri luftfuktighetssensor. Används i stället för väderentitetens luftfuktighet.",
           "filter_basis": "Drifttimmar räknas bara medan fläkten flyttar luft. Tid påslagen räknas så länge enheten är på.",
+          "slave_filter_soft_reset": "En slave behåller sin egen filterräknare, som molnet inte kan nollställa. Om det är aktiverat får slaves en knapp för att återställa filtret, och ett tryck på den registrerar underhållet: filterstatusen visar då OK. Zonmastern återställs inte samtidigt; den har sin egen knapp. Enhetens eget värde förblir synligt i den inaktiverade sensorn Filterstatus (rå). Inte testat på hårdvara.",
+          "filter_ack_ttl_days": "Dagar (1 till 3650) som ett registrerat underhåll gäller. Det upphör också när enhetens egen filterstatus ändras.",
           "availability_failure_threshold": "Antal misslyckade molnpollningar i rad (1 till 10) efter vilka entiteterna blir otillgängliga. Tills dess behåller de sina senaste värden. En enhet som rapporterar sig själv som offline visas som otillgänglig direkt.",
           "command_coalesce_ms": "Millisekunder (0 till 10000) inom vilka flera kommandon till en enhet slås ihop till en begäran. 0 skickar varje kommando för sig.",
           "average_window_min": "Minuter av giltiga rumsavläsningar i medelvärdet för temperatur och luftfuktighet (1 till 240).",

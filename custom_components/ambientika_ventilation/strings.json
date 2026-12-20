@@ -1004,7 +1004,7 @@
           "outdoor_temperature": "Optional temperature sensor; used instead of the weather entity's temperature.",
           "outdoor_humidity": "Optional humidity sensor; used instead of the weather entity's humidity.",
           "filter_basis": "Operating hours count only while the fan moves air; powered-on time counts whenever the unit is on.",
-          "slave_filter_soft_reset": "A slave keeps its own filter counter, which the cloud cannot clear. If on, a filter reset of a slave records the maintenance instead: the filter status then reads good. The unit's own value stays visible in the disabled Filter status raw sensor. Untested on hardware.",
+          "slave_filter_soft_reset": "A slave keeps its own filter counter, which the cloud cannot clear. If on, slaves get a filter reset button, and pressing it records the maintenance: the filter status then reads good. The zone master is not reset along with it; it has its own button. The unit's own value stays visible in the disabled Filter status raw sensor. Untested on hardware.",
           "filter_ack_ttl_days": "Days (1 to 3650) a recorded maintenance counts. It also ends when the unit's own filter status changes.",
           "availability_failure_threshold": "Number of failed cloud polls in a row (1 to 10) after which the entities become unavailable. Until then they keep their last values. A unit that reports itself offline is shown unavailable at once.",
           "command_coalesce_ms": "Milliseconds (0 to 10000) in which several commands for one unit are merged into one request. 0 sends every command on its own.",

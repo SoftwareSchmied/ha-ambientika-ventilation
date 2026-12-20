@@ -190,6 +190,12 @@
     "rename_rejected": {
       "message": "A nuvem Ambientika rejeitou o novo nome."
     },
+    "cloud_unreachable": {
+      "message": "Não foi possível contactar a nuvem Ambientika. Tente novamente mais tarde."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Não foi possível contactar a nuvem Ambientika. A programação pode ter sido alterada; verifique-a antes de tentar novamente."
+    },
     "rename_failed": {
       "message": "Não foi possível contactar a nuvem Ambientika para renomear. Tente novamente mais tarde."
     }
@@ -696,7 +702,8 @@
           "idle": "Inativo",
           "running": "A verificar",
           "confirmed": "Confirmado",
-          "unconfirmed": "Não confirmado"
+          "unconfirmed": "Não confirmado",
+          "acknowledged": "Manutenção registada"
         }
       },
       "failed_readings": {
@@ -732,6 +739,9 @@
       },
       "humidity_level_num": {
         "name": "Humidade pretendida (número)"
+      },
+      "filter_status_raw": {
+        "name": "Estado do filtro (em bruto)"
       },
       "filter_status_num": {
         "name": "Estado do filtro (número)"
@@ -978,6 +988,8 @@
           "outdoor_temperature": "Sensor de temperatura exterior",
           "outdoor_humidity": "Sensor de humidade exterior",
           "filter_basis": "Contagem das horas do filtro",
+          "slave_filter_soft_reset": "Registar a manutenção do filtro dos slaves",
+          "filter_ack_ttl_days": "Validade do registo de manutenção",
           "availability_failure_threshold": "Consultas falhadas antes de ficar indisponível",
           "command_coalesce_ms": "Janela de agrupamento de comandos",
           "average_window_min": "Janela da média",
@@ -992,6 +1004,8 @@
           "outdoor_temperature": "Sensor de temperatura opcional; utilizado em vez da temperatura da entidade meteorológica.",
           "outdoor_humidity": "Sensor de humidade opcional; utilizado em vez da humidade da entidade meteorológica.",
           "filter_basis": "As horas de funcionamento só contam enquanto o ventilador movimenta ar; o tempo ligado conta sempre que a unidade está ligada.",
+          "slave_filter_soft_reset": "Um slave mantém o seu próprio contador do filtro, que a nuvem não pode apagar. Se estiver ativada, os slaves têm um botão de reposição do filtro e, ao premi-lo, a manutenção é registada: o estado do filtro passa a indicar OK. O master da zona não é reposto em simultâneo; tem o seu próprio botão. O valor próprio da unidade continua visível no sensor desativado Estado do filtro (em bruto). Não testado em hardware.",
+          "filter_ack_ttl_days": "Dias (1 a 3650) durante os quais uma manutenção registada é válida. Termina também quando o estado próprio do filtro da unidade muda.",
           "availability_failure_threshold": "Número de consultas falhadas seguidas à nuvem (1 a 10) após o qual as entidades ficam indisponíveis. Até lá, mantêm os últimos valores. Uma unidade que se comunica como offline é mostrada de imediato como indisponível.",
           "command_coalesce_ms": "Milissegundos (0 a 10000) em que vários comandos para uma unidade são agrupados num único pedido. Com 0, cada comando é enviado em separado.",
           "average_window_min": "Minutos de leituras válidas da divisão na temperatura e na humidade médias (1 a 240).",

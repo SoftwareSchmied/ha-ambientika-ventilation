@@ -190,6 +190,12 @@
     "rename_rejected": {
       "message": "De Ambientika-cloud heeft de nieuwe naam geweigerd."
     },
+    "cloud_unreachable": {
+      "message": "De Ambientika-cloud kon niet worden bereikt. Probeer het later opnieuw."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "De Ambientika-cloud kon niet worden bereikt. Het schema is mogelijk gewijzigd; controleer het voordat er opnieuw wordt geprobeerd."
+    },
     "rename_failed": {
       "message": "De Ambientika-cloud kon niet worden bereikt om de naam te wijzigen. Probeer het later opnieuw."
     }
@@ -696,7 +702,8 @@
           "idle": "Inactief",
           "running": "Controleren",
           "confirmed": "Bevestigd",
-          "unconfirmed": "Niet bevestigd"
+          "unconfirmed": "Niet bevestigd",
+          "acknowledged": "Onderhoud vastgelegd"
         }
       },
       "failed_readings": {
@@ -732,6 +739,9 @@
       },
       "humidity_level_num": {
         "name": "Vochtigheidsdoel (nummer)"
+      },
+      "filter_status_raw": {
+        "name": "Filterstatus (ruw)"
       },
       "filter_status_num": {
         "name": "Filterstatus (nummer)"
@@ -978,6 +988,8 @@
           "outdoor_temperature": "Buitentemperatuursensor",
           "outdoor_humidity": "Buitenluchtvochtigheidssensor",
           "filter_basis": "Telling filteruren",
+          "slave_filter_soft_reset": "Filteronderhoud van slaves vastleggen",
+          "filter_ack_ttl_days": "Geldigheid van de onderhoudsregistratie",
           "availability_failure_threshold": "Mislukte polls voor niet beschikbaar",
           "command_coalesce_ms": "Samenvoegvenster opdrachten",
           "average_window_min": "Middelingsvenster",
@@ -992,6 +1004,8 @@
           "outdoor_temperature": "Optionele temperatuursensor; wordt gebruikt in plaats van de temperatuur van de weerentiteit.",
           "outdoor_humidity": "Optionele luchtvochtigheidssensor; wordt gebruikt in plaats van de luchtvochtigheid van de weerentiteit.",
           "filter_basis": "Bedrijfsuren tellen alleen mee zolang de ventilator lucht verplaatst; de ingeschakelde tijd telt mee zodra de eenheid aan staat.",
+          "slave_filter_soft_reset": "Een slave houdt zijn eigen filterteller bij, die de cloud niet kan wissen. Indien ingeschakeld, krijgen slaves een knop om het filter te resetten, en indrukken legt het onderhoud vast: de filterstatus staat dan op OK. De zone-master wordt daarbij niet gereset; die heeft een eigen knop. De eigen waarde van de eenheid blijft zichtbaar in de uitgeschakelde sensor Filterstatus (ruw). Niet op hardware getest.",
+          "filter_ack_ttl_days": "Dagen (1 tot 3650) dat een vastgelegd onderhoud geldt. Het eindigt ook wanneer de eigen filterstatus van de eenheid verandert.",
           "availability_failure_threshold": "Aantal opeenvolgende mislukte cloudpolls (1 tot 10) waarna de entiteiten niet beschikbaar worden. Tot die tijd houden ze hun laatste waarden. Een eenheid die zichzelf offline meldt, wordt direct als niet beschikbaar getoond.",
           "command_coalesce_ms": "Milliseconden (0 tot 10000) waarin meerdere opdrachten voor één eenheid tot één verzoek worden samengevoegd. Bij 0 wordt elke opdracht apart verzonden.",
           "average_window_min": "Minuten aan geldige kamermetingen in de gemiddelde temperatuur en luchtvochtigheid (1 tot 240).",

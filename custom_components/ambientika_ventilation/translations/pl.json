@@ -190,6 +190,12 @@
     "rename_rejected": {
       "message": "Chmura Ambientika odrzuciła nową nazwę."
     },
+    "cloud_unreachable": {
+      "message": "Nie udało się połączyć z chmurą Ambientika. Spróbuj ponownie później."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Nie udało się połączyć z chmurą Ambientika. Harmonogram mógł się zmienić; sprawdź go przed ponowną próbą."
+    },
     "rename_failed": {
       "message": "Nie udało się połączyć z chmurą Ambientika, aby zmienić nazwę. Spróbuj ponownie później."
     }
@@ -696,7 +702,8 @@
           "idle": "Bezczynne",
           "running": "Weryfikacja",
           "confirmed": "Potwierdzono",
-          "unconfirmed": "Niepotwierdzono"
+          "unconfirmed": "Niepotwierdzono",
+          "acknowledged": "Konserwacja zapisana"
         }
       },
       "failed_readings": {
@@ -732,6 +739,9 @@
       },
       "humidity_level_num": {
         "name": "Docelowa wilgotność (liczba)"
+      },
+      "filter_status_raw": {
+        "name": "Stan filtra (surowy)"
       },
       "filter_status_num": {
         "name": "Stan filtra (liczba)"
@@ -978,6 +988,8 @@
           "outdoor_temperature": "Czujnik temperatury zewnętrznej",
           "outdoor_humidity": "Czujnik wilgotności zewnętrznej",
           "filter_basis": "Liczenie godzin filtra",
+          "slave_filter_soft_reset": "Zapisuj konserwację filtra urządzeń Slave",
+          "filter_ack_ttl_days": "Ważność zapisu konserwacji",
           "availability_failure_threshold": "Nieudane odpytania do utraty dostępności",
           "command_coalesce_ms": "Okno łączenia poleceń",
           "average_window_min": "Okno uśredniania",
@@ -992,6 +1004,8 @@
           "outdoor_temperature": "Opcjonalny czujnik temperatury; używany zamiast temperatury z encji pogody.",
           "outdoor_humidity": "Opcjonalny czujnik wilgotności; używany zamiast wilgotności z encji pogody.",
           "filter_basis": "Godziny pracy liczą się tylko wtedy, gdy wentylator przemieszcza powietrze; czas włączenia liczy się zawsze, gdy urządzenie jest włączone.",
+          "slave_filter_soft_reset": "Urządzenie Slave zachowuje własny licznik filtra, którego chmura nie może wyzerować. Gdy opcja jest włączona, urządzenia Slave mają przycisk resetu filtra, a jego naciśnięcie zapisuje konserwację: stan filtra jest wtedy OK. Master strefy nie jest przy tym resetowany; ma własny przycisk. Własna wartość urządzenia pozostaje widoczna w wyłączonym czujniku Stan filtra (surowy). Niesprawdzone na sprzęcie.",
+          "filter_ack_ttl_days": "Dni (od 1 do 3650), przez które obowiązuje zapisana konserwacja. Kończy się też, gdy zmieni się własny stan filtra urządzenia.",
           "availability_failure_threshold": "Liczba kolejnych nieudanych odpytań chmury (od 1 do 10), po których encje stają się niedostępne. Do tego czasu zachowują ostatnie wartości. Urządzenie zgłaszające się jako offline jest od razu pokazywane jako niedostępne.",
           "command_coalesce_ms": "Milisekundy (od 0 do 10000), w których kilka poleceń dla jednego urządzenia jest łączonych w jedno żądanie. 0 wysyła każde polecenie osobno.",
           "average_window_min": "Minuty prawidłowych odczytów pomieszczenia w uśrednionej temperaturze i wilgotności (od 1 do 240).",

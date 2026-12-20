@@ -190,6 +190,12 @@
     "rename_rejected": {
       "message": "Ambientika pilv lükkas uue nime tagasi."
     },
+    "cloud_unreachable": {
+      "message": "Ambientika pilvega ei saanud ühendust. Proovi hiljem uuesti."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Ambientika pilvega ei saanud ühendust. Ajakava võis muutuda; kontrolli seda enne uuesti proovimist."
+    },
     "rename_failed": {
       "message": "Ambientika pilvega ei saanud nime muutmiseks ühendust. Proovi hiljem uuesti."
     }
@@ -696,7 +702,8 @@
           "idle": "Jõudeolek",
           "running": "Kontrollimas",
           "confirmed": "Kinnitatud",
-          "unconfirmed": "Kinnitamata"
+          "unconfirmed": "Kinnitamata",
+          "acknowledged": "Hooldus salvestatud"
         }
       },
       "failed_readings": {
@@ -732,6 +739,9 @@
       },
       "humidity_level_num": {
         "name": "Niiskuse siht (number)"
+      },
+      "filter_status_raw": {
+        "name": "Filtri olek (toorväärtus)"
       },
       "filter_status_num": {
         "name": "Filtri olek (number)"
@@ -978,6 +988,8 @@
           "outdoor_temperature": "Välistemperatuuri andur",
           "outdoor_humidity": "Välisõhuniiskuse andur",
           "filter_basis": "Filtri tundide arvestus",
+          "slave_filter_soft_reset": "Slave'ide filtrihoolduse salvestamine",
+          "filter_ack_ttl_days": "Hooldussalvestuse kehtivus",
           "availability_failure_threshold": "Ebaõnnestunud päringuid enne kättesaamatuks muutumist",
           "command_coalesce_ms": "Käskude ühendamise aken",
           "average_window_min": "Keskmistamise aken",
@@ -992,6 +1004,8 @@
           "outdoor_temperature": "Valikuline temperatuuriandur; kasutatakse ilmaolemi temperatuuri asemel.",
           "outdoor_humidity": "Valikuline niiskusandur; kasutatakse ilmaolemi niiskuse asemel.",
           "filter_basis": "Tööaeg loetakse ainult siis, kui ventilaator liigutab õhku; sisselülitatud aeg loetakse alati, kui seade on sees.",
+          "slave_filter_soft_reset": "Slave hoiab oma filtriloendurit, mida pilv ei saa nullida. Kui valik on sees, saavad slave'id filtri lähtestamise nupu ja selle vajutamine salvestab hoolduse: filtri olek on siis OK. Tsooni masterit sellega ei lähtestata; sellel on oma nupp. Seadme enda väärtus jääb nähtavaks keelatud anduril Filtri olek (toorväärtus). Riistvaral testimata.",
+          "filter_ack_ttl_days": "Päevi (1 kuni 3650), mille jooksul salvestatud hooldus kehtib. See lõpeb ka siis, kui seadme enda filtri olek muutub.",
           "availability_failure_threshold": "Järjestikuste ebaõnnestunud pilvepäringute arv (1 kuni 10), mille järel olemid muutuvad kättesaamatuks. Seni säilitavad nad oma viimased väärtused. Seade, mis teatab end võrguühenduseta olevaks, kuvatakse kohe kättesaamatuna.",
           "command_coalesce_ms": "Millisekundeid (0 kuni 10000), mille jooksul ühe seadme mitu käsku ühendatakse üheks päringuks. Väärtus 0 saadab iga käsu eraldi.",
           "average_window_min": "Kehtivate ruumi näitude minutid keskmises temperatuuris ja õhuniiskuses (1 kuni 240).",

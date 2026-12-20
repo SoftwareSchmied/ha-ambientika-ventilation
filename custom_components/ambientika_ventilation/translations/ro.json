@@ -190,6 +190,12 @@
     "rename_rejected": {
       "message": "Cloud-ul Ambientika a respins noul nume."
     },
+    "cloud_unreachable": {
+      "message": "Cloud-ul Ambientika nu a putut fi contactat. Încercați din nou mai târziu."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Cloud-ul Ambientika nu a putut fi contactat. Programul s-ar putea să se fi schimbat; verificați-l înainte de a încerca din nou."
+    },
     "rename_failed": {
       "message": "Cloud-ul Ambientika nu a putut fi contactat pentru redenumire. Încercați din nou mai târziu."
     }
@@ -696,7 +702,8 @@
           "idle": "Inactiv",
           "running": "Se verifică",
           "confirmed": "Confirmată",
-          "unconfirmed": "Neconfirmată"
+          "unconfirmed": "Neconfirmată",
+          "acknowledged": "Întreținere înregistrată"
         }
       },
       "failed_readings": {
@@ -732,6 +739,9 @@
       },
       "humidity_level_num": {
         "name": "Umiditate țintă (număr)"
+      },
+      "filter_status_raw": {
+        "name": "Starea filtrului (brută)"
       },
       "filter_status_num": {
         "name": "Starea filtrului (număr)"
@@ -978,6 +988,8 @@
           "outdoor_temperature": "Senzor de temperatură exterioară",
           "outdoor_humidity": "Senzor de umiditate exterioară",
           "filter_basis": "Contorizarea orelor filtrului",
+          "slave_filter_soft_reset": "Înregistrează întreținerea filtrului unităților slave",
+          "filter_ack_ttl_days": "Valabilitatea înregistrării de întreținere",
           "availability_failure_threshold": "Interogări eșuate înainte de indisponibilitate",
           "command_coalesce_ms": "Fereastra de îmbinare a comenzilor",
           "average_window_min": "Fereastra mediei",
@@ -992,6 +1004,8 @@
           "outdoor_temperature": "Senzor de temperatură opțional; folosit în locul temperaturii entității meteo.",
           "outdoor_humidity": "Senzor de umiditate opțional; folosit în locul umidității entității meteo.",
           "filter_basis": "Orele de funcționare se contorizează doar cât timp ventilatorul mișcă aer; timpul de pornire se contorizează ori de câte ori unitatea este pornită.",
+          "slave_filter_soft_reset": "O unitate slave își păstrează propriul contor al filtrului, pe care cloud-ul nu îl poate șterge. Dacă este activată, unitățile slave au un buton de resetare a filtrului, iar apăsarea lui înregistrează întreținerea: starea filtrului este atunci OK. Master-ul zonei nu este resetat odată cu ea; are propriul buton. Valoarea proprie a unității rămâne vizibilă în senzorul dezactivat Starea filtrului (brută). Netestat pe hardware.",
+          "filter_ack_ttl_days": "Zile (1 până la 3650) în care este valabilă o întreținere înregistrată. Se încheie și când se schimbă starea proprie a filtrului unității.",
           "availability_failure_threshold": "Numărul de interogări consecutive eșuate ale cloud-ului (1 până la 10) după care entitățile devin indisponibile. Până atunci își păstrează ultimele valori. O unitate care se raportează offline este afișată imediat ca indisponibilă.",
           "command_coalesce_ms": "Milisecunde (0 până la 10000) în care mai multe comenzi pentru o unitate sunt îmbinate într-o singură cerere. Cu 0, fiecare comandă este trimisă separat.",
           "average_window_min": "Minute de citiri valide ale camerei în temperatura și umiditatea medii (1 până la 240).",

@@ -355,7 +355,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         self._rediscovery_requested = False
         self.stale_devices = StaleDeviceTracker(hass, entry)
         self.reading_filter = ReadingFilter()
-        """Plausibility filter of temperature and humidity (w4c quality hook)."""
+        """Plausibility filter of temperature and humidity."""
         self.last_successful_update: datetime | None = None
         self.last_update_duration_ms: int | None = None
         self.cycle_durations_ms: deque[int] = deque(maxlen=MAX_CYCLE_HISTORY)
@@ -666,10 +666,9 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
 
         self._apply_metadata(self._cycle_metadata)
 
-        # --- w4c quality hook: filter the readings of freshly fetched statuses
-        # before AmbientikaData is built (sensors, hub, analytics see them).
+        # Filter the readings of freshly fetched statuses before AmbientikaData
+        # is built, so sensors, hub and analytics see the filtered values.
         statuses = self._filter_readings(statuses)
-        # --- end w4c quality hook
 
         # Results fetched before or right after a command may still carry the
         # old state; the commanded state stays until a later poll confirms it.
@@ -1854,9 +1853,11 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
     async def async_reset_filter(self, serial: str) -> None:
         """Send the filter reset and verify the outcome in the background.
 
-        A slave gets the reset together with the master of its zone. The cloud
-        cannot clear the filter counter of a slave, so the verification either
-        records the maintenance (option) or reports the reset as unconfirmed.
+        A slave gets the reset alone: the zone master is never reset on its
+        behalf, because clearing the master's counter without cleaning the
+        master's filter would hide a due cleaning. The cloud cannot clear the
+        filter counter of a slave, so the verification either records the
+        maintenance (option) or reports the reset as unconfirmed.
         """
         device_data = self.data.devices.get(serial) if self.data else None
         slave = device_data is not None and is_slave_device(
@@ -1874,7 +1875,6 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             )
             return
         queued = time.monotonic()
-        master = self.zone_master_serial(serial) if slave else None
         reported = device_data.status.filter_status if device_data.status else None
         async with self._write_lock(serial):
             if self._filter_reset_status.get(serial) == "running":
@@ -1903,7 +1903,6 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             self._set_filter_reset_status(serial, "running")
             if self.command_observer is not None and not slave:
                 self.command_observer.filter_reset(serial)
-        master_sent = master is not None and await self._async_reset_zone_master(master)
 
         self._filter_reset_tasks[serial] = (
             self.config_entry.async_create_background_task(
@@ -1913,30 +1912,10 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                     generation,
                     slave=slave,
                     reported=reported,
-                    master=master if master_sent else None,
                 ),
                 f"{DOMAIN}_filter_reset_{mask_serial(serial)}",
             )
         )
-
-    async def _async_reset_zone_master(self, master: str) -> bool:
-        """Send the filter reset of a slave to the master of its zone."""
-        try:
-            async with self._write_lock(master):
-                await self.api.async_reset_filter(master)
-        except AmbientikaAuthError:
-            self.config_entry.async_start_reauth(self.hass)
-            return False
-        except AmbientikaApiError as err:
-            LOGGER.debug(
-                "Ambientika filter reset for the zone master %s failed: %s",
-                mask_serial(master),
-                describe_error(err),
-            )
-            return False
-        if self.command_observer is not None:
-            self.command_observer.filter_reset(master)
-        return True
 
     async def _async_verify_filter_reset(
         self,
@@ -1945,34 +1924,18 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         *,
         slave: bool = False,
         reported: str | None = None,
-        master: str | None = None,
     ) -> None:
         """Read the unit back after a reset and publish the outcome."""
         try:
             await self._async_verify_filter_reset_inner(
                 serial, generation, slave=slave, reported=reported
             )
-            if master is not None:
-                await self._async_refresh_one(master)
         except asyncio.CancelledError:
             if serial in self._filter_reset_status:  # not for a removed unit
                 self._set_filter_reset_status(serial, "idle")
             raise
         finally:
             self._filter_reset_tasks.pop(serial, None)
-
-    async def _async_refresh_one(self, serial: str) -> None:
-        """Read one unit now and publish its status (best effort)."""
-        try:
-            status = await self._async_fetch_one(serial)
-        except AmbientikaApiError as err:
-            LOGGER.debug(
-                "Ambientika read-back for %s failed: %s",
-                mask_serial(serial),
-                describe_error(err),
-            )
-            return
-        self._apply_status(serial, self._filter_status(serial, status), confirmed=True)
 
     async def _async_verify_filter_reset_inner(
         self,

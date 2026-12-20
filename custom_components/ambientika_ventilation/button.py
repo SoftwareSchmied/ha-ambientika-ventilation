@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import AmbientikaRuntimeData
+from .const import CONF_SLAVE_FILTER_SOFT_RESET
 from .coordinator import AmbientikaCoordinator
 from .entity import AmbientikaEntity
 from .models import is_controllable_device, is_slave_device
@@ -28,6 +29,8 @@ async def async_setup_entry(
     """Set up filter reset buttons and track newly discovered devices."""
     coordinator = entry.runtime_data.coordinator
     known: set[str] = set()
+    # Options changes reload the entry, so the option is read once per setup.
+    slave_reset = bool(entry.options.get(CONF_SLAVE_FILTER_SOFT_RESET, False))
 
     @callback
     def add_new_entities() -> None:
@@ -37,7 +40,10 @@ async def async_setup_entry(
             if device_data.status is not None
             and (
                 is_controllable_device(device_data.device, device_data.status)
-                or is_slave_device(device_data.device, device_data.status)
+                or (
+                    slave_reset
+                    and is_slave_device(device_data.device, device_data.status)
+                )
             )
         } - known
         if serials:
@@ -53,9 +59,10 @@ async def async_setup_entry(
 class AmbientikaResetFilterButton(AmbientikaEntity, ButtonEntity):
     """Reset the filter status for one ventilation unit.
 
-    A slave keeps its own counter, which the cloud cannot clear: its reset goes
-    to the unit and to its zone master, and records the maintenance if the
-    option is on.
+    A slave keeps its own counter, which the cloud cannot clear. Its button
+    exists only with the option to record slave filter maintenance; the reset
+    goes to the slave alone, never to its zone master (the master has its own
+    button), and records the maintenance.
     """
 
     entity_description = RESET_FILTER

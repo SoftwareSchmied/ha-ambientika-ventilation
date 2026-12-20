@@ -1,4 +1,4 @@
-"""Tests for the 1.0.0-beta.2 robustness fixes of the coordinator."""
+"""Tests of coordinator robustness fixes: retries, backoff and read-backs."""
 
 from __future__ import annotations
 

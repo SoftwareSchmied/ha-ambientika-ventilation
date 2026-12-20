@@ -1,4 +1,4 @@
-"""Final review fixes: filtered read-backs, protection, option pages, pruning."""
+"""Filter maintenance, protection, option pages and pruning."""
 
 from __future__ import annotations
 
