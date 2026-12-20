@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 from custom_components.ambientika_ventilation.analytics import (
@@ -870,3 +871,147 @@ def test_stopped_while_coupled_moves_no_air(
     ).values
     assert values["airflow"] == 0
     assert values["power_estimate"] == 0.5
+
+
+# --------------------------------------------------------- derived-value review
+
+
+def test_import_ignores_non_finite_numbers(
+    engine: AnalyticsEngine, clock: Clock
+) -> None:
+    inf = float("inf")
+    engine.import_state(
+        {
+            "version": 1,
+            "devices": {
+                "S1": {
+                    "operating_s": inf,
+                    "reversals": inf,
+                    "energy_kwh": float("nan"),
+                    "held": {"temperature": inf, "humidity": inf},
+                    "commands": {"sent": inf},
+                }
+            },
+        }
+    )
+    values = step(engine, clock, snap(**STOPPED)).values
+    assert values["operating_hours"] == 0.0
+    assert values["reversals"] == 0
+    assert values["energy_estimate"] == pytest.approx(0.0, abs=0.001)
+    assert values["room_temperature"] is None
+    assert values["commands_sent"] == 0
+
+
+def test_reversal_pause_does_not_flap_instant_values(
+    engine: AnalyticsEngine, clock: Clock
+) -> None:
+    """The ~10 s stop of a reversal must not reach the throttled sensors.
+
+    The recorder budget keeps the first value after 60 s; a pause value that
+    wins that race would stand for most of the next cycle.
+    """
+    pattern = (("exhaust", 60), ("stopped", 10), ("intake", 60), ("stopped", 10))
+    changes: list[tuple[int, str]] = []
+    at = 0
+    while at < 3600:
+        for direction, seconds in pattern:
+            changes.append((at, direction))
+            at += seconds
+    # every direction change and a timer tick every minute
+    moments = sorted({t for t, _ in changes} | set(range(0, 3600, 60)))
+    reported: dict[str, list[float]] = {"airflow": [], "power_estimate": []}
+    direction = "exhaust"
+    for moment in moments:
+        direction = dict(changes).get(moment, direction)
+        clock.mono, clock.wall = 1000.0 + moment, WALL0 + timedelta(seconds=moment)
+        out = step(engine, clock, snap(direction=direction))
+        for key, values in reported.items():
+            if key in out.changed:
+                values.append(out.changed[key])
+    assert set(reported["airflow"]) == {20}
+    assert set(reported["power_estimate"]) == {4.2}
+    # the integrals still see the pause: 6/7 of the time moves air
+    values = step(engine, clock, snap(direction="exhaust")).values
+    assert values["air_volume"] == pytest.approx(20 * 6 / 7, abs=0.3)
+
+
+def test_reversal_hold_ends_for_a_long_stop(
+    engine: AnalyticsEngine, clock: Clock
+) -> None:
+    """A standstill that lasts (start-up after a command) shows no airflow."""
+    step(engine, clock, snap(direction="exhaust"))
+    clock.advance(30)
+    out = step(engine, clock, snap(direction="stopped", physical_stage=None))
+    assert val(out, "airflow") == 20  # first seconds of a reversal pause
+    clock.advance(30)
+    out = step(engine, clock, snap(direction="stopped", physical_stage=None))
+    assert val(out, "airflow") == 0
+    assert val(out, "power_estimate") == 0.5
+
+
+def test_cloud_only_power_counts_the_cycle_standstill(clock: Clock) -> None:
+    """Without UDP the heat recovery standstill is part of the energy, as with UDP."""
+    cloud = snap(direction=None, coupling=None, physical_stage=None, running=None)
+    out = run(AnalyticsEngine(), clock, cloud, 36000, every=300)
+    # 10 h of Low: (4.2 W * 60/70 + 0.5 W * 10/70) = 3.671 W
+    assert val(out, "energy_estimate") == pytest.approx(0.0367, abs=0.0005)
+    ext = replace(cloud, operating_mode="Expulsion")
+    out = run(AnalyticsEngine(), Clock(), ext, 36000, every=300)
+    assert val(out, "energy_estimate") == pytest.approx(0.042, abs=0.0005)
+
+
+def test_filter_prediction_rate_uses_the_usage_window(clock: Clock) -> None:
+    """A unit that runs all day must predict the exact remaining time."""
+    engine = AnalyticsEngine()
+    today = WALL0.date()
+    usage = {(today - timedelta(days=n)).isoformat(): 86400.0 for n in range(1, 7)}
+    usage[today.isoformat()] = 12 * 3600.0  # WALL0 is 12:00
+    engine.import_state(
+        {
+            "version": 1,
+            "devices": {
+                "S1": {
+                    "filter_s": 2900 * 3600,
+                    "tracking_since": (WALL0 - timedelta(days=20)).isoformat(),
+                    "usage": usage,
+                }
+            },
+        }
+    )
+    out = step(engine, clock, snap())
+    assert val(out, "filter_alarm_predicted") == WALL0 + timedelta(hours=100)
+
+
+def test_daylight_saving_change_credits_real_time(engine: AnalyticsEngine) -> None:
+    """Spring forward: 01:59:30 to 03:00:30 local are 60 s apart, one day."""
+    berlin = ZoneInfo("Europe/Berlin")
+    before = datetime(2026, 3, 29, 1, 59, 30, tzinfo=berlin)
+    after = datetime(2026, 3, 29, 3, 0, 30, tzinfo=berlin)
+    assert (after.astimezone(UTC) - before.astimezone(UTC)).total_seconds() == 60
+    engine.update("S1", snap(), 1000.0, before)
+    out = engine.update("S1", snap(), 1060.0, after)
+    assert val(out, "operating_hours") == pytest.approx(60 / 3600, abs=0.005)
+    assert engine.export_state()["devices"]["S1"]["today"] == "2026-03-29"
+    # next midnight: the daily counters start again, the totals stay
+    midnight = datetime(2026, 3, 30, 0, 0, 10, tzinfo=berlin)
+    out = engine.update("S1", snap(), 1120.0, midnight)
+    assert val(out, "operating_hours_today") == pytest.approx(0.0, abs=0.02)
+    assert val(out, "operating_hours") > 0
+
+
+def test_restore_never_lowers_a_total_increasing_value(clock: Clock) -> None:
+    """Counters that go through the store must continue, not restart."""
+    engine = AnalyticsEngine()
+    outdoor = OutdoorConditions(2.0, 80.0)
+    for _ in range(3):
+        before = run(engine, clock, snap(), 3600, every=60, outdoor=outdoor).values
+        stored = json.loads(json.dumps(engine.export_state()))
+        engine = AnalyticsEngine()
+        engine.import_state(stored)
+        clock.advance(120)
+        after = step(engine, clock, snap(), outdoor=outdoor).values
+        for key, description in BY_KEY.items():
+            if description.scope == "device" and description.state_class == (
+                "total_increasing"
+            ):
+                assert after[key] >= before[key], key

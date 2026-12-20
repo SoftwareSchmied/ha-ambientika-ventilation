@@ -77,9 +77,14 @@ mean of the last 20 intervals between reversals (expected: 70 s), which needs an
 ### Power and energy (F6, estimate)
 
 Per unit and stage: night 3.9, low 4.2, medium 5.5, high 6.7 W while
-ventilating (including the reversal pause), standby 0.5 W otherwise (an
-assumption, nothing is published). A calibration factor `power_scale` scales the
-stage values. `energy_estimate` (kWh, `total_increasing`) integrates the power,
+moving air, standby 0.5 W otherwise (an assumption, nothing is published).
+The ~10 s reversal pause and the start-up standstill count as standby. In
+cloud-only heat recovery operation, where the pause is not visible, the power is
+the 60/70 weighted mean of stage power and standby. The instantaneous
+`power_estimate`, `airflow` and heat values keep their moving figures through
+a reversal pause (up to 20 s after the last moving phase), because the recorder
+budget would otherwise sample the pause; the counters always credit it.
+A calibration factor `power_scale` scales the stage values. `energy_estimate` (kWh, `total_increasing`) integrates the power,
 usable in the energy dashboard.
 
 ### Recovered heat and ventilation loss (F7, estimate)
@@ -207,7 +212,8 @@ number.
 * `filter_remaining_hours = max(0, 3000 - filter_hours)`, 0 when Bad.
 * `filter_alarm_predicted = now + remaining / usage rate`. The usage rate is the
   operating share of the last 7 days (daily buckets, up to 14 days kept) over
-  the tracked time; needs at least 1 h of tracking and some usage.
+  the tracked time (counted from local midnight of the first of the 7 days, or
+  from the start of tracking); needs at least 1 h of tracking and some usage.
 * `filter_clean_due` = reset + 91 days, `filter_replace_due` = reset + 730 days
   (manual: clean every 3 months, replace after at most 2 years). Before a reset
   was seen, the start of tracking is used.
@@ -254,7 +260,7 @@ cycle. `outdoor_dew_point` and `outdoor_absolute_humidity` are house values.
 (units are converted; stale readings older than 3 h are ignored). It derives the
 outdoor dew point and absolute humidity, the **drying potential** (indoor minus
 outdoor AH, positive = outdoor air is drier) and the warning
-`outdoor_humidifies` (potential below -0.5 g/m3, a margin for the sensor
+`outdoor_humidifies` (potential at or below -0.5 g/m3, a margin for the sensor
 resolution). The vendor's embedded weather key is never used.
 
 ### Raw research data (F21)
