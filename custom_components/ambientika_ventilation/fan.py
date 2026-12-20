@@ -227,9 +227,13 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
         )
 
     def _speed_for_percentage(self, percentage: int) -> str:
-        """Map 1..100 to the closest supported ordered speed."""
+        """Map 1..100 to the closest supported ordered speed.
+
+        This is the inverse of ``percentage``: the value the entity reports for
+        a step (33, 67, 100 for three speeds) selects that same step again.
+        """
         if not 1 <= percentage <= 100:
             raise validation_error("invalid_fan_percentage")
         speeds = self._writable_speeds
-        index = min(len(speeds) - 1, math.ceil(percentage * len(speeds) / 100) - 1)
-        return speeds[index]
+        index = math.floor(percentage * len(speeds) / 100 + 0.5) - 1
+        return speeds[min(len(speeds) - 1, max(0, index))]
