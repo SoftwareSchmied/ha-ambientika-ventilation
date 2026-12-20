@@ -89,6 +89,10 @@ class FailedReadingTracker:
         stats.outage_start = None
         return True
 
+    def forget(self, serial: str) -> None:
+        """Drop the counters of a removed unit."""
+        self._units.pop(serial, None)
+
     def export(self) -> dict[str, dict[str, Any]]:
         """Return the counters per unit for diagnostics (caller redacts keys)."""
         return {

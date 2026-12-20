@@ -182,10 +182,10 @@
       "message": "Die Cloud hat für {kind} dieses Geräts keine Kennung gemeldet. Versuche es nach der nächsten Geräteerkennung erneut."
     },
     "rename_no_target": {
-      "message": "Wähle eine Entität oder ein Gerät einer Ambientika-Einheit."
+      "message": "Wähle eine Entität, ein Gerät oder einen Bereich einer Ambientika-Einheit."
     },
     "rename_one_target": {
-      "message": "Wähle pro Aufruf Entitäten oder Geräte von genau einem Gerät, einer Zone oder einem Haus."
+      "message": "Wähle ein Ziel, das pro Aufruf zu genau einem Gerät, einer Zone oder einem Haus führt. Ein Bereich mit mehreren Geräten kann nicht zum Umbenennen eines Geräts verwendet werden."
     },
     "rename_rejected": {
       "message": "Die Ambientika-Cloud hat den neuen Namen abgelehnt."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "Die vier Sensoren (Innen- und Außentemperatur und -feuchte) werden zusammen gebraucht."
     },
     "abort": {
-      "no_units": "Dieses Konto hat keine Geräte zum Einstellen"
+      "no_units": "Dieses Konto hat keine Geräte zum Einstellen",
+      "entry_not_loaded": "Die Integration ist nicht geladen. Warte, bis sie gestartet ist, und öffne die Optionen dann erneut"
     }
   },
   "services": {

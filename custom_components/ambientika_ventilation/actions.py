@@ -1,8 +1,9 @@
 """Integration actions: rename the device, zone or house in the Ambientika cloud.
 
 These come from the official app (``/house/rename-*``); validate them on your
-installation. The target is any entity or device of a unit; the zone and house
-are the ones that unit belongs to.
+installation. The target is any entity, device or area of a unit; the zone and
+house are the ones that unit belongs to. An area, floor or label counts for the
+units in it and must lead to exactly one device, zone or house.
 """
 
 from __future__ import annotations
@@ -14,6 +15,10 @@ from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.target import (
+    TargetSelection,
+    async_extract_referenced_entity_ids,
+)
 
 from .const import DOMAIN
 from .coordinator import AmbientikaCoordinator
@@ -27,8 +32,7 @@ RENAME_ACTIONS: Final = {
 }
 RENAME_SCHEMA: Final = vol.Schema(
     {
-        vol.Optional("entity_id"): cv.entity_ids,
-        vol.Optional("device_id"): vol.All(cv.ensure_list, [cv.string]),
+        **cv.TARGET_SERVICE_FIELDS,
         vol.Required("name"): cv.string,
     }
 )
@@ -40,8 +44,11 @@ def _targets(
     """Return the distinct renamed objects of a call, each with one unit serial."""
     entities = er.async_get(hass)
     devices = dr.async_get(hass)
-    device_ids = set(call.data.get("device_id", ()))
-    for entity_id in call.data.get("entity_id", ()):
+    selected = async_extract_referenced_entity_ids(
+        hass, TargetSelection(call.data), primary_entities_only=False
+    )
+    device_ids = set(selected.referenced_devices)
+    for entity_id in selected.referenced | selected.indirectly_referenced:
         item = entities.async_get(entity_id)
         if item is not None and item.device_id is not None:
             device_ids.add(item.device_id)
