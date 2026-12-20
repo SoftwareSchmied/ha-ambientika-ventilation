@@ -135,8 +135,75 @@ clear_schedule:
       selector:
         boolean:
 
+copy_schedule_day:
+  target:
+    entity:
+      integration: ambientika_ventilation
+      domain: calendar
+  fields:
+    source_day:
+      required: true
+      selector:
+        select:
+          options:
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+            - sunday
+    target_days:
+      required: true
+      selector:
+        select:
+          multiple: true
+          options:
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+            - sunday
+    confirm:
+      required: true
+      default: false
+      selector:
+        boolean:
+
 get_schedule:
   target:
     entity:
       integration: ambientika_ventilation
       domain: calendar
+
+rename_device:
+  target:
+    entity:
+      integration: ambientika_ventilation
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+
+rename_zone:
+  target:
+    entity:
+      integration: ambientika_ventilation
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+
+rename_house:
+  target:
+    entity:
+      integration: ambientika_ventilation
+  fields:
+    name:
+      required: true
+      selector:
+        text:

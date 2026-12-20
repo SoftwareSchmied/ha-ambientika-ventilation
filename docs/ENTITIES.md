@@ -11,7 +11,7 @@ Renaming a room or device therefore does not create duplicate entities.
 | Climate | `climate` | One card for the unit: off / fan only, operating modes as presets, Low/Medium/High (Turbo when allowed) as fan modes, humidity target | Zone masters and Gemini devices |
 | Select | `operating_mode` | Supported operating modes for the device family | Zone masters and Gemini devices |
 | Select | `humidity_level` | Low (40 %) / Medium (60 %) / High (75 %) humidity target | When the active mode permits it |
-| Select | `light_sensor_level` | Off/Low/Medium light sensitivity | When reported and permitted |
+| Select | `light_sensor_level` | "Twilight sensor" (German: Dämmerungssensor): Off / Low sensitivity / High sensitivity | When reported and permitted |
 | Switch | `schedule_control` | Enable or disable an existing weekly schedule | Devices with schedule support |
 | Button | `reset_filter` | Reset filter status after replacement | Only while filter status is Bad |
 | Calendar | `schedule_calendar` | Weekly schedule as recurring events; editable when the account and unit allow it | Units with a loaded schedule |
@@ -64,7 +64,7 @@ section "Schedules".
 | Sensor | `temperature` | Temperature in °C |
 | Sensor | `humidity` | Relative humidity in % (plausibility-filtered; 100 when the sensor is saturated) |
 | Sensor | `humidity_raw` | Relative humidity as reported, unfiltered (diagnostic, disabled by default) |
-| Sensor | `air_quality` | Vendor air-quality classification |
+| Sensor | `air_quality` | Vendor air-quality classification, shown with the app's words: Very good / Good / Medium / Poor / Bad (German: Sehr gut / Gut / Mittelmäßig / Wenig / Schlecht) |
 | Sensor | `filter_status` | Good, replace soon, or replace |
 | Sensor | `fan_speed` | Fan speed reported by the unit: low, medium, high, night or turbo (also the automatic Night and Turbo speeds); masters and slaves |
 | Sensor | `zone_operating_mode` | Slave units only: operating mode of the zone master (same house and zone); unavailable while the master has no status |
@@ -154,7 +154,7 @@ for masters and slaves alike (a slave reports its own values, see also
 | --- | --- |
 | `<serial>_operating_mode_reported` | Operating mode of the unit, including a reported Turbo (the select cannot show it). `last_operating_mode` is a different value: the mode before the unit was switched off. |
 | `<serial>_humidity_level_reported` | Humidity target as "Low (40 %)", "Medium (60 %)", "High (75 %)" |
-| `<serial>_light_sensor_level_reported` | Light sensor sensitivity: Off, Low, Medium or Not available |
+| `<serial>_light_sensor_level_reported` | Twilight sensor: Off, Low sensitivity, High sensitivity or Not available |
 
 ### Signal strength in dBm
 

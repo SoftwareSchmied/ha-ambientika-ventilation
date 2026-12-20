@@ -126,7 +126,7 @@ def test_signal_zero_is_unknown_for_firmware_without_a_signal_field(
 @pytest.mark.parametrize(
     ("available", "flags", "expected"),
     [
-        (True, {}, True),
+        (True, {}, False),
         (True, {"turboMode": True}, True),
         (True, {"turboMode": False}, False),
         (False, {"turboMode": True}, False),

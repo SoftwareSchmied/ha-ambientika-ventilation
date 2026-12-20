@@ -139,7 +139,8 @@ def test_valid_slot_is_normalised_and_builds_the_documented_payload() -> None:
         "lightSensorLevel": "Off",
         "scheduleId": 5,
     }
-    assert spec.to_payload(9, None)["scheduleId"] == 0
+    assert spec.to_payload(9, None)["scheduleId"] == -1
+    assert spec.to_payload(9, 0)["scheduleId"] == 0
 
 
 @pytest.mark.parametrize("day", [7, -1, "someday", None, True])

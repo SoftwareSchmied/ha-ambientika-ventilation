@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
-from typing import Any
+from typing import Any, Final
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .const import (
@@ -99,6 +99,10 @@ class ScheduleValidationError(ValueError):
         self.placeholders = placeholders
 
 
+NO_SCHEDULE_ID: Final = -1
+"""``scheduleId`` the official app sends when it has no schedule from the cloud."""
+
+
 @dataclass(frozen=True, slots=True)
 class SlotSpec:
     """A validated time slot, ready to be sent."""
@@ -122,7 +126,8 @@ class SlotSpec:
             "fanSpeed": self.fan_speed,
             "humidityLevel": self.humidity_level,
             "lightSensorLevel": self.light_sensor_level,
-            "scheduleId": schedule_id or 0,
+            # The app sends the id of the schedule it read, or -1 when that read failed.
+            "scheduleId": NO_SCHEDULE_ID if schedule_id is None else schedule_id,
         }
 
 

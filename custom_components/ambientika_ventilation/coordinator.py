@@ -6,15 +6,17 @@ import asyncio
 import logging
 import time
 from collections import deque
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
+from datetime import time as clock_time
 from typing import Any, Protocol
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import (
@@ -46,6 +48,7 @@ from .const import (
     FAST_POLL_DURATION,
     FILTER_RESET_VERIFY_ATTEMPTS,
     FILTER_RESET_VERIFY_DELAY,
+    HOUSE_DEVICE_PREFIX,
     HUMIDITY_LEVELS,
     LIGHT_SENSOR_LEVELS,
     MAX_AVAILABILITY_FAILURE_THRESHOLD,
@@ -69,6 +72,7 @@ from .errors import (
 )
 from .hub import AmbientikaHub, CloudHealth
 from .models import (
+    DAYS_OF_WEEK,
     AmbientikaData,
     AmbientikaDevice,
     AmbientikaDeviceData,
@@ -84,15 +88,20 @@ from .models import (
     parse_status,
     turbo_usable,
 )
+from .naming import InvalidNameError, clean_name
 from .plausibility import ReadingFilter
 from .schedule import (
     DEFAULT_FAN_SPEED,
     DEFAULT_HUMIDITY_LEVEL,
     DEFAULT_LIGHT_SENSOR_LEVEL,
     ScheduleValidationError,
+    SlotSpec,
+    find_overlap,
+    format_clock,
     parse_clock,
     parse_day,
     slot_interval,
+    validate_slot,
 )
 from .stale import StaleDeviceTracker
 from .unit_health import FailedReadingTracker
@@ -218,6 +227,13 @@ class _WritePlan:
     status: AmbientikaStatus
 
 
+def make_feature_flags_store(
+    hass: HomeAssistant, entry: ConfigEntry[Any]
+) -> Store[dict[str, Any]]:
+    """Return the store of the last successfully read server feature flags."""
+    return Store(hass, 1, f"{DOMAIN}.feature_flags.{entry.entry_id}")
+
+
 class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
     """Coordinate discovery, polling, partial failures, and verified writes."""
 
@@ -270,6 +286,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         self._status_errors: dict[str, int] = {}
         self._status_retry_at: dict[str, float] = {}
         self._feature_flags: dict[str, bool] = {}
+        self._flags_store = make_feature_flags_store(hass, entry)
         self._schedules: dict[str, AmbientikaSchedule] = {}
         self._schedule_due: set[str] = set()
         self._schedule_states: dict[str, str] = {}
@@ -861,7 +878,13 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         except AmbientikaApiError:
             LOGGER.debug("Optional Ambientika feature flags are unavailable")
         if feature_flags:
-            self._feature_flags = feature_flags
+            if feature_flags != self._feature_flags:
+                self._feature_flags = feature_flags
+                await self._async_save_feature_flags()
+        elif not self._feature_flags:
+            # One failed call must not hide Turbo: use the last flags that were
+            # read successfully (the app itself has no such fallback).
+            await self._async_load_feature_flags()
         # Schedules are fetched with the next status update, once it is known
         # which devices report a schedule at all.
         self._schedule_due = {
@@ -869,6 +892,24 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             for serial, device in devices.items()
             if device.device_id is not None and is_controllable_device(device)
         }
+
+    async def _async_save_feature_flags(self) -> None:
+        """Persist the last successfully read feature flags."""
+        try:
+            await self._flags_store.async_save(dict(self._feature_flags))
+        except OSError:
+            LOGGER.debug("Ambientika feature flags could not be stored")
+
+    async def _async_load_feature_flags(self) -> None:
+        """Use the stored feature flags when the server call failed."""
+        try:
+            stored = await self._flags_store.async_load()
+        except (OSError, ValueError):
+            return
+        if isinstance(stored, dict):
+            self._feature_flags = {
+                key: value for key, value in stored.items() if isinstance(value, bool)
+            }
 
     async def _async_refresh_schedules(
         self, statuses: dict[str, AmbientikaStatus]
@@ -1841,6 +1882,241 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 await self._async_reload_schedule(serial, device_id)
         return deleted
 
+    async def async_copy_schedule_day(
+        self, serial: str, source_day: object, target_days: Sequence[object]
+    ) -> int:
+        """Replace the slots of the target days with copies of the source day.
+
+        Safer than the app: everything is validated first (including overlaps
+        inside each target day after the copy), then the slots of the target
+        days are deleted and the copies created one after the other. When a
+        request fails, the target days are restored from the snapshot taken
+        before. The schedule is read again at the end. Returns the number of
+        slots created.
+        """
+        device_data, device_id = self._schedule_target(serial)
+        source = parse_day(source_day)
+        targets = [parse_day(day) for day in target_days]
+        if source is None:
+            raise validation_error(
+                "schedule_invalid_day", placeholders={"value": str(source_day)}
+            )
+        for given, parsed in zip(target_days, targets, strict=True):
+            if parsed is None:
+                raise validation_error(
+                    "schedule_invalid_day", placeholders={"value": str(given)}
+                )
+        days = sorted({day for day in targets if day is not None})
+        if not days:
+            raise validation_error("copy_day_no_target")
+        if source in days:
+            raise validation_error("copy_day_same_day")
+
+        async with self._write_lock(serial):
+            schedule = await self._async_current_schedule(
+                serial, device_id, device_data.schedule
+            )
+            slots = schedule.time_slots if schedule else ()
+            copies = self._copy_specs(device_data, slots, source, days)
+            schedule_id = schedule.schedule_id if schedule else None
+            arguments = self._slot_arguments(device_data, {})
+            snapshot = [
+                (slot, interval)
+                for slot in slots
+                if (interval := slot_interval(slot)) is not None and interval[0] in days
+            ]
+            try:
+                try:
+                    await self._async_replace_days(
+                        device_id, schedule_id, snapshot, copies, arguments
+                    )
+                except AmbientikaApiError as err:
+                    await self._async_restore_days(
+                        serial, device_id, schedule_id, days, snapshot
+                    )
+                    raise self._schedule_error(serial, err) from err
+            finally:
+                await self._async_reload_schedule(serial, device_id)
+        return len(copies)
+
+    def _copy_specs(
+        self,
+        device_data: AmbientikaDeviceData,
+        slots: tuple[AmbientikaTimeSlot, ...],
+        source: int,
+        days: list[int],
+    ) -> list[SlotSpec]:
+        """Return the validated copies of the source day (nothing is sent)."""
+        status = device_data.status
+        allowed = operating_modes_for_device(device_data.device.device_type)
+        allow_turbo = turbo_usable(status, self._feature_flags)
+        sources: list[tuple[clock_time, clock_time, AmbientikaTimeSlot]] = []
+        for slot in slots:
+            interval = slot_interval(slot)
+            if interval is not None and interval[0] == source:
+                sources.append((interval[1], interval[2], slot))
+        if not sources:
+            raise validation_error("copy_day_no_slots")
+        specs: list[SlotSpec] = []
+        for day in days:
+            day_specs: list[SlotSpec] = []
+            for start, end, slot in sources:
+                try:
+                    spec = validate_slot(
+                        day_of_week=day,
+                        start_time=start,
+                        end_time=end,
+                        operating_mode=slot.operating_mode,
+                        fan_speed=_kept_fan_speed(slot.fan_speed, allow_turbo),
+                        humidity_level=slot.humidity_level,
+                        light_sensor_level=slot.light_sensor_level,
+                        allowed_modes=allowed,
+                        allow_turbo=allow_turbo,
+                    )
+                except ScheduleValidationError as err:
+                    raise validation_error(
+                        err.code, placeholders=err.placeholders
+                    ) from err
+                if find_overlap(spec, _as_slots(day_specs)) is not None:
+                    raise validation_error("time_slot_overlap")
+                day_specs.append(spec)
+            specs.extend(day_specs)
+        return specs
+
+    async def _async_replace_days(
+        self,
+        device_id: int,
+        schedule_id: int | None,
+        old: list[tuple[AmbientikaTimeSlot, _Interval]],
+        copies: list[SlotSpec],
+        arguments: dict[str, Any],
+    ) -> None:
+        """Delete the old slots, then create the copies (sequentially)."""
+        for slot, _interval in old:
+            if slot.slot_id is None:
+                continue
+            try:
+                await self.api.async_delete_time_slot(device_id, slot.slot_id)
+            except AmbientikaTimeSlotNotFoundError:
+                continue
+        for spec in copies:
+            await self.api.async_create_time_slot(
+                device_id,
+                schedule_id=schedule_id,
+                day_of_week=spec.day_of_week,
+                start_time=spec.start,
+                end_time=spec.end,
+                operating_mode=spec.operating_mode,
+                fan_speed=spec.fan_speed,
+                humidity_level=spec.humidity_level,
+                light_sensor_level=spec.light_sensor_level,
+                allowed_modes=arguments["allowed_modes"],
+                allow_turbo=arguments["allow_turbo"],
+            )
+
+    async def _async_restore_days(
+        self,
+        serial: str,
+        device_id: int,
+        schedule_id: int | None,
+        days: list[int],
+        snapshot: list[tuple[AmbientikaTimeSlot, _Interval]],
+    ) -> None:
+        """Bring the target days back to the snapshot after a failed copy."""
+        try:
+            current = await self.api.async_schedule(device_id)
+            for slot in parse_schedule(current).time_slots:
+                interval = slot_interval(slot)
+                if slot.slot_id is None or interval is None or interval[0] not in days:
+                    continue
+                try:
+                    await self.api.async_delete_time_slot(device_id, slot.slot_id)
+                except AmbientikaTimeSlotNotFoundError:
+                    continue
+            for slot, interval in snapshot:
+                await self.api.async_create_time_slot(
+                    device_id,
+                    schedule_id=schedule_id,
+                    day_of_week=interval[0],
+                    start_time=interval[1],
+                    end_time=interval[2],
+                    operating_mode=slot.operating_mode,
+                    fan_speed=slot.fan_speed,
+                    humidity_level=slot.humidity_level,
+                    light_sensor_level=slot.light_sensor_level,
+                    allow_turbo=True,
+                )
+        except (AmbientikaApiError, ScheduleValidationError) as err:
+            LOGGER.warning(
+                "Restoring the schedule of %s after a failed copy did not succeed: %s",
+                mask_serial(serial),
+                describe_error(err),
+            )
+            raise action_error("schedule_copy_restore_failed") from err
+
+    async def async_rename(self, serial: str, kind: str, new_name: object) -> str:
+        """Rename the device, its zone or its house in the Ambientika cloud.
+
+        The endpoints and the checks (name not empty, at most 50 characters,
+        trimmed) are those of the official app. Afterwards the Home Assistant
+        device name follows unless the user chose their own, and an early
+        discovery brings in the names the cloud now reports. Returns the name
+        that was sent.
+        """
+        device_data = self.data.devices.get(serial) if self.data else None
+        if device_data is None:
+            raise validation_error("device_unavailable")
+        device = device_data.device
+        try:
+            name = clean_name(new_name)
+        except InvalidNameError as err:
+            raise validation_error(err.code) from err
+        target = {
+            "device": device.device_id,
+            "zone": device.zone_id,
+            "house": device.house_id,
+        }[kind]
+        if target is None:
+            raise validation_error("rename_target_unknown", placeholders={"kind": kind})
+        send = {
+            "device": self.api.async_rename_device,
+            "zone": self.api.async_rename_zone,
+            "house": self.api.async_rename_house,
+        }[kind]
+        try:
+            await send(target, name)
+        except AmbientikaAuthError as err:
+            self.config_entry.async_start_reauth(self.hass)
+            raise action_error("auth_failed") from err
+        except (AmbientikaForbiddenError, AmbientikaNotFoundError) as err:
+            raise action_error("rename_rejected") from err
+        except AmbientikaResponseError as err:
+            if err.status is not None and 400 <= err.status < 500:
+                raise action_error("rename_rejected") from err
+            raise action_error("rename_failed") from err
+        except AmbientikaApiError as err:
+            raise action_error("rename_failed") from err
+        self._rename_registry_device(kind, serial, device.house_id, name)
+        self._rediscovery_requested = True
+        self.next_discovery_attempt = None
+        await self.async_request_refresh()
+        return name
+
+    def _rename_registry_device(
+        self, kind: str, serial: str, house_id: int | None, name: str
+    ) -> None:
+        """Follow a rename in the device registry unless the user named it."""
+        if kind == "device":
+            identifier = serial
+        elif kind == "house" and house_id is not None:
+            identifier = f"{HOUSE_DEVICE_PREFIX}{house_id}"
+        else:
+            return
+        registry = dr.async_get(self.hass)
+        item = registry.async_get_device(identifiers={(DOMAIN, identifier)})
+        if item is not None and item.name_by_user is None:
+            registry.async_update_device(item.id, name=name)
+
     def _schedule_error(self, serial: str, err: Exception) -> Exception:
         """Translate a failed schedule request into a Home Assistant error."""
         if isinstance(err, ScheduleValidationError):
@@ -1942,6 +2218,22 @@ def _consume_exception(future: asyncio.Future[None]) -> None:
     """Mark a command outcome as retrieved when every caller went away."""
     if not future.cancelled():
         future.exception()
+
+
+_Interval = tuple[int, clock_time, clock_time]
+"""Weekday, start and end of a slot, as ``slot_interval`` returns them."""
+
+
+def _as_slots(specs: list[SlotSpec]) -> list[AmbientikaTimeSlot]:
+    """Return slot-shaped views of validated specs (for the overlap check)."""
+    return [
+        AmbientikaTimeSlot(
+            day_of_week=DAYS_OF_WEEK[spec.day_of_week],
+            start_time=format_clock(spec.start),
+            end_time=format_clock(spec.end),
+        )
+        for spec in specs
+    ]
 
 
 def _slot_matches(slot: AmbientikaTimeSlot, fields: dict[str, Any]) -> bool:

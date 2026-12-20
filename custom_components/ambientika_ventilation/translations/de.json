@@ -156,6 +156,42 @@
     },
     "calendar_recurrence_unsupported": {
       "message": "Ein einzelnes Vorkommen lässt sich nicht ändern. Bearbeite oder lösche den gesamten wöchentlichen Termin."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Schalte die Bestätigung ein, um die Zeitfenster der Zieltage zu ersetzen."
+    },
+    "copy_day_no_target": {
+      "message": "Wähle mindestens einen Zieltag."
+    },
+    "copy_day_same_day": {
+      "message": "Der Quelltag kann nicht gleichzeitig Zieltag sein."
+    },
+    "copy_day_no_slots": {
+      "message": "Der Quelltag hat keine Zeitfenster zum Kopieren."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "Das Kopieren des Tages ist fehlgeschlagen und die bisherigen Zeitfenster konnten nicht vollständig wiederhergestellt werden. Prüfe den Zeitplan in der Ambientika-App."
+    },
+    "rename_name_empty": {
+      "message": "Der neue Name darf nicht leer sein."
+    },
+    "rename_name_too_long": {
+      "message": "Der neue Name darf höchstens 50 Zeichen haben."
+    },
+    "rename_target_unknown": {
+      "message": "Die Cloud hat für {kind} dieses Geräts keine Kennung gemeldet. Versuche es nach der nächsten Geräteerkennung erneut."
+    },
+    "rename_no_target": {
+      "message": "Wähle eine Entität oder ein Gerät einer Ambientika-Einheit."
+    },
+    "rename_one_target": {
+      "message": "Wähle pro Aufruf Entitäten oder Geräte von genau einem Gerät, einer Zone oder einem Haus."
+    },
+    "rename_rejected": {
+      "message": "Die Ambientika-Cloud hat den neuen Namen abgelehnt."
+    },
+    "rename_failed": {
+      "message": "Die Ambientika-Cloud war zum Umbenennen nicht erreichbar. Versuche es später erneut."
     }
   },
   "entity": {
@@ -186,8 +222,8 @@
         "state": {
           "very_good": "Sehr gut",
           "good": "Gut",
-          "medium": "Ausreichend",
-          "poor": "Unzureichend",
+          "medium": "Mittelmäßig",
+          "poor": "Wenig",
           "bad": "Schlecht"
         }
       },
@@ -754,7 +790,7 @@
         }
       },
       "light_sensor_level_reported": {
-        "name": "Lichtsensor-Empfindlichkeit (gemeldet)",
+        "name": "Dämmerungssensor (gemeldet)",
         "state": {
           "off": "Aus",
           "low": "Niedrige Empfindlichkeit",
@@ -861,7 +897,7 @@
         }
       },
       "light_sensor_level": {
-        "name": "Lichtsensor-Empfindlichkeit",
+        "name": "Dämmerungssensor",
         "state": {
           "off": "Aus",
           "low": "Niedrige Empfindlichkeit",
@@ -1124,6 +1160,54 @@
     "get_schedule": {
       "name": "Zeitplan abrufen",
       "description": "Gibt die wöchentlichen Zeitfenster des Geräts mit ihren Kennungen zurück."
+    },
+    "copy_schedule_day": {
+      "name": "Zeitplan-Tag kopieren",
+      "description": "Ersetzt die Zeitfenster eines oder mehrerer Tage durch eine Kopie der Zeitfenster des Quelltags. Zuerst wird alles geprüft; schlägt eine Anfrage fehl, werden die bisherigen Zeitfenster wiederhergestellt.",
+      "fields": {
+        "source_day": {
+          "name": "Quelltag",
+          "description": "Wochentag, dessen Zeitfenster kopiert werden."
+        },
+        "target_days": {
+          "name": "Zieltage",
+          "description": "Wochentage, deren Zeitfenster gelöscht und durch die Kopien ersetzt werden."
+        },
+        "confirm": {
+          "name": "Bestätigen",
+          "description": "Muss eingeschaltet sein: Die Zeitfenster der Zieltage werden ersetzt."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Gerät umbenennen",
+      "description": "Benennt die Einheit in der Ambientika-Cloud um, wie in der offiziellen App (auf deiner Installation prüfen). Der Name wird getrimmt und hat 1 bis 50 Zeichen.",
+      "fields": {
+        "name": {
+          "name": "Neuer Name",
+          "description": "Neuer Name des Geräts."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Zone umbenennen",
+      "description": "Benennt die Zone der gewählten Einheit in der Ambientika-Cloud um, wie in der offiziellen App (auf deiner Installation prüfen).",
+      "fields": {
+        "name": {
+          "name": "Neuer Name",
+          "description": "Neuer Name der Zone."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Haus umbenennen",
+      "description": "Benennt das Haus der gewählten Einheit in der Ambientika-Cloud um, wie in der offiziellen App (auf deiner Installation prüfen).",
+      "fields": {
+        "name": {
+          "name": "Neuer Name",
+          "description": "Neuer Name des Hauses."
+        }
+      }
     }
   },
   "selector": {

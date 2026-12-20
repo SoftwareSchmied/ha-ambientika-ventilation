@@ -48,6 +48,7 @@ SERVICE_SET_TIME_SLOT = "set_time_slot"
 SERVICE_DELETE_TIME_SLOT = "delete_time_slot"
 SERVICE_CLEAR_SCHEDULE = "clear_schedule"
 SERVICE_GET_SCHEDULE = "get_schedule"
+SERVICE_COPY_SCHEDULE_DAY = "copy_schedule_day"
 
 # How far ahead the "next event" of the entity looks (a slot recurs weekly).
 LOOKAHEAD = timedelta(days=8)
@@ -73,6 +74,15 @@ SET_TIME_SLOT_SCHEMA = vol.Schema(
 )
 DELETE_TIME_SLOT_SCHEMA = vol.Schema({vol.Required("slot_id"): SLOT_ID})
 CLEAR_SCHEDULE_SCHEMA = vol.Schema({vol.Required("confirm"): cv.boolean})
+COPY_SCHEDULE_DAY_SCHEMA = vol.Schema(
+    {
+        vol.Required("source_day"): vol.In(HA_DAYS),
+        vol.Required("target_days"): vol.All(
+            cv.ensure_list, [vol.In(HA_DAYS)], vol.Length(min=1)
+        ),
+        vol.Required("confirm"): cv.boolean,
+    }
+)
 
 
 async def async_setup_entry(
@@ -109,6 +119,11 @@ async def async_setup_entry(
     )
     platform.async_register_entity_service(
         SERVICE_CLEAR_SCHEDULE, CLEAR_SCHEDULE_SCHEMA.schema, "async_clear_schedule"
+    )
+    platform.async_register_entity_service(
+        SERVICE_COPY_SCHEDULE_DAY,
+        COPY_SCHEDULE_DAY_SCHEMA.schema,
+        "async_copy_schedule_day",
     )
     platform.async_register_entity_service(
         SERVICE_GET_SCHEDULE,
@@ -304,6 +319,16 @@ class AmbientikaScheduleCalendar(AmbientikaEntity, CalendarEntity):
         if not confirm:
             raise validation_error("clear_schedule_not_confirmed")
         await self.coordinator.async_clear_schedule(self._serial)
+
+    async def async_copy_schedule_day(
+        self, source_day: str, target_days: list[str], confirm: bool
+    ) -> None:
+        """Replace the slots of the target days with those of the source day."""
+        if not confirm:
+            raise validation_error("copy_schedule_day_not_confirmed")
+        await self.coordinator.async_copy_schedule_day(
+            self._serial, source_day, target_days
+        )
 
     async def async_get_schedule(self) -> dict[str, Any]:
         """Return the time slots (response-only action)."""

@@ -99,7 +99,9 @@ def build(
     api = AsyncMock()
     api.async_schedule.return_value = payload_of(*slots)
     coordinator = AmbientikaCoordinator(hass, entry, api)
-    coordinator._feature_flags = {"weeklyScheduler": True} if flags is None else flags
+    coordinator._feature_flags = (
+        {"weeklyScheduler": True, "turboMode": True} if flags is None else flags
+    )
     coordinator.data = AmbientikaData(
         devices={
             SERIAL: AmbientikaDeviceData(

@@ -156,6 +156,42 @@
     },
     "calendar_recurrence_unsupported": {
       "message": "A single occurrence cannot be changed. Edit or delete the whole weekly event."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Turn on the confirmation to replace the time slots of the target days."
+    },
+    "copy_day_no_target": {
+      "message": "Choose at least one target day."
+    },
+    "copy_day_same_day": {
+      "message": "The source day cannot also be a target day."
+    },
+    "copy_day_no_slots": {
+      "message": "The source day has no time slots to copy."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "Copying the day failed and the previous time slots could not be restored completely. Check the schedule in the Ambientika app."
+    },
+    "rename_name_empty": {
+      "message": "The new name cannot be empty."
+    },
+    "rename_name_too_long": {
+      "message": "The new name can have at most 50 characters."
+    },
+    "rename_target_unknown": {
+      "message": "The cloud did not report an identifier for the {kind} of this unit. Try again after the next device discovery."
+    },
+    "rename_no_target": {
+      "message": "Choose an entity or device of an Ambientika unit."
+    },
+    "rename_one_target": {
+      "message": "Choose entities or devices of exactly one device, zone or house per call."
+    },
+    "rename_rejected": {
+      "message": "The Ambientika cloud rejected the new name."
+    },
+    "rename_failed": {
+      "message": "The Ambientika cloud could not be reached to rename. Try again later."
     }
   },
   "entity": {
@@ -186,9 +222,9 @@
         "state": {
           "very_good": "Very good",
           "good": "Good",
-          "medium": "Fair",
-          "poor": "Insufficient",
-          "bad": "Poor"
+          "medium": "Medium",
+          "poor": "Poor",
+          "bad": "Bad"
         }
       },
       "filter_status": {
@@ -754,7 +790,7 @@
         }
       },
       "light_sensor_level_reported": {
-        "name": "Light sensor sensitivity (reported)",
+        "name": "Twilight sensor (reported)",
         "state": {
           "off": "Off",
           "low": "Low sensitivity",
@@ -861,7 +897,7 @@
         }
       },
       "light_sensor_level": {
-        "name": "Light sensor sensitivity",
+        "name": "Twilight sensor",
         "state": {
           "off": "Off",
           "low": "Low sensitivity",
@@ -1124,6 +1160,54 @@
     "get_schedule": {
       "name": "Get schedule",
       "description": "Return the weekly time slots of the unit, with their identifiers."
+    },
+    "copy_schedule_day": {
+      "name": "Copy schedule day",
+      "description": "Replace the time slots of one or more days with a copy of the slots of the source day. Everything is checked first; if a request fails, the previous slots are restored.",
+      "fields": {
+        "source_day": {
+          "name": "Source day",
+          "description": "Weekday whose time slots are copied."
+        },
+        "target_days": {
+          "name": "Target days",
+          "description": "Weekdays whose time slots are deleted and replaced by the copies."
+        },
+        "confirm": {
+          "name": "Confirm",
+          "description": "Must be turned on: the time slots of the target days are replaced."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Rename device",
+      "description": "Rename the unit in the Ambientika cloud, as in the official app (validate on your installation). The name is trimmed and has 1 to 50 characters.",
+      "fields": {
+        "name": {
+          "name": "New name",
+          "description": "New name of the device."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Rename zone",
+      "description": "Rename the zone of the chosen unit in the Ambientika cloud, as in the official app (validate on your installation).",
+      "fields": {
+        "name": {
+          "name": "New name",
+          "description": "New name of the zone."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Rename house",
+      "description": "Rename the house of the chosen unit in the Ambientika cloud, as in the official app (validate on your installation).",
+      "fields": {
+        "name": {
+          "name": "New name",
+          "description": "New name of the house."
+        }
+      }
     }
   },
   "selector": {

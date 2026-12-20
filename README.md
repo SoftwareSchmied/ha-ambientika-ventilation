@@ -177,6 +177,17 @@ is active and while the filter status is `Bad`; schedule deactivation and filter
 reset remain available. The two airflow-direction modes are offered only for
 non-Gemini units, while Gemini units also omit Away mode.
 
+### Filter reset
+
+**Reset filter status** is offered when the filter status is **Medium** (the
+app says "dirty") and when it is **Bad** (the app says "needs cleaning"). The
+official app offers the reset only at Bad. Offering it at Medium as well is a
+deliberate superset: the unit reports Medium for a while before the controls
+lock at Bad, and people who clean the filter early would otherwise have to wait
+until their unit blocks its controls. The reset sends the same command as the
+app and is verified by reading the status back. Nothing changes for Bad: the
+controls stay locked until the filter status is reset.
+
 ## Schedules
 
 Units that report a weekly schedule get a calendar entity named "Schedule".
@@ -212,6 +223,7 @@ light_sensor_level: off
 | `ambientika_ventilation.set_time_slot` | Create a slot (`day`, `start`, `end`, `operating_mode` required) or change one (`slot_id`). Unspecified values default to low speed, normal humidity, light sensor off on creation and stay unchanged on update. |
 | `ambientika_ventilation.delete_time_slot` | Delete one slot by `slot_id`. |
 | `ambientika_ventilation.clear_schedule` | Delete every slot; needs `confirm: true`. |
+| `ambientika_ventilation.copy_schedule_day` | Replace the slots of the `target_days` with copies of the slots of `source_day`; needs `confirm: true`. From the official app (its "Copy day"); validate on your installation. |
 | `ambientika_ventilation.get_schedule` | Response-only: returns the slots with their `slot_id`. |
 
 ```yaml
@@ -228,6 +240,44 @@ data:
 The write endpoints come from the official app and are not yet verified against
 a unit with an active schedule. Please report unexpected rejections with the
 diagnostics download.
+
+**Copying a day.** `copy_schedule_day` is safer than the app's "Copy day": it
+first checks everything locally (days, values, and overlaps inside each target
+day after the copy), then deletes the slots of the target days and creates the
+copies one after the other. If a request fails, the target days are restored
+from a snapshot taken before (the restored slots get new ids), and the
+schedule is read again at the end. It needs `confirm: true`.
+
+```yaml
+action: ambientika_ventilation.copy_schedule_day
+target:
+  entity_id: calendar.living_room_schedule
+data:
+  source_day: monday
+  target_days: [tuesday, wednesday, thursday, friday]
+  confirm: true
+```
+
+## Renaming devices, zones and houses
+
+The actions `ambientika_ventilation.rename_device`, `rename_zone` and
+`rename_house` rename the object in the Ambientika cloud, exactly like the
+official app does. They are **from the official app; validate on your
+installation.** Target any entity or device of a unit; the zone and house are
+the ones that unit belongs to. One call renames one device, zone or house, and
+you give `name`. The name is trimmed, must not be empty and has at most 50
+characters. After a successful rename the name of the Home Assistant device
+follows (for devices and houses), unless you gave it your own name; your own
+name is never touched. The integration also runs an early discovery so the
+sensors that show house and zone names update soon.
+
+```yaml
+action: ambientika_ventilation.rename_zone
+target:
+  entity_id: sensor.living_room_temperature
+data:
+  name: Ground floor
+```
 ## Local data
 
 The master of every zone broadcasts its physical state (zone coupling,
@@ -453,8 +503,10 @@ readings. The API supplies no measurement timestamp, so a successful cloud read
 cannot establish when the unit last measured a value. Entities update only when
 a poll brings new data.
 
-Turbo is offered only when the unit reports it as available and the server does
-not switch the `turboMode` feature off (a missing flag counts as on). Field names
+Turbo is offered only when the unit reports it as available and the server
+feature flag `turboMode` is on. Like the app, a missing flag counts as off; to
+keep one failed feature flag request from hiding Turbo, the last flags that were
+read successfully are stored and used until the next successful read. Field names
 are read regardless of capitalization. The legacy Turbo operating mode is shown
 read-only in the "Last operating mode" sensor. Unknown enum values show as
 unknown and keep the raw text in the `raw_value` attribute.
