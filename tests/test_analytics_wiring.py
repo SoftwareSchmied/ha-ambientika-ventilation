@@ -207,7 +207,9 @@ async def test_timer_updates_every_minute_while_a_unit_runs(
     """The 60 s timer feeds a running unit and stays quiet otherwise."""
     entry = await setup_entry(hass)
     analytics = entry.runtime_data.analytics
+    clock = use_clock(entry.runtime_data)
     before = analytics.updates
+    clock.now += 61
     await tick(hass, 61)
     assert analytics.updates > before
 

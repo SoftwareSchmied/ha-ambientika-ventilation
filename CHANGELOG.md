@@ -211,6 +211,8 @@ tested on hardware, see "Known limitations".
   in slices of at most 10 units per poll and for at most 30 s. Completed reads
   are kept and the rest stays due, so a slow cloud with many units never marks a
   poll as failed because of its schedule reads.
+- The 60 s analytics tick no longer repeats a full refresh that a poll ran in
+  the last 30 s.
 
 ### NeuraCell-X
 
