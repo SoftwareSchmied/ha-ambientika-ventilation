@@ -702,7 +702,8 @@
           "idle": "Ruhend",
           "running": "Wird geprüft",
           "confirmed": "Bestätigt",
-          "unconfirmed": "Nicht bestätigt"
+          "unconfirmed": "Nicht bestätigt",
+          "acknowledged": "Wartung aufgezeichnet"
         }
       },
       "failed_readings": {
@@ -738,6 +739,9 @@
       },
       "humidity_level_num": {
         "name": "Feuchteziel (Zahl)"
+      },
+      "filter_status_raw": {
+        "name": "Filterstatus (roh)"
       },
       "filter_status_num": {
         "name": "Filterstatus (Zahl)"
@@ -984,6 +988,8 @@
           "outdoor_temperature": "Außentemperatur-Sensor",
           "outdoor_humidity": "Außenfeuchte-Sensor",
           "filter_basis": "Zählung der Filterstunden",
+          "slave_filter_soft_reset": "Filterwartung von Slaves aufzeichnen",
+          "filter_ack_ttl_days": "Gültigkeit der Wartungsaufzeichnung",
           "availability_failure_threshold": "Fehlgeschlagene Abfragen bis „nicht verfügbar“",
           "command_coalesce_ms": "Zusammenfassungsfenster für Befehle",
           "average_window_min": "Mittelungsfenster",
@@ -998,6 +1004,8 @@
           "outdoor_temperature": "Optionaler Temperatursensor; ersetzt die Temperatur der Wetter-Entität.",
           "outdoor_humidity": "Optionaler Feuchtesensor; ersetzt die Feuchte der Wetter-Entität.",
           "filter_basis": "Betriebsstunden zählen nur, solange der Lüfter Luft bewegt; die Einschaltdauer zählt, solange das Gerät eingeschaltet ist.",
+          "slave_filter_soft_reset": "Ein Slave behält seinen eigenen Filterzähler, den die Cloud nicht löschen kann. Wenn aktiv, zeichnet ein Filter-Reset eines Slaves stattdessen die Wartung auf: Der Filterstatus lautet dann gut. Der eigene Wert des Geräts bleibt im deaktivierten Sensor Filterstatus (roh) sichtbar. An Hardware ungetestet.",
+          "filter_ack_ttl_days": "Tage (1 bis 3650), die eine aufgezeichnete Wartung gilt. Sie endet auch, wenn sich der eigene Filterstatus des Geräts ändert.",
           "availability_failure_threshold": "Anzahl fehlgeschlagener Cloud-Abfragen in Folge (1 bis 10), nach der die Entitäten nicht verfügbar werden. Bis dahin behalten sie ihre letzten Werte. Ein Gerät, das sich selbst als offline meldet, wird sofort als nicht verfügbar angezeigt.",
           "command_coalesce_ms": "Millisekunden (0 bis 10000), in denen mehrere Befehle für ein Gerät zu einer Anfrage zusammengefasst werden. 0 sendet jeden Befehl einzeln.",
           "average_window_min": "Minuten gültiger Raummesswerte für den gemittelten Temperatur- und Feuchtewert (1 bis 240).",

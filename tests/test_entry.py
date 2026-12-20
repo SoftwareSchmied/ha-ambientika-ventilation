@@ -40,6 +40,7 @@ async def test_setup_entry_builds_runtime_and_persists_refreshed_token(hass) -> 
     coordinator = MagicMock()
     coordinator.base_interval = timedelta(seconds=60)
     coordinator.async_config_entry_first_refresh = AsyncMock()
+    coordinator.filter_acks.async_load = AsyncMock()
     forward = AsyncMock()
     session = MagicMock()
     session.close = AsyncMock()

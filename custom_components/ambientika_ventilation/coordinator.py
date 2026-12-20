@@ -40,9 +40,12 @@ from .api import (
 from .const import (
     CONF_AVAILABILITY_FAILURE_THRESHOLD,
     CONF_COMMAND_COALESCE_MS,
+    CONF_FILTER_ACK_TTL_DAYS,
     CONF_SCAN_INTERVAL,
+    CONF_SLAVE_FILTER_SOFT_RESET,
     DEFAULT_AVAILABILITY_FAILURE_THRESHOLD,
     DEFAULT_COMMAND_COALESCE_MS,
+    DEFAULT_FILTER_ACK_TTL_DAYS,
     DEFAULT_SCAN_INTERVAL,
     DISCOVERY_INTERVAL,
     DOMAIN,
@@ -57,8 +60,10 @@ from .const import (
     MAX_BACKOFF_EXPONENT,
     MAX_BACKOFF_INTERVAL,
     MAX_COMMAND_COALESCE_MS,
+    MAX_FILTER_ACK_TTL_DAYS,
     MIN_AVAILABILITY_FAILURE_THRESHOLD,
     MIN_COMMAND_COALESCE_MS,
+    MIN_FILTER_ACK_TTL_DAYS,
     MIN_SCAN_INTERVAL,
     OPERATING_MODES,
     SCHEDULE_REFRESH_INTERVAL,
@@ -72,6 +77,7 @@ from .errors import (
     update_failed,
     validation_error,
 )
+from .filter_ack import FilterAcknowledgements, make_filter_ack_store
 from .hub import AmbientikaHub, CloudHealth
 from .models import (
     DAYS_OF_WEEK,
@@ -83,6 +89,7 @@ from .models import (
     AmbientikaStatus,
     AmbientikaTimeSlot,
     is_controllable_device,
+    is_slave_device,
     parse_house_status_metadata,
     parse_house_statuses,
     parse_houses,
@@ -364,6 +371,20 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         self.unconfirmed_modes_by_serial: dict[str, int] = {}
         self._filter_reset_status: dict[str, str] = {}
         self._filter_reset_tasks: dict[str, asyncio.Task[None]] = {}
+        self.filter_acks = FilterAcknowledgements(
+            hass,
+            make_filter_ack_store(hass, entry.entry_id),
+            enabled=bool(entry.options.get(CONF_SLAVE_FILTER_SOFT_RESET, False)),
+            ttl_days=_int_option(
+                entry,
+                CONF_FILTER_ACK_TTL_DAYS,
+                DEFAULT_FILTER_ACK_TTL_DAYS,
+                MIN_FILTER_ACK_TTL_DAYS,
+                MAX_FILTER_ACK_TTL_DAYS,
+            ),
+            on_change=self.async_update_listeners,
+        )
+        """Maintenance records of the filter of slave units (option)."""
 
     # ------------------------------------------------------------------
     # Topology signal
@@ -670,6 +691,8 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 else None
             )
             self._remember_writable(serial, status)
+            if status is not None:
+                self.filter_acks.observe(serial, status.filter_status)
             merged[serial] = AmbientikaDeviceData(
                 device=device,
                 status=status,
@@ -1046,6 +1069,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         """Drop all per-unit state of units that left the account."""
         for serial in sorted(serials):
             self.reading_filter.forget(serial)
+            self.filter_acks.discard(serial, "the unit left the account")
             self.failed_readings.forget(serial)
             self.unconfirmed_modes_by_serial.pop(serial, None)
             self.firmware_history.pop(serial, None)
@@ -1767,6 +1791,8 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             return
         if confirmed and self.hub is not None:
             self.hub.update_cloud_status(serial, status, at=time.monotonic())
+        if confirmed:
+            self.filter_acks.observe(serial, status.filter_status)
         devices = dict(self.data.devices)
         devices[serial] = replace(devices[serial], status=status)
         self.async_set_updated_data(
@@ -1781,11 +1807,64 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             )
         )
 
-    async def async_reset_filter(self, serial: str) -> None:
-        """Send the filter reset and verify the outcome in the background."""
+    def zone_master_serial(self, serial: str) -> str | None:
+        """Return the serial of the master of the zone a unit belongs to."""
+        own = self.data.devices.get(serial) if self.data else None
+        if own is None or self.data is None:
+            return None
+        device = own.device
+        for other_serial, other in self.data.devices.items():
+            candidate = other.device
+            if (
+                other_serial != serial
+                and candidate.role == "Master"
+                and device.house_id is not None
+                and candidate.house_id == device.house_id
+                and (
+                    (
+                        device.zone_index is not None
+                        and candidate.zone_index == device.zone_index
+                    )
+                    or (
+                        device.zone_id is not None
+                        and candidate.zone_id == device.zone_id
+                    )
+                )
+            ):
+                return other_serial
+        return None
+
+    def effective_status(self, serial: str) -> AmbientikaStatus | None:
+        """Return the status with the filter status of a recorded maintenance.
+
+        Only the filter status differs from the reported status: a slave whose
+        filter maintenance is recorded reads Good until the record ends.
+        """
         device_data = self.data.devices.get(serial) if self.data else None
-        if device_data is None or not is_controllable_device(
+        status = device_data.status if device_data is not None else None
+        if status is None:
+            return None
+        shown = self.filter_acks.effective(serial, status.filter_status)
+        return (
+            status
+            if shown == status.filter_status
+            else replace(status, filter_status=shown)
+        )
+
+    async def async_reset_filter(self, serial: str) -> None:
+        """Send the filter reset and verify the outcome in the background.
+
+        A slave gets the reset together with the master of its zone. The cloud
+        cannot clear the filter counter of a slave, so the verification either
+        records the maintenance (option) or reports the reset as unconfirmed.
+        """
+        device_data = self.data.devices.get(serial) if self.data else None
+        slave = device_data is not None and is_slave_device(
             device_data.device, device_data.status
+        )
+        if device_data is None or not (
+            (slave and device_data.status is not None)
+            or is_controllable_device(device_data.device, device_data.status)
         ):
             raise validation_error("device_not_controllable")
         if self._filter_reset_status.get(serial) == "running":
@@ -1795,6 +1874,8 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             )
             return
         queued = time.monotonic()
+        master = self.zone_master_serial(serial) if slave else None
+        reported = device_data.status.filter_status if device_data.status else None
         async with self._write_lock(serial):
             if self._filter_reset_status.get(serial) == "running":
                 return  # a concurrent press was accepted while this one waited
@@ -1820,21 +1901,59 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             self._write_failed_at.pop(serial, None)
             generation = self._mark_command(serial)
             self._set_filter_reset_status(serial, "running")
-            if self.command_observer is not None:
+            if self.command_observer is not None and not slave:
                 self.command_observer.filter_reset(serial)
+        master_sent = master is not None and await self._async_reset_zone_master(master)
 
         self._filter_reset_tasks[serial] = (
             self.config_entry.async_create_background_task(
                 self.hass,
-                self._async_verify_filter_reset(serial, generation),
+                self._async_verify_filter_reset(
+                    serial,
+                    generation,
+                    slave=slave,
+                    reported=reported,
+                    master=master if master_sent else None,
+                ),
                 f"{DOMAIN}_filter_reset_{mask_serial(serial)}",
             )
         )
 
-    async def _async_verify_filter_reset(self, serial: str, generation: int) -> None:
+    async def _async_reset_zone_master(self, master: str) -> bool:
+        """Send the filter reset of a slave to the master of its zone."""
+        try:
+            async with self._write_lock(master):
+                await self.api.async_reset_filter(master)
+        except AmbientikaAuthError:
+            self.config_entry.async_start_reauth(self.hass)
+            return False
+        except AmbientikaApiError as err:
+            LOGGER.debug(
+                "Ambientika filter reset for the zone master %s failed: %s",
+                mask_serial(master),
+                describe_error(err),
+            )
+            return False
+        if self.command_observer is not None:
+            self.command_observer.filter_reset(master)
+        return True
+
+    async def _async_verify_filter_reset(
+        self,
+        serial: str,
+        generation: int,
+        *,
+        slave: bool = False,
+        reported: str | None = None,
+        master: str | None = None,
+    ) -> None:
         """Read the unit back after a reset and publish the outcome."""
         try:
-            await self._async_verify_filter_reset_inner(serial, generation)
+            await self._async_verify_filter_reset_inner(
+                serial, generation, slave=slave, reported=reported
+            )
+            if master is not None:
+                await self._async_refresh_one(master)
         except asyncio.CancelledError:
             if serial in self._filter_reset_status:  # not for a removed unit
                 self._set_filter_reset_status(serial, "idle")
@@ -1842,8 +1961,26 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         finally:
             self._filter_reset_tasks.pop(serial, None)
 
+    async def _async_refresh_one(self, serial: str) -> None:
+        """Read one unit now and publish its status (best effort)."""
+        try:
+            status = await self._async_fetch_one(serial)
+        except AmbientikaApiError as err:
+            LOGGER.debug(
+                "Ambientika read-back for %s failed: %s",
+                mask_serial(serial),
+                describe_error(err),
+            )
+            return
+        self._apply_status(serial, self._filter_status(serial, status), confirmed=True)
+
     async def _async_verify_filter_reset_inner(
-        self, serial: str, generation: int
+        self,
+        serial: str,
+        generation: int,
+        *,
+        slave: bool = False,
+        reported: str | None = None,
     ) -> None:
         """Run the read-backs of a filter reset."""
         latest, matched = await self._async_read_back(
@@ -1853,7 +1990,12 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             delay=FILTER_RESET_VERIFY_DELAY,
         )
         if matched and latest is not None:
+            self.filter_acks.discard(serial, "the unit's own counter cleared")
             self._set_filter_reset_status(serial, "confirmed")
+        elif slave:
+            self._record_slave_maintenance(
+                serial, latest.filter_status if latest is not None else reported
+            )
         else:
             self._set_filter_reset_status(serial, "unconfirmed")
             LOGGER.warning(
@@ -1866,6 +2008,32 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             return
         if latest is not None:
             self._apply_status(serial, latest, confirmed=True)
+
+    def _record_slave_maintenance(self, serial: str, raw: str | None) -> None:
+        """Record the maintenance of a slave, or say why it cannot be cleared."""
+        if self.filter_acks.enabled and raw is not None:
+            self.filter_acks.write(serial, raw)
+            self._set_filter_reset_status(serial, "acknowledged")
+            if self.command_observer is not None:
+                self.command_observer.filter_reset(serial)
+            self.async_update_listeners()
+            LOGGER.info(
+                "Ambientika filter maintenance of the slave %s was recorded: its "
+                "filter status reads Good while the unit reports %s",
+                mask_serial(serial),
+                raw,
+            )
+            return
+        self._set_filter_reset_status(serial, "unconfirmed")
+        LOGGER.warning(
+            "Ambientika filter reset for the slave %s: the unit keeps its own "
+            "filter counter, which the cloud cannot clear; only a factory reset "
+            "of the unit does. %s",
+            mask_serial(serial),
+            "No filter value was read to record."
+            if self.filter_acks.enabled
+            else "Switch on the option to record the filter maintenance of slaves.",
+        )
 
     def filter_reset_status(self, serial: str) -> str:
         """Return ``idle``, ``running``, ``confirmed`` or ``unconfirmed``."""
