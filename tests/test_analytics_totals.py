@@ -93,3 +93,42 @@ def test_the_split_follows_the_local_midnight_on_a_dst_night() -> None:
     assert usage["2026-03-08"] == pytest.approx(120.0)
 
 
+# ------------------------------------------------------------------ D10
+
+
+def test_a_value_held_back_by_the_throttle_is_written_when_the_window_ends() -> None:
+    clock = Clock()
+    engine = AnalyticsEngine()
+    first = step(engine, clock, snap(physical_stage="low"))
+    assert first.changed["airflow"] == 20
+    clock.advance(10)
+    second = step(engine, clock, snap(physical_stage="high"))
+    assert "airflow" not in second.changed  # inside the 60 s window
+    assert engine.flush(clock.mono + 30) == {}
+    flushed = engine.flush(clock.mono + 51)
+    assert flushed["S1"]["airflow"] == 60
+    assert engine.flush(clock.mono + 120) == {}  # written once
+
+
+def test_a_value_that_flaps_back_is_not_flushed() -> None:
+    clock = Clock()
+    engine = AnalyticsEngine()
+    step(engine, clock, snap(physical_stage="low"))
+    clock.advance(10)
+    step(engine, clock, snap(physical_stage="high"))
+    clock.advance(10)
+    step(engine, clock, snap(physical_stage="low"))
+    flushed = engine.flush(clock.mono + 120)
+    assert all("airflow" not in values for values in flushed.values())
+
+
+def test_flush_writes_the_newest_value_only() -> None:
+    clock = Clock()
+    engine = AnalyticsEngine()
+    step(engine, clock, snap(physical_stage="low"))
+    clock.advance(10)
+    step(engine, clock, snap(physical_stage="medium"))
+    clock.advance(10)
+    step(engine, clock, snap(physical_stage="high"))
+    flushed = engine.flush(clock.mono + 60)
+    assert [v["airflow"] for v in flushed.values() if "airflow" in v] == [60]

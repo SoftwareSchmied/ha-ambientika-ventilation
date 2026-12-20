@@ -444,7 +444,13 @@ def _round(key: str, value: Any) -> Any:
 
 
 class _Gate:
-    """Recorder budget (C6): report a value only on a meaningful change."""
+    """Recorder budget (C6): report a value only on a meaningful change.
+
+    A change inside the throttle window is not lost: the newest value is kept
+    and written when the window ends (:meth:`flush`, run by the manager's tick)
+    or by the next update, whichever comes first. The value itself is never
+    smoothed.
+    """
 
     def __init__(self) -> None:
         self._last: dict[tuple[str, str], tuple[Any, float]] = {}
@@ -457,7 +463,8 @@ class _Gate:
             desc = BY_KEY.get(key)
             if desc is None:
                 continue
-            record = self._last.get((scope_id, key))
+            slot = (scope_id, key)
+            record = self._last.get(slot)
             if record is None:
                 write = True
             else:
@@ -465,17 +472,23 @@ class _Gate:
                 if value is None or last is None:
                     write = value is not last
                 else:
-                    write = now - at >= desc.min_interval_s and _differs(
-                        key, value, last
-                    )
+                    differs = _differs(key, value, last)
+                    write = now - at >= desc.min_interval_s and differs
+                    if differs and not write:
+                        self._pending[slot] = value
+                    else:
+                        self._pending.pop(slot, None)
             if write:
-                self._last[(scope_id, key)] = (value, now)
+                self._last[slot] = (value, now)
+                self._pending.pop(slot, None)
                 changed[key] = value
         return changed
 
     def forget(self, scope_id: str) -> None:
-        for key in [k for k in self._last if k[0] == scope_id]:
-            del self._last[key]
+        for slot in [k for k in self._last if k[0] == scope_id]:
+            del self._last[slot]
+            self._pending.pop(slot, None)
+        self._pending: dict[tuple[str, str], Any] = {}
 
 
 def _dt(raw: Any) -> datetime | None:
@@ -501,6 +514,29 @@ def _fl_map(raw: Any) -> dict[str, float]:
 def _opt_fl(raw: Any) -> float | None:
     number = _number(raw)
     return None if number is None else max(number, 0.0)
+    def flush(self, now: float) -> dict[str, dict[str, Any]]:
+        """Write the held back values whose throttle window has ended."""
+        written: dict[str, dict[str, Any]] = {}
+        for slot, value in list(self._pending.items()):
+            record = self._last.get(slot)
+            desc = BY_KEY.get(slot[1])
+            if record is None or desc is None:
+                del self._pending[slot]
+                continue
+            last, at = record
+            if now - at < desc.min_interval_s:
+                continue
+            del self._pending[slot]
+            if _differs(slot[1], value, last):
+                self._last[slot] = (value, now)
+                written.setdefault(slot[0], {})[slot[1]] = value
+        return written
+
+    def force(self, scope_id: str, key: str, value: Any, now: float) -> None:
+        """Record that ``value`` was written regardless of the budget."""
+        self._last[(scope_id, key)] = (value, now)
+        self._pending.pop((scope_id, key), None)
+
 
 
 def _int(raw: Any) -> int:
@@ -606,6 +642,10 @@ class AnalyticsEngine:
         """Mark the filter as replaced/cleaned now (own reset button)."""
         dev = self._devices.setdefault(serial, _Device())
         self._reset_filter(dev, wall)
+
+    def flush(self, now: float) -> dict[str, dict[str, Any]]:
+        """Return the values the throttle held back whose window has ended."""
+        return self._gate.flush(now)
 
     # --------------------------------------------------- command statistics
 

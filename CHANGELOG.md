@@ -107,6 +107,8 @@ tested on hardware, see "Known limitations".
   a value and carry the attribute `partial` while a unit has none.
 - `commands_confirmed` never decreases any more: a confirmed command that is
   rejected afterwards stays counted in both counters.
+- Time between two updates that crosses local midnight is split at the local
+  midnight (daylight saving time aware) instead of going to the new day.
 - A change inside the recorder throttle window is written when the window ends
   and is no longer held back until the next update; values are still not
   smoothed.
