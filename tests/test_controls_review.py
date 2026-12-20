@@ -4,11 +4,19 @@ from __future__ import annotations
 
 from dataclasses import replace
 from typing import Any
+from unittest.mock import AsyncMock, patch
 
 import pytest
-from custom_components.ambientika_ventilation.const import turn_on_mode
+from custom_components.ambientika_ventilation.const import (
+    CONF_USER_ID,
+    CONF_VARIANTS_ENABLED,
+    DOMAIN,
+    turn_on_mode,
+)
 from custom_components.ambientika_ventilation.fan import AmbientikaFan
+from homeassistant import config_entries
 from homeassistant.exceptions import ServiceValidationError
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from .test_entities import SERIAL, coordinator_with_status
 from .test_offline_readback import MASTER, OFF_STATUS, packet
@@ -79,3 +87,47 @@ async def test_turn_on_after_a_quick_off_returns_to_the_mode_before(hass) -> Non
     status = coordinator.data.devices[MASTER].status
     assert status.operating_mode == "Off"
     assert status.last_operating_mode == "Auto"
+
+
+
+@pytest.mark.parametrize("source", ["reauth", "reconfigure"])
+async def test_new_credentials_keep_the_remembered_variant_entities(
+    hass, source: str
+) -> None:
+    """Replacing the credentials must not forget what the integration enabled."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="ambientika_ventilation_42",
+        data={
+            "username": "a@example.com",
+            "password": "old",
+            CONF_USER_ID: 42,
+            CONF_VARIANTS_ENABLED: ["AABB_temperature_cloud"],
+        },
+    )
+    entry.add_to_hass(hass)
+    new_data = {"username": "a@example.com", "password": "new", CONF_USER_ID: 42}
+    with (
+        patch(
+            "custom_components.ambientika_ventilation.config_flow._validate_input",
+            return_value=new_data,
+        ),
+        patch(
+            "custom_components.ambientika_ventilation.async_setup_entry",
+            new=AsyncMock(return_value=True),
+        ),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={
+                "source": getattr(config_entries, f"SOURCE_{source.upper()}"),
+                "entry_id": entry.entry_id,
+            },
+        )
+        await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"username": "a@example.com", "password": "new"}
+        )
+        await hass.async_block_till_done()
+
+    assert entry.data["password"] == "new"
+    assert entry.data[CONF_VARIANTS_ENABLED] == ["AABB_temperature_cloud"]
