@@ -57,6 +57,7 @@ from .hub import (
 )
 from .local.models import Coupling, Direction, LocalSpeed
 from .models import AmbientikaDevice, AmbientikaStatus
+from .neuracell_ha import neuracell_sensors
 
 PARALLEL_UPDATES = 0
 
@@ -622,6 +623,8 @@ async def async_setup_entry(
         AmbientikaCloudSensor(entry.entry_id, hub, description)
         for description in CLOUD_SENSORS
     )
+    if protection := neuracell_sensors(runtime.neuracell, entry.entry_id):
+        async_add_entities(protection)
     add_new_entities()
     entry.async_on_unload(coordinator.async_add_topology_listener(add_new_entities))
 

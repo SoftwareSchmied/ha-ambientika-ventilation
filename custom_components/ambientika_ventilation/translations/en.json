@@ -652,6 +652,15 @@
       },
       "house_time": {
         "name": "House time"
+      },
+      "radon_level": {
+        "name": "Radon Level"
+      },
+      "dewpoint_indoor": {
+        "name": "Dew Point Indoor"
+      },
+      "dewpoint_outdoor": {
+        "name": "Dew Point Outdoor"
       }
     },
     "binary_sensor": {
@@ -708,6 +717,21 @@
       },
       "free_cooling_active": {
         "name": "Free cooling active"
+      },
+      "radon_protection": {
+        "name": "Radon Protection Active"
+      },
+      "radon_meter_connected": {
+        "name": "Radon Meter Connected"
+      },
+      "dewpoint_block": {
+        "name": "Ventilation Blocked (Dew Point)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Dew-Point Controller Connected"
+      },
+      "dewpoint_fallback": {
+        "name": "Fallback Ventilation Active"
       }
     },
     "select": {
@@ -765,6 +789,15 @@
     "step": {
       "init": {
         "title": "Ambientika options",
+        "description": "Choose which options to change. Each page is saved on its own.",
+        "menu_options": {
+          "general": "General",
+          "radon": "NeuraCell-X radon protection",
+          "dewpoint": "NeuraCell-X dew-point control"
+        }
+      },
+      "general": {
+        "title": "Ambientika options",
         "description": "Choose how often the Ambientika cloud is polled. The unit reports about every 30 seconds, so shorter intervals bring nothing. After a command the integration polls every 30 seconds for three minutes, and it slows down automatically while the cloud is unreachable. Local UDP reception adds live values from the units' broadcasts on your network. The outdoor source and the filter basis control the derived values; the next step asks for the room volumes.",
         "data": {
           "scan_interval": "Polling interval",
@@ -788,7 +821,65 @@
       "volumes": {
         "title": "Room volumes",
         "description": "Optional: enter the air volume in m³ of the room each unit serves. It is used for the air change rate. Leave a field empty to skip the unit."
+      },
+      "radon": {
+        "title": "NeuraCell-X radon protection",
+        "description": "Optional and off until a source is chosen. While radon is high, every controllable unit runs in Intake at the chosen fan speed; afterwards each unit gets its previous mode, fan speed and humidity level back. Untested on real hardware: use it only as a convenience, never as your only radon safeguard.",
+        "data": {
+          "radon_entities": "Radon sensors",
+          "radon_alarm_entity": "Radon alarm entity",
+          "radon_threshold": "Alarm threshold",
+          "radon_hysteresis": "Hysteresis",
+          "radon_protection_fan": "Fan speed during protection",
+          "radon_meter_timeout": "Meter timeout"
+        },
+        "data_description": {
+          "radon_entities": "One or more sensors in Bq/m³ (pCi/L is converted). The highest value counts.",
+          "radon_alarm_entity": "A binary entity that is on while a radon alarm is active. It can be combined with the sensors; either one keeps the protection on.",
+          "radon_threshold": "Protection starts at this value (50 to 1000 Bq/m³, default 300).",
+          "radon_hysteresis": "Protection ends when the value is this far below the threshold (default 50).",
+          "radon_protection_fan": "Fan speed of the Intake mode.",
+          "radon_meter_timeout": "Minutes without a usable value until the meter counts as disconnected (0 = as soon as it is unavailable, default 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "NeuraCell-X dew-point control",
+        "description": "Optional and off until a source is chosen. Choose exactly one source: a block entity, a dew-point controller, or the four sensors. While ventilating would bring moisture in, the selected units are switched off; afterwards they get their previous state back. Untested on real hardware.",
+        "data": {
+          "dewpoint_block_entity": "Block entity",
+          "dewpoint_controller_entity": "Dew-point controller entity",
+          "dewpoint_indoor_temp_entity": "Indoor temperature sensor",
+          "dewpoint_indoor_humidity_entity": "Indoor humidity sensor",
+          "dewpoint_outdoor_temp_entity": "Outdoor temperature sensor",
+          "dewpoint_outdoor_humidity_entity": "Outdoor humidity sensor",
+          "dewpoint_block_devices": "Units to switch off",
+          "dewpoint_margin": "Margin",
+          "dewpoint_hysteresis": "Hysteresis",
+          "dewpoint_source_timeout": "Source timeout",
+          "dewpoint_lost_action": "When the source is lost",
+          "dewpoint_fallback_timeout": "Fallback ventilation after",
+          "dewpoint_fallback_fan": "Fallback fan speed"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "On means: do not ventilate.",
+          "dewpoint_controller_entity": "On while the controller ventilates; off means: do not ventilate.",
+          "dewpoint_indoor_temp_entity": "With the four sensors, ventilation is blocked when the outdoor dew point is at or above the indoor dew point minus the margin. All four are needed.",
+          "dewpoint_indoor_humidity_entity": "Relative humidity in percent.",
+          "dewpoint_outdoor_temp_entity": "Outdoor temperature.",
+          "dewpoint_outdoor_humidity_entity": "Relative humidity in percent.",
+          "dewpoint_block_devices": "Leave empty for all units. Radon protection always applies to every unit.",
+          "dewpoint_margin": "Degrees below the indoor dew point at which the block starts (0 to 20, default 1.0).",
+          "dewpoint_hysteresis": "Extra degrees before the block ends (default 0.5).",
+          "dewpoint_source_timeout": "Minutes an unavailable source may stay silent until it counts as disconnected (0 = at once, default 30).",
+          "dewpoint_lost_action": "What the block does while the source is disconnected.",
+          "dewpoint_fallback_timeout": "If the block holds units off and neither the dew-point source nor a radon meter reports for this many minutes, the blocked units run heat recovery at a low step (0 = never, default 30).",
+          "dewpoint_fallback_fan": "Fan speed of the fallback ventilation."
+        }
       }
+    },
+    "error": {
+      "dewpoint_one_source": "Choose only one source: a block entity, a controller entity, or the four sensors.",
+      "dewpoint_four_sensors": "The four sensors (indoor and outdoor temperature and humidity) are needed together."
     }
   },
   "services": {
@@ -889,6 +980,20 @@
       "options": {
         "operating": "Operating hours (fan moves air)",
         "on_time": "Powered-on time"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Keep the last decision",
+        "release": "Release the block",
+        "block": "Block"
       }
     }
   },

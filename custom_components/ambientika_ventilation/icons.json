@@ -421,6 +421,15 @@
       },
       "cloud_last_failure_kind": {
         "default": "mdi:cloud-alert-outline"
+      },
+      "radon_level": {
+        "default": "mdi:radioactive"
+      },
+      "dewpoint_indoor": {
+        "default": "mdi:water-thermometer"
+      },
+      "dewpoint_outdoor": {
+        "default": "mdi:water-thermometer-outline"
       }
     },
     "binary_sensor": {
@@ -504,6 +513,29 @@
         "state": {
           "off": "mdi:fan-off"
         }
+      },
+      "radon_protection": {
+        "default": "mdi:radioactive-circle-outline",
+        "state": {
+          "on": "mdi:radioactive-circle",
+          "off": "mdi:radioactive-circle-outline"
+        }
+      },
+      "radon_meter_connected": {
+        "default": "mdi:radioactive"
+      },
+      "dewpoint_block": {
+        "default": "mdi:water-thermometer",
+        "state": {
+          "on": "mdi:fan-off",
+          "off": "mdi:water-thermometer"
+        }
+      },
+      "dewpoint_controller_connected": {
+        "default": "mdi:water-thermometer-outline"
+      },
+      "dewpoint_fallback": {
+        "default": "mdi:fan-alert"
       }
     },
     "select": {

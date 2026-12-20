@@ -33,6 +33,7 @@ from .entity import (
 )
 from .hub import AmbientikaHub
 from .models import AmbientikaStatus
+from .neuracell_ha import neuracell_binary_sensors
 
 PARALLEL_UPDATES = 0
 
@@ -182,6 +183,8 @@ async def async_setup_entry(
             known_hub.update(hub_serials)
 
     async_add_entities([AmbientikaCloudReachable(entry.entry_id, hub)])
+    if protection := neuracell_binary_sensors(runtime.neuracell, entry.entry_id):
+        async_add_entities(protection)
     add_new_entities()
     entry.async_on_unload(coordinator.async_add_topology_listener(add_new_entities))
 

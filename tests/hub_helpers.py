@@ -173,6 +173,7 @@ def runtime(coordinator, hub: AmbientikaHub | None = None):
         local=local_manager,
         analytics=analytics,
         raw_variants=False,
+        neuracell=None,
     )
 
 

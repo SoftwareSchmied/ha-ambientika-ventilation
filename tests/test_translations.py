@@ -125,7 +125,7 @@ def test_options_flow_and_selectors_are_translated() -> None:
     """The new option fields, the room volume step and the filter basis."""
     for language in ("en", "de"):
         data = _load(f"translations/{language}.json")
-        init = data["options"]["step"]["init"]
+        init = data["options"]["step"]["general"]
         for field in (
             "outdoor_weather",
             "outdoor_temperature",

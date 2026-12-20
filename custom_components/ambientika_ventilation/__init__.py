@@ -47,6 +47,7 @@ from .coordinator import AmbientikaCoordinator
 from .datapoints import variant_keys
 from .hub import EVALUATE_INTERVAL_S, AmbientikaHub
 from .local_manager import AmbientikaLocal, make_store
+from .neuracell_ha import NeuraCellManager, make_neuracell_store
 from .stale import is_removable
 
 LOGGER = logging.getLogger(__name__)
@@ -77,6 +78,7 @@ class AmbientikaRuntimeData:
     local: AmbientikaLocal
     analytics: AmbientikaAnalytics
     raw_variants: bool = False
+    neuracell: NeuraCellManager | None = None
 
 
 AmbientikaConfigEntry = ConfigEntry[AmbientikaRuntimeData]
@@ -150,6 +152,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) -
         raw_variants=raw_variants,
     )
     coordinator.command_observer = analytics
+    neuracell = NeuraCellManager(
+        hass, entry, coordinator, make_neuracell_store(hass, entry)
+    )
+    await neuracell.async_load()
+    if neuracell.active:
+        entry.runtime_data.neuracell = neuracell
+        coordinator.protection = neuracell
+        neuracell.cleanup_registry()
+        entry.async_on_unload(neuracell.attach())
+        entry.async_on_unload(neuracell.async_stop)
+    else:
+        neuracell.cleanup_registry()
     entry.async_on_unload(analytics.attach())
     analytics.refresh()
     entry.async_on_unload(analytics.async_stop)
@@ -228,6 +242,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) 
     """Delete the cached topology, probe result and counters of a removed entry."""
     await make_store(hass, entry).async_remove()
     await make_analytics_store(hass, entry).async_remove()
+    await make_neuracell_store(hass, entry).async_remove()
 
 
 async def async_remove_config_entry_device(

@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- Add **NeuraCell-X**, an optional protection layer, untested on real hardware:
+  radon protection (Intake at a chosen fan speed from radon sensors and/or an
+  alarm entity, with threshold and hysteresis) and dew-point ventilation control
+  (block entity, controller entity or four sensors; selected units switched Off).
+  Radon has priority; units get back their previous mode, fan speed and humidity
+  level, confirmed by the next status and retried up to three times. Includes a
+  fallback ventilation when both sources are lost, deferral of your own changes
+  while a unit is held, baselines that survive restarts, and a device
+  "NeuraCell-X" with its entities. Off by default and without entities until a
+  source is configured.
+- The options dialog is now a menu: **General** (all former options, unchanged),
+  **NeuraCell-X radon protection** and **NeuraCell-X dew-point control**.
+- `async_write_state` of the coordinator got a documented `force` flag for
+  protective writes (skips the filter-Bad lock, the schedule lock and the
+  per-mode setting check; slaves stay read-only).
 - Rename the integration to **Ambientika Integration** (formerly Ambientika
   Ventilation). The domain `ambientika_ventilation`, entity IDs and settings
   stay the same; an existing entry with the old default title is renamed at
