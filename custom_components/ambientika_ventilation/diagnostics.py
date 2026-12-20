@@ -3,15 +3,49 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Mapping
 from typing import Any
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntry
 
 from . import AmbientikaConfigEntry
-from .const import DOMAIN, INTEGRATION_VERSION
+from .const import (
+    CONF_DEW_FALLBACK_FAN,
+    CONF_DEW_LOST_ACTION,
+    CONF_FILTER_BASIS,
+    CONF_LOCAL_UDP,
+    CONF_RADON_FAN,
+    DOMAIN,
+    INTEGRATION_VERSION,
+)
 from .hub import AmbientikaHub, DeviceLiveness
 from .models import is_controllable_device, turbo_usable
+
+# Options whose text value is a fixed choice. Every other text value (entity
+# ids, serials) is reported only as configured or not.
+_CHOICE_OPTIONS = frozenset(
+    {
+        CONF_LOCAL_UDP,
+        CONF_FILTER_BASIS,
+        CONF_RADON_FAN,
+        CONF_DEW_LOST_ACTION,
+        CONF_DEW_FALLBACK_FAN,
+    }
+)
+
+
+def _options_summary(options: Mapping[str, Any]) -> dict[str, Any]:
+    """Return the options without entity ids or serials: numbers, flags, counts."""
+    summary: dict[str, Any] = {}
+    for key, value in sorted(options.items()):
+        if isinstance(value, bool | int | float) or key in _CHOICE_OPTIONS:
+            summary[key] = value
+        elif isinstance(value, Mapping | list | tuple | set | frozenset):
+            summary[key] = {"configured_items": len(value)}
+        else:
+            summary[key] = {"configured": bool(value)}
+    return summary
 
 
 async def async_get_config_entry_diagnostics(
@@ -94,7 +128,9 @@ async def async_get_config_entry_diagnostics(
             "minor_version": entry.minor_version,
             "device_count": len(devices),
             "configured_base_url": bool(entry.data.get("base_url")),
+            "token_only": bool(entry.data.get("token_only")),
         },
+        "options": _options_summary(entry.options),
         "supported_resources": [
             "houses_info",
             "houses",
