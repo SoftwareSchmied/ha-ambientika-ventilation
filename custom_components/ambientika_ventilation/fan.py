@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import voluptuous as vol
@@ -231,5 +230,6 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
         if not 1 <= percentage <= 100:
             raise validation_error("invalid_fan_percentage")
         speeds = self._writable_speeds
-        index = min(len(speeds) - 1, math.ceil(percentage * len(speeds) / 100) - 1)
+        # Nearest step: the reported percentage of a speed (rounded) maps back to it.
+        index = min(len(speeds) - 1, max(0, round(percentage * len(speeds) / 100) - 1))
         return speeds[index]
