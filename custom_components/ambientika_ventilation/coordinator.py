@@ -6,7 +6,8 @@ import asyncio
 import logging
 import time
 from collections import deque
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import AsyncIterator, Callable, Collection, Mapping, Sequence
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from datetime import time as clock_time
@@ -14,7 +15,7 @@ from typing import Any, Protocol
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -24,6 +25,7 @@ from .api import (
     AmbientikaApiClient,
     AmbientikaApiError,
     AmbientikaAuthError,
+    AmbientikaConnectionError,
     AmbientikaDeviceNotFoundError,
     AmbientikaDeviceOfflineError,
     AmbientikaForbiddenError,
@@ -133,6 +135,11 @@ STATUS_SETTLE_TIME = 3.0
 # the cloud reflects it after a few seconds and the next poll follows within the
 # fast poll interval.
 EXPECTED_COMMAND_TTL = 60.0
+
+# Creating a time slot is not idempotent: after an uncertain failure the schedule
+# is read again before the request is repeated.
+SLOT_CREATE_ATTEMPTS = 3
+SLOT_CREATE_RETRY_DELAY = 1.0
 
 MAX_CYCLE_HISTORY = 20
 MAX_FIRMWARE_HISTORY = 10
@@ -312,6 +319,10 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         self._unknown_batch_serials: set[str] = set()
         self._pending_writes: dict[str, _PendingWrite] = {}
         self._write_locks: dict[str, asyncio.Lock] = {}
+        self._schedule_locks: dict[str, asyncio.Lock] = {}
+        self._rename_locks: dict[tuple[str, int], asyncio.Lock] = {}
+        self._schedule_generation: dict[str, int] = {}
+        self._write_failed_at: dict[str, float] = {}
         self._generation: dict[str, int] = {}
         self._command_time: dict[str, float] = {}
         self._fast_until = 0.0
@@ -973,11 +984,16 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         if not candidates:
             return
 
+        generations = dict(self._schedule_generation)
         results = await asyncio.gather(
             *(self.api.async_schedule(device_id) for _, device_id in candidates),
             return_exceptions=True,
         )
         for (serial, _device_id), result in zip(candidates, results, strict=True):
+            if self._schedule_generation.get(serial, 0) != generations.get(serial, 0):
+                # A schedule write ran meanwhile: this read may predate it and
+                # the write published the schedule it read afterwards.
+                continue
             if isinstance(result, dict):
                 self._schedules[serial] = parse_schedule(result)
                 self._schedule_read_at[serial] = now
@@ -1043,6 +1059,9 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 self._generation,
                 self._command_time,
                 self._write_locks,
+                self._schedule_locks,
+                self._schedule_generation,
+                self._write_failed_at,
                 self._filter_reset_status,
             ):
                 tracked.pop(serial, None)
@@ -1291,6 +1310,25 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
     def _write_lock(self, serial: str) -> asyncio.Lock:
         """Return the lock that serializes the requests of one device."""
         return self._write_locks.setdefault(serial, asyncio.Lock())
+
+    @asynccontextmanager
+    async def _schedule_write(self, serial: str) -> AsyncIterator[None]:
+        """Serialize the schedule writes of one unit and fence them against polls.
+
+        Schedule requests have a lock of their own: a long copy of a day must not
+        hold back a fan command, and the two do not touch the same data. The
+        generation tells a poll that its schedule read may predate this write.
+        """
+        async with self._schedule_locks.setdefault(serial, asyncio.Lock()):
+            self._schedule_generation[serial] = (
+                self._schedule_generation.get(serial, 0) + 1
+            )
+            try:
+                yield
+            finally:
+                self._schedule_generation[serial] = (
+                    self._schedule_generation.get(serial, 0) + 1
+                )
 
     def _mark_command(self, serial: str) -> int:
         """Record a command: invalidate older polls and poll faster for a while."""
@@ -1544,7 +1582,9 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
 
         Returns whether the read-back showed the written values.
         """
+        queued = time.monotonic()
         async with self._write_lock(serial):
+            self._fail_fast_after_outage(serial, queued)
             if not force:
                 # Protection may have engaged while this write was queued.
                 held_back = self._hold_back(serial, fields)
@@ -1566,6 +1606,10 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                     **plan.values,
                     schedule_mode=plan.schedule_mode,
                 )
+            except asyncio.CancelledError:
+                self._command_rejected(serial, token)
+                self._clear_expected(serial, plan.expected)
+                raise
             except AmbientikaAuthError as err:
                 self._command_rejected(serial, token)
                 self._clear_expected(serial, plan.expected)
@@ -1588,7 +1632,8 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                     mask_serial(serial),
                     describe_error(err),
                 )
-                raise action_error("cloud_command_failed") from err
+                raise self._command_failure(serial, err) from err
+            self._write_failed_at.pop(serial, None)
 
             # Accepted is not delivered: the cloud also accepts commands for
             # units that are offline. Show the written values at once; the
@@ -1644,6 +1689,30 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             value,
             int(EXPECTED_COMMAND_TTL),
         )
+
+    def _fail_fast_after_outage(self, serial: str, queued: float) -> None:
+        """Fail a write that waited for the lock while the cloud was unreachable.
+
+        The write in front of it used up all its attempts without an answer, so
+        this one would only wait as long again; failing now also means that no
+        command waits through an outage and is replayed when it ends.
+        """
+        failed_at = self._write_failed_at.get(serial)
+        if failed_at is not None and failed_at >= queued:
+            LOGGER.debug(
+                "Ambientika command for %s not sent: the cloud did not answer "
+                "the command before it",
+                mask_serial(serial),
+            )
+            raise action_error("cloud_unreachable")
+
+    def _command_failure(self, serial: str, err: Exception) -> HomeAssistantError:
+        """Return the translated error of a command the cloud did not accept."""
+        if isinstance(err, TRANSIENT_ERRORS):
+            self._write_failed_at[serial] = time.monotonic()
+        if isinstance(err, AmbientikaConnectionError):
+            return action_error("cloud_unreachable")
+        return action_error("cloud_command_failed")
 
     def _command_rejected(self, serial: str, token: int | None) -> None:
         """Tell the command statistics that a command failed."""
@@ -1725,7 +1794,11 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 mask_serial(serial),
             )
             return
+        queued = time.monotonic()
         async with self._write_lock(serial):
+            if self._filter_reset_status.get(serial) == "running":
+                return  # a concurrent press was accepted while this one waited
+            self._fail_fast_after_outage(serial, queued)
             try:
                 await self.api.async_reset_filter(serial)
             except AmbientikaAuthError as err:
@@ -1739,7 +1812,12 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                     mask_serial(serial),
                     describe_error(err),
                 )
+                if isinstance(err, TRANSIENT_ERRORS):
+                    self._write_failed_at[serial] = time.monotonic()
+                if isinstance(err, AmbientikaConnectionError):
+                    raise action_error("cloud_unreachable") from err
                 raise action_error("filter_reset_failed") from err
+            self._write_failed_at.pop(serial, None)
             generation = self._mark_command(serial)
             self._set_filter_reset_status(serial, "running")
             if self.command_observer is not None:
@@ -1863,33 +1941,30 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         """
         device_data, device_id = self._schedule_target(serial)
         arguments = self._slot_arguments(device_data, fields)
-        async with self._write_lock(serial):
+        async with self._schedule_write(serial):
             schedule = await self._async_current_schedule(
                 serial, device_id, device_data.schedule
             )
             try:
-                await self.api.async_create_time_slot(
+                verified = await self._async_post_slot(
+                    serial,
                     device_id,
+                    {slot.slot_id for slot in schedule.time_slots} if schedule else (),
                     schedule_id=schedule.schedule_id if schedule else None,
                     existing_slots=schedule.time_slots if schedule else (),
                     **arguments,
                 )
-            except AmbientikaScheduleOverlapError as err:
-                # A retried request may meet the slot its lost first attempt
-                # created; an identical new slot then means success.
-                if not await self._async_slot_exists(serial, device_id, arguments):
-                    raise self._schedule_error(serial, err) from err
-                return
             except (AmbientikaApiError, ScheduleValidationError) as err:
                 raise self._schedule_error(serial, err) from err
-            await self._async_reload_schedule(serial, device_id)
+            if not verified:
+                await self._async_reload_schedule(serial, device_id)
 
     async def async_update_time_slot(
         self, serial: str, slot_id: int, **fields: Any
     ) -> None:
         """Change a time slot; values that are not given are kept."""
         device_data, device_id = self._schedule_target(serial)
-        async with self._write_lock(serial):
+        async with self._schedule_write(serial):
             schedule = await self._async_current_schedule(
                 serial, device_id, device_data.schedule
             )
@@ -1931,8 +2006,9 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                     existing_slots=schedule.time_slots if schedule else (),
                     **arguments,
                 )
-            except AmbientikaScheduleOverlapError as err:
-                # The slots we know may be outdated: show what the cloud has.
+            except (AmbientikaScheduleOverlapError, *TRANSIENT_ERRORS) as err:
+                # The slots we know may be outdated, or the request may have
+                # been applied without an answer: show what the cloud has.
                 await self._async_reload_schedule(serial, device_id)
                 raise self._schedule_error(serial, err) from err
             except (AmbientikaApiError, ScheduleValidationError) as err:
@@ -1942,11 +2018,15 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
     async def async_delete_time_slot(self, serial: str, slot_id: int) -> None:
         """Delete a time slot; a slot the cloud no longer has counts as deleted."""
         _device_data, device_id = self._schedule_target(serial)
-        async with self._write_lock(serial):
+        async with self._schedule_write(serial):
             try:
                 await self.api.async_delete_time_slot(device_id, slot_id)
             except AmbientikaTimeSlotNotFoundError:
                 LOGGER.debug("Time slot already deleted for %s", mask_serial(serial))
+            except TRANSIENT_ERRORS as err:
+                # The delete may have been applied without an answer.
+                await self._async_reload_schedule(serial, device_id)
+                raise self._schedule_error(serial, err) from err
             except (AmbientikaApiError, ScheduleValidationError) as err:
                 raise self._schedule_error(serial, err) from err
             await self._async_reload_schedule(serial, device_id)
@@ -1955,7 +2035,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         """Delete every time slot and return how many were deleted."""
         device_data, device_id = self._schedule_target(serial)
         deleted = 0
-        async with self._write_lock(serial):
+        async with self._schedule_write(serial):
             schedule = await self._async_current_schedule(
                 serial, device_id, device_data.schedule
             )
@@ -2007,7 +2087,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         if source in days:
             raise validation_error("copy_day_same_day")
 
-        async with self._write_lock(serial):
+        async with self._schedule_write(serial):
             schedule = await self._async_current_schedule(
                 serial, device_id, device_data.schedule
             )
@@ -2023,9 +2103,9 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             try:
                 try:
                     await self._async_replace_days(
-                        device_id, schedule_id, snapshot, copies, arguments
+                        serial, device_id, schedule_id, snapshot, copies, arguments
                     )
-                except AmbientikaApiError as err:
+                except (AmbientikaApiError, ScheduleValidationError) as err:
                     await self._async_restore_days(
                         serial, device_id, schedule_id, days, snapshot
                     )
@@ -2080,6 +2160,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
 
     async def _async_replace_days(
         self,
+        serial: str,
         device_id: int,
         schedule_id: int | None,
         old: list[tuple[AmbientikaTimeSlot, _Interval]],
@@ -2094,9 +2175,14 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 await self.api.async_delete_time_slot(device_id, slot.slot_id)
             except AmbientikaTimeSlotNotFoundError:
                 continue
+        # The target days were just emptied: a slot with the values of a copy
+        # that exists on that day afterwards is the copy itself.
+        known = {slot.slot_id for slot, _interval in old}
         for spec in copies:
-            await self.api.async_create_time_slot(
+            await self._async_post_slot(
+                serial,
                 device_id,
+                known,
                 schedule_id=schedule_id,
                 day_of_week=spec.day_of_week,
                 start_time=spec.start,
@@ -2129,14 +2215,16 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 except AmbientikaTimeSlotNotFoundError:
                     continue
             for slot, interval in snapshot:
-                await self.api.async_create_time_slot(
+                await self._async_post_slot(
+                    serial,
                     device_id,
+                    set(),
                     schedule_id=schedule_id,
                     day_of_week=interval[0],
                     start_time=interval[1],
                     end_time=interval[2],
                     operating_mode=slot.operating_mode,
-                    fan_speed=slot.fan_speed,
+                    fan_speed=_kept_fan_speed(slot.fan_speed, True) or "Low",
                     humidity_level=slot.humidity_level,
                     light_sensor_level=slot.light_sensor_level,
                     allow_turbo=True,
@@ -2178,20 +2266,23 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             "zone": self.api.async_rename_zone,
             "house": self.api.async_rename_house,
         }[kind]
-        try:
-            await send(target, name)
-        except AmbientikaAuthError as err:
-            self.config_entry.async_start_reauth(self.hass)
-            raise action_error("auth_failed") from err
-        except (AmbientikaForbiddenError, AmbientikaNotFoundError) as err:
-            raise action_error("rename_rejected") from err
-        except AmbientikaResponseError as err:
-            if err.status is not None and 400 <= err.status < 500:
+        # Renames of one object are sent one after the other, so the name the
+        # cloud ends up with is that of the last call (and the registry follows).
+        async with self._rename_locks.setdefault((kind, target), asyncio.Lock()):
+            try:
+                await send(target, name)
+            except AmbientikaAuthError as err:
+                self.config_entry.async_start_reauth(self.hass)
+                raise action_error("auth_failed") from err
+            except (AmbientikaForbiddenError, AmbientikaNotFoundError) as err:
                 raise action_error("rename_rejected") from err
-            raise action_error("rename_failed") from err
-        except AmbientikaApiError as err:
-            raise action_error("rename_failed") from err
-        self._rename_registry_device(kind, serial, device.house_id, name)
+            except AmbientikaResponseError as err:
+                if err.status is not None and 400 <= err.status < 500:
+                    raise action_error("rename_rejected") from err
+                raise action_error("rename_failed") from err
+            except AmbientikaApiError as err:
+                raise action_error("rename_failed") from err
+            self._rename_registry_device(kind, serial, device.house_id, name)
         self._rediscovery_requested = True
         self.next_discovery_attempt = None
         await self.async_request_refresh()
@@ -2225,6 +2316,8 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             return action_error("auth_failed")
         if isinstance(err, AmbientikaDeviceOfflineError):
             return action_error("device_offline")
+        if isinstance(err, AmbientikaConnectionError):
+            return action_error("schedule_cloud_unreachable")
         LOGGER.debug(
             "Ambientika schedule change for %s failed: %s",
             mask_serial(serial),
@@ -2274,16 +2367,75 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         return await self._async_reload_schedule(serial, device_id) or known
 
     async def _async_slot_exists(
-        self, serial: str, device_id: int, fields: dict[str, Any]
-    ) -> bool:
-        """Return whether the cloud now holds a new slot with these values."""
-        known = self._schedules.get(serial)
-        before = {slot.slot_id for slot in known.time_slots} if known else set()
+        self,
+        serial: str,
+        device_id: int,
+        fields: dict[str, Any],
+        known_ids: Collection[int | None],
+    ) -> bool | None:
+        """Return whether the cloud holds a slot with these values that is new.
+
+        A slot counts as new when its id is not in ``known_ids``. ``None`` means
+        the schedule could not be read, so nothing is known.
+        """
         schedule = await self._async_reload_schedule(serial, device_id)
-        return schedule is not None and any(
-            slot.slot_id not in before and _slot_matches(slot, fields)
+        if schedule is None:
+            return None
+        return any(
+            slot.slot_id not in known_ids and _slot_matches(slot, fields)
             for slot in schedule.time_slots
         )
+
+    async def _async_post_slot(
+        self,
+        serial: str,
+        device_id: int,
+        known_ids: Collection[int | None],
+        **kwargs: Any,
+    ) -> bool:
+        """Create a slot without ever creating it twice.
+
+        Creating is not idempotent. After an overlap answer or a failure whose
+        outcome is unknown (timeout, 5xx, 429) the schedule is read again: a new
+        slot with the requested values means the request already succeeded, an
+        unreadable schedule ends the attempt, and only a schedule without the
+        slot allows another try. Returns whether the schedule was read (and
+        published) to verify the outcome.
+        """
+        fields = {
+            key: kwargs[key]
+            for key in (
+                "day_of_week",
+                "start_time",
+                "end_time",
+                "operating_mode",
+                "fan_speed",
+                "humidity_level",
+                "light_sensor_level",
+            )
+        }
+        for attempt in range(1, SLOT_CREATE_ATTEMPTS + 1):
+            try:
+                await self.api.async_create_time_slot(device_id, **kwargs)
+                return False
+            except AmbientikaScheduleOverlapError:
+                # A repeated request may meet the slot its lost first attempt
+                # created; an identical new slot then means success.
+                if not await self._async_slot_exists(
+                    serial, device_id, fields, known_ids
+                ):
+                    raise
+                return True
+            except TRANSIENT_ERRORS:
+                exists = await self._async_slot_exists(
+                    serial, device_id, fields, known_ids
+                )
+                if exists:
+                    return True
+                if exists is None or attempt == SLOT_CREATE_ATTEMPTS:
+                    raise
+                await asyncio.sleep(SLOT_CREATE_RETRY_DELAY * attempt)
+        raise AssertionError("unreachable")  # pragma: no cover
 
 
 def _failure_kind(result: object) -> str:
