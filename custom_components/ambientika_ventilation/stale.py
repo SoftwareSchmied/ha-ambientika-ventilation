@@ -15,6 +15,7 @@ from .const import (
     CLOUD_DEVICE_PREFIX,
     DOMAIN,
     HOUSE_DEVICE_PREFIX,
+    NEURACELL_DEVICE_PREFIX,
     STALE_DEVICE_DISCOVERIES,
     STALE_DEVICE_MIN_AGE,
 )
@@ -25,14 +26,16 @@ LOGGER = logging.getLogger(__name__)
 def device_serials(device_entry: dr.DeviceEntry | dr.ChildDeviceEntry) -> set[str]:
     """Return the Ambientika serial numbers of a device registry entry.
 
-    The account-level cloud service device and the house devices have no serial
-    number and are never treated as units.
+    The account-level cloud service device, the house devices and the NeuraCell-X
+    device have no serial number and are never treated as units.
     """
     return {
         identifier
         for domain, identifier in device_entry.identifiers
         if domain == DOMAIN
-        and not identifier.startswith((CLOUD_DEVICE_PREFIX, HOUSE_DEVICE_PREFIX))
+        and not identifier.startswith(
+            (CLOUD_DEVICE_PREFIX, HOUSE_DEVICE_PREFIX, NEURACELL_DEVICE_PREFIX)
+        )
     }
 
 

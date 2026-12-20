@@ -44,6 +44,7 @@ from .const import (
     MIN_CLOUD_TTL,
     PLATFORMS,
     REQUEST_TIMEOUT,
+    RETIRED_UNIQUE_ID_SUFFIXES,
     TOKEN_CHECK_INTERVAL,
     TOKEN_RENEW_BEFORE,
 )
@@ -234,6 +235,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) -
         entry.async_on_unload(track_new_variant_entities(hass, entry))
     else:
         disable_variant_entities(hass, entry)
+    remove_retired_entities(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await local.async_start()
     return True
@@ -242,6 +244,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) -
 def cloud_ttl(scan_interval: timedelta) -> float:
     """Return how long a cloud poll counts as fresh (2.5 scan intervals, >= 150 s)."""
     return max(MIN_CLOUD_TTL, CLOUD_TTL_FACTOR * scan_interval.total_seconds())
+
+
+def remove_retired_entities(hass: HomeAssistant, entry: AmbientikaConfigEntry) -> int:
+    """Delete registry entries of entities that no version provides any more.
+
+    Otherwise they stay as unavailable "restored" entities that only the user
+    could delete by hand.
+    """
+    registry = er.async_get(hass)
+    retired = [
+        item.entity_id
+        for item in er.async_entries_for_config_entry(registry, entry.entry_id)
+        if item.unique_id.endswith(RETIRED_UNIQUE_ID_SUFFIXES)
+    ]
+    for entity_id in retired:
+        registry.async_remove(entity_id)
+    return len(retired)
 
 
 def _variant_suffixes() -> tuple[str, ...]:
