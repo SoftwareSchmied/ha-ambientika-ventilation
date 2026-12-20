@@ -65,5 +65,5 @@ jobs:
             dist/ambientika_ventilation.zip \
             dist/ambientika_ventilation.zip.sha256 \
             --generate-notes \
-            --title "Ambientika Ventilation ${GITHUB_REF_NAME}" \
+            --title "Ambientika Integration ${GITHUB_REF_NAME}" \
             "${release_flags[@]}"

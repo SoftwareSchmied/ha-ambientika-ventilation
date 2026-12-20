@@ -49,7 +49,7 @@ async def test_user_flow_success(hass) -> None:
         )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "Ambientika Ventilation"
+    assert result["title"] == "Ambientika Integration"
     assert result["data"][CONF_USER_ID] == 42
     assert result["result"].unique_id == "ambientika_ventilation_42"
 
@@ -363,3 +363,25 @@ async def test_reconfigure_errors(hass, validation, error_key) -> None:
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": error_key}
     assert entry.data[CONF_USERNAME] == "old@example.com"
+
+
+async def test_legacy_entry_title_is_renamed(hass) -> None:
+    """An entry created with the former default title gets the new name."""
+    from contextlib import suppress
+    from unittest.mock import patch
+
+    from custom_components.ambientika_ventilation import async_setup_entry
+    from custom_components.ambientika_ventilation.const import DOMAIN, INTEGRATION_TITLE
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    entry = MockConfigEntry(domain=DOMAIN, title="Ambientika Ventilation", data={})
+    entry.add_to_hass(hass)
+    with (
+        patch(
+            "custom_components.ambientika_ventilation.create_session",
+            side_effect=RuntimeError("stop after the rename"),
+        ),
+        suppress(RuntimeError),
+    ):
+        await async_setup_entry(hass, entry)
+    assert entry.title == INTEGRATION_TITLE

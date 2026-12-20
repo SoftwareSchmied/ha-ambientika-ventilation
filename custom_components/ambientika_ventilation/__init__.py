@@ -34,7 +34,9 @@ from .const import (
     DEFAULT_BASE_URL,
     DEFAULT_RAW_VARIANTS,
     DOMAIN,
+    INTEGRATION_TITLE,
     KEEPALIVE_TIMEOUT,
+    LEGACY_INTEGRATION_TITLES,
     MIN_CLOUD_TTL,
     PLATFORMS,
     REQUEST_TIMEOUT,
@@ -82,6 +84,8 @@ AmbientikaConfigEntry = ConfigEntry[AmbientikaRuntimeData]
 
 async def async_setup_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) -> bool:
     """Set up Ambientika from a config entry."""
+    if entry.title in LEGACY_INTEGRATION_TITLES:
+        hass.config_entries.async_update_entry(entry, title=INTEGRATION_TITLE)
 
     def update_token(token: AmbientikaToken) -> None:
         data = {

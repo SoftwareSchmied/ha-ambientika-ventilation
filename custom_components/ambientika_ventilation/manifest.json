@@ -1,6 +1,6 @@
 {
   "domain": "ambientika_ventilation",
-  "name": "Ambientika Ventilation",
+  "name": "Ambientika Integration",
   "codeowners": ["@SoftwareSchmied"],
   "config_flow": true,
   "dhcp": [{ "hostname": "vmc_*" }, { "hostname": "gmn_*" }],

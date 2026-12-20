@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- Rename the integration to **Ambientika Integration** (formerly Ambientika
+  Ventilation). The domain `ambientika_ventilation`, entity IDs and settings
+  stay the same; an existing entry with the old default title is renamed at
+  the next start.
+
 ## [1.0.0-beta.1] - 2026-11-10
 
 First beta of 1.0. It combines the cloud integration with the local UDP

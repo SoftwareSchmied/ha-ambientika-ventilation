@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ha-ambientika-ventilation"
 version = "1.0.0-beta.1"
-description = "Unofficial Home Assistant integration for Ambientika ventilation systems"
+description = "Home Assistant integration for Ambientika ventilation systems"
 readme = "README.md"
 requires-python = ">=3.14.2"
 license = "MIT"
