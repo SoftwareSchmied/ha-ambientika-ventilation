@@ -260,13 +260,23 @@ async def test_403_is_forbidden() -> None:
         await client.async_create_time_slot(101, **SLOT)
 
 
-async def test_5xx_is_retried_like_any_command() -> None:
+async def test_5xx_is_retried_for_idempotent_schedule_writes() -> None:
     client = make_client([FakeResponse(503), FakeResponse(500), FakeResponse(200)])
 
     with patch(SLEEP):
-        await client.async_create_time_slot(101, **SLOT)
+        await client.async_delete_time_slot(101, 4)
 
     assert client._session.request.await_count == 3
+
+
+async def test_creating_a_slot_is_never_repeated_by_the_client() -> None:
+    """The first request may have succeeded: the caller re-reads before a retry."""
+    client = make_client([FakeResponse(503), FakeResponse(200)])
+
+    with patch(SLEEP), pytest.raises(AmbientikaServerError):
+        await client.async_create_time_slot(101, **SLOT)
+
+    assert client._session.request.await_count == 1
 
 
 async def test_persistent_5xx_gives_up_after_three_attempts() -> None:
