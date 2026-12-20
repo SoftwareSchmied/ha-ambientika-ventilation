@@ -266,11 +266,13 @@ async def test_changed_password_fails_once_and_does_not_retry_in_a_loop() -> Non
 
 
 async def test_failed_refresh_with_a_server_error_does_not_drop_the_token() -> None:
-    """A cloud error during the renewal keeps the token for the next try."""
-    client = expiring_client([FakeResponse(500)] * 3, password="pw")
+    """A cloud error during the early renewal keeps and uses the valid token."""
+    client = expiring_client(
+        [FakeResponse(500)] * 3 + [FakeResponse(200, [])], password="pw"
+    )
     client._expires_at = (datetime.now(UTC) + timedelta(minutes=2)).isoformat()
-    with patch(SLEEP, new=AsyncMock()), pytest.raises(AmbientikaServerError):
-        await client.async_houses_info()
+    with patch(SLEEP, new=AsyncMock()):
+        assert await client.async_houses_info() == []
     assert client._token == "token"
 
 
