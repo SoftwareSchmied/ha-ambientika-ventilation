@@ -1144,7 +1144,9 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 history = self.firmware_history.setdefault(serial, [])
                 history.append(self._firmware_entry(device))
                 del history[:-MAX_FIRMWARE_HISTORY]
-            entry = registry.async_get_device(identifiers={(DOMAIN, serial)})
+            entry = registry.async_get_device_by_identifier(
+                (DOMAIN, serial), self.config_entry.entry_id
+            )
             if entry is not None:
                 registry.async_update_device(
                     entry.id, name=device.name, sw_version=firmware_text(device)
@@ -2430,7 +2432,9 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         else:
             return
         registry = dr.async_get(self.hass)
-        item = registry.async_get_device(identifiers={(DOMAIN, identifier)})
+        item = registry.async_get_device_by_identifier(
+            (DOMAIN, identifier), self.config_entry.entry_id
+        )
         if item is not None and item.name_by_user is None:
             registry.async_update_device(item.id, name=name)
 
