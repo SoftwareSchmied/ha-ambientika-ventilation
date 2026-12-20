@@ -30,7 +30,10 @@ from custom_components.ambientika_ventilation.models import parse_houses
 from custom_components.ambientika_ventilation.select import (
     async_setup_entry as setup_selects,
 )
-from custom_components.ambientika_ventilation.sensor import AmbientikaSensor
+from custom_components.ambientika_ventilation.sensor import (
+    AmbientikaSensor,
+    AmbientikaZoneModeSensor,
+)
 from custom_components.ambientika_ventilation.sensor import (
     async_setup_entry as setup_sensors,
 )
@@ -326,7 +329,12 @@ async def test_slave_platforms_remain_read_only_with_conflicting_roles(
             isinstance(entity, AmbientikaHubEntity) and entity._serial == SLAVE
             for entity in entities
         )
-        assert all(entity.available for entity in slave_entities)
+        # The zone mode sensor follows the master, which this fixture lacks.
+        assert all(
+            entity.available
+            for entity in slave_entities
+            if not isinstance(entity, AmbientikaZoneModeSensor)
+        )
         assert all(
             entity.unique_id.startswith(f"{SLAVE}_") for entity in slave_entities
         )

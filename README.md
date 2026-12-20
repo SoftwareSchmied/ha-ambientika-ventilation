@@ -139,6 +139,7 @@ marked as not configured during discovery retain only their static diagnostics.
 | --- | --- | --- |
 | Fan | Ventilation power and speed | Enabled |
 | Fan preset | Night operation | Enabled |
+| Climate | One card per unit: off / fan only, operating modes, fan speed, humidity target | Enabled |
 | Select | Operating mode | Enabled |
 | Select | Humidity target | Enabled |
 | Select | Light sensor sensitivity | Enabled when supported |
@@ -146,6 +147,8 @@ marked as not configured during discovery retain only their static diagnostics.
 | Sensor | Humidity | Enabled |
 | Sensor | Air quality | Enabled |
 | Sensor | Filter status | Enabled |
+| Sensor | Fan speed (as reported, including automatic Night and Turbo) | Enabled |
+| Sensor | Zone master operating mode (slave units only) | Enabled |
 | Binary sensor | Humidity alarm | Enabled |
 | Binary sensor | Filter attention | Enabled |
 | Binary sensor | Night detected | Enabled |
@@ -154,7 +157,8 @@ marked as not configured during discovery retain only their static diagnostics.
 | Switch | Schedule control | Enabled when supported |
 | Button | Reset filter status | Available when replacement is due |
 | Calendar | Weekly schedule (editable when supported) | Enabled when a schedule exists |
-| Sensor | Signal strength | Disabled |
+| Sensor | Signal strength, raw and in dBm | Disabled |
+| Sensors | Numeric twins of operating mode, fan speed, humidity target and filter status (long-term statistics) | Disabled |
 | Sensor | Last operating mode | Disabled |
 | Sensor | Weekly schedule entries and details | Disabled when available |
 | Sensors | Device role, type, subtype, and cloud IDs | Disabled |
@@ -392,12 +396,28 @@ does not inherit unstable config entries or name-based unique IDs from the
 former `ambientika` integration. Remove the former integration, restart Home
 Assistant, install this project, and configure the account again.
 
-The previous climate entity is not retained because a ventilation unit is not
-an HVAC thermostat. It is replaced by a fan entity plus explicit selects. Any
-automation that targeted the old climate entity must be updated once.
+The climate entity of the former integration has a counterpart here
+(`climate.<unit>`, unique ID `<serial>_climate`), but with honest semantics:
+there is no `hvac_action` and no target temperature, the humidity target shows
+the real levels 40, 60 and 75 % instead of 1..3, and turning on restores the
+last operating mode instead of always starting Auto. The fan entity and the
+explicit selects remain available next to it. Automations that targeted the
+old climate entity must be pointed at the new entity once.
 
 Back up the Home Assistant configuration before replacing an installed custom
 integration. Existing automations must be updated to reference the new entities.
+
+### Deleting and setting up this integration again
+
+If you delete the integration's entry and add it again, Home Assistant restores
+each entity by its unique ID (`<serial>_<key>`): the entity ID, your custom name
+and icon, the area, labels, hidden/disabled state and aliases come back, and
+dashboards and automations keep working. This is Home Assistant's own behaviour
+(the removed entity registry entries are kept for 30 days and are matched by
+integration and unique ID, not by config entry), so the integration needs no
+code for it. It does not apply after those 30 days or when another entity has
+taken over the old entity ID in the meantime; then a new ID is generated. History
+stays attached to the entity ID.
 
 ## Diagnostics and privacy
 
