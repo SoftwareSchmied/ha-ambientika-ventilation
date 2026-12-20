@@ -190,6 +190,12 @@
     "rename_rejected": {
       "message": "Az Ambientika felhő elutasította az új nevet."
     },
+    "cloud_unreachable": {
+      "message": "Az Ambientika felhő nem érhető el. Próbálja újra később."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Az Ambientika felhő nem érhető el. Az ütemezés megváltozhatott; ellenőrizze, mielőtt újra próbálkozik."
+    },
     "rename_failed": {
       "message": "Az Ambientika felhő nem érhető el az átnevezéshez. Próbálja újra később."
     }
@@ -696,7 +702,8 @@
           "idle": "Tétlen",
           "running": "Ellenőrzés",
           "confirmed": "Megerősítve",
-          "unconfirmed": "Nincs megerősítve"
+          "unconfirmed": "Nincs megerősítve",
+          "acknowledged": "Karbantartás rögzítve"
         }
       },
       "failed_readings": {
@@ -732,6 +739,9 @@
       },
       "humidity_level_num": {
         "name": "Páratartalom célértéke (szám)"
+      },
+      "filter_status_raw": {
+        "name": "Szűrő állapota (nyers)"
       },
       "filter_status_num": {
         "name": "Szűrő állapota (szám)"
@@ -978,6 +988,8 @@
           "outdoor_temperature": "Kültéri hőmérséklet-érzékelő",
           "outdoor_humidity": "Kültéri páratartalom-érzékelő",
           "filter_basis": "Szűrőórák számítása",
+          "slave_filter_soft_reset": "Az alárendelt egységek szűrőkarbantartásának rögzítése",
+          "filter_ack_ttl_days": "A karbantartási rögzítés érvényessége",
           "availability_failure_threshold": "Sikertelen lekérdezések az elérhetetlenné válás előtt",
           "command_coalesce_ms": "Parancsok összevonási ideje",
           "average_window_min": "Átlagolási ablak",
@@ -992,6 +1004,8 @@
           "outdoor_temperature": "Nem kötelező hőmérséklet-érzékelő; az időjárás-entitás hőmérséklete helyett használatos.",
           "outdoor_humidity": "Nem kötelező páratartalom-érzékelő; az időjárás-entitás páratartalma helyett használatos.",
           "filter_basis": "Az üzemórák csak akkor számítanak, amikor a ventilátor levegőt mozgat; a bekapcsolt idő akkor számít, amikor az egység be van kapcsolva.",
+          "slave_filter_soft_reset": "Az alárendelt egység saját szűrőszámlálót tart, amelyet a felhő nem tud törölni. Bekapcsolva az alárendelt egységek szűrő-visszaállító gombot kapnak, amelynek megnyomása rögzíti a karbantartást: a szűrő állapota ekkor Rendben. A zóna főegysége ezzel nem áll vissza; neki saját gombja van. Az egység saját értéke a letiltott Szűrő állapota (nyers) érzékelőben marad látható. Hardveren nem tesztelt.",
+          "filter_ack_ttl_days": "Napok száma (1–3650), ameddig a rögzített karbantartás érvényes. Akkor is véget ér, ha az egység saját szűrőállapota megváltozik.",
           "availability_failure_threshold": "Az egymást követő sikertelen felhő-lekérdezések száma (1–10), amely után az entitások elérhetetlenné válnak. Addig megtartják utolsó értékeiket. Az offline állapotot jelentő egység azonnal elérhetetlenként jelenik meg.",
           "command_coalesce_ms": "Ezredmásodpercek (0–10000), amelyeken belül egy egység több parancsa egyetlen kérésbe kerül összevonásra. A 0 minden parancsot külön küld el.",
           "average_window_min": "Az átlagolt hőmérsékletben és páratartalomban figyelembe vett érvényes helyiségmérések percei (1–240).",

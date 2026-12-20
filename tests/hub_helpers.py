@@ -177,13 +177,16 @@ def runtime(coordinator, hub: AmbientikaHub | None = None):
     )
 
 
-def fake_entry(coordinator, hub: AmbientikaHub | None = None):
+def fake_entry(
+    coordinator, hub: AmbientikaHub | None = None, options: dict | None = None
+):
     """Return a config entry stand-in for calling platform setup functions."""
     from types import SimpleNamespace
     from unittest.mock import MagicMock
 
     return SimpleNamespace(
         entry_id="entry1",
+        options=options or {},
         runtime_data=runtime(coordinator, hub),
         async_on_unload=MagicMock(),
     )

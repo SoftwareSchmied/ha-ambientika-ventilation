@@ -353,7 +353,7 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                         CONF_COMMAND_COALESCE_MS, DEFAULT_COMMAND_COALESCE_MS
                     )
                 ),
-                # averaged temperature and humidity (w4c quality)
+                # averaged temperature and humidity
                 CONF_AVERAGE_WINDOW_MIN: int(user_input[CONF_AVERAGE_WINDOW_MIN]),
                 CONF_HUMIDITY_AVG_HYSTERESIS: float(
                     user_input[CONF_HUMIDITY_AVG_HYSTERESIS]
@@ -494,7 +494,7 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                             mode=NumberSelectorMode.BOX,
                         )
                     ),
-                    # averaged temperature and humidity (w4c quality)
+                    # averaged temperature and humidity
                     vol.Required(
                         CONF_AVERAGE_WINDOW_MIN,
                         default=options.get(

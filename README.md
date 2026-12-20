@@ -27,7 +27,7 @@ Ambientika Integration discovers the supported devices on an Ambientika
 account and provides monitoring and safe controls without YAML.
 
 > [!IMPORTANT]
-> Version 1.0.0-beta.1 is a prerelease. It adds local data from the UDP
+> Version 1.0.0-beta.2 is a prerelease. It adds local data from the UDP
 > broadcasts of the units, about 100 derived values, schedules as a calendar,
 > and a robustness and efficiency overhaul of the cloud connection. Existing
 > entity IDs, history and automations are kept. It was tested on Home
@@ -134,8 +134,8 @@ Assistant config entry and are never written to logs or diagnostics.
 
 Non-Gemini installations are controlled through the master of each ventilation
 zone. Configured slave devices also expose their own sensor values when the
-cloud provides them. Slaves remain read-only apart from the filter reset; use
-their readings in dashboards
+cloud provides them. Slaves remain read-only apart from the optional filter
+reset (see "Filter reset of slaves"); use their readings in dashboards
 or as automation triggers for the zone master.
 
 ## Entities
@@ -143,8 +143,8 @@ or as automation triggers for the zone master.
 Each controllable zone master or Gemini unit receives the controls below.
 Configured slave units receive sensor and binary-sensor entities once their
 first usable status arrives, in addition to static diagnostics. They receive
-no fan, select, or schedule switch controls; their only control is the filter
-reset (see "Filter reset of slaves"). Available readings
+no fan, select, or schedule switch controls; their only control is the optional
+filter reset button (see "Filter reset of slaves"). Available readings
 depend on the device and firmware; missing fields remain unknown. Devices
 marked as not configured during discovery retain only their static diagnostics.
 
@@ -204,14 +204,21 @@ controls stay locked until the filter status is reset.
 ### Filter reset of slaves
 
 A slave keeps its own filter counter, and the cloud cannot clear it; only a
-factory reset of the unit does. **Reset filter status** on a slave therefore
-sends the reset to the slave and to the master of its zone, as the official
-app does, and reads the slave back. If its own counter did not clear, the
-outcome in the disabled **Filter reset status** sensor is "Not confirmed" and
-the log says why (once per press).
+factory reset of the unit does. The **Reset filter status** button of a slave
+therefore appears only with the option **Record the filter maintenance of
+slaves** (below). Pressing it sends the reset to the slave alone and reads the
+slave back. If its own counter did not clear, the outcome in the disabled
+**Filter reset status** sensor is "Not confirmed" and the log says why (once
+per press).
+
+This differs deliberately from the vendor integration, which also resets the
+zone master when a slave is reset. Resetting the master's counter without
+cleaning the master's filter would hide a due cleaning, so this integration
+never resets the master on behalf of a slave. The master keeps its own
+**Reset filter status** button; press it after cleaning the master's filter.
 
 With the option **Record the filter maintenance of slaves** (off by default;
-**Configure**, general page) the press records the maintenance instead: the
+**Configure**, general page) the press of the slave button records the maintenance instead: the
 outcome reads "Maintenance recorded", and **Filter status**, **Filter
 attention** and the filter values of the derived data read Good for that slave.
 The unit's own value stays visible in the disabled **Filter status raw** sensor,
@@ -406,7 +413,7 @@ Options in the same dialog as above (**Configure**):
 | Outdoor weather entity | Any `weather` entity | Outdoor temperature and humidity. Enables recovered heat, ventilation heat loss, drying potential, the "outdoor air would humidify" warning and the outdoor dew point and absolute humidity. Units °C, °F and K are converted; an unavailable entity leaves the values unknown. |
 | Outdoor temperature sensor, outdoor humidity sensor | Any temperature or humidity sensor | Optional. Replace the temperature or the humidity of the weather entity, or work without one. |
 | Filter hours count | Operating hours (default), Powered-on time | Whether the filter hours count only while the fan moves air or whenever the unit is on. |
-| Record the filter maintenance of slaves | Off (default), on | A filter reset of a slave records the maintenance instead of expecting the unit's own counter to clear. Untested on hardware. See "Filter reset of slaves". |
+| Record the filter maintenance of slaves | Off (default), on | Shows the filter reset button on slaves; its press records the maintenance instead of expecting the unit's own counter to clear. The zone master is never reset implicitly. Untested on hardware. See "Filter reset of slaves". |
 | Validity of the maintenance record | 1 to 3650 days (default 90) | How long a recorded maintenance counts. It also ends when the unit's own filter status changes. |
 | Failed polls before unavailable | 1 to 10 (default 3) | Failed cloud polls in a row after which the entities become unavailable; until then they keep their last values. A unit that reports itself offline is unavailable at once. |
 | Command merge window | 0 to 10000 ms (default 400) | Commands for one unit within this window are sent as one request; 0 sends each command alone. |

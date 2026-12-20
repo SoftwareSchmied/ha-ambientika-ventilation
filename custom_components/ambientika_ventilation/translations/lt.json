@@ -190,6 +190,12 @@
     "rename_rejected": {
       "message": "Ambientika debesis atmetė naują pavadinimą."
     },
+    "cloud_unreachable": {
+      "message": "Nepavyko susisiekti su Ambientika debesimi. Bandykite vėliau."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Nepavyko susisiekti su Ambientika debesimi. Tvarkaraštis galėjo pasikeisti; patikrinkite jį prieš bandydami dar kartą."
+    },
     "rename_failed": {
       "message": "Nepavyko susisiekti su Ambientika debesimi, kad būtų pakeistas pavadinimas. Bandykite vėliau."
     }
@@ -696,7 +702,8 @@
           "idle": "Neveikia",
           "running": "Tikrinama",
           "confirmed": "Patvirtinta",
-          "unconfirmed": "Nepatvirtinta"
+          "unconfirmed": "Nepatvirtinta",
+          "acknowledged": "Priežiūra užfiksuota"
         }
       },
       "failed_readings": {
@@ -732,6 +739,9 @@
       },
       "humidity_level_num": {
         "name": "Drėgmės tikslas (skaičius)"
+      },
+      "filter_status_raw": {
+        "name": "Filtro būsena (neapdorota)"
       },
       "filter_status_num": {
         "name": "Filtro būsena (skaičius)"
@@ -978,6 +988,8 @@
           "outdoor_temperature": "Lauko temperatūros jutiklis",
           "outdoor_humidity": "Lauko drėgmės jutiklis",
           "filter_basis": "Filtro valandų skaičiavimas",
+          "slave_filter_soft_reset": "Fiksuoti pavaldžiųjų įrenginių filtro priežiūrą",
+          "filter_ack_ttl_days": "Priežiūros įrašo galiojimas",
           "availability_failure_threshold": "Nepavykusios apklausos prieš tampant nepasiekiamam",
           "command_coalesce_ms": "Komandų sujungimo langas",
           "average_window_min": "Vidurkio langas",
@@ -992,6 +1004,8 @@
           "outdoor_temperature": "Neprivalomas temperatūros jutiklis; naudojamas vietoje orų esybės temperatūros.",
           "outdoor_humidity": "Neprivalomas drėgmės jutiklis; naudojamas vietoje orų esybės drėgmės.",
           "filter_basis": "Veikimo valandos skaičiuojamos tik tada, kai ventiliatorius juda orą; įjungimo laikas skaičiuojamas visada, kai įrenginys įjungtas.",
+          "slave_filter_soft_reset": "Pavaldusis įrenginys turi savo filtro skaitiklį, kurio debesis negali išvalyti. Jei įjungta, pavaldieji įrenginiai gauna filtro nustatymo iš naujo mygtuką, o jį paspaudus užfiksuojama priežiūra: filtro būsena tada yra Gerai. Zonos pagrindinis įrenginys kartu nenustatomas iš naujo; jis turi savo mygtuką. Paties įrenginio reikšmė lieka matoma išjungtame jutiklyje Filtro būsena (neapdorota). Neišbandyta su aparatine įranga.",
+          "filter_ack_ttl_days": "Dienos (nuo 1 iki 3650), kurias galioja užfiksuota priežiūra. Ji baigiasi ir tada, kai pasikeičia paties įrenginio filtro būsena.",
           "availability_failure_threshold": "Iš eilės nepavykusių debesies apklausų skaičius (nuo 1 iki 10), po kurio esybės tampa nepasiekiamos. Iki tol jos išlaiko paskutines reikšmes. Įrenginys, pranešantis, kad yra neprisijungęs, iškart rodomas kaip nepasiekiamas.",
           "command_coalesce_ms": "Milisekundės (nuo 0 iki 10000), per kurias kelios vieno įrenginio komandos sujungiamos į vieną užklausą. 0 siunčia kiekvieną komandą atskirai.",
           "average_window_min": "Tinkamų kambario rodmenų minutės vidutinėje temperatūroje ir drėgmėje (nuo 1 iki 240).",

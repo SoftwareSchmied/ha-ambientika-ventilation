@@ -6,18 +6,116 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-- The climate entity is compatible with Home Assistant 2026.11 and later: it
-  provides `native_current_temperature` and `native_temperature_unit` there, so
-  Home Assistant no longer logs deprecation warnings at import. Older versions
-  (from 2026.9) keep using the classic names.
+## [1.0.0-beta.2] - 2026-12-20
 
-### Write safety audit (1.0.0-beta.2)
+Second beta of 1.0. It builds on beta.1 with closer parity to the official
+integration and app, write paths that are safe against lost answers, outages and
+concurrent writes, the optional NeuraCell-X protection layer, a climate entity,
+and complete translations in 25 languages. Existing entity IDs, history and
+automations are kept. Tested on Home Assistant 2026.11.1 with two Ghost
+masters. Several features could not be tested on hardware, see "Known
+limitations".
 
-- Creating a time slot (also in "copy day" and its rollback) is never sent twice
-  by mistake: after a timeout, a server error or a rate limit the schedule is read
-  first, and the request is only repeated when the slot is really missing. If the
-  schedule cannot be read, the request is not repeated.
-- A schedule change whose answer was lost now reports that the cloud could not be
+### Highlights
+
+- New climate entity per controllable unit, new rename and schedule-copy
+  actions, and a per-unit averaging options page.
+- Every write path is safe against lost answers, outages and concurrent
+  writes: nothing is sent twice by mistake, and the displayed state is what the
+  cloud holds.
+- NeuraCell-X, an optional protection layer with radon protection and dew-point
+  ventilation control.
+- Optional record of the filter maintenance of slave units, with a reset
+  button that is deliberately safer than the vendor's.
+- The integration is now called **Ambientika Integration** (formerly Ambientika
+  Ventilation). The domain `ambientika_ventilation`, entity IDs and settings
+  stay the same; an existing entry with the old default title is renamed at the
+  next start.
+- Compatible with Home Assistant 2026.11 and later: the climate entity provides
+  `native_current_temperature` and `native_temperature_unit` there, so Home
+  Assistant no longer logs deprecation warnings at import. Older versions (from
+  2026.9) keep using the classic names.
+
+### Feature parity with the official integration and app
+
+- Parity with the official app 1.5.3: the dusk setting is called "Twilight
+  sensor" (German "Dämmerungssensor") in the select and in the reported sensor;
+  a missing `turboMode` feature flag counts as off (as in the app), and the
+  last feature flags that were read successfully are stored, so one failed
+  request no longer hides Turbo; time slots send `scheduleId` -1 when no
+  schedule id is known (the app does the same) instead of 0.
+- Labels follow the wording of the official app (user manual 12/2025); the
+  state keys are unchanged, so automations keep working: humidity target Low
+  (40 %), Medium (60 %), High (75 %); dusk sensor Off, Low sensitivity, High
+  sensitivity; filter OK, Dirty, Needs cleaning (the filters are cleaned, not
+  replaced); air quality Very good, Good, Medium, Poor, Bad (German: Sehr gut,
+  Gut, Mittelmäßig, Wenig, Schlecht).
+- New actions `rename_device`, `rename_zone` and `rename_house` (from the
+  official app, `POST /house/rename-*`). The name is trimmed, not empty and at
+  most 50 characters. The device registry name follows unless you set your own,
+  and an early discovery runs. An area is accepted as target when it leads to
+  one device, zone or house.
+- New action `copy_schedule_day` (`source_day`, `target_days`, `confirm`):
+  validates everything first, replaces the target days sequentially and restores
+  them from a snapshot if a request fails.
+- The filter reset is offered at Medium as well as Bad, while the app offers it
+  only at Bad. The README explains why.
+- Slave units get the filter reset as in the vendor integration, with one
+  deliberate difference: the zone master is not reset implicitly (see
+  "Controls").
+
+### Local data
+
+- Local sender pinning needs two consecutive frames from a host, so a single
+  spoofed frame can no longer lock out the real unit. The trust assumption is
+  documented in `docs/API_REFERENCE.md`.
+- While a unit idles, the physical fan stage and the "Power (local)" variant
+  show "unknown" instead of "unavailable" as long as the local reception is
+  fresh. Entities are unavailable only when no data source is usable.
+- A command accepted for an offline unit no longer makes it look available
+  again; only a status read back from the unit does.
+
+### Derived data
+
+- Measurement quality: humidity above 100 % reads 100 (saturated sensor)
+  instead of unknown, and the reported value is kept in the new disabled
+  diagnostic sensor `<serial>_humidity_raw`. Float readings are accepted.
+- New plausibility filter for temperature and humidity (hard ranges, lone
+  dry-air glitches, spikes held for at most 600 s, duplicate packets never
+  confirm). Statuses read back after a command pass the filter too, and a
+  status that was not filtered can never be carried over unfiltered. The number
+  of held-back readings is part of the diagnostics.
+- New sensors `<serial>_temperature_avg` and `<serial>_humidity_avg`: a
+  time-weighted sliding mean of valid room readings only, so the duct readings
+  of an idle unit never enter the average. Options: average window (1 to 240
+  minutes, default 30) and optional hysteresis for humidity and temperature.
+- New options page **Averaging per unit**: window (1 to 240 min), humidity
+  hysteresis (0 to 10 %) and temperature hysteresis (0 to 5 K) for each unit.
+  An empty field uses the global value of the general page.
+- New sensor `fan_speed` with the speed reported by the unit, including the
+  automatic Night and Turbo speeds (masters and slaves), and the sensor
+  `zone_operating_mode` for slave units: the operating mode of the zone master.
+- New disabled diagnostic sensors: `signal_strength_dbm` (raw - 256, device
+  class signal strength), the numeric twins `operating_mode_num`,
+  `fan_speed_num`, `humidity_level_num` and `filter_status_num` for long-term
+  statistics (indexes in `docs/ENTITIES.md`), and the reported-value sensors
+  `<serial>_operating_mode_reported`, `<serial>_humidity_level_reported` and
+  `<serial>_light_sensor_level_reported`, which show exactly what the cloud
+  reports, for masters and slaves.
+
+### Schedules
+
+- A failed schedule read (timeout, 5xx, 429) is retried with the next poll.
+  Schedules are also read again every 30 minutes, before every create, update
+  or clear (so the overlap check uses the cloud's slots) and after the cloud
+  answers a write with an overlap error.
+- An HTTP 400 with an empty body on deleting a time slot is no longer read as
+  an overlap; only creating and replacing a slot can overlap.
+- Creating a time slot (also in "copy day" and its rollback) is never sent
+  twice by mistake: after a timeout, a server error or a rate limit the
+  schedule is read first, and the request is only repeated when the slot is
+  really missing. If the schedule cannot be read, the request is not repeated.
+- A schedule change whose answer was lost reports that the cloud could not be
   reached and shows the schedule the cloud actually holds.
 - A failed copy of a day is rolled back in every failure case, and slots with a
   fan speed the cloud does not accept are restored with Low instead of failing.
@@ -25,164 +123,120 @@ All notable changes to this project are documented here. The format follows
   the change.
 - Schedule changes no longer wait for fan commands of the same unit, and a long
   copy of a day no longer holds up fan commands.
-- Commands queued behind one that found the cloud unreachable fail at once
-  instead of waiting out the outage and being replayed later; a clear "cloud
-  could not be reached" message replaces the generic rejection.
-- Renames of the same device, zone or house are sent one after the other, so the
-  last one wins. A second press of the filter reset while one is running sends
-  nothing. A cancelled command no longer leaves its expected values behind.
-- A 404 "Status packet not found" on a command is reported as an offline unit.
 
-### Final review fixes (1.0.0-beta.2)
+### Controls
 
-- Statuses read back after a command now pass the plausibility filter too, and
-  a status that was not filtered can never be carried over unfiltered (an
-  explicit marker replaces the identity check).
-- Writes that were queued (or waiting for the unit's write lock) when NeuraCell-X
-  protection engaged are held back as the new baseline instead of overwriting
-  the protective mode.
-- A change held back by protection is validated like a normal one (invalid
-  requests fail with the usual error) and is logged once per hold.
-- The dew-point options page no longer drops the unit selection when it cannot
-  offer it, and aborts with a clear reason while the entry is not loaded.
-- Baselines and restores ignore fan speeds that cannot be written (Night,
-  Standby, Turbo without permission), so a restore no longer waits for them.
-- The rename actions accept an area as target when it leads to one device,
-  zone or house.
-- Per-unit state of units that left the account is dropped (plausibility
-  filter, failed readings, unconfirmed modes, filter-reset status and more).
-- README: languages note (25 languages).
-- Tests: every test module now also passes when run on its own.
+- New **climate entity** per controllable unit (`<serial>_climate`): off / fan
+  only, the operating modes as presets, Low/Medium/High (Turbo when allowed) as
+  fan modes with Night and Turbo shown read-only, and the humidity target as
+  the real levels 40, 60 and 75 %. It prefers the last valid room temperature
+  and humidity of the derived data. No `hvac_action`.
+- The filter reset button is available at filter status Medium as well as Bad
+  and returns right after the reset was sent. The read-back (up to three reads,
+  about 12 s apart) runs in the background and is cancelled when the
+  integration unloads. If the unit still reports the old status, that status is
+  kept (no optimistic "Good") and one warning is logged. The disabled
+  diagnostic sensor `<serial>_filter_reset_status` follows the outcome (idle,
+  running, confirmed, not confirmed, maintenance recorded). Errors of the reset
+  request itself are still shown to you. A second press while one is running
+  sends nothing.
+- Filter reset of slave units: a slave keeps its own filter counter, which the
+  cloud cannot clear. With the new option **Record the filter maintenance of
+  slaves** (off by default) slaves get the reset button, and a press records the
+  maintenance instead: **Filter status**, **Filter attention** and the derived
+  filter values read Good for that slave while the record holds (validity 1 to
+  3650 days, default 90; it also ends when the unit's own value changes). The
+  unit's own value stays in the disabled sensor `<serial>_filter_status_raw`.
+  The reset goes to the slave alone: unlike the vendor integration, the zone
+  master is not reset implicitly, because clearing the master's counter without
+  cleaning its filter would hide a due cleaning. The master keeps its own
+  button. Without the option, slaves have no reset button.
+- New option **Command merge window** (0 to 10000 ms, default 400): commands for
+  one unit within this window are sent as one request.
+- A commanded operating mode that the cloud does not confirm within 60 s logs
+  one warning per command (serial masked) and is counted in the diagnostics.
 
-### Vendor parity (1.0.0-beta.2)
-
-- Parity with the official app 1.5.3: the dusk setting is called "Twilight
-  sensor" (German "Dämmerungssensor") in the select and in the reported sensor;
-  a missing `turboMode` feature flag now counts as off (as in the app), and the
-  last feature flags that were read successfully are stored, so one failed
-  request no longer hides Turbo; time slots send `scheduleId` -1 when no
-  schedule id is known (the app does the same) instead of 0.
-- New actions `rename_device`, `rename_zone` and `rename_house` (from the
-  official app, `POST /house/rename-*`; validate on your installation). The
-  name is trimmed, not empty and at most 50 characters. The device registry
-  name follows unless you set your own, and an early discovery runs.
-- New action `copy_schedule_day` (`source_day`, `target_days`, `confirm`):
-  validates everything first, replaces the target days sequentially and restores
-  them from a snapshot if a request fails.
-- The README documents why the filter reset is offered at Medium and at Bad,
-  while the app offers it only at Bad.
-
-- The filter reset button returns right after the reset was sent. The read-back
-  verification (up to three reads) runs in the background; the disabled
-  diagnostic sensor `<serial>_filter_reset_status` follows it, and the task is
-  cancelled when the integration unloads. Errors of the reset request itself are
-  still shown to you.
-- New options page **Averaging per unit**: window (1 to 240 min), humidity
-  hysteresis (0 to 10 %) and temperature hysteresis (0 to 5 K) for each unit,
-  one page per unit. An empty field uses the global value of the general page.
-- New disabled sensors `<serial>_operating_mode_reported`,
-  `<serial>_humidity_level_reported` and `<serial>_light_sensor_level_reported`
-  show exactly what the cloud reports, for masters and slaves.
-
-### Robustness (1.0.0-beta.2)
+### Robustness and write safety
 
 - Fix an `OverflowError` in the poll backoff after about 44 failed polls in a
   row; the exponent is capped.
-- A failed schedule read (timeout, 5xx, 429) is now retried with the next poll.
-  Schedules are also read again every 30 minutes, before every create, update
-  or clear (so the overlap check uses the cloud's slots) and after the cloud
-  answers a write with an overlap error.
-- An HTTP 400 with an empty body on deleting a time slot is no longer read as
-  an overlap; only creating and replacing a slot can overlap.
-- Hub entities of a unit that left the account become unavailable at once
-  instead of after up to 24 hours.
-- Switching "Create raw source variants" off disables the variant entities
-  that the integration enabled itself; entities you enabled or disabled stay
-  as you left them.
-- A second DHCP discovery shows a translated "already in progress" message.
-- Local sender pinning needs two consecutive frames from a host, so a single
-  spoofed frame can no longer lock out the real unit. The trust assumption is
-  documented in `docs/API_REFERENCE.md`.
 - New option **Failed polls before unavailable** (1 to 10, default 3): a failed
   cloud poll keeps the previous values and the entities stay available until
   this many polls failed in a row. The cloud health counters and "Cloud
   reachable" still see every failure. A unit that reports itself offline is
-  unavailable at once.
-- A command accepted for an offline unit no longer makes it look available
-  again; only a status read back from the unit does.
-- The filter reset button is available at filter status Medium as well as Bad.
-  The reset is verified by reading the unit up to three times, about 12 s
-  apart. If the unit still reports the old status, that status is kept (no
-  more optimistic "Good") and one warning is logged. New diagnostic sensor
-  **Filter reset status** (idle, running, confirmed, not confirmed), disabled by
-  default.
-- A commanded operating mode that the cloud does not confirm within 60 s logs
-  one warning per command (serial masked) and is counted in the diagnostics.
+  unavailable at once, and so are the hub entities of a unit that left the
+  account.
 - New diagnostic sensor **Failed readings** per unit (disabled by default): the
   number of failed status readings, with the current streak, the last failure
   kind and time and the start and end of the last outage as attributes.
-- New option **Command merge window** (0 to 10000 ms, default 400): commands for
-  one unit within this window are sent as one request.
-- While a unit idles, the physical fan stage and the "Power (local)" variant now
-  show "unknown" instead of "unavailable" as long as the local reception is
-  fresh. Entities are unavailable only when no data source is usable.
-- Measurement quality: humidity above 100 % now reads 100 (saturated sensor)
-  instead of unknown, and the reported value is kept in the new disabled
-  diagnostic sensor `<serial>_humidity_raw`. Float readings are accepted.
-- New plausibility filter for temperature and humidity (hard ranges, lone
-  dry-air glitches, spikes held for at most 600 s, duplicate packets never
-  confirm). The number of held-back readings is part of the diagnostics.
-- New sensors `<serial>_temperature_avg` and `<serial>_humidity_avg`: a
-  time-weighted sliding mean of valid room readings only, so the duct readings
-  of an idle unit never enter the average. Options: average window (1 to 240
-  minutes, default 30) and optional hysteresis for humidity and temperature.
-- Add a **climate entity** per controllable unit (`<serial>_climate`): off /
-  fan only, the operating modes as presets, Low/Medium/High (Turbo when
-  allowed) as fan modes with Night and Turbo shown read-only, and the humidity
-  target as the real levels 40, 60 and 75 %. It prefers the last valid room
-  temperature and humidity of the derived data. No `hvac_action`.
-- Add the sensor `fan_speed` (`<serial>_fan_speed`) with the speed reported by
-  the unit, including the automatic Night and Turbo speeds (masters and
-  slaves).
-- Add the sensor `zone_operating_mode` for slave units: the operating mode of
-  the zone master.
-- Add the disabled diagnostic sensors `signal_strength_dbm` (raw - 256, device
-  class signal strength) and the numeric twins `operating_mode_num`,
-  `fan_speed_num`, `humidity_level_num` and `filter_status_num` for long-term
-  statistics. The indexes are documented in `docs/ENTITIES.md`.
-- Labels follow the wording of the official Ambientika app (user manual
-  12/2025); the state keys are unchanged, so automations keep working:
-  humidity target Low (40 %), Medium (60 %), High (75 %); dusk sensor Off,
-  Low sensitivity, High sensitivity; filter OK, Dirty, Needs cleaning (the
-  filters are cleaned, not replaced); air quality Very good, Good, Medium,
-  Poor, Bad (German: Sehr gut, Gut, Mittelmäßig, Wenig, Schlecht), which are
-  the app's own words.
-- Add the logo files (`logo*.png`, `dark_logo*.png`) to the brand folder.
-- Verify (with a test) that deleted entities come back with their entity ID,
-  name and area when the integration is deleted and set up again, and document
-  it.
-- Confirm in tests that the light sensor select is created as soon as a unit
-  reports a level other than `NotAvailable` and never for units without it.
+- Commands queued behind one that found the cloud unreachable fail at once
+  instead of waiting out the outage and being replayed later; a clear "cloud
+  could not be reached" message replaces the generic rejection.
+- Renames of the same device, zone or house are sent one after the other, so the
+  last one wins. A cancelled command no longer leaves its expected values
+  behind. A 404 "Status packet not found" on a command is reported as an
+  offline unit.
+- Switching "Create raw source variants" off disables the variant entities that
+  the integration enabled itself; entities you enabled or disabled stay as you
+  left them.
+- A second DHCP discovery shows a translated "already in progress" message.
+- Per-unit state of units that left the account is dropped (plausibility
+  filter, failed readings, unconfirmed modes, filter-reset status and more).
 
-- Add **NeuraCell-X**, an optional protection layer, untested on real hardware:
-  radon protection (Intake at a chosen fan speed from radon sensors and/or an
-  alarm entity, with threshold and hysteresis) and dew-point ventilation control
-  (block entity, controller entity or four sensors; selected units switched Off).
-  Radon has priority; units get back their previous mode, fan speed and humidity
-  level, confirmed by the next status and retried up to three times. Includes a
-  fallback ventilation when both sources are lost, deferral of your own changes
-  while a unit is held, baselines that survive restarts, and a device
-  "NeuraCell-X" with its entities. Off by default and without entities until a
-  source is configured.
-- The options dialog is now a menu: **General** (all former options, unchanged),
+### NeuraCell-X
+
+- New optional protection layer: radon protection (Intake at a chosen fan speed
+  from radon sensors and/or an alarm entity, with threshold and hysteresis) and
+  dew-point ventilation control (block entity, controller entity or four
+  sensors; selected units switched Off). Radon has priority; units get back
+  their previous mode, fan speed and humidity level, confirmed by the next
+  status and retried up to three times. It includes a fallback ventilation when
+  both sources are lost, deferral of your own changes while a unit is held,
+  baselines that survive restarts, and a device "NeuraCell-X" with its
+  entities. Off by default and without entities until a source is configured.
+- The options dialog is a menu: **General** (all former options, unchanged),
   **NeuraCell-X radon protection** and **NeuraCell-X dew-point control**.
-- `async_write_state` of the coordinator got a documented `force` flag for
+- Writes that were queued (or waiting for the unit's write lock) when
+  protection engaged are held back as the new baseline instead of overwriting
+  the protective mode. A change held back by protection is validated like a
+  normal one and logged once per hold. Baselines and restores ignore fan speeds
+  that cannot be written (Night, Standby, Turbo without permission).
+- The dew-point options page keeps the unit selection when it cannot offer it,
+  and aborts with a clear reason while the entry is not loaded.
+- `async_write_state` of the coordinator has a documented `force` flag for
   protective writes (skips the filter-Bad lock, the schedule lock and the
   per-mode setting check; slaves stay read-only).
-- Rename the integration to **Ambientika Integration** (formerly Ambientika
-  Ventilation). The domain `ambientika_ventilation`, entity IDs and settings
-  stay the same; an existing entry with the old default title is renamed at
-  the next start.
+
+### Quality and privacy
+
+- Every test module also passes when run on its own. Deleted entities come back
+  with their entity ID, name and area when the integration is deleted and set up
+  again (tested and documented). The light sensor select is created as soon as a
+  unit reports a level other than `NotAvailable`, and never for units without it.
+- The logo files (`logo*.png`, `dark_logo*.png`) are part of the brand folder.
+- The README and `docs/ENTITIES.md` document the new entities, options and
+  actions.
+
+### Languages
+
+- All 25 languages (bg, ca, cs, da, de, el, en, es, et, fi, fr, hr, hu, it, lt,
+  lv, nb, nl, pl, pt, ro, sk, sl, sv, uk) contain every new text. A test checks
+  that all files have the keys of the English file, identical placeholders and
+  the expected encoding.
+
+### Known limitations
+
+- Not tested on hardware: the schedule write endpoints (create, update, clear,
+  copy a day), the rename actions, NeuraCell-X (radon protection and dew-point
+  control), slave units including the filter maintenance record, and writes at
+  Turbo speed. They follow the official app; validate them on your installation
+  and report what you see.
+- The cloud cannot clear the filter counter of a slave; only a factory reset of
+  the unit does. Without the maintenance record, a slave keeps reporting its own
+  value.
+- Setup still needs one successful cloud poll.
+- Temperature, humidity, air quality and filter state come only from the cloud,
+  because the UDP broadcast does not carry them.
 
 ## [1.0.0-beta.1] - 2026-11-10
 
@@ -446,7 +500,8 @@ Ghost masters in separate zones. The minimum Home Assistant version is now
 - Add reproducible release archives, HACS/hassfest validation, security checks,
   repository templates, and complete release documentation.
 
-[Unreleased]: https://github.com/SoftwareSchmied/ha-ambientika-ventilation/compare/v1.0.0-beta.1...HEAD
+[Unreleased]: https://github.com/SoftwareSchmied/ha-ambientika-ventilation/compare/v1.0.0-beta.2...HEAD
+[1.0.0-beta.2]: https://github.com/SoftwareSchmied/ha-ambientika-ventilation/compare/v1.0.0-beta.1...v1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/SoftwareSchmied/ha-ambientika-ventilation/compare/v0.9.3...v1.0.0-beta.1
 [0.9.3]: https://github.com/SoftwareSchmied/ha-ambientika-ventilation/compare/v0.9.2...v0.9.3
 [0.9.2]: https://github.com/SoftwareSchmied/ha-ambientika-ventilation/compare/v0.9.1...v0.9.2

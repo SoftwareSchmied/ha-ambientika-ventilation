@@ -190,6 +190,12 @@
     "rename_rejected": {
       "message": "Oblak Ambientika je zavrnil novo ime."
     },
+    "cloud_unreachable": {
+      "message": "Oblaka Ambientika ni bilo mogoče doseči. Poskusite znova pozneje."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Oblaka Ambientika ni bilo mogoče doseči. Urnik se je morda spremenil; preverite ga, preden poskusite znova."
+    },
     "rename_failed": {
       "message": "Oblaka Ambientika za preimenovanje ni bilo mogoče doseči. Poskusite znova pozneje."
     }
@@ -696,7 +702,8 @@
           "idle": "Mirovanje",
           "running": "Preverjanje",
           "confirmed": "Potrjeno",
-          "unconfirmed": "Nepotrjeno"
+          "unconfirmed": "Nepotrjeno",
+          "acknowledged": "Vzdrževanje zabeleženo"
         }
       },
       "failed_readings": {
@@ -732,6 +739,9 @@
       },
       "humidity_level_num": {
         "name": "Ciljna vlažnost (število)"
+      },
+      "filter_status_raw": {
+        "name": "Stanje filtra (neobdelano)"
       },
       "filter_status_num": {
         "name": "Stanje filtra (število)"
@@ -978,6 +988,8 @@
           "outdoor_temperature": "Senzor zunanje temperature",
           "outdoor_humidity": "Senzor zunanje vlažnosti",
           "filter_basis": "Štetje ur filtra",
+          "slave_filter_soft_reset": "Beleženje vzdrževanja filtra enot Slave",
+          "filter_ack_ttl_days": "Veljavnost zapisa o vzdrževanju",
           "availability_failure_threshold": "Neuspele poizvedbe do nedosegljivosti",
           "command_coalesce_ms": "Okno združevanja ukazov",
           "average_window_min": "Okno povprečenja",
@@ -992,6 +1004,8 @@
           "outdoor_temperature": "Neobvezen senzor temperature; uporabi se namesto temperature entitete vremena.",
           "outdoor_humidity": "Neobvezen senzor vlažnosti; uporabi se namesto vlažnosti entitete vremena.",
           "filter_basis": "Delovne ure se štejejo samo, ko ventilator premika zrak; ure vklopa se štejejo vedno, ko je enota vklopljena.",
+          "slave_filter_soft_reset": "Enota Slave obdrži lasten števec filtra, ki ga oblak ne more izbrisati. Če je vklopljeno, imajo enote Slave tipko za ponastavitev filtra, njen pritisk pa zabeleži vzdrževanje: stanje filtra je potem V redu. Master cone se pri tem ne ponastavi; ima lastno tipko. Lastna vrednost enote ostane vidna v izklopljenem tipalu Stanje filtra (neobdelano). Ni preizkušeno na strojni opremi.",
+          "filter_ack_ttl_days": "Dnevi (1 do 3650), v katerih velja zabeleženo vzdrževanje. Konča se tudi, ko se spremeni lastno stanje filtra enote.",
           "availability_failure_threshold": "Število zaporednih neuspelih poizvedb po oblaku (1 do 10), po katerem entitete postanejo nedosegljive. Do takrat ohranijo zadnje vrednosti. Enota, ki sporoči, da je brez povezave, je takoj prikazana kot nedosegljiva.",
           "command_coalesce_ms": "Milisekunde (0 do 10000), v katerih se več ukazov za eno enoto združi v eno zahtevo. 0 pošlje vsak ukaz posebej.",
           "average_window_min": "Minute veljavnih meritev prostora v povprečni temperaturi in vlažnosti (1 do 240).",

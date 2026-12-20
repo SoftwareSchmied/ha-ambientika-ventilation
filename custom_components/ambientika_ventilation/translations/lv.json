@@ -190,6 +190,12 @@
     "rename_rejected": {
       "message": "Ambientika mākonis noraidīja jauno nosaukumu."
     },
+    "cloud_unreachable": {
+      "message": "Nevarēja sazināties ar Ambientika mākoni. Mēģiniet vēlreiz vēlāk."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Nevarēja sazināties ar Ambientika mākoni. Grafiks, iespējams, ir mainījies; pārbaudiet to, pirms mēģināt vēlreiz."
+    },
     "rename_failed": {
       "message": "Nevarēja sazināties ar Ambientika mākoni, lai pārdēvētu. Mēģiniet vēlreiz vēlāk."
     }
@@ -696,7 +702,8 @@
           "idle": "Dīkstāve",
           "running": "Pārbauda",
           "confirmed": "Apstiprināts",
-          "unconfirmed": "Nav apstiprināts"
+          "unconfirmed": "Nav apstiprināts",
+          "acknowledged": "Apkope reģistrēta"
         }
       },
       "failed_readings": {
@@ -732,6 +739,9 @@
       },
       "humidity_level_num": {
         "name": "Mitruma mērķis (skaitlis)"
+      },
+      "filter_status_raw": {
+        "name": "Filtra statuss (neapstrādāts)"
       },
       "filter_status_num": {
         "name": "Filtra statuss (skaitlis)"
@@ -978,6 +988,8 @@
           "outdoor_temperature": "Āra temperatūras sensors",
           "outdoor_humidity": "Āra mitruma sensors",
           "filter_basis": "Filtra stundu skaitīšana",
+          "slave_filter_soft_reset": "Reģistrēt pakārtoto ierīču filtra apkopi",
+          "filter_ack_ttl_days": "Apkopes ieraksta derīgums",
           "availability_failure_threshold": "Neveiksmīgas aptaujas pirms nepieejamības",
           "command_coalesce_ms": "Komandu apvienošanas logs",
           "average_window_min": "Vidējošanas logs",
@@ -992,6 +1004,8 @@
           "outdoor_temperature": "Neobligāts temperatūras sensors; izmanto laika apstākļu entītijas temperatūras vietā.",
           "outdoor_humidity": "Neobligāts mitruma sensors; izmanto laika apstākļu entītijas mitruma vietā.",
           "filter_basis": "Darbības stundas skaita tikai tad, kad ventilators pārvieto gaisu; ieslēgtā stāvokļa laiks skaita visu laiku, kamēr iekārta ir ieslēgta.",
+          "slave_filter_soft_reset": "Pakārtotā ierīce uztur savu filtra skaitītāju, ko mākonis nevar notīrīt. Ja iespējots, pakārtotajām ierīcēm ir filtra atiestatīšanas poga, un tās nospiešana reģistrē apkopi: filtra statuss tad ir Kārtībā. Zonas galvenā ierīce kopā ar to netiek atiestatīta; tai ir sava poga. Pašas ierīces vērtība paliek redzama atspējotajā sensorā Filtra statuss (neapstrādāts). Nav pārbaudīts uz aparatūras.",
+          "filter_ack_ttl_days": "Dienas (no 1 līdz 3650), cik ilgi reģistrēta apkope ir spēkā. Tā beidzas arī tad, kad mainās pašas ierīces filtra statuss.",
           "availability_failure_threshold": "Neveiksmīgu mākoņa aptauju skaits pēc kārtas (no 1 līdz 10), pēc kura entītijas kļūst nepieejamas. Līdz tam tās saglabā pēdējās vērtības. Iekārta, kas ziņo, ka ir bezsaistē, uzreiz tiek rādīta kā nepieejama.",
           "command_coalesce_ms": "Milisekundes (no 0 līdz 10000), kuru laikā vairākas vienas iekārtas komandas tiek apvienotas vienā pieprasījumā. 0 nosūta katru komandu atsevišķi.",
           "average_window_min": "Derīgo telpas nolasījumu minūtes vidējotajā temperatūrā un mitrumā (no 1 līdz 240).",

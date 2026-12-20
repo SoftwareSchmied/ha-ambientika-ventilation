@@ -1,4 +1,4 @@
-"""Tests of the 1.0.0-beta.2 fixes outside the coordinator."""
+"""Tests of fixes outside the coordinator: variants, errors, hub and UDP tracking."""
 
 from __future__ import annotations
 

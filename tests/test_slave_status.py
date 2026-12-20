@@ -315,10 +315,17 @@ async def test_slave_platforms_remain_read_only_with_conflicting_roles(
         entities = []
         await setup(hass, entry, entities.extend)
         assert all(entity._serial != SLAVE for entity in entities)
-    # The only control of a slave is the filter reset, which also reaches the
-    # master of its zone (see tests/test_slave_filter.py).
+    # The filter reset is the only control of a slave and exists only with the
+    # option to record the filter maintenance of slaves.
     entities = []
     await setup_buttons(hass, entry, entities.extend)
+    assert [e for e in entities if e._serial == SLAVE] == []
+    entities = []
+    await setup_buttons(
+        hass,
+        fake_entry(coordinator, options={"slave_filter_soft_reset": True}),
+        entities.extend,
+    )
     assert [e.unique_id for e in entities if e._serial == SLAVE] == [
         f"{SLAVE}_reset_filter"
     ]
