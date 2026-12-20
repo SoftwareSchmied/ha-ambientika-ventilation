@@ -33,7 +33,7 @@ import statistics
 from collections import deque
 from collections.abc import Hashable, Mapping
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from types import MappingProxyType
 from typing import Any, Final
 
@@ -1229,9 +1229,13 @@ class AnalyticsEngine:
         used = sum(
             seconds for day, seconds in dev.usage.items() if first.isoformat() <= day
         )
-        covered = min(
-            (wall - dev.tracking_since).total_seconds(), FILTER_USAGE_DAYS * 86400.0
+        # The buckets start at local midnight of the first day: the usage rate is
+        # their sum over the time since then (or since tracking began).
+        start = max(
+            dev.tracking_since,
+            datetime.combine(first, time.min, tzinfo=wall.tzinfo),
         )
+        covered = (wall - start).total_seconds()
         if covered < 3600.0 or used <= 0:
             return None
         return wall + timedelta(seconds=remaining_s / (used / covered))

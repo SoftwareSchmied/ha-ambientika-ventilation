@@ -212,7 +212,8 @@ number.
 * `filter_remaining_hours = max(0, 3000 - filter_hours)`, 0 when Bad.
 * `filter_alarm_predicted = now + remaining / usage rate`. The usage rate is the
   operating share of the last 7 days (daily buckets, up to 14 days kept) over
-  the tracked time; needs at least 1 h of tracking and some usage.
+  the tracked time (counted from local midnight of the first of the 7 days, or
+  from the start of tracking); needs at least 1 h of tracking and some usage.
 * `filter_clean_due` = reset + 91 days, `filter_replace_due` = reset + 730 days
   (manual: clean every 3 months, replace after at most 2 years). Before a reset
   was seen, the start of tracking is used.

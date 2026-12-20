@@ -957,3 +957,25 @@ def test_cloud_only_power_counts_the_cycle_standstill(clock: Clock) -> None:
     ext = replace(cloud, operating_mode="Expulsion")
     out = run(AnalyticsEngine(), Clock(), ext, 36000, every=300)
     assert val(out, "energy_estimate") == pytest.approx(0.042, abs=0.0005)
+
+
+def test_filter_prediction_rate_uses_the_usage_window(clock: Clock) -> None:
+    """A unit that runs all day must predict the exact remaining time."""
+    engine = AnalyticsEngine()
+    today = WALL0.date()
+    usage = {(today - timedelta(days=n)).isoformat(): 86400.0 for n in range(1, 7)}
+    usage[today.isoformat()] = 12 * 3600.0  # WALL0 is 12:00
+    engine.import_state(
+        {
+            "version": 1,
+            "devices": {
+                "S1": {
+                    "filter_s": 2900 * 3600,
+                    "tracking_since": (WALL0 - timedelta(days=20)).isoformat(),
+                    "usage": usage,
+                }
+            },
+        }
+    )
+    out = step(engine, clock, snap())
+    assert val(out, "filter_alarm_predicted") == WALL0 + timedelta(hours=100)
