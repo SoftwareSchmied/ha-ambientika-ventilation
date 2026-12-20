@@ -71,3 +71,12 @@ def test_poll_refresh_still_updates_every_unit() -> None:
     analytics.refresh()
     assert engine.update.call_count == 6
     assert engine.zone_values.call_count == 3
+
+
+def test_schedule_slots_stay_out_of_the_recorder() -> None:
+    """A full weekly schedule would exceed the recorder's attribute size limit."""
+    from custom_components.ambientika_ventilation.sensor import (
+        AmbientikaScheduleSensor,
+    )
+
+    assert "time_slots" in AmbientikaScheduleSensor._unrecorded_attributes
