@@ -522,6 +522,8 @@ async def test_filter_reset_status_sensor_follows_the_coordinator(hass) -> None:
 
     assert sensor.native_value == "running"
     sensor.async_write_ha_state.assert_called()
+    # The sensor subscribed to the coordinator; stop its refresh timer.
+    await coordinator.async_shutdown()
 
 
 # --- 12. mode that never applied --------------------------------------------
