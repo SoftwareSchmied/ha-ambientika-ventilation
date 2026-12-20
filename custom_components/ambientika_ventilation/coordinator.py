@@ -16,7 +16,12 @@ from typing import Any, Protocol
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.exceptions import (
+    ConfigEntryAuthFailed,
+    ConfigEntryNotReady,
+    HomeAssistantError,
+    ServiceValidationError,
+)
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -323,6 +328,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         self._cycle_metadata: dict[str, AmbientikaDeviceMetadata] = {}
         self._cycle_failure_kinds: dict[str, str] = {}
         self._cycle_recorded = False
+        self._unexpected_logged = False
         self._readings_changed = False
         self._health_listeners: dict[int, CALLBACK_TYPE] = {}
         self._health_listener_id = 0
@@ -498,7 +504,12 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         self._cycle_outage = True
         self._poll_tolerated = False
         try:
-            data = await self._async_poll()
+            try:
+                data = await self._async_poll()
+            except (UpdateFailed, ConfigEntryAuthFailed, ConfigEntryNotReady):
+                raise
+            except Exception as err:
+                raise self._unexpected_poll_failure(err) from err
         except UpdateFailed as err:
             if self._cycle_outage:
                 self.consecutive_failures += 1
@@ -520,6 +531,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 return self.data
             raise
         self.consecutive_failures = 0
+        self._unexpected_logged = False
         self._apply_interval()
         self._publish_poll(data)
         return data
@@ -719,6 +731,29 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             failed_devices=frozenset(failed_devices),
             offline_devices=frozenset(self.offline_devices),
         )
+
+    def _unexpected_poll_failure(self, err: Exception) -> UpdateFailed:
+        """Turn a bug-like exception of a poll into a counted, regular failure.
+
+        The first one is logged with its stack trace, repeats only at debug
+        level until a poll succeeds again, so a persistent defect does not fill
+        the log. It counts as the failure kind ``unexpected``.
+        """
+        kind = type(err).__name__
+        if self._unexpected_logged:
+            LOGGER.debug("Ambientika poll failed unexpectedly", exc_info=err)
+        else:
+            self._unexpected_logged = True
+            LOGGER.error(
+                "Ambientika poll failed unexpectedly (%s); further occurrences are "
+                "logged at debug level until a poll succeeds",
+                kind,
+                exc_info=err,
+            )
+        self.api.metrics.failed_requests += 1
+        self.api.metrics.record_error("unexpected", endpoint="poll")
+        self.last_failure_causes = (f"unexpected: {kind}",)
+        return update_failed(f"Unexpected error ({kind})")
 
     def _readable_serials(self) -> set[str]:
         """Return the devices whose status is read (configured units)."""
