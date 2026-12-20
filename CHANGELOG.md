@@ -11,10 +11,11 @@ All notable changes to this project are documented here. The format follows
 Second beta of 1.0. It builds on beta.1 with closer parity to the official
 integration and app, write paths that are safe against lost answers, outages and
 concurrent writes, the optional NeuraCell-X protection layer, a climate entity,
-and complete translations in 25 languages. Existing entity IDs, history and
-automations are kept. Tested on Home Assistant 2026.11.1 with two Ghost
-masters. Several features could not be tested on hardware, see "Known
-limitations".
+and all texts in 25 languages (English and German are maintained by the
+project, the other languages are not yet reviewed by native speakers).
+Existing entity IDs, history and automations are kept. Tested on Home
+Assistant 2026.11.1 with two Ghost masters. Several features could not be
+tested on hardware, see "Known limitations".
 
 ### Highlights
 
@@ -59,7 +60,7 @@ limitations".
   validates everything first, replaces the target days sequentially and restores
   them from a snapshot if a request fails.
 - The filter reset is offered at Medium as well as Bad, while the app offers it
-  only at Bad. The README explains why.
+  only at Bad. `docs/CONTROLS.md` explains why.
 - Slave units get the filter reset as in the vendor integration, with one
   deliberate difference: the zone master is not reset implicitly (see
   "Controls").
@@ -195,7 +196,8 @@ limitations".
   baselines that survive restarts, and a device "NeuraCell-X" with its
   entities. Off by default and without entities until a source is configured.
 - The options dialog is a menu: **General** (all former options, unchanged),
-  **NeuraCell-X radon protection** and **NeuraCell-X dew-point control**.
+  **Averaging per unit**, **NeuraCell-X radon protection** and **NeuraCell-X
+  dew-point control**.
 - Writes that were queued (or waiting for the unit's write lock) when
   protection engaged are held back as the new baseline instead of overwriting
   the protective mode. A change held back by protection is validated like a
@@ -217,8 +219,8 @@ limitations".
   project's own icon and logo.
 - README redesigned; details moved to docs/ (install, local data, schedules,
   NeuraCell-X, reliability, controls, troubleshooting).
-- The README and `docs/ENTITIES.md` document the new entities, options and
-  actions.
+- `docs/ENTITIES.md` and the other pages under `docs/` document the new
+  entities, options and actions.
 
 ### Languages
 
@@ -289,7 +291,7 @@ Ghost masters in separate zones. The minimum Home Assistant version is now
 - Units in an IoT VLAN need one of the following:
   - an interface for Home Assistant in that VLAN; on Home Assistant OS use
     `ha network vlan <interface> <id>` with a static address and no gateway
-    (see the README)
+    (see `docs/LOCAL_DATA.md`)
   - a second virtual network card with the VLAN tag in the hypervisor
 
   Without local frames, everything keeps working with the cloud.
