@@ -56,3 +56,14 @@ def test_turn_on_with_a_speed_keeps_a_last_mode_that_takes_one() -> None:
     assert turn_on_mode("Off", "Auto", "Diamond", with_speed=True) == (
         "ManualHeatRecovery"
     )
+
+
+async def test_setting_error_names_the_mode_readably(hass) -> None:
+    """The message uses the names of the entity options, not API identifiers."""
+    coordinator, _api = write_coordinator(hass, OFF_STATUS)
+    with pytest.raises(ServiceValidationError) as error:
+        await coordinator.async_write_state(
+            MASTER, operating_mode="TimedExpulsion", fan_speed="High"
+        )
+    placeholders = error.value.translation_placeholders
+    assert placeholders == {"setting": "fan speed", "mode": "timed extraction"}

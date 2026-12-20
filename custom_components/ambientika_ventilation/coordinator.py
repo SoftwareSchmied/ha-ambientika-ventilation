@@ -38,6 +38,7 @@ from .api import (
     describe_error,
 )
 from .const import (
+    API_TO_HA,
     CONF_AVAILABILITY_FAILURE_THRESHOLD,
     CONF_COMMAND_COALESCE_MS,
     CONF_FILTER_ACK_TTL_DAYS,
@@ -1540,15 +1541,15 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         if operating_mode is not None and operating_mode not in allowed_modes:
             raise validation_error(
                 "unsupported_operating_mode",
-                placeholders={"mode": operating_mode},
+                placeholders={"mode": _readable(operating_mode)},
             )
         for field in explicitly_changed - {"operating_mode"}:
             if not force and not mode_allows_setting(target_mode, field):
                 raise validation_error(
                     "setting_unavailable",
                     placeholders={
-                        "setting": field.replace("_", " ").title(),
-                        "mode": target_mode or "the current",
+                        "setting": field.replace("_", " "),
+                        "mode": _readable(target_mode),
                     },
                 )
 
@@ -2576,6 +2577,11 @@ def _failure_kind(result: object) -> str:
     if isinstance(result, BaseException):
         return type(result).__name__
     return "house_status_outage"
+
+
+def _readable(mode: str | None) -> str:
+    """Return a mode as words, as the entity options name it (``heat recovery``)."""
+    return API_TO_HA.get(mode or "", "unknown").replace("_", " ")
 
 
 def _with_expected(
