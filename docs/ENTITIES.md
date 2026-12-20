@@ -38,7 +38,8 @@ section "Schedules".
 | Platform | Key | Value |
 | --- | --- | --- |
 | Sensor | `temperature` | Temperature in °C |
-| Sensor | `humidity` | Relative humidity in % |
+| Sensor | `humidity` | Relative humidity in % (plausibility-filtered; 100 when the sensor is saturated) |
+| Sensor | `humidity_raw` | Relative humidity as reported, unfiltered (diagnostic, disabled by default) |
 | Sensor | `air_quality` | Vendor air-quality classification |
 | Sensor | `filter_status` | Good, replace soon, or replace |
 | Binary sensor | `humidity_alarm` | High-humidity condition |
@@ -212,6 +213,8 @@ A room volume adds one enabled air change rate per unit that has one.
 | Sensor | `<serial>_comfort` | Humidity comfort |  | Enabled | Yes |  |
 | Sensor | `<serial>_room_temperature` | Room temperature (last valid) | °C | Enabled | Yes |  |
 | Sensor | `<serial>_room_humidity` | Room humidity (last valid) | % | Enabled | Yes |  |
+| Sensor | `<serial>_temperature_avg` | Temperature (average) | °C | Enabled | Yes |  |
+| Sensor | `<serial>_humidity_avg` | Humidity (average) | % | Enabled | Yes |  |
 | Binary sensor | `<serial>_measurement_valid` | Measurement representative |  | Enabled | Yes |  |
 | Sensor | `<serial>_measurement_context` | Measurement context |  | Disabled | No |  |
 | Sensor | `<serial>_measurement_last_valid` | Last valid measurement |  | Disabled | No |  |

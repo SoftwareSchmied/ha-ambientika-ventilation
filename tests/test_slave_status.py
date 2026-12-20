@@ -186,7 +186,7 @@ async def test_temporary_slave_failure_retains_data_and_recovers(
         {},
         {"deviceSerialNumber": SLAVE, "deviceRole": "SlaveEqualMaster"},
         {"deviceSerialNumber": MASTER, "temperature": 21},
-        {"deviceSerialNumber": SLAVE, "temperature": "bad", "humidity": 999},
+        {"deviceSerialNumber": SLAVE, "temperature": "bad", "humidity": True},
     ],
 )
 async def test_missing_malformed_or_foreign_status_does_not_create_slave_readings(
@@ -212,7 +212,9 @@ async def test_partial_slave_packet_accepts_zero_and_false(slave_coordinator, va
     status = coordinator.data.devices[SLAVE].status
     assert status.serial_number == SLAVE
     assert status.temperature is None
-    assert status.humidity == values.get("humidity")
+    # Humidity 0 is below the plausible range: kept raw, never shown.
+    assert status.humidity_raw == values.get("humidity")
+    assert status.humidity is None
     assert status.night_alarm == values.get("nightAlarm")
     assert not coordinator.data.failed_devices
 

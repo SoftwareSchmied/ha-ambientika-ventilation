@@ -665,6 +665,15 @@
       },
       "failed_readings": {
         "name": "Fehlgeschlagene Abfragen des Geräts"
+      },
+      "humidity_raw": {
+        "name": "Luftfeuchtigkeit (Rohwert)"
+      },
+      "temperature_avg": {
+        "name": "Temperatur (Mittelwert)"
+      },
+      "humidity_avg": {
+        "name": "Feuchte (Mittelwert)"
       }
     },
     "binary_sensor": {
@@ -788,7 +797,10 @@
           "outdoor_humidity": "Außenfeuchte-Sensor",
           "filter_basis": "Zählung der Filterstunden",
           "availability_failure_threshold": "Fehlgeschlagene Abfragen bis „nicht verfügbar“",
-          "command_coalesce_ms": "Zusammenfassungsfenster für Befehle"
+          "command_coalesce_ms": "Zusammenfassungsfenster für Befehle",
+          "average_window_min": "Mittelungsfenster",
+          "humidity_avg_hysteresis": "Hysterese Feuchte-Mittelwert",
+          "temperature_avg_hysteresis": "Hysterese Temperatur-Mittelwert"
         },
         "data_description": {
           "scan_interval": "Sekunden zwischen den Cloud-Abfragen (30 bis 600).",
@@ -799,7 +811,10 @@
           "outdoor_humidity": "Optionaler Feuchtesensor; ersetzt die Feuchte der Wetter-Entität.",
           "filter_basis": "Betriebsstunden zählen nur, solange der Lüfter Luft bewegt; die Einschaltdauer zählt, solange das Gerät eingeschaltet ist.",
           "availability_failure_threshold": "Anzahl fehlgeschlagener Cloud-Abfragen in Folge (1 bis 10), nach der die Entitäten nicht verfügbar werden. Bis dahin behalten sie ihre letzten Werte. Ein Gerät, das sich selbst als offline meldet, wird sofort als nicht verfügbar angezeigt.",
-          "command_coalesce_ms": "Millisekunden (0 bis 10000), in denen mehrere Befehle für ein Gerät zu einer Anfrage zusammengefasst werden. 0 sendet jeden Befehl einzeln."
+          "command_coalesce_ms": "Millisekunden (0 bis 10000), in denen mehrere Befehle für ein Gerät zu einer Anfrage zusammengefasst werden. 0 sendet jeden Befehl einzeln.",
+          "average_window_min": "Minuten gültiger Raummesswerte für den gemittelten Temperatur- und Feuchtewert (1 bis 240).",
+          "humidity_avg_hysteresis": "Den gemittelten Feuchtewert beibehalten, bis er sich um mindestens so viele Prozentpunkte ändert (0 = aus, bis 10).",
+          "temperature_avg_hysteresis": "Den gemittelten Temperaturwert beibehalten, bis er sich um mindestens so viele Kelvin ändert (0 = aus, bis 5)."
         }
       },
       "volumes": {

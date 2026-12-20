@@ -117,7 +117,7 @@ Magnus formulas (Sonntag 1990), with `es = 6.112 hPa * exp(17.62 T / (243.12 + T
   above too_humid. Only when the measurement is currently valid.
 
 The temperature has a resolution of 1 C, so AH is uncertain by about +-0.6 g/m3.
-Raw values are never smoothed.
+The raw sensors are never smoothed; the averages below are separate sensors.
 
 ### Measurement validity (F12)
 
@@ -135,6 +135,57 @@ The reversal pause also counts as ventilating, so a valid measurement is not
 interrupted every 70 s. Without UDP an idle unit that the cloud reports as
 powered on (for example Surveillance without alarm) cannot be told from a
 running one.
+
+### Averaged temperature and humidity (F12b)
+
+`temperature_avg` and `humidity_avg` (enabled by default, 1 decimal, state class
+measurement) are a **time-weighted sliding mean of valid room readings**:
+
+* Each update feeds one record: the reading when `measurement_valid` is true
+  and the value is not a stand-in for a held-back reading, otherwise "none".
+* A reading holds from its own time until the next record, but for at most
+  two poll intervals (`poll_interval`, the configured scan interval). A "none"
+  record ends the hold of the reading before it. Time without a valid record
+  carries no weight.
+* `mean = sum(x_i * w_i) / sum(w_i)` over the window `average_window_min`
+  (1 to 240 minutes, default 30), `w_i` the held seconds inside the window.
+* Unknown while the weight is below 120 s (or the window, if shorter), while
+  fewer than two readings carry weight, and when the newest valid reading is
+  older than `max(600 s, 2 poll intervals)`. After the unit stops, the average
+  therefore stands for at most about ten minutes and then becomes unknown;
+  `room_temperature` / `room_humidity` keep the last valid value for 12 h.
+* Optional hysteresis: `humidity_avg_hysteresis` (0 to 10 points) and
+  `temperature_avg_hysteresis` (0 to 5 K), default 0 (off). The shown value
+  stays until the mean moved by at least that much.
+
+**Why idle samples are excluded.** While a unit stands still or idles
+(Off, Away, Surveillance without ventilation) its sensors read the wall duct:
+about -6 K and +31 to 36 % RH against a room sensor, correlation about 0. The
+vendor integration averages every plausible reading, so its mean is biased by
+the share of the window the unit was idle. Here those samples never enter the
+average: the settle time (`settle_s`, 300 s of continuous ventilation) applies,
+as for `room_temperature`. The cost is that the average can be unknown for
+units that mostly idle.
+
+### Plausibility filter of the readings (F12c)
+
+The coordinator filters the cloud readings of every unit once per poll
+(`plausibility.py`), so the sensors, the hub, the analytics and the averages see
+the same values. The raw humidity stays available as the disabled diagnostic
+sensor `<serial>_humidity_raw`.
+
+* Hard ranges: temperature -40 to 85 C, humidity 1 to 100 %. Anything else is
+  held back. Humidity above 100 reads 100 (saturated sensor) before the filter.
+* A single humidity reading below 20 % is held back unless dry air (below
+  25 %) was seen among the last three readings or was shown within the last
+  hour; a second genuine reading confirms real dry air.
+* A held-back reading is replaced by the last plausible value for at most
+  600 s; after that the value is unknown.
+* The cloud has no measurement timestamp. A status identical to the previous
+  one is the same packet: it repeats the earlier decision and never counts as a
+  confirmation. After more than 120 s of identical status it counts as fresh.
+* Diagnostics list the number of held-back readings, in total and per unit
+  (`readings_held_back`, `readings_held_back_by_unit`).
 
 ### Air quality (F9)
 
@@ -284,6 +335,8 @@ configured), `room_volume`, `udp` (meaningful only with the local source).
 | `comfort` | device |  | enum |  | yes | yes |  |  | 60 s | Humidity comfort | Feuchtekomfort |  |
 | `room_temperature` | device | °C | temperature | measurement | yes | yes | 0 | 1.0 | 60 s | Room temperature (last valid) | Raumtemperatur (zuletzt gültig) |  |
 | `room_humidity` | device | % | humidity | measurement | yes | yes | 0 | 1.0 | 60 s | Room humidity (last valid) | Raumfeuchte (zuletzt gültig) |  |
+| `temperature_avg` | device | °C | temperature | measurement | yes | yes | 1 | 0.1 | 60 s | Temperature (average) | Temperatur (Mittelwert) |  |
+| `humidity_avg` | device | % | humidity | measurement | yes | yes | 1 | 0.1 | 60 s | Humidity (average) | Feuchte (Mittelwert) |  |
 | `measurement_valid` | device |  |  |  | yes | yes |  |  | 0 s | Measurement representative | Messung repräsentativ |  |
 | `measurement_context` | device |  | enum |  | no | no |  |  | 0 s | Measurement context | Messkontext |  |
 | `measurement_last_valid` | device |  | timestamp |  | no | no |  | 60.0 | 60 s | Last valid measurement | Letzte gültige Messung |  |

@@ -45,6 +45,7 @@ from .analytics_descriptions import (
     SCOPE_KEYS,
     STAGES,
 )
+from .smoothing import MAX_AGE_S, MAX_GAP_POLLS, WindowMean
 from .weather_input import (
     DEFAULT_HUMIDIFY_MARGIN,
     OutdoorConditions,
@@ -112,6 +113,7 @@ CYCLE_DUTY: Final = 60.0 / 70.0
 """Moving share of a half cycle (about 10 s of 70 s stand still)."""
 FLOW_PATTERN_S: Final = 150.0
 """Constant direction longer than two half cycles means a flow mode."""
+DEFAULT_AVERAGE_WINDOW_S: Final = 30 * 60.0
 COMFORT_BANDS: Final = ((30.0, "too_dry"), (40.0, "dry"))
 FILTER_USAGE_DAYS: Final = 7
 USAGE_KEEP_DAYS: Final = 14
@@ -151,6 +153,12 @@ class AnalyticsConfig:
     damper_close_s: float = 300.0
     command_timeout_s: float = 60.0
     setpoints: Mapping[str, float] = DEFAULT_SETPOINTS
+    average_window_s: float = DEFAULT_AVERAGE_WINDOW_S
+    """Window of the averaged temperature and humidity."""
+    temperature_avg_hysteresis: float = 0.0
+    humidity_avg_hysteresis: float = 0.0
+    poll_interval_s: float = 60.0
+    """Poll interval; the average bridges at most two of them."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -177,6 +185,8 @@ class Snapshot:
     """Zone key for zone totals."""
     house: str | None = None
     """House key for house totals (None: only the all-units total exists)."""
+    readings_held: bool = False
+    """A temperature or humidity shown is a stand-in for a held-back reading."""
 
 
 def _text(value: Any) -> str | None:
@@ -206,6 +216,7 @@ def snapshot_from_values(
     zone: str | None = None,
     reversals: int | None = None,
     house: str | None = None,
+    readings_held: bool = False,
 ) -> Snapshot:
     """Build a :class:`Snapshot` from ``{key: ResolvedValue.value}``.
 
@@ -230,6 +241,7 @@ def snapshot_from_values(
         reversals=reversals,
         zone=zone,
         house=house,
+        readings_held=readings_held,
     )
 
 
@@ -356,6 +368,8 @@ class _Device:
     held_temperature: float | None = None
     held_humidity: float | None = None
     held_at: datetime | None = None
+    avg_temperature: WindowMean = field(default_factory=WindowMean)
+    avg_humidity: WindowMean = field(default_factory=WindowMean)
     timed_started: datetime | None = None
     # command statistics
     cmd_sent: int = 0
@@ -1039,6 +1053,7 @@ class AnalyticsEngine:
         out["measurement_valid"] = valid
         out["measurement_context"] = context
         out["measurement_last_valid"] = dev.held_at
+        out.update(self._averages(dev, snap, valid, now))
         potential = drying_potential(indoor_ah, outdoor)
         out["drying_potential"] = potential
         out["outdoor_humidifies"] = would_humidify(potential, cfg.humidify_margin)
@@ -1055,6 +1070,38 @@ class AnalyticsEngine:
         # F18
         out.update(self._commands(dev))
         return out
+
+    def _averages(
+        self, dev: _Device, snap: Snapshot, valid: bool, now: float
+    ) -> dict[str, float | None]:
+        """Feed valid room readings to the sliding means; idle ones never enter."""
+        cfg = self.config
+        feed = valid and not snap.readings_held
+        window = max(cfg.average_window_s, 1.0)
+        gap = MAX_GAP_POLLS * cfg.poll_interval_s
+        max_age = max(MAX_AGE_S, gap)
+        temperature = (
+            snap.temperature if feed and psy.plausible(snap.temperature, 0.0) else None
+        )
+        humidity = snap.humidity if feed and psy.plausible(0.0, snap.humidity) else None
+        return {
+            "temperature_avg": dev.avg_temperature.update(
+                now,
+                temperature,
+                window_s=window,
+                max_gap_s=gap,
+                hysteresis=cfg.temperature_avg_hysteresis,
+                max_age_s=max_age,
+            ),
+            "humidity_avg": dev.avg_humidity.update(
+                now,
+                humidity,
+                window_s=window,
+                max_gap_s=gap,
+                hysteresis=cfg.humidity_avg_hysteresis,
+                max_age_s=max_age,
+            ),
+        }
 
     def _setpoint(self, snap: Snapshot) -> float | None:
         if snap.operating_mode == "AwayHome":

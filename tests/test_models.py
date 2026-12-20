@@ -77,7 +77,7 @@ def test_parse_status_accepts_corrected_signal_spelling(status_payload) -> None:
 
 
 def test_parse_status_tolerates_unknown_and_unrealistic_values(status_payload) -> None:
-    """Unknown enums survive while unsafe measurements become unavailable."""
+    """Unknown enums survive; measurements are kept raw for the plausibility filter."""
     status_payload.update(
         {
             "operatingMode": "FutureMode",
@@ -89,8 +89,9 @@ def test_parse_status_tolerates_unknown_and_unrealistic_values(status_payload) -
     status = parse_status(status_payload, "fallback")
 
     assert status.operating_mode == "FutureMode"
-    assert status.temperature is None
-    assert status.humidity is None
+    assert status.temperature == 999
+    assert status.humidity == -1
+    assert status.humidity_raw == -1
     assert status.air_quality is None
 
 
