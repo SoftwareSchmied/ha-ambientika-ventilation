@@ -77,8 +77,9 @@ async def async_get_config_entry_diagnostics(
                 "active_conditions": {
                     "humidity_alarm": status.humidity_alarm if status else None,
                     "filter_problem": (
-                        status.filter_status != "Good"
-                        if status and status.filter_status
+                        shown.filter_status != "Good"
+                        if (shown := coordinator.effective_status(serial))
+                        and shown.filter_status
                         else None
                     ),
                     "night": status.night_alarm if status else None,

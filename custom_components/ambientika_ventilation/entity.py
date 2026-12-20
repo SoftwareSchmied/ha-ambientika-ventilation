@@ -51,6 +51,11 @@ class AmbientikaEntity(CoordinatorEntity[AmbientikaCoordinator]):
         return device_data.status if device_data is not None else None
 
     @property
+    def effective_status(self) -> AmbientikaStatus | None:
+        """Return the status with the filter status of a recorded maintenance."""
+        return self.coordinator.effective_status(self._serial)
+
+    @property
     def available(self) -> bool:
         """Keep last good values, but require at least one successful status."""
         return (

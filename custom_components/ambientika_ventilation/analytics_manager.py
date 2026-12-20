@@ -483,6 +483,11 @@ class AmbientikaAnalytics:
         values = {
             key: self._hub.resolve(unit.serial, key).value for key in SNAPSHOT_KEYS
         }
+        raw = values.get("filter_status")
+        if isinstance(raw, str):
+            values["filter_status"] = self._coordinator.filter_acks.effective(
+                unit.serial, raw
+            )
         device = unit.device
         local = (
             self._hub.local_state(device.house_id, device.zone_index)

@@ -49,6 +49,7 @@ from .const import (
 )
 from .coordinator import AmbientikaCoordinator, make_feature_flags_store
 from .datapoints import variant_keys
+from .filter_ack import make_filter_ack_store
 from .hub import EVALUATE_INTERVAL_S, AmbientikaHub
 from .local_manager import AmbientikaLocal, make_store
 from .neuracell_ha import NeuraCellManager, make_neuracell_store
@@ -154,6 +155,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) -
         hass, entry, coordinator, hub, local, make_analytics_store(hass, entry)
     )
     await analytics.async_load()
+    await coordinator.filter_acks.async_load()
+    entry.async_on_unload(coordinator.filter_acks.async_stop)
     await coordinator.async_config_entry_first_refresh()
     raw_variants = bool(entry.options.get(CONF_RAW_VARIANTS, DEFAULT_RAW_VARIANTS))
     entry.runtime_data = AmbientikaRuntimeData(
@@ -329,6 +332,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) 
     await make_analytics_store(hass, entry).async_remove()
     await make_neuracell_store(hass, entry).async_remove()
     await make_feature_flags_store(hass, entry).async_remove()
+    await make_filter_ack_store(hass, entry.entry_id).async_remove()
 
 
 async def async_remove_config_entry_device(
