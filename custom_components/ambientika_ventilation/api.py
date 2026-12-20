@@ -290,7 +290,7 @@ class AmbientikaApiClient:
         token = payload.get("jwtToken")
         user_id = payload.get("id")
         expires_at = payload.get("expiresAt")
-        if not isinstance(token, str) or not token or not isinstance(user_id, int):
+        if not isinstance(token, str) or not token or not _is_id(user_id):
             self.metrics.parser_errors += 1
             raise AmbientikaResponseError("Authentication response is incomplete")
         return self._store_token(user_id, token, _date_text(expires_at))
@@ -311,7 +311,7 @@ class AmbientikaApiClient:
         token = payload.get("token")
         user_id = payload.get("userId", self._user_id)
         expires_at = payload.get("validTo")
-        if not isinstance(token, str) or not token or not isinstance(user_id, int):
+        if not isinstance(token, str) or not token or not _is_id(user_id):
             self.metrics.parser_errors += 1
             raise AmbientikaResponseError("Token refresh response is incomplete")
         self.metrics.token_refreshes += 1
@@ -735,13 +735,16 @@ async def _response_payload(response: ClientResponse) -> Any:
     """Parse JSON when present and ignore error response details."""
     if response.status == 204 or response.content_length == 0:
         return None
-    text = await response.text()
-    if not text:
-        return None
+    success = 200 <= response.status < 300
     try:
+        text = await response.text()
+        if not text:
+            return None
         return json.loads(text)
-    except json.JSONDecodeError:
-        if 200 <= response.status < 300:
+    except (ValueError, RecursionError):
+        # Invalid JSON, undecodable bytes, an integer beyond the interpreter
+        # limit or a document nested too deeply: all are a broken answer.
+        if success:
             raise AmbientikaResponseError("Ambientika returned invalid JSON") from None
         return None
 
@@ -894,10 +897,24 @@ def _http_error(
     )
 
 
+def _is_id(value: object) -> bool:
+    """Return whether ``value`` is an integer identifier (a bool is not)."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
 def _date_text(value: object) -> str:
-    """Normalize an API expiry date or choose a conservative fallback."""
+    """Normalize an API expiry date or choose a conservative fallback.
+
+    An expiry that cannot be parsed would make every request renew the token,
+    so it is replaced like a missing one.
+    """
     if isinstance(value, str) and value:
-        return value
+        try:
+            datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            pass
+        else:
+            return value
     return (datetime.now(UTC) + timedelta(minutes=30)).isoformat()
 
 
