@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import time
 from collections import deque
@@ -2239,6 +2240,19 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                         serial, device_id, schedule_id, days, snapshot
                     )
                     raise self._schedule_error(serial, err) from err
+                except asyncio.CancelledError:
+                    # Home Assistant is stopping or the caller was cancelled
+                    # halfway: put the days back before giving up, and do not
+                    # let a second cancellation interrupt the restore.
+                    restore = asyncio.ensure_future(
+                        self._async_restore_days(
+                            serial, device_id, schedule_id, days, snapshot
+                        )
+                    )
+                    restore.add_done_callback(_consume_exception)
+                    with contextlib.suppress(HomeAssistantError):
+                        await asyncio.shield(restore)
+                    raise
             finally:
                 await self._async_reload_schedule(serial, device_id)
         return len(copies)
