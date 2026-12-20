@@ -157,3 +157,93 @@ async def test_home_assistant_stop_closes_the_session_once(
     await hass.async_stop(force=True)
     session.close.assert_awaited_once()
     assert entry.state in (ConfigEntryState.LOADED, ConfigEntryState.NOT_LOADED)
+
+
+# --- long run ---------------------------------------------------------------
+
+
+def container_sizes(runtime: Any) -> dict[str, int]:
+    """Return the size of every container held by the long-lived objects."""
+    from collections import Counter, deque
+
+    sizes: dict[str, int] = {}
+    owners = {
+        "coordinator": runtime.coordinator,
+        "hub": runtime.hub,
+        "analytics": runtime.analytics,
+        "engine": runtime.analytics.engine,
+        "local": runtime.local,
+        "acks": runtime.coordinator.filter_acks,
+    }
+    for name, owner in owners.items():
+        for attr, value in vars(owner).items():
+            if isinstance(value, dict | list | set | deque | Counter):
+                inner = sum(
+                    len(item)
+                    for item in (value.values() if isinstance(value, dict) else ())
+                    if isinstance(item, dict | list | set | deque)
+                )
+                sizes[f"{name}.{attr}"] = len(value) + inner
+    for serial, dev in runtime.analytics.engine._devices.items():
+        sizes[f"device.{serial}"] = len(dev.pending) + len(dev.mode_s) + len(dev.usage)
+    for key, record in runtime.hub._records.items():
+        sizes[f"record.{key}"] = len(record.expected)
+    return sizes
+
+
+async def test_a_long_run_with_outages_uses_stable_resources(
+    hass: HomeAssistant, cloud
+) -> None:
+    """Hundreds of polls and frames with outages leave sizes and tasks stable."""
+    from .test_local_wiring import frames
+    from .wiring_helpers import MASTER
+
+    entry = await setup_entry(hass)
+    runtime = entry.runtime_data
+    coordinator = runtime.coordinator
+    outage = AmbientikaConnectionError("down", kind="timeout")
+    good_status = cloud.async_house_devices_status.return_value
+
+    async def run(polls: int, offset: int) -> None:
+        for n in range(offset, offset + polls):
+            down = n % 50 >= 40  # ten polls of every fifty fail
+            cloud.async_house_devices_status.side_effect = outage if down else None
+            cloud.async_device_status.side_effect = (
+                outage if down else cloud.async_device_status.side_effect
+            )
+            await coordinator.async_refresh()
+            frames(runtime, 2)
+            runtime.hub.evaluate()
+            runtime.local.check()
+            runtime.analytics._on_tick(None)
+            if n % 100 == 0:
+                await hass.async_block_till_done()
+
+    async def keep_working(polls: int, offset: int) -> None:
+        cloud.async_house_devices_status.return_value = good_status
+        await run(polls, offset)
+
+    original_device_status = cloud.async_device_status.side_effect
+    await keep_working(150, 0)
+    cloud.async_house_devices_status.side_effect = None
+    cloud.async_device_status.side_effect = original_device_status
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    early = container_sizes(runtime)
+    tasks_early = len(asyncio.all_tasks())
+
+    cloud.async_device_status.side_effect = original_device_status
+    await keep_working(600, 150)
+    cloud.async_house_devices_status.side_effect = None
+    cloud.async_device_status.side_effect = original_device_status
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    late = container_sizes(runtime)
+
+    assert late == early
+    assert len(asyncio.all_tasks()) <= tasks_early
+    assert coordinator.last_update_success
+    assert coordinator.consecutive_failures == 0
+    assert len(coordinator.cycle_durations_ms) <= 20
+    assert runtime.hub.cloud_reachable()
+    assert runtime.hub.resolve(MASTER, "power").value is True
