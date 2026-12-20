@@ -56,6 +56,18 @@ class AmbientikaEntity(CoordinatorEntity[AmbientikaCoordinator]):
         return self.coordinator.effective_status(self._serial)
 
     @property
+    def controls_lock(self) -> str | None:
+        """Return why manual writes are refused now: "filter", "schedule" or None."""
+        status = self.status
+        if status is None:
+            return None
+        if status.filter_status == "Bad":
+            return "filter"
+        if status.schedule_state == "On":
+            return "schedule"
+        return None
+
+    @property
     def available(self) -> bool:
         """Keep last good values, but require at least one successful status."""
         return (

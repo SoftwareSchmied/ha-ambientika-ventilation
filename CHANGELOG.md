@@ -113,6 +113,11 @@ tested on hardware, see "Known limitations".
 - The operating-mode select, the climate preset and the zone mode sensor of
   slaves keep the cloud's text in a `raw_value` attribute when they show
   "unknown" for a mode they do not know, as the status sensors already did.
+- While the filter is Bad or a schedule is active, the fan and climate entities
+  keep their controls and refuse a call with the translated message that names
+  the lock (also when turning the unit off), instead of Home Assistant's generic
+  "does not support action". The new attribute `controls_locked_by` (`filter` or
+  `schedule`) shows the lock.
 
 ### Schedules
 

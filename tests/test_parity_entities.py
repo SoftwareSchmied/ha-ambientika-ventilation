@@ -187,10 +187,11 @@ def test_climate_features_follow_the_mode_and_locks() -> None:
     assert climate.supported_features == base | ClimateEntityFeature.TARGET_HUMIDITY
     set_status(coordinator, operating_mode="Night")
     assert climate.supported_features == base
-    set_status(coordinator, filter_status="Bad")
-    assert climate.supported_features == ClimateEntityFeature(0)
+    # Locks keep the features; the write path raises the translated lock error.
+    set_status(coordinator, operating_mode="Auto", filter_status="Bad")
+    assert climate.supported_features == base | ClimateEntityFeature.TARGET_HUMIDITY
     set_status(coordinator, filter_status="Good", schedule_state="On")
-    assert climate.supported_features == ClimateEntityFeature(0)
+    assert climate.supported_features == base | ClimateEntityFeature.TARGET_HUMIDITY
 
 
 @pytest.mark.parametrize(

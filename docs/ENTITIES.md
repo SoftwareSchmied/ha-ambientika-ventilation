@@ -41,7 +41,8 @@ card and uses the same write path (merging, locks, read-back):
   derived data (`room_temperature`, `room_humidity`) when the engine has one,
   otherwise the unit's raw readings.
 - The card is locked like the fan while a schedule is active or the filter is
-  `Bad`.
+  `Bad`: calls are refused with a message that names the lock, and the
+  attribute `controls_locked_by` (`filter` or `schedule`) shows it.
 
 ## Schedule calendar
 
