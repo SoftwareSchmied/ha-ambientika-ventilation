@@ -891,6 +891,15 @@ class AmbientikaZoneModeSensor(AmbientikaEntity, SensorEntity):
             return None
         return _enum_state(status.operating_mode, REPORTED_OPERATING_MODES)
 
+    @property
+    def extra_state_attributes(self) -> dict[str, str] | None:
+        """Keep the raw mode when the cloud reports one that is not known."""
+        status = self._master_status
+        mode = None if status is None else status.operating_mode
+        if mode is not None and self.native_value is None:
+            return {"raw_value": str(mode)}
+        return None
+
 
 class AmbientikaScheduleSensor(AmbientikaEntity, SensorEntity):
     """Expose the number and content of configured weekly time slots."""
