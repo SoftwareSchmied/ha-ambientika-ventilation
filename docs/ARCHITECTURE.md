@@ -8,8 +8,8 @@ HTTP classification, backoff, JSON parsing, and non-sensitive request metrics.
 The coordinator refreshes static discovery and read-only schedules separately
 from dynamic status. Status polling prefers one aggregate request per house and
 falls back to individual devices for missing packets. Successful device data is
-retained through partial outages, and commands are followed by an immediate
-read-back.
+retained through partial outages, and commands are followed by a read-back
+(after 3 s, once more after another 3 s).
 
 Non-Gemini controls are master-oriented, matching the official app's zone
 model. Status polling includes configured slaves, independently of whether a
@@ -73,9 +73,9 @@ sources there is a cloud variant, a local variant and an effective value.
 
 | Source | Provides | Notes |
 |---|---|---|
-| `cloud` | settings, measurements, alarms, filter, signal, mode | polled every 30-60 s |
+| `cloud` | settings, measurements, alarms, filter, signal, mode | polled every 60 s by default (30 to 600 s, option) |
 | `local_udp` | coupling, direction, physical stage, liveness | master only, heartbeat ~27 s plus a frame on every change |
-| `expected` | pending command values | lifetime 30 s, cleared when the cloud confirms |
+| `expected` | pending command values | lifetime 30 s by default (60 s for commands), cleared when the cloud confirms |
 | `cloud_heuristic` | `running` derived from the mode | fallback only |
 | `local_tcp` | reserved | not used yet |
 
@@ -89,7 +89,7 @@ no temperature or humidity.
 |---|---|---|---|
 | UDP | last frame < 3 heartbeats (~81 s) | 3 heartbeats missed | 5 min or more |
 | Cloud | last good poll < 150 s and device not failed | older, device failed or no status | no poll for 150 s |
-| Expected | < 30 s | expired | - |
+| Expected | < 30 s (60 s for commands) | expired | - |
 
 One timer per hub (`evaluate()`, every 10 s) ages the sources; there are no
 per-entity timers.
@@ -164,6 +164,7 @@ for example a cloud outage while UDP still flows) or `offline`.
   for up to 60 s in the background after setup and keeps the listener only if
   frames with the account's house id arrive. The result is stored; without
   detection the next restart probes again.
+
 ### Persistence
 
 `export_topology()` / `import_topology()` exchange plain dictionaries (device

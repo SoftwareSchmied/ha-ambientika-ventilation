@@ -12,7 +12,7 @@ separate architecture and is not part of this cloud integration.
 | Resource | Type | Unit / states | Access | Polling | HA platform | Default |
 | --- | --- | --- | --- | --- | --- | --- |
 | `/House/houses-info` | object list | Houses, rooms, zones, devices | Read | Start + 6 h | Device discovery | N/A |
-| `/House/houses` | object list | Address, coordinates, timezone | Read | Start + 6 h | House diagnostic attributes | Disabled |
+| `/House/houses` | object list | Address, coordinates, timezone | Read | Start + 6 h | House diagnostic sensors | Disabled |
 | `/Device/house-devices-status` | object | All available house status packets | Read | 60 s | Coordinator batch source | N/A |
 | `/Device/device-status` temperature | integer | °C | Read | 60 s | Sensor | Enabled |
 | `/Device/device-status` humidity | integer | % | Read | 60 s | Sensor | Enabled |
@@ -27,7 +27,7 @@ separate architecture and is not part of this cloud integration.
 | `/Device/change-mode` humidity level | enum | Dry, Normal, Moist | Read/write | On demand + read-back | Select | Enabled |
 | `/Device/change-mode` light level | enum | Off, Low, Medium | Read/write when reported | On demand + read-back | Select | Enabled |
 | `/Device/reset-filter` | command | Reset | Write + read-back | On demand | Button | Enabled |
-| `/Schedule/{deviceId}` | object | Weekly time slots | Read | Start + 6 h | Diagnostic sensor, calendar | Disabled / enabled |
+| `/Schedule/{deviceId}` | object | Weekly time slots | Read | Start + every 30 min while the unit reports a schedule, and around every write | Diagnostic sensor, calendar | Disabled / enabled |
 | `POST /Schedule/{deviceId}/timeslots` | object `TimeSlot` | Create one weekly slot | Write | On demand + schedule re-read | Calendar, actions | Enabled |
 | `PUT /Schedule/{deviceId}/timeslots/{id}` | object `TimeSlot` | Replace one slot | Write | On demand + schedule re-read | Calendar, actions | Enabled |
 | `DELETE /Schedule/{deviceId}/timeslots/{id}` | none | Delete one slot | Write | On demand + schedule re-read | Calendar, actions | Enabled |

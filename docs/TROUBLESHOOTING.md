@@ -12,10 +12,14 @@ Back to the [README](../README.md).
   Assistant then polls that status. A short delay is expected.
 - **Rate limiting:** Leave the default interval unchanged. Diagnostics count
   rate-limit events without exposing request content.
+- **No local data (data source `cloud`):** The units' broadcasts must reach Home
+  Assistant. Check the network (VLAN, Docker host networking) as described in
+  [Local data](LOCAL_DATA.md); the integration works with the cloud alone.
 - **A single device is unavailable:** Confirm it is online in the Ambientika
   app. Other devices continue updating during an isolated failure.
 - **Controls are unavailable:** Disable the weekly schedule first. If the
-  filter status is `Bad`, replace the filter and use **Reset filter status**.
+  filter status is `Bad` (shown as "Needs cleaning"), clean the filter and use
+  **Reset filter status**.
 
 For a support request, attach downloaded diagnostics. Keep raw cloud responses,
 tokens, packet captures, and account details private.
