@@ -465,3 +465,20 @@ async def test_vendor_integration_in_parallel_shares_nothing(hass, cloud) -> Non
     await hass.config_entries.async_remove(entry.entry_id)
     assert registry.async_get(vendor_entities[("sensor", "temperature")].entity_id)
     assert devices.async_get(vendor_device.id)
+
+
+async def test_registry_lookups_do_not_use_the_deprecated_api(
+    hass, cloud, caplog
+) -> None:
+    """Following a rename uses the entry-scoped lookup of the device registry."""
+    entry = old_entry(hass)
+    device = seed_v093_registry(hass, entry)
+    await start(hass, entry)
+    caplog.clear()
+
+    entry.runtime_data.coordinator._rename_registry_device(
+        "device", MASTER, None, "Renamed"
+    )
+
+    assert dr.async_get(hass).async_get(device.id).name == "Renamed"
+    assert "async_get_device" not in caplog.text
