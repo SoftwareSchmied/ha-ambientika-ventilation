@@ -7,7 +7,14 @@ import contextlib
 import logging
 import time
 from collections import deque
-from collections.abc import AsyncIterator, Callable, Collection, Mapping, Sequence
+from collections.abc import (
+    AsyncIterator,
+    Callable,
+    Collection,
+    Iterable,
+    Mapping,
+    Sequence,
+)
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
@@ -82,6 +89,7 @@ from .errors import (
     validation_error,
 )
 from .filter_ack import FilterAcknowledgements, make_filter_ack_store
+from .datapoints import Source
 from .hub import AmbientikaHub, CloudHealth
 from .models import (
     DAYS_OF_WEEK,
@@ -1844,6 +1852,28 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         if remembered is None or remembered == status.last_operating_mode:
             return status
         return replace(status, last_operating_mode=remembered)
+
+    @callback
+    def note_local_activity(self, serials: Iterable[str]) -> None:
+        """Remember the mode of units a fresh local frame shows running.
+
+        A frame that moves air proves the unit is on in the mode the cloud
+        status holds, so that mode is the one to restore after an off, also when
+        the cloud never shows the unit in it (hook of the local manager).
+        """
+        hub = self.hub
+        if hub is None or self.data is None:
+            return
+        for serial in serials:
+            device_data = self.data.devices.get(serial)
+            status = None if device_data is None else device_data.status
+            if (
+                status is None
+                or status.operating_mode not in USER_OPERATING_MODES
+                or hub.resolve(serial, "power").variants.get(Source.LOCAL_UDP) is not True
+            ):
+                continue
+            self._mode_before_off[serial] = status.operating_mode
 
     def zone_master_serial(self, serial: str) -> str | None:
         """Return the serial of the master of the zone a unit belongs to."""
