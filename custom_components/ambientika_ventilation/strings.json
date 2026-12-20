@@ -665,6 +665,15 @@
       },
       "failed_readings": {
         "name": "Failed readings"
+      },
+      "humidity_raw": {
+        "name": "Humidity (raw)"
+      },
+      "temperature_avg": {
+        "name": "Temperature (average)"
+      },
+      "humidity_avg": {
+        "name": "Humidity (average)"
       }
     },
     "binary_sensor": {
@@ -788,7 +797,10 @@
           "outdoor_humidity": "Outdoor humidity sensor",
           "filter_basis": "Filter hours count",
           "availability_failure_threshold": "Failed polls before unavailable",
-          "command_coalesce_ms": "Command merge window"
+          "command_coalesce_ms": "Command merge window",
+          "average_window_min": "Average window",
+          "humidity_avg_hysteresis": "Humidity average hysteresis",
+          "temperature_avg_hysteresis": "Temperature average hysteresis"
         },
         "data_description": {
           "scan_interval": "Seconds between cloud updates (30 to 600).",
@@ -799,7 +811,10 @@
           "outdoor_humidity": "Optional humidity sensor; used instead of the weather entity's humidity.",
           "filter_basis": "Operating hours count only while the fan moves air; powered-on time counts whenever the unit is on.",
           "availability_failure_threshold": "Number of failed cloud polls in a row (1 to 10) after which the entities become unavailable. Until then they keep their last values. A unit that reports itself offline is shown unavailable at once.",
-          "command_coalesce_ms": "Milliseconds (0 to 10000) in which several commands for one unit are merged into one request. 0 sends every command on its own."
+          "command_coalesce_ms": "Milliseconds (0 to 10000) in which several commands for one unit are merged into one request. 0 sends every command on its own.",
+          "average_window_min": "Minutes of valid room readings in the averaged temperature and humidity (1 to 240).",
+          "humidity_avg_hysteresis": "Keep the averaged humidity until it moves by at least this many percentage points (0 = off, up to 10).",
+          "temperature_avg_hysteresis": "Keep the averaged temperature until it moves by at least this many kelvin (0 = off, up to 5)."
         }
       },
       "volumes": {

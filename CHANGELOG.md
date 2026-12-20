@@ -48,6 +48,16 @@ All notable changes to this project are documented here. The format follows
 - While a unit idles, the physical fan stage and the "Power (local)" variant now
   show "unknown" instead of "unavailable" as long as the local reception is
   fresh. Entities are unavailable only when no data source is usable.
+- Measurement quality: humidity above 100 % now reads 100 (saturated sensor)
+  instead of unknown, and the reported value is kept in the new disabled
+  diagnostic sensor `<serial>_humidity_raw`. Float readings are accepted.
+- New plausibility filter for temperature and humidity (hard ranges, lone
+  dry-air glitches, spikes held for at most 600 s, duplicate packets never
+  confirm). The number of held-back readings is part of the diagnostics.
+- New sensors `<serial>_temperature_avg` and `<serial>_humidity_avg`: a
+  time-weighted sliding mean of valid room readings only, so the duct readings
+  of an idle unit never enter the average. Options: average window (1 to 240
+  minutes, default 30) and optional hysteresis for humidity and temperature.
 - Rename the integration to **Ambientika Integration** (formerly Ambientika
   Ventilation). The domain `ambientika_ventilation`, entity IDs and settings
   stay the same; an existing entry with the old default title is renamed at

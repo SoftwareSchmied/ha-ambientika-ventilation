@@ -73,7 +73,7 @@ async def test_entities_per_scope_without_outdoor_source(
     """2 units, 2 zones, 1 house; outdoor and volume values are not created."""
     entry = await setup_entry(hass)
     assert derived_counts(hass, entry) == {
-        ("device", True): 44,
+        ("device", True): 48,
         ("device", False): 100,
         ("zone", True): 10,
         ("zone", False): 2,
@@ -101,7 +101,7 @@ async def test_outdoor_source_adds_the_outdoor_entities(
     """With an outdoor source the heat, humidity and outdoor values exist."""
     entry = await setup_entry(hass, {"outdoor_weather": "weather.home"})
     assert derived_counts(hass, entry) == {
-        ("device", True): 56,
+        ("device", True): 60,
         ("device", False): 102,
         ("zone", True): 10,
         ("zone", False): 6,
@@ -186,7 +186,7 @@ async def test_local_mode_off_skips_the_udp_dependent_entities(
         "data_source",
     ):
         assert f"{MASTER}_{key}" in ids, key
-    assert derived_counts(hass, entry)[("device", True)] == 2 * 19
+    assert derived_counts(hass, entry)[("device", True)] == 2 * 21
 
 
 async def test_unit_zone_and_house_entities_use_the_right_devices(

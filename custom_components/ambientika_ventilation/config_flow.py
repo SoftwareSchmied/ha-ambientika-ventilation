@@ -36,10 +36,12 @@ from .api import (
 )
 from .const import (
     CONF_AVAILABILITY_FAILURE_THRESHOLD,
+    CONF_AVERAGE_WINDOW_MIN,
     CONF_BASE_URL,
     CONF_COMMAND_COALESCE_MS,
     CONF_EXPIRES_AT,
     CONF_FILTER_BASIS,
+    CONF_HUMIDITY_AVG_HYSTERESIS,
     CONF_LOCAL_UDP,
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
@@ -47,10 +49,13 @@ from .const import (
     CONF_RAW_VARIANTS,
     CONF_ROOM_VOLUMES,
     CONF_SCAN_INTERVAL,
+    CONF_TEMPERATURE_AVG_HYSTERESIS,
     CONF_TOKEN,
     CONF_TOKEN_ONLY,
     CONF_USER_ID,
     DEFAULT_AVAILABILITY_FAILURE_THRESHOLD,
+    DEFAULT_AVERAGE_WINDOW_MIN,
+    DEFAULT_AVG_HYSTERESIS,
     DEFAULT_BASE_URL,
     DEFAULT_COMMAND_COALESCE_MS,
     DEFAULT_FILTER_BASIS,
@@ -62,10 +67,14 @@ from .const import (
     INTEGRATION_TITLE,
     LOCAL_UDP_MODES,
     MAX_AVAILABILITY_FAILURE_THRESHOLD,
+    MAX_AVERAGE_WINDOW_MIN,
     MAX_COMMAND_COALESCE_MS,
+    MAX_HUMIDITY_AVG_HYSTERESIS,
     MAX_ROOM_VOLUME,
     MAX_SCAN_INTERVAL,
+    MAX_TEMPERATURE_AVG_HYSTERESIS,
     MIN_AVAILABILITY_FAILURE_THRESHOLD,
+    MIN_AVERAGE_WINDOW_MIN,
     MIN_COMMAND_COALESCE_MS,
     MIN_SCAN_INTERVAL,
 )
@@ -274,6 +283,14 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                         CONF_COMMAND_COALESCE_MS, DEFAULT_COMMAND_COALESCE_MS
                     )
                 ),
+                # averaged temperature and humidity (w4c quality)
+                CONF_AVERAGE_WINDOW_MIN: int(user_input[CONF_AVERAGE_WINDOW_MIN]),
+                CONF_HUMIDITY_AVG_HYSTERESIS: float(
+                    user_input[CONF_HUMIDITY_AVG_HYSTERESIS]
+                ),
+                CONF_TEMPERATURE_AVG_HYSTERESIS: float(
+                    user_input[CONF_TEMPERATURE_AVG_HYSTERESIS]
+                ),
                 **{
                     key: user_input[key]
                     for key in (
@@ -383,6 +400,49 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                             options=list(FILTER_BASES),
                             mode=SelectSelectorMode.DROPDOWN,
                             translation_key=CONF_FILTER_BASIS,
+                        )
+                    ),
+                    # averaged temperature and humidity (w4c quality)
+                    vol.Required(
+                        CONF_AVERAGE_WINDOW_MIN,
+                        default=options.get(
+                            CONF_AVERAGE_WINDOW_MIN, DEFAULT_AVERAGE_WINDOW_MIN
+                        ),
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=MIN_AVERAGE_WINDOW_MIN,
+                            max=MAX_AVERAGE_WINDOW_MIN,
+                            step=1,
+                            unit_of_measurement="min",
+                            mode=NumberSelectorMode.BOX,
+                        )
+                    ),
+                    vol.Required(
+                        CONF_HUMIDITY_AVG_HYSTERESIS,
+                        default=options.get(
+                            CONF_HUMIDITY_AVG_HYSTERESIS, DEFAULT_AVG_HYSTERESIS
+                        ),
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=0,
+                            max=MAX_HUMIDITY_AVG_HYSTERESIS,
+                            step=0.1,
+                            unit_of_measurement="%",
+                            mode=NumberSelectorMode.BOX,
+                        )
+                    ),
+                    vol.Required(
+                        CONF_TEMPERATURE_AVG_HYSTERESIS,
+                        default=options.get(
+                            CONF_TEMPERATURE_AVG_HYSTERESIS, DEFAULT_AVG_HYSTERESIS
+                        ),
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=0,
+                            max=MAX_TEMPERATURE_AVG_HYSTERESIS,
+                            step=0.1,
+                            unit_of_measurement="K",
+                            mode=NumberSelectorMode.BOX,
                         )
                     ),
                 }

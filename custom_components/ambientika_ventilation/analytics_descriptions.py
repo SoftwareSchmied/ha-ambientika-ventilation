@@ -533,6 +533,32 @@ def _build() -> tuple[DerivedDescription, ...]:
         )
     )
     d.append(
+        DerivedDescription(
+            "temperature_avg",
+            "Temperature (average)",
+            "Temperatur (Mittelwert)",
+            unit="°C",
+            device_class="temperature",
+            state_class=MEASUREMENT,
+            precision=1,
+            min_change=0.1,
+            min_interval_s=60.0,
+        )
+    )
+    d.append(
+        DerivedDescription(
+            "humidity_avg",
+            "Humidity (average)",
+            "Feuchte (Mittelwert)",
+            unit="%",
+            device_class="humidity",
+            state_class=MEASUREMENT,
+            precision=1,
+            min_change=0.1,
+            min_interval_s=60.0,
+        )
+    )
+    d.append(
         _binary(
             "measurement_valid",
             "Measurement representative",

@@ -215,6 +215,12 @@
       "room_humidity": {
         "default": "mdi:water-percent"
       },
+      "temperature_avg": {
+        "default": "mdi:thermometer-lines"
+      },
+      "humidity_avg": {
+        "default": "mdi:water-percent"
+      },
       "measurement_context": {
         "default": "mdi:information-outline"
       },

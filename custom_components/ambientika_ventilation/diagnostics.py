@@ -146,6 +146,13 @@ async def async_get_config_entry_diagnostics(
                 _redact_identifier(serial): counters
                 for serial, counters in coordinator.failed_readings.export().items()
             },
+            "readings_held_back": coordinator.reading_filter.total_held_back(),
+            "readings_held_back_by_unit": {
+                _redact_identifier(serial): counts
+                for serial, counts in (
+                    coordinator.reading_filter.held_back_counts().items()
+                )
+            },
         },
         "token": {
             "expires_at": runtime.api.token_expires_at,

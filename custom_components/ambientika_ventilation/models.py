@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -78,8 +79,10 @@ class AmbientikaStatus:
     fan_speed: str | None = None
     humidity_level: str | None = None
     light_sensor_level: str | None = None
-    temperature: int | None = None
-    humidity: int | None = None
+    temperature: float | None = None
+    humidity: float | None = None
+    humidity_raw: float | None = None
+    """Humidity as reported, before saturation clamping and plausibility filter."""
     air_quality: str | None = None
     humidity_alarm: bool | None = None
     filter_status: str | None = None
@@ -194,6 +197,26 @@ def _text(value: object) -> str | None:
 def _integer(value: object) -> int | None:
     """Return an integer without accepting booleans."""
     return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _reading(value: object) -> float | None:
+    """Return a sensor reading: integers and floats (also as text) stay unrounded.
+
+    The cloud sends integers today; a float must not be dropped silently.
+    Booleans, NaN and infinity are rejected.
+    """
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, str):
+        try:
+            value = float(value.strip())
+        except ValueError:
+            return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float) and math.isfinite(value):
+        return value
+    return None
 
 
 def _number(value: object) -> float | None:
@@ -439,13 +462,12 @@ def parse_status(payload: object, fallback_serial: str) -> AmbientikaStatus:
     """Parse a status payload while accepting missing and unknown values."""
     raw = _casefolded(_mapping(payload))
     serial = _text(raw.get("deviceserialnumber")) or fallback_serial
-    humidity = _integer(raw.get("humidity"))
-    if humidity is not None and not 0 <= humidity <= 100:
-        humidity = None
-
-    temperature = _integer(raw.get("temperature"))
-    if temperature is not None and not -60 <= temperature <= 100:
-        temperature = None
+    humidity_raw = _reading(raw.get("humidity"))
+    humidity = humidity_raw
+    if humidity is not None and humidity > 100:
+        # A saturated sensor reads above 100 %: show 100, keep the raw value.
+        humidity = 100
+    temperature = _reading(raw.get("temperature"))
 
     signal_strength = _integer(raw.get("signalstrenght"))
     if signal_strength is None:
@@ -481,6 +503,7 @@ def parse_status(payload: object, fallback_serial: str) -> AmbientikaStatus:
         light_sensor_level=light_sensor_level,
         temperature=temperature,
         humidity=humidity,
+        humidity_raw=humidity_raw,
         air_quality=_enum(raw.get("airquality"), AIR_QUALITY_LEVELS),
         humidity_alarm=_boolean(raw.get("humidityalarm")),
         filter_status=_enum(raw.get("filtersstatus"), FILTER_STATUSES),

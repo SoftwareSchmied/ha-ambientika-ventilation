@@ -17,6 +17,7 @@ from custom_components.ambientika_ventilation.models import (
     AmbientikaDeviceData,
     AmbientikaStatus,
 )
+from custom_components.ambientika_ventilation.plausibility import ReadingFilter
 from custom_components.ambientika_ventilation.unit_health import FailedReadingTracker
 
 
@@ -56,6 +57,7 @@ async def test_diagnostics_redact_credentials_and_identifiers(hass) -> None:
         command_coalesce_delay=0.4,
         unconfirmed_modes=0,
         failed_readings=FailedReadingTracker(),
+        reading_filter=ReadingFilter(),
     )
     entry = SimpleNamespace(
         runtime_data=SimpleNamespace(
@@ -77,8 +79,15 @@ async def test_diagnostics_redact_credentials_and_identifiers(hass) -> None:
         },
     )
 
+    coordinator.reading_filter.apply(serial, 1, 20, 50, 0.0)
+    coordinator.reading_filter.apply(serial, 2, 200, 50, 60.0)
+
     result = await async_get_config_entry_diagnostics(hass, entry)
     output = repr(result)
+    assert result["coordinator"]["readings_held_back"] == 1
+    assert result["coordinator"]["readings_held_back_by_unit"] == {
+        "***EEFF": {"temperature": 1, "humidity": 0}
+    }
 
     assert result["devices"][0]["redacted_id"] == "***EEFF"
     assert result["coordinator"]["last_failure_causes"] == []
