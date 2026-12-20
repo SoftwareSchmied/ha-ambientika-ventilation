@@ -18,6 +18,7 @@ from homeassistant import config_entries
 from homeassistant.exceptions import ServiceValidationError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from .test_calendar import make_entity, slot
 from .test_entities import SERIAL, coordinator_with_status
 from .test_offline_readback import MASTER, OFF_STATUS, packet
 from .test_resilience import write_coordinator
@@ -131,3 +132,17 @@ async def test_new_credentials_keep_the_remembered_variant_entities(
 
     assert entry.data["password"] == "new"
     assert entry.data[CONF_VARIANTS_ENABLED] == ["AABB_temperature_cloud"]
+
+
+
+async def test_editing_the_title_of_a_slot_does_not_resend_a_speed_the_cloud_never_takes() -> None:
+    """The description lists every field; unchanged values are not a change."""
+    from custom_components.ambientika_ventilation.schedule import event_description
+
+    stored = slot(5, fan_speed="Night")
+    entity, coordinator = make_entity((stored,))
+    description = event_description(stored).replace("heat_recovery", "intake")
+    await entity.async_update_event("5", {"description": description})
+    kwargs = coordinator.async_update_time_slot.await_args.kwargs
+    assert "fan_speed" not in kwargs
+    assert kwargs["operating_mode"] == "Intake"
