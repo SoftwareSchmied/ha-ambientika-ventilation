@@ -216,6 +216,10 @@ tested on hardware, see "Known limitations".
 - An entry created before the account identifier existed now gets it at setup
   from the stored user id instead of with the first token update. A second
   entry for the same account no longer starts.
+- Verified, with tests, that a 401 caused by another sign-in to the same
+  account (for example the vendor integration) is repaired by one shared login
+  without reauthentication, and that a refused login is not repeated within its
+  pause and is tried again afterwards.
 
 ### NeuraCell-X
 
