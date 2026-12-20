@@ -18,8 +18,8 @@ from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from .ha_testing import MockConfigEntry
 from .test_local_wiring import (
     DATA,
     GEMINI,

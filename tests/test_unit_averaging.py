@@ -19,9 +19,9 @@ from custom_components.ambientika_ventilation.analytics_manager import (
 from custom_components.ambientika_ventilation.sensor import SENSORS, AmbientikaSensor
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from .analytics_helpers import Clock, snap, step
+from .ha_testing import MockConfigEntry
 from .options_helpers import open_page
 from .test_entities import SERIAL, coordinator_with_status
 from .test_local_wiring import GEMINI, setup_entry

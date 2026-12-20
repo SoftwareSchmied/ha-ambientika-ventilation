@@ -32,7 +32,8 @@ from custom_components.ambientika_ventilation.models import (
     AmbientikaTimeSlot,
 )
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from .ha_testing import MockConfigEntry
 
 SERIAL = "AABBCCDDEEFF"
 

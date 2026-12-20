@@ -25,11 +25,11 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import (
+
+from .ha_testing import (
     MockConfigEntry,
     async_fire_time_changed,
 )
-
 from .options_helpers import open_page
 from .test_local_wiring import DATA, GEMINI, state_of
 from .wiring_helpers import MASTER, fake_listeners, mock_api, patch_session

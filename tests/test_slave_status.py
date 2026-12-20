@@ -41,8 +41,8 @@ from custom_components.ambientika_ventilation.switch import (
     async_setup_entry as setup_switches,
 )
 from homeassistant.exceptions import ConfigEntryAuthFailed, ServiceValidationError
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from .ha_testing import MockConfigEntry
 from .hub_helpers import fake_entry
 
 MASTER = "AABBCCDDEEFF"

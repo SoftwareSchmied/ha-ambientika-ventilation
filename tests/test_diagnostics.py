@@ -78,6 +78,14 @@ async def test_diagnostics_redact_credentials_and_identifiers(hass) -> None:
             "token": "jwt-secret",
             "base_url": "https://ambientika.test",
         },
+        options={
+            "scan_interval": 90,
+            "raw_variants": True,
+            "local_udp": "auto",
+            "outdoor_temperature": "sensor.private_outdoor_temperature",
+            "room_volumes": {serial: 42.0},
+            "dewpoint_block_devices": [serial],
+        },
     )
 
     coordinator.reading_filter.apply(serial, 1, 20, 50, 0.0)
@@ -109,6 +117,15 @@ async def test_diagnostics_redact_credentials_and_identifiers(hass) -> None:
     assert result["request_metrics"]["error_kinds"] == {}
     assert result["request_metrics"]["last_error"] is None
     assert serial not in output
+    assert result["options"] == {
+        "dewpoint_block_devices": {"configured_items": 1},
+        "local_udp": "auto",
+        "outdoor_temperature": {"configured": True},
+        "raw_variants": True,
+        "room_volumes": {"configured_items": 1},
+        "scan_interval": 90,
+    }
+    assert "private_outdoor_temperature" not in repr(result)
     assert "private@example.com" not in output
     assert "top-secret" not in output
     assert "jwt-secret" not in output

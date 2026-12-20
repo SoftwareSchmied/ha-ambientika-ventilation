@@ -23,7 +23,8 @@ from custom_components.ambientika_ventilation.stale import (
 )
 from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from .ha_testing import MockConfigEntry
 
 KEPT = "AABBCCDDEEFF"
 GONE = "112233445566"
@@ -64,6 +65,15 @@ async def test_manual_removal_only_for_unreported_devices(hass) -> None:
 
     assert await async_remove_config_entry_device(hass, entry, devices[KEPT]) is False
     assert await async_remove_config_entry_device(hass, entry, devices[GONE]) is True
+
+
+async def test_device_removal_is_refused_while_the_entry_is_not_loaded(hass) -> None:
+    """Without runtime data the topology is unknown, so nothing may be removed."""
+    entry = MockConfigEntry(domain=DOMAIN, data={})
+    entry.add_to_hass(hass)
+    devices = _add_devices(hass, entry, GONE)
+
+    assert await async_remove_config_entry_device(hass, entry, devices[GONE]) is False
 
 
 async def test_device_is_removed_after_enough_discoveries_and_time(hass) -> None:
