@@ -105,6 +105,7 @@ class AmbientikaUdpListener:
         self._bind_errors: dict[int, int | None] = {}
         self._task: asyncio.Task[None] | None = None
         self._running = False
+        self._failing = False
 
     @property
     def bound_ports(self) -> tuple[int, ...]:
@@ -167,9 +168,13 @@ class AmbientikaUdpListener:
                 continue
             try:
                 sock = _bind_socket(self._bind_host, port)
-                transport, _ = await loop.create_datagram_endpoint(
-                    partial(_ZoneProtocol, self, port), sock=sock
-                )
+                try:
+                    transport, _ = await loop.create_datagram_endpoint(
+                        partial(_ZoneProtocol, self, port), sock=sock
+                    )
+                except BaseException:
+                    sock.close()
+                    raise
             except OSError as err:
                 failed[port] = err.errno
                 _LOGGER.warning("Local UDP: cannot bind port %s (%s)", port, err)
@@ -181,6 +186,20 @@ class AmbientikaUdpListener:
             raise UdpBindError(first, failed[first], failed)
 
     def _on_datagram(self, port: int, data: bytes, addr: Any) -> None:
+        try:
+            self._handle_datagram(port, data, addr)
+        except Exception:
+            self._log_failure("Local UDP frame handling failed")
+
+    def _log_failure(self, message: str) -> None:
+        """Log a failure with its traceback once; repeats stay at debug level."""
+        if self._failing:
+            _LOGGER.debug(message, exc_info=True)
+            return
+        self._failing = True
+        _LOGGER.exception(message)
+
+    def _handle_datagram(self, port: int, data: bytes, addr: Any) -> None:
         zone_hint = port - self._base_port
         source = (str(addr[0]), int(addr[1]))
         decoded = decode_frame(
@@ -210,12 +229,19 @@ class AmbientikaUdpListener:
                 self._on_frame(frame)
             self._on_state(state, changed)
         except Exception:
-            _LOGGER.exception("Local UDP callback failed")
+            self._log_failure("Local UDP callback failed")
+        else:
+            self._failing = False
 
     async def _watchdog(self) -> None:
         while True:
             await asyncio.sleep(self._evaluate_interval)
-            for state in self.tracker.evaluate():
+            try:
+                states = self.tracker.evaluate()
+            except Exception:
+                self._log_failure("Local UDP freshness check failed")
+                continue
+            for state in states:
                 self._emit(state, True)
 
 
