@@ -646,9 +646,10 @@ class AnalyticsEngine:
         """Record a rejected command (for example HTTP 406)."""
         dev = self._devices.setdefault(serial, _Device())
         self._expire(dev, now)
-        command = dev.pending.pop(token, None)
-        if command is not None and command.confirmed:
-            dev.cmd_confirmed -= 1
+        # Events are counted, never un-counted: a command that was confirmed
+        # and then rejected stays in both counters (a total_increasing counter
+        # must not decrease).
+        dev.pending.pop(token, None)
         dev.cmd_rejected += 1
 
     def expire_commands(self, serial: str, now: float) -> None:

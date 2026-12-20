@@ -245,7 +245,10 @@ alarm.
 The lead feeds `command_sent`, `command_confirmed(source="cloud"|"local")` and
 `command_rejected`. A command not confirmed within 60 s counts as unconfirmed.
 Outputs: last latency, latency per source, mean of the last 20, and counters sent,
-confirmed, unconfirmed, rejected.
+confirmed, unconfirmed, rejected. All four counters only ever count up: a
+command that was confirmed and is rejected afterwards stays in both
+`commands_confirmed` and `commands_rejected` (a `total_increasing` counter that
+dropped would be read by Home Assistant as a reset).
 
 ### Zone and house totals (F16)
 
@@ -279,6 +282,7 @@ A change between available and unavailable is reported immediately. Values with
 `recorded = no` carry no state class (no long-term statistics) and are disabled
 by default. Heartbeats never create a state write: the engine only reports
 meaningful changes.
+
 
 ## Persistence format
 
