@@ -99,22 +99,29 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
 
     @property
     def supported_features(self) -> FanEntityFeature:
-        """Expose only controls currently enabled by the official app."""
+        """Expose the controls the unit's mode offers.
+
+        A filter or schedule lock does not remove them: the write path then
+        refuses with a translated error that names the lock, instead of Home
+        Assistant's generic "does not support action".
+        """
         status = self.status
-        if (
-            status is None
-            or status.filter_status == "Bad"
-            or status.schedule_state == "On"
-        ):
+        if status is None:
             return FanEntityFeature(0)
-        features = (
+        # A speed can always be requested: in a mode without a speed it
+        # switches to one that takes it, like turn_on with a percentage.
+        return (
             FanEntityFeature.TURN_ON
             | FanEntityFeature.TURN_OFF
             | FanEntityFeature.PRESET_MODE
+            | FanEntityFeature.SET_SPEED
         )
-        if mode_allows_setting(status.operating_mode, "fan_speed"):
-            features |= FanEntityFeature.SET_SPEED
-        return features
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str] | None:
+        """Name the lock (filter or schedule) that currently refuses writes."""
+        lock = self.controls_lock
+        return None if lock is None else {"controls_locked_by": lock}
 
     @property
     def percentage(self) -> int | None:
@@ -209,14 +216,28 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
         await self.coordinator.async_write_state(self._serial, operating_mode="Off")
 
     async def async_set_percentage(self, percentage: int) -> None:
-        """Set a validated fan speed or turn off at zero percent."""
+        """Set a validated fan speed, or turn off at zero percent.
+
+        In a mode that takes no speed (Auto, Night, ...) and while off, the unit
+        switches to a mode that does, exactly like ``turn_on`` with a percentage:
+        the last user mode if it takes a speed, else heat recovery.
+        """
         if percentage == 0:
             await self.async_turn_off()
             return
-        await self.coordinator.async_write_state(
-            self._serial,
-            fan_speed=self._speed_for_percentage(percentage),
-        )
+        speed = self._speed_for_percentage(percentage)
+        status = self.status
+        fields: dict[str, str | None] = {"fan_speed": speed}
+        if status is not None and not mode_allows_setting(
+            status.operating_mode, "fan_speed"
+        ):
+            fields["operating_mode"] = turn_on_mode(
+                status.operating_mode,
+                status.last_operating_mode,
+                self.device_data.device.device_type or status.device_type,
+                with_speed=True,
+            )
+        await self.coordinator.async_write_state(self._serial, **fields)
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         """Set the special low-noise Night operating state."""

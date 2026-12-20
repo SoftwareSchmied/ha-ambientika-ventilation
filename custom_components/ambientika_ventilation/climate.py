@@ -133,13 +133,13 @@ class AmbientikaClimate(AmbientikaEntity, ClimateEntity):
 
     @property
     def supported_features(self) -> ClimateEntityFeature:
-        """Offer only what the official app enables in the current state."""
+        """Offer what the unit's mode allows.
+
+        A filter or schedule lock does not remove the features: the write path
+        then refuses with a translated error that names the lock.
+        """
         status = self.status
-        if (
-            status is None
-            or status.filter_status == "Bad"
-            or status.schedule_state == "On"
-        ):
+        if status is None:
             return ClimateEntityFeature(0)
         features = (
             ClimateEntityFeature.TURN_ON
@@ -173,6 +173,17 @@ class AmbientikaClimate(AmbientikaEntity, ClimateEntity):
         if mode is None or mode == "Off" or mode not in self._modes_for_device:
             return None
         return API_TO_HA[mode]
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str] | None:
+        """Name the active lock and keep the raw mode of an unknown preset."""
+        attributes: dict[str, str] = {}
+        if (lock := self.controls_lock) is not None:
+            attributes["controls_locked_by"] = lock
+        mode = self.status.operating_mode if self.status else None
+        if mode is not None and mode != "Off" and self.preset_mode is None:
+            attributes["raw_value"] = str(mode)
+        return attributes or None
 
     @property
     def fan_modes(self) -> list[str]:

@@ -312,6 +312,19 @@ split at the local midnight (daylight saving time follows the zone's rules), so
 the per-day figures (`operating_hours_today`, alarm minutes, filter usage buckets)
 are not shifted to the new day.
 
+## Availability
+
+Derived entities follow the availability of their data:
+
+| Entity | Available while |
+|---|---|
+| Unit values (airflow, power, dew point, room values, ...) | the unit delivers data: a current cloud status, or a fresh local frame. A unit that reports itself offline, or whose status could not be read, is unavailable at once; the entities then show "unavailable", not "unknown". |
+| Zone and house values | at least one unit of the zone or house is available |
+| Cumulative counters (energy, air volume, operating hours; state class `total_increasing`) | always, with their last value: they are totals and do not stop being true when the unit is offline |
+
+"Unknown" therefore only means that the value cannot be calculated while the
+unit is online (for example no outdoor source).
+
 ## Persistence format
 
 `export_state()` returns `{"version": 2, "devices": {serial: {...}}, "scopes":

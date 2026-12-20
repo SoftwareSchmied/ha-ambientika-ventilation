@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "Töörežiim {mode} ei ole selle seadmetüübi puhul toetatud."
     },
-    "setting_unavailable": {
-      "message": "Seadet {setting} ei saa režiimis {mode} muuta."
+    "setting_unavailable_fan_speed": {
+      "message": "Seadet „Ventilaatori kiirus“ ei saa režiimis {mode} muuta."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Seadet „Niiskuse siht“ ei saa režiimis {mode} muuta."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Seadet „Hämaraandur“ ei saa režiimis {mode} muuta."
     },
     "schedule_unsupported": {
       "message": "See seade ei toeta nädalakava."

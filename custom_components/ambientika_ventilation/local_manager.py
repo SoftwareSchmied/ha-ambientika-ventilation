@@ -246,6 +246,7 @@ class AmbientikaLocal:
         self._last_frame_at = self._clock()
         self._clear_issues()
         if changed and serials:
+            self._coordinator.note_local_activity(serials)
             for listener in list(self._change_listeners):
                 try:
                     listener(serials)

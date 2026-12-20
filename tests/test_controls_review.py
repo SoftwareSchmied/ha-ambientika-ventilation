@@ -75,7 +75,8 @@ async def test_setting_error_names_the_mode_readably(hass) -> None:
             MASTER, operating_mode="TimedExpulsion", fan_speed="High"
         )
     placeholders = error.value.translation_placeholders
-    assert placeholders == {"setting": "fan speed", "mode": "timed extraction"}
+    assert error.value.translation_key == "setting_unavailable_fan_speed"
+    assert placeholders == {"mode": "timed extraction"}
 
 
 async def test_turn_on_after_a_quick_off_returns_to_the_mode_before(hass) -> None:
