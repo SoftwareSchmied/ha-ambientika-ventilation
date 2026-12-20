@@ -319,10 +319,10 @@ tested on hardware, see "Known limitations".
 ### Known limitations
 
 - Not tested on hardware: the schedule write endpoints (create, update, clear,
-  copy a day), the rename actions, NeuraCell-X (radon protection and dew-point
-  control), slave units including the filter maintenance record, and writes at
-  Turbo speed. They follow the official app; validate them on your installation
-  and report what you see.
+  copy a day), renaming a zone or a house (renaming a device was tested),
+  NeuraCell-X (radon protection and dew-point control), slave units including
+  the filter maintenance record, and writes at Turbo speed. They follow the
+  official app; validate them on your installation and report what you see.
 - The cloud cannot clear the filter counter of a slave; only a factory reset of
   the unit does. Without the maintenance record, a slave keeps reporting its own
   value.
