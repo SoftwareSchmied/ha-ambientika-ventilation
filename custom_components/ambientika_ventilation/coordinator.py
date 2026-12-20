@@ -89,6 +89,7 @@ from .const import (
     mode_allows_setting,
     operating_modes_for_device,
 )
+from .datapoints import Source
 from .errors import (
     action_error,
     auth_failed_error,
@@ -96,7 +97,6 @@ from .errors import (
     validation_error,
 )
 from .filter_ack import FilterAcknowledgements, make_filter_ack_store
-from .datapoints import Source
 from .hub import AmbientikaHub, CloudHealth
 from .models import (
     DAYS_OF_WEEK,
@@ -1955,7 +1955,8 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             if (
                 status is None
                 or status.operating_mode not in USER_OPERATING_MODES
-                or hub.resolve(serial, "power").variants.get(Source.LOCAL_UDP) is not True
+                or hub.resolve(serial, "power").variants.get(Source.LOCAL_UDP)
+                is not True
             ):
                 continue
             self._mode_before_off[serial] = status.operating_mode

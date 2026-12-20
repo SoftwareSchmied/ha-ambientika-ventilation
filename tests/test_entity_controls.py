@@ -8,16 +8,16 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
-from custom_components.ambientika_ventilation.const import DOMAIN
 from custom_components.ambientika_ventilation.climate import AmbientikaClimate
+from custom_components.ambientika_ventilation.const import DOMAIN
 from custom_components.ambientika_ventilation.fan import AmbientikaFan
 from homeassistant.components.climate import ClimateEntityFeature
 from homeassistant.components.fan import FanEntityFeature
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.translation import async_get_translations
 
-from .test_offline_readback import MASTER, OFF_STATUS
 from .test_local_wiring import cloud  # noqa: F401
+from .test_offline_readback import MASTER, OFF_STATUS
 from .test_resilience import sent, write_coordinator
 
 ON_STATUS = replace(OFF_STATUS, operating_mode="Auto", fan_speed="Low")
@@ -139,7 +139,9 @@ SETTING_KEYS = (
 def test_every_language_translates_the_setting_errors() -> None:
     """Each setting has its own message, with the mode placeholder, in 25 languages."""
     assert len(LANGUAGE_FILES) == 25
-    english = json.loads(LANGUAGE_FILES[0].parent.parent.joinpath("strings.json").read_text("utf-8"))
+    english = json.loads(
+        LANGUAGE_FILES[0].parent.parent.joinpath("strings.json").read_text("utf-8")
+    )
     for path in LANGUAGE_FILES:
         exceptions = json.loads(path.read_text("utf-8"))["exceptions"]
         assert "setting_unavailable" not in exceptions, path.name
@@ -147,7 +149,10 @@ def test_every_language_translates_the_setting_errors() -> None:
             message = exceptions[key]["message"]
             assert "{mode}" in message and "{setting}" not in message, (path.name, key)
             if path.stem != "en":
-                assert message != english["exceptions"][key]["message"], (path.name, key)
+                assert message != english["exceptions"][key]["message"], (
+                    path.name,
+                    key,
+                )
         assert len({exceptions[key]["message"] for key in SETTING_KEYS}) == 3
 
 
@@ -163,7 +168,11 @@ async def test_setting_error_has_a_key_per_setting(hass, field: str, key: str) -
     coordinator, _api = write_coordinator(
         hass, replace(OFF_STATUS, operating_mode="Night")
     )
-    value = {"fan_speed": "High", "humidity_level": "Moist", "light_sensor_level": "High"}
+    value = {
+        "fan_speed": "High",
+        "humidity_level": "Moist",
+        "light_sensor_level": "High",
+    }
     with pytest.raises(ServiceValidationError) as error:
         await coordinator.async_write_state(MASTER, **{field: value[field]})
 
@@ -188,7 +197,8 @@ async def test_mode_name_in_the_error_follows_the_language(hass) -> None:
 
 
 async def test_local_frame_remembers_the_running_mode_for_the_next_off(
-    hass, cloud
+    hass,
+    cloud,  # noqa: F811
 ) -> None:
     """A running unit seen by UDP keeps its mode as the one to restore."""
     from .test_local_wiring import MASTER as UNIT
@@ -210,7 +220,7 @@ async def test_local_frame_remembers_the_running_mode_for_the_next_off(
     assert shown.last_operating_mode == "ManualHeatRecovery"
 
 
-async def test_idle_local_frame_remembers_nothing(hass, cloud) -> None:
+async def test_idle_local_frame_remembers_nothing(hass, cloud) -> None:  # noqa: F811
     """Only moving air proves the mode; an idle frame says nothing."""
     from custom_components.ambientika_ventilation.local.models import (
         Coupling,
