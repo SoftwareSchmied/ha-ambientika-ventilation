@@ -6,16 +6,6 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Fixed
-
-- A store written by a newer version, without a migration, or unreadable no
-  longer stops the integration from starting; the data is rebuilt.
-- Answers with undecodable bytes, oversized numbers or extreme nesting, and a
-  login answer with an unusable expiry, are handled as cloud faults.
-- A copy of a schedule day that is cancelled halfway (Home Assistant stopping)
-  puts the target days back.
-- Requests rejected together no longer repeat a login the cloud just refused.
-
 ## [1.0.0-beta.2] - 2026-12-20
 
 Second beta of 1.0. It builds on beta.1 with closer parity to the official
@@ -134,6 +124,8 @@ tested on hardware, see "Known limitations".
   the change.
 - Schedule changes no longer wait for fan commands of the same unit, and a long
   copy of a day no longer holds up fan commands.
+- A copy of a schedule day that is cancelled halfway (Home Assistant stopping)
+  puts the target days back.
 
 ### Controls
 
@@ -193,6 +185,11 @@ tested on hardware, see "Known limitations".
 - A second DHCP discovery shows a translated "already in progress" message.
 - Per-unit state of units that left the account is dropped (plausibility
   filter, failed readings, unconfirmed modes, filter-reset status and more).
+- A store written by a newer version, without a migration, or unreadable no
+  longer stops the integration from starting; the data is rebuilt.
+- Answers with undecodable bytes, oversized numbers or extreme nesting, and a
+  login answer with an unusable expiry, are handled as cloud faults.
+- Requests rejected together no longer repeat a login the cloud just refused.
 
 ### NeuraCell-X
 

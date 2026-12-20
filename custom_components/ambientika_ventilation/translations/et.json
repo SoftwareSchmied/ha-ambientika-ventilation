@@ -1099,7 +1099,7 @@
   "services": {
     "set_state": {
       "name": "Määra olek",
-      "description": "Määra töörežiim, ventilaatori kiirus, niiskuse siht ja hämaraanduri tundlikkus ühe käsuga. Muutuvad ainult antud väärtused.",
+      "description": "Määra töörežiim, ventilaatori kiirus, niiskuse siht ja hämaraanduri seadistus ühe käsuga. Muutuvad ainult antud väärtused.",
       "fields": {
         "operating_mode": {
           "name": "Töörežiim",
@@ -1114,8 +1114,8 @@
           "description": "Uus niiskuse siht; ainult režiimis Automaatne ja Valve."
         },
         "light_sensor_level": {
-          "name": "Valgusanduri tundlikkus",
-          "description": "Valgusanduri uus tundlikkus; ainult režiimis Smart ja Automaatne."
+          "name": "Hämaraandur",
+          "description": "Hämaraanduri uus seadistus; ainult režiimis Smart ja Automaatne."
         }
       }
     },
@@ -1152,8 +1152,8 @@
           "description": "Niiskuse siht. Uue ajavahemiku vaikeväärtus on normaalne."
         },
         "light_sensor_level": {
-          "name": "Valgusanduri tundlikkus",
-          "description": "Valgusanduri tundlikkus. Uue ajavahemiku vaikeväärtus on väljas."
+          "name": "Hämaraandur",
+          "description": "Hämaraanduri seadistus. Uue ajavahemiku vaikeväärtus on väljas."
         }
       }
     },

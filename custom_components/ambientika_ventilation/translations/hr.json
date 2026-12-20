@@ -1099,7 +1099,7 @@
   "services": {
     "set_state": {
       "name": "Postavi stanje",
-      "description": "Jednom naredbom postavlja način rada, brzinu ventilatora, ciljnu vlažnost i osjetljivost senzora sumraka. Mijenjaju se samo zadane vrijednosti.",
+      "description": "Jednom naredbom postavlja način rada, brzinu ventilatora, ciljnu vlažnost i postavku senzora sumraka. Mijenjaju se samo zadane vrijednosti.",
       "fields": {
         "operating_mode": {
           "name": "Način rada",
@@ -1114,8 +1114,8 @@
           "description": "Nova ciljna vlažnost; samo u načinu Automatski i Nadzor."
         },
         "light_sensor_level": {
-          "name": "Osjetljivost senzora sumraka",
-          "description": "Nova osjetljivost senzora sumraka; samo u načinu Smart i Automatski."
+          "name": "Senzor sumraka",
+          "description": "Nova postavka senzora sumraka; samo u načinu Smart i Automatski."
         }
       }
     },
@@ -1152,8 +1152,8 @@
           "description": "Ciljna vlažnost. Za novi vremenski interval zadano normalna."
         },
         "light_sensor_level": {
-          "name": "Osjetljivost senzora sumraka",
-          "description": "Osjetljivost senzora sumraka. Za novi vremenski interval zadano isključeno."
+          "name": "Senzor sumraka",
+          "description": "Postavka senzora sumraka. Za novi vremenski interval zadano isključeno."
         }
       }
     },
