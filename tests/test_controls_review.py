@@ -90,7 +90,6 @@ async def test_turn_on_after_a_quick_off_returns_to_the_mode_before(hass) -> Non
     assert status.last_operating_mode == "Auto"
 
 
-
 @pytest.mark.parametrize("source", ["reauth", "reconfigure"])
 async def test_new_credentials_keep_the_remembered_variant_entities(
     hass, source: str
@@ -134,8 +133,9 @@ async def test_new_credentials_keep_the_remembered_variant_entities(
     assert entry.data[CONF_VARIANTS_ENABLED] == ["AABB_temperature_cloud"]
 
 
-
-async def test_editing_the_title_of_a_slot_does_not_resend_a_speed_the_cloud_never_takes() -> None:
+async def test_editing_a_slot_title_does_not_resend_a_speed_the_cloud_never_takes() -> (
+    None
+):
     """The description lists every field; unchanged values are not a change."""
     from custom_components.ambientika_ventilation.schedule import event_description
 
