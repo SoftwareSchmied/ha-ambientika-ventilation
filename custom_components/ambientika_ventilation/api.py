@@ -613,6 +613,7 @@ class AmbientikaApiClient:
                 _content_type(response),
                 authenticated=authenticated,
                 context=context,
+                method=method,
             )
             self.metrics.record_error(
                 error.kind,
@@ -758,8 +759,14 @@ def _http_error(
     *,
     authenticated: bool,
     context: str | None,
+    method: str | None = None,
 ) -> AmbientikaApiError:
-    """Classify an unsuccessful HTTP response into a typed API error."""
+    """Classify an unsuccessful HTTP response into a typed API error.
+
+    ``method`` matters for time slots: only creating (POST) or replacing (PUT)
+    a slot can overlap another one, so a bare 400 on a delete is a plain
+    rejection. Without a method the request is treated as a write.
+    """
     text = (_error_text(payload) or "").casefold()
     trace_id = _trace_id(payload)
     is_problem = "problem+json" in content_type or (
@@ -809,6 +816,7 @@ def _http_error(
     if (
         status == 400
         and context == CONTEXT_SCHEDULE_WRITE
+        and (method is None or method.upper() in ("POST", "PUT"))
         and ("overlap" in (body := _payload_text(payload)) or not body)
     ):
         return AmbientikaScheduleOverlapError(

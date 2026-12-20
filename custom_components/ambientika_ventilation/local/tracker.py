@@ -23,6 +23,8 @@ STALE_AFTER = LOCAL_STALE_AFTER
 """Age in seconds from which a zone is STALE (~81 s)."""
 LOST_AFTER = LOCAL_LOST_AFTER
 """Age in seconds from which a zone is LOST."""
+PIN_AFTER_FRAMES = 2
+"""Consecutive accepted frames from one host before it may block another."""
 RATE_LIMIT_FRAMES = 10
 RATE_LIMIT_WINDOW = 10.0
 
@@ -54,7 +56,12 @@ class ProcessResult:
 class _Zone:
     state: LocalZoneState
     pinned_host: str | None = None
-    last_received: float = 0.0
+    """Sender that blocks others; set only after :data:`PIN_AFTER_FRAMES` frames."""
+    last_host: str | None = None
+    host_streak: int = 0
+    """Consecutive accepted frames from ``last_host``."""
+    pinned_seen: float = 0.0
+    """Time of the last accepted frame from the pinned host."""
     last_running: Direction | None = None
     recent: deque[float] = field(default_factory=deque)
     histogram: Counter[int] = field(default_factory=Counter)
@@ -63,7 +70,9 @@ class _Zone:
 class UdpZoneTracker:
     """Maintain ``LocalZoneState`` per zone and enforce plausibility rules.
 
-    Local data is informative only: rejected frames never change state.
+    Local data is informative only: rejected frames never change state. UDP
+    broadcasts carry no authentication, so sender pinning is a plausibility
+    aid and no security boundary (see ``docs/API_REFERENCE.md``).
     """
 
     def __init__(
@@ -152,7 +161,7 @@ class UdpZoneTracker:
         if (
             entry.pinned_host is not None
             and frame.source_host != entry.pinned_host
-            and now - entry.last_received < self._stale_after
+            and now - entry.pinned_seen < self._stale_after
         ):
             return self._reject(RejectReason.SENDER_PINNED, zone)
         recent = entry.recent
@@ -162,8 +171,17 @@ class UdpZoneTracker:
             return self._reject(RejectReason.RATE_LIMIT, zone)
         recent.append(now)
 
-        entry.pinned_host = frame.source_host
-        entry.last_received = now
+        if frame.source_host == entry.last_host:
+            entry.host_streak += 1
+        else:
+            entry.last_host = frame.source_host
+            entry.host_streak = 1
+        if entry.host_streak >= PIN_AFTER_FRAMES:
+            # A single frame never pins: a spoofed sender that sends one frame
+            # cannot lock the real unit out.
+            entry.pinned_host = frame.source_host
+        if frame.source_host == entry.pinned_host:
+            entry.pinned_seen = now
         entry.histogram[frame.state_raw] += 1
         heartbeat = previous.frame is not None and previous.frame.raw == frame.raw
         reversal = False
@@ -227,7 +245,7 @@ class UdpZoneTracker:
                     "changes": entry.state.changes,
                     "reversals": entry.state.reversals,
                     "rejected": entry.state.rejected,
-                    "sender": mask_host(entry.pinned_host),
+                    "sender": mask_host(entry.pinned_host or entry.last_host),
                     "state_histogram": {
                         f"0x{byte:02x}": n
                         for byte, n in sorted(entry.histogram.items())

@@ -56,7 +56,8 @@
     "abort": {
       "already_configured": "Dieses Ambientika-Konto ist bereits eingerichtet",
       "reauth_successful": "Die Anmeldung wurde erfolgreich erneuert",
-      "reconfigure_successful": "Die Zugangsdaten wurden erfolgreich aktualisiert"
+      "reconfigure_successful": "Die Zugangsdaten wurden erfolgreich aktualisiert",
+      "already_in_progress": "Die Einrichtung dieser Integration läuft bereits"
     }
   },
   "exceptions": {
@@ -652,6 +653,18 @@
       },
       "house_time": {
         "name": "Uhrzeit des Hauses"
+      },
+      "filter_reset_status": {
+        "name": "Status der Filterrücksetzung",
+        "state": {
+          "idle": "Ruhend",
+          "running": "Wird geprüft",
+          "confirmed": "Bestätigt",
+          "unconfirmed": "Nicht bestätigt"
+        }
+      },
+      "failed_readings": {
+        "name": "Fehlgeschlagene Abfragen des Geräts"
       }
     },
     "binary_sensor": {
@@ -773,7 +786,9 @@
           "outdoor_weather": "Wetter-Entität (außen)",
           "outdoor_temperature": "Außentemperatur-Sensor",
           "outdoor_humidity": "Außenfeuchte-Sensor",
-          "filter_basis": "Zählung der Filterstunden"
+          "filter_basis": "Zählung der Filterstunden",
+          "availability_failure_threshold": "Fehlgeschlagene Abfragen bis „nicht verfügbar“",
+          "command_coalesce_ms": "Zusammenfassungsfenster für Befehle"
         },
         "data_description": {
           "scan_interval": "Sekunden zwischen den Cloud-Abfragen (30 bis 600).",
@@ -782,7 +797,9 @@
           "outdoor_weather": "Eine Wetter-Entität für Außentemperatur und -feuchte. Aktiviert Wärmerückgewinnung, Außentaupunkt und Trocknungspotenzial.",
           "outdoor_temperature": "Optionaler Temperatursensor; ersetzt die Temperatur der Wetter-Entität.",
           "outdoor_humidity": "Optionaler Feuchtesensor; ersetzt die Feuchte der Wetter-Entität.",
-          "filter_basis": "Betriebsstunden zählen nur, solange der Lüfter Luft bewegt; die Einschaltdauer zählt, solange das Gerät eingeschaltet ist."
+          "filter_basis": "Betriebsstunden zählen nur, solange der Lüfter Luft bewegt; die Einschaltdauer zählt, solange das Gerät eingeschaltet ist.",
+          "availability_failure_threshold": "Anzahl fehlgeschlagener Cloud-Abfragen in Folge (1 bis 10), nach der die Entitäten nicht verfügbar werden. Bis dahin behalten sie ihre letzten Werte. Ein Gerät, das sich selbst als offline meldet, wird sofort als nicht verfügbar angezeigt.",
+          "command_coalesce_ms": "Millisekunden (0 bis 10000), in denen mehrere Befehle für ein Gerät zu einer Anfrage zusammengefasst werden. 0 sendet jeden Befehl einzeln."
         }
       },
       "volumes": {

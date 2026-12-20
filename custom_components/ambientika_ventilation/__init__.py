@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, EVENT_HOMEASSISTANT_CLOSE
-from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_time_interval
@@ -30,6 +30,7 @@ from .const import (
     CONF_RAW_VARIANTS,
     CONF_TOKEN,
     CONF_USER_ID,
+    CONF_VARIANTS_ENABLED,
     CONNECT_TIMEOUT,
     DEFAULT_BASE_URL,
     DEFAULT_RAW_VARIANTS,
@@ -132,6 +133,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) -
     coordinator = AmbientikaCoordinator(hass, entry, api)
     hub = AmbientikaHub(cloud_ttl_s=cloud_ttl(coordinator.base_interval))
     coordinator.hub = hub
+    hub.on_command_expired = coordinator.note_unconfirmed_command
     local = AmbientikaLocal(hass, entry, coordinator, hub, make_store(hass, entry))
     await local.async_load()
     entry.async_on_unload(local.attach())
@@ -188,6 +190,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) -
     await renew_token()
     if raw_variants:
         enable_variant_entities(hass, entry)
+        entry.async_on_unload(track_new_variant_entities(hass, entry))
+    else:
+        disable_variant_entities(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await local.async_start()
     return True
@@ -198,25 +203,94 @@ def cloud_ttl(scan_interval: timedelta) -> float:
     return max(MIN_CLOUD_TTL, CLOUD_TTL_FACTOR * scan_interval.total_seconds())
 
 
+def _variant_suffixes() -> tuple[str, ...]:
+    return tuple(
+        f"_{key}_{variant}" for key in variant_keys() for variant in ("cloud", "local")
+    )
+
+
+def _remember_variants(
+    hass: HomeAssistant, entry: AmbientikaConfigEntry, unique_ids: set[str]
+) -> None:
+    """Store which variant entities the integration enabled (entry data)."""
+    known = set(entry.data.get(CONF_VARIANTS_ENABLED, ()))
+    if not unique_ids or unique_ids <= known:
+        return
+    hass.config_entries.async_update_entry(
+        entry, data={**entry.data, CONF_VARIANTS_ENABLED: sorted(known | unique_ids)}
+    )
+
+
 def enable_variant_entities(hass: HomeAssistant, entry: AmbientikaConfigEntry) -> int:
     """Enable the raw `_cloud`/`_local` variant entities; return how many changed.
 
     Only entities disabled by the integration are touched, never a choice of
-    the user. Run before the platforms load so no reload is needed.
+    the user, and each one is remembered so that switching the option off
+    disables exactly these again. Run before the platforms load so no reload
+    is needed.
     """
     registry = er.async_get(hass)
-    suffixes = tuple(
-        f"_{key}_{variant}" for key in variant_keys() for variant in ("cloud", "local")
-    )
-    changed = 0
+    suffixes = _variant_suffixes()
+    enabled: set[str] = set()
     for item in er.async_entries_for_config_entry(registry, entry.entry_id):
         if (
             item.disabled_by is er.RegistryEntryDisabler.INTEGRATION
             and item.unique_id.endswith(suffixes)
         ):
             registry.async_update_entity(item.entity_id, disabled_by=None)
+            enabled.add(item.unique_id)
+    _remember_variants(hass, entry, enabled)
+    return len(enabled)
+
+
+def disable_variant_entities(hass: HomeAssistant, entry: AmbientikaConfigEntry) -> int:
+    """Disable again the variant entities that the integration enabled itself.
+
+    Entities the user enabled (or disabled) on their own are not remembered and
+    stay as the user left them. Run before the platforms load.
+    """
+    remembered = set(entry.data.get(CONF_VARIANTS_ENABLED, ()))
+    if not remembered:
+        return 0
+    registry = er.async_get(hass)
+    changed = 0
+    for item in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if item.unique_id in remembered and item.disabled_by is None:
+            registry.async_update_entity(
+                item.entity_id, disabled_by=er.RegistryEntryDisabler.INTEGRATION
+            )
             changed += 1
+    data = dict(entry.data)
+    data.pop(CONF_VARIANTS_ENABLED)
+    hass.config_entries.async_update_entry(entry, data=data)
     return changed
+
+
+def track_new_variant_entities(
+    hass: HomeAssistant, entry: AmbientikaConfigEntry
+) -> CALLBACK_TYPE:
+    """Remember variant entities that are created enabled while the option is on.
+
+    New units get their variants enabled from the start; they belong to the
+    integration's choice as well and are disabled again with the option.
+    """
+    suffixes = _variant_suffixes()
+    registry = er.async_get(hass)
+
+    @callback
+    def created(event: Event[er.EventEntityRegistryUpdatedData]) -> None:
+        if event.data["action"] != "create":
+            return
+        item = registry.async_get(event.data["entity_id"])
+        if (
+            item is not None
+            and item.config_entry_id == entry.entry_id
+            and item.disabled_by is None
+            and item.unique_id.endswith(suffixes)
+        ):
+            _remember_variants(hass, entry, {item.unique_id})
+
+    return hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, created)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) -> bool:

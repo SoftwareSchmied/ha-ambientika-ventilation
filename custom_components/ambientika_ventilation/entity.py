@@ -215,9 +215,19 @@ class AmbientikaHubEntity(AmbientikaEntity):
 
     @property
     def available(self) -> bool:
-        """Report a state while the hub has a value for the device."""
-        return (
-            self._serial in self.coordinator.data.devices and self.hub_value is not None
+        """Report a state while a source is usable, even one without a claim.
+
+        A fresh source that makes no claim (the idle fan stage, a power value
+        the local frame cannot give) shows "unknown"; only when no source is
+        usable at all the entity is unavailable.
+        """
+        if self._serial not in self.coordinator.data.devices:
+            return False
+        if self.hub_value is not None:
+            return True
+        variant = self._hub_fields.variant
+        return self._resolved.reachable(
+            None if variant is None else VARIANT_SOURCES[variant]
         )
 
     @property
