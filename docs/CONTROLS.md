@@ -25,10 +25,23 @@ non-Gemini units, while Gemini units also omit Away mode.
 
 While a lock is active the fan and climate entities keep their controls, so
 every call (also turning the unit off) is answered with the translated message
-that names the lock ("controls locked: schedule is active" or "filter needs
-cleaning") instead of Home Assistant's generic "does not support action". The
+that names the lock ("Device controls are locked until the filter status is
+reset" or "Disable the weekly schedule before changing manual settings")
+instead of Home Assistant's generic "does not support action". The
 attribute `controls_locked_by` (`filter` or `schedule`) of both entities lets
 automations check the lock first; it is absent while nothing is locked.
+
+## Turning on and setting a speed
+
+"Turn on" restores the operating mode the unit had before it went off (the
+integration remembers it, because the cloud updates its own value late). If that
+mode is not available for the device type, heat recovery is used.
+
+A speed request behaves the same way, whether it comes as `fan.turn_on` with a
+percentage or as `fan.set_percentage`: in a mode that takes a speed the speed is
+set; in a mode without one (Auto, Night, ...) and while the unit is off, it
+switches to the last mode if that takes a speed (Expulsion, Intake, the flow
+modes), otherwise to heat recovery. 0 percent turns the unit off.
 
 ## Filter reset
 

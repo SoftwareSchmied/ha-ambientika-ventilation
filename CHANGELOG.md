@@ -118,6 +118,9 @@ tested on hardware, see "Known limitations".
   the lock (also when turning the unit off), instead of Home Assistant's generic
   "does not support action". The new attribute `controls_locked_by` (`filter` or
   `schedule`) shows the lock.
+- `fan.set_percentage` now behaves like `fan.turn_on` with a percentage: in a mode
+  without a speed (or while off) it switches to the last mode that takes a speed,
+  else heat recovery, instead of failing. The fan always offers the speed control.
 
 ### Schedules
 
