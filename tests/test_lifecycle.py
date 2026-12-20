@@ -14,8 +14,8 @@ from custom_components.ambientika_ventilation.api import (
 from custom_components.ambientika_ventilation.const import DOMAIN
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from .ha_testing import MockConfigEntry
 from .test_local_wiring import DATA, setup_entry
 from .wiring_helpers import (
     FakeListener,

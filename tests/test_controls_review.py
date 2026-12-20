@@ -16,8 +16,8 @@ from custom_components.ambientika_ventilation.const import (
 from custom_components.ambientika_ventilation.fan import AmbientikaFan
 from homeassistant import config_entries
 from homeassistant.exceptions import ServiceValidationError
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from .ha_testing import MockConfigEntry
 from .test_calendar import make_entity, slot
 from .test_entities import SERIAL, coordinator_with_status
 from .test_offline_readback import MASTER, OFF_STATUS, packet
