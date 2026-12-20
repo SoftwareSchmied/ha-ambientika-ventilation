@@ -178,3 +178,27 @@ async def test_cloud_service_device_is_never_removed(hass) -> None:
         ):
             assert tracker.async_discovered([KEPT]) == []
     assert _find(hass, entry, cloud_id) is not None
+
+
+async def test_service_devices_are_never_stale(hass) -> None:
+    """Cloud, house and NeuraCell-X devices have no unit serial and stay."""
+    from custom_components.ambientika_ventilation.const import (
+        HOUSE_DEVICE_PREFIX,
+        NEURACELL_DEVICE_PREFIX,
+    )
+
+    entry = MockConfigEntry(domain=DOMAIN, data={})
+    entry.add_to_hass(hass)
+    identifiers = (
+        f"{CLOUD_DEVICE_PREFIX}{entry.entry_id}",
+        f"{HOUSE_DEVICE_PREFIX}10",
+        f"{NEURACELL_DEVICE_PREFIX}{entry.entry_id}",
+    )
+    devices = _add_devices(hass, entry, KEPT, *identifiers)
+    for identifier in identifiers:
+        assert device_serials(devices[identifier]) == set()
+        assert is_removable([KEPT], devices[identifier]) is False
+    tracker = StaleDeviceTracker(hass, entry, required=1, min_age=timedelta(0))
+    assert tracker.async_discovered([KEPT]) == []
+    for identifier in identifiers:
+        assert _find(hass, entry, identifier) is not None
