@@ -73,6 +73,8 @@ from .const import (
     MIN_FILTER_ACK_TTL_DAYS,
     MIN_SCAN_INTERVAL,
     OPERATING_MODES,
+    SCHEDULE_READ_BUDGET,
+    SCHEDULE_READS_PER_POLL,
     SCHEDULE_REFRESH_INTERVAL,
     USER_OPERATING_MODES,
     WRITABLE_FAN_SPEEDS,
@@ -644,7 +646,6 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                         old_data
                     )
                     self._record_readings(failed_devices)
-                    await self._async_refresh_schedules(statuses)
             except TimeoutError as err:
                 if not self._cycle_recorded:
                     self._record_readings(
@@ -655,6 +656,9 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 raise update_failed(
                     "The Ambientika update exceeded its time budget"
                 ) from err
+            # Schedules follow outside the status budget: a slow read of one
+            # can never fail a poll whose statuses were read.
+            await self._async_refresh_schedules(statuses)
         except AmbientikaAuthError as err:
             raise auth_failed_error() from err
         except AmbientikaApiError as err:
@@ -1051,23 +1055,44 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         if not candidates:
             return
 
+        # The longest unread schedules first; the rest stays due for later polls.
+        candidates.sort(key=lambda item: self._schedule_read_at.get(item[0], 0.0))
+        for serial, _device_id in candidates[SCHEDULE_READS_PER_POLL:]:
+            self._schedule_due.add(serial)
+        candidates = candidates[:SCHEDULE_READS_PER_POLL]
+
         generations = dict(self._schedule_generation)
-        results = await asyncio.gather(
-            *(self.api.async_schedule(device_id) for _, device_id in candidates),
-            return_exceptions=True,
-        )
-        for (serial, _device_id), result in zip(candidates, results, strict=True):
+        tasks = {
+            serial: asyncio.ensure_future(self.api.async_schedule(device_id))
+            for serial, device_id in candidates
+        }
+        try:
+            await asyncio.wait(tasks.values(), timeout=SCHEDULE_READ_BUDGET)
+        finally:
+            for task in tasks.values():
+                task.cancel()
+        # Reads that finished in time are kept, the others are asked again.
+        for serial, task in tasks.items():
+            if not task.done() or task.cancelled():
+                self._schedule_due.add(serial)
+                LOGGER.debug(
+                    "Ambientika schedule read for %s did not finish in time; "
+                    "retrying with the next poll",
+                    mask_serial(serial),
+                )
+                continue
+            error = task.exception()
             if self._schedule_generation.get(serial, 0) != generations.get(serial, 0):
                 # A schedule write ran meanwhile: this read may predate it and
                 # the write published the schedule it read afterwards.
                 continue
-            if isinstance(result, dict):
-                self._schedules[serial] = parse_schedule(result)
+            if error is None:
+                self._schedules[serial] = parse_schedule(task.result())
                 self._schedule_read_at[serial] = now
                 self._schedule_due.discard(serial)
-            elif isinstance(result, AmbientikaAuthError):
-                raise result
-            elif isinstance(result, AmbientikaNotFoundError):
+            elif isinstance(error, AmbientikaAuthError):
+                raise error
+            elif isinstance(error, AmbientikaNotFoundError):
                 self._schedules.pop(serial, None)
                 self._schedule_read_at[serial] = now
                 self._schedule_due.discard(serial)

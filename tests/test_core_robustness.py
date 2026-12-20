@@ -6,7 +6,7 @@ import asyncio
 import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
 
 import pytest
 from aiohttp import ClientSession
@@ -15,6 +15,8 @@ from custom_components.ambientika_ventilation.api import (
     AmbientikaApiClient,
     AmbientikaServerError,
 )
+from custom_components.ambientika_ventilation.coordinator import AmbientikaCoordinator
+from custom_components.ambientika_ventilation.models import is_controllable_device
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
@@ -27,6 +29,7 @@ from .test_resilience import MASTER as WRITE_UNIT
 from .test_resilience import write_coordinator
 
 API = "custom_components.ambientika_ventilation.api"
+COORDINATOR = "custom_components.ambientika_ventilation.coordinator"
 
 
 def unexpected_errors(caplog) -> list[logging.LogRecord]:
@@ -275,3 +278,76 @@ async def test_a_cancelled_caller_still_gets_its_own_cancellation(hass) -> None:
         await caller
     await asyncio.sleep(0.1)
     api.async_change_mode.assert_awaited_once()  # the command itself went on
+
+
+# --- schedule reads outside the status budget -------------------------------
+
+
+def schedule_coordinator(hass, houses_payload, status_payload):
+    coordinator, api = make(hass, houses_payload, flags={"weeklyScheduler": True})
+    api.async_house_devices_status.return_value = batch(status_payload)
+    return coordinator, api
+
+
+async def test_a_slow_schedule_read_does_not_fail_the_status_poll(
+    hass, houses_payload, status_payload
+) -> None:
+    coordinator, api = schedule_coordinator(hass, houses_payload, status_payload)
+
+    async def hang(_device_id: int) -> dict[str, Any]:
+        await asyncio.Event().wait()
+        return {}
+
+    api.async_schedule.side_effect = hang
+    with (
+        patch(f"{COORDINATOR}.SCHEDULE_READ_BUDGET", 0.05),
+        patch.object(
+            AmbientikaCoordinator,
+            "cycle_budget",
+            new_callable=PropertyMock,
+            return_value=0.5,
+        ),
+    ):
+        await coordinator.async_refresh()
+
+    assert coordinator.last_update_success is True
+    assert coordinator.consecutive_failures == 0
+    assert coordinator.data.devices  # the statuses were kept
+    assert coordinator._schedule_due  # the unread schedules stay due
+
+
+async def test_schedules_are_read_in_slices_and_completed_reads_are_kept(
+    hass, houses_payload, status_payload
+) -> None:
+    coordinator, api = schedule_coordinator(hass, houses_payload, status_payload)
+    await coordinator.async_refresh()
+    serials = [
+        serial
+        for serial, device in coordinator._known_devices.items()
+        if device.device_id is not None and is_controllable_device(device)
+    ]
+    assert serials
+    coordinator._schedules.clear()
+    coordinator._schedule_read_at.clear()
+    api.async_schedule.reset_mock()
+
+    calls = 0
+
+    async def read(_device_id: int) -> dict[str, Any]:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return {"id": 5, "timeSlots": []}
+        raise AmbientikaServerError(status=503)
+
+    api.async_schedule.side_effect = read
+    for serial in serials:
+        coordinator._schedule_due.add(serial)
+    with patch(f"{COORDINATOR}.SCHEDULE_READS_PER_POLL", 1):
+        await coordinator.async_refresh()
+
+    assert calls == 1  # one slice per poll
+    assert coordinator.last_update_success is True
+    assert len(coordinator._schedules) == 1  # the completed read is kept
+    # Everything not read yet stays due for the next poll.
+    assert set(serials) - set(coordinator._schedules) <= coordinator._schedule_due
