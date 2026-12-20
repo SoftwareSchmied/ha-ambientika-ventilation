@@ -177,6 +177,9 @@
       "humidity": {
         "name": "Humidity"
       },
+      "humidity_raw": {
+        "name": "Humidity (raw)"
+      },
       "signal_strength": {
         "name": "Signal strength"
       },
@@ -476,6 +479,12 @@
       "room_humidity": {
         "name": "Room humidity (last valid)"
       },
+      "temperature_avg": {
+        "name": "Temperature (average)"
+      },
+      "humidity_avg": {
+        "name": "Humidity (average)"
+      },
       "measurement_context": {
         "name": "Measurement context",
         "state": {
@@ -773,7 +782,10 @@
           "outdoor_weather": "Outdoor weather entity",
           "outdoor_temperature": "Outdoor temperature sensor",
           "outdoor_humidity": "Outdoor humidity sensor",
-          "filter_basis": "Filter hours count"
+          "filter_basis": "Filter hours count",
+          "average_window_min": "Average window",
+          "humidity_avg_hysteresis": "Humidity average hysteresis",
+          "temperature_avg_hysteresis": "Temperature average hysteresis"
         },
         "data_description": {
           "scan_interval": "Seconds between cloud updates (30 to 600).",
@@ -782,7 +794,10 @@
           "outdoor_weather": "A weather entity for the outdoor temperature and humidity. Enables heat recovery, outdoor dew point and drying potential.",
           "outdoor_temperature": "Optional temperature sensor; used instead of the weather entity's temperature.",
           "outdoor_humidity": "Optional humidity sensor; used instead of the weather entity's humidity.",
-          "filter_basis": "Operating hours count only while the fan moves air; powered-on time counts whenever the unit is on."
+          "filter_basis": "Operating hours count only while the fan moves air; powered-on time counts whenever the unit is on.",
+          "average_window_min": "Minutes of valid room readings in the averaged temperature and humidity (1 to 240).",
+          "humidity_avg_hysteresis": "Keep the averaged humidity until it moves by at least this many percentage points (0 = off, up to 10).",
+          "temperature_avg_hysteresis": "Keep the averaged temperature until it moves by at least this many kelvin (0 = off, up to 5)."
         }
       },
       "volumes": {

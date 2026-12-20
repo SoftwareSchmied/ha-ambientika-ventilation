@@ -156,6 +156,16 @@ SENSORS = (
         entity_registry_enabled_default=False,
         value_fn=lambda status: status.signal_strength,
     ),
+    AmbientikaSensorDescription(
+        key="humidity_raw",
+        translation_key="humidity_raw",
+        device_class=SensorDeviceClass.HUMIDITY,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda status: status.humidity_raw,
+    ),
 )
 
 DEVICE_SENSORS = (
