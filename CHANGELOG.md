@@ -14,7 +14,7 @@ concurrent writes, the optional NeuraCell-X protection layer, a climate entity,
 and all texts in 25 languages (English and German are maintained by the
 project, the other languages are not yet reviewed by native speakers).
 Existing entity IDs, history and automations are kept. Tested on Home
-Assistant 2026.11.1 with two Ghost masters. Several features could not be
+Assistant 2026.12 with two Ghost masters. Several features could not be
 tested on hardware, see "Known limitations".
 
 ### Highlights

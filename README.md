@@ -35,7 +35,7 @@
 <!-- Gallery: add real dashboard screenshots here once they exist (docs/images/gallery-light.png and gallery-dark.png, with a picture element like the banner above). -->
 
 > [!IMPORTANT]
-> **Beta.** Version 1.0.0-beta.2 is the current beta; the stable release is 0.9.3. The beta adds local data, about 100 derived values, schedules as a calendar and a robustness overhaul of the cloud connection. Existing entity IDs, history and automations are kept. I tested it on Home Assistant 2026.11.1 with two Ghost masters. Feedback is very welcome.
+> **Beta.** Version 1.0.0-beta.2 is the current beta; the stable release is 0.9.3. The beta adds local data, about 100 derived values, schedules as a calendar, a climate entity, NeuraCell-X protection, 25 languages and a robustness overhaul of the cloud connection. Existing entity IDs, history and automations are kept. I tested it on Home Assistant 2026.12 with two Ghost masters. Feedback is very welcome.
 
 > [!NOTE]
 > Ambientika Integration was named Ambientika Ventilation up to version 1.0.0-beta.1. The domain `ambientika_ventilation`, entity IDs and settings are unchanged.
@@ -127,7 +127,7 @@ Please report unexpected behaviour with the diagnostics download.
 <details>
 <summary><b>Requirements</b></summary>
 
-- Home Assistant 2026.9.0 or newer. Every change is tested in CI with the pinned stack (2026.12.3) and with the minimum stack (2026.9.4); live it runs on 2026.12.2
+- Home Assistant 2026.9.0 or newer. Every change is tested in CI with the pinned stack (2026.12.3) and with the minimum stack (2026.9.4); live it runs on 2026.12.3
 - An Ambientika cloud account with at least one configured unit
 - Internet access from Home Assistant to `app.ambientika.eu` on TCP port 4521
 - For local data (optional, recommended): Home Assistant in the same network or VLAN as the units
