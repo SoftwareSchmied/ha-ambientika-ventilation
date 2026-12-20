@@ -260,7 +260,7 @@ cycle. `outdoor_dew_point` and `outdoor_absolute_humidity` are house values.
 (units are converted; stale readings older than 3 h are ignored). It derives the
 outdoor dew point and absolute humidity, the **drying potential** (indoor minus
 outdoor AH, positive = outdoor air is drier) and the warning
-`outdoor_humidifies` (potential below -0.5 g/m3, a margin for the sensor
+`outdoor_humidifies` (potential at or below -0.5 g/m3, a margin for the sensor
 resolution). The vendor's embedded weather key is never used.
 
 ### Raw research data (F21)
