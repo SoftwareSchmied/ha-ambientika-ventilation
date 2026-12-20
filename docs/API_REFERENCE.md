@@ -147,11 +147,14 @@ intake, `11` unknown); bits 1-0 are the fan stage (0 night, 1 low, 2 medium,
 | --- | --- | --- |
 | 0 | idle | off or idle |
 | 2 | opposite | heat recovery, night, smart, flow modes |
-| 3 | same | exhaust, intake, surveillance, humidity-alarm exhaust, timed exhaust |
+| 3 | same | exhaust, intake, surveillance, auto, humidity-alarm exhaust, timed exhaust |
 | other | unknown | kept raw |
 
 In heat recovery the direction alternates every 70 s, including about 10 s
-stopped while reversing.
+stopped while reversing. After a mode change the master first reports
+`stopped`, then the new direction and coupling, about 6 to 7 s after the
+cloud accepted the command. Away does not change the coupling immediately; the
+unit idles after about a minute.
 
 ### Plausibility rules
 
