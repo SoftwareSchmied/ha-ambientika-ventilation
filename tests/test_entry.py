@@ -18,7 +18,8 @@ from custom_components.ambientika_ventilation.const import (
     TOKEN_RENEW_BEFORE,
 )
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from .ha_testing import MockConfigEntry
 
 
 async def test_setup_entry_builds_runtime_and_persists_refreshed_token(hass) -> None:

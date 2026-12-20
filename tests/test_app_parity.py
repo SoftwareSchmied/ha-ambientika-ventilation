@@ -35,8 +35,8 @@ from custom_components.ambientika_ventilation.naming import (
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from .ha_testing import MockConfigEntry
 from .test_calendar import make_entity
 from .test_schedule_coordinator import SERIAL, build, payload_of, slot
 

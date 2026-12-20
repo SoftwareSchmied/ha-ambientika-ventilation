@@ -52,6 +52,7 @@ from homeassistant.components.fan import FanEntityFeature
 from homeassistant.components.sensor import SensorStateClass
 from homeassistant.exceptions import ServiceValidationError
 
+from .ha_testing import device_info_field
 from .hub_helpers import fake_entry
 
 SERIAL = "AABBCCDDEEFF"
@@ -103,7 +104,9 @@ def test_entity_unique_ids_are_serial_based() -> None:
 
     assert fan.unique_id == f"{SERIAL}_ventilation"
     assert temperature.unique_id == f"{SERIAL}_temperature"
-    assert ("ambientika_ventilation", SERIAL) in fan.device_info["identifiers"]
+    assert ("ambientika_ventilation", SERIAL) in device_info_field(
+        fan.device_info, "identifiers"
+    )
 
 
 def test_enum_entities_normalize_api_values() -> None:
@@ -285,7 +288,7 @@ def test_entity_availability_tracks_device_failures_and_removal() -> None:
     coordinator.data.failed_devices = frozenset()
     coordinator.data.devices.clear()
     assert entity.available is False
-    assert entity.device_info["name"] == "Living room"
+    assert device_info_field(entity.device_info, "name") == "Living room"
 
 
 def test_fan_state_and_feature_variants() -> None:
@@ -539,9 +542,9 @@ def test_device_info_and_metadata_optional_branches() -> None:
         ),
     )
     fan = AmbientikaFan(coordinator, SERIAL)
-    assert fan.device_info["model"] == "Diamond Version160"
-    assert fan.device_info["hw_version"] == "Version160"
-    assert fan.device_info["sw_version"] == "1.0"
+    assert device_info_field(fan.device_info, "model") == "Diamond Version160"
+    assert device_info_field(fan.device_info, "hw_version") == "Version160"
+    assert device_info_field(fan.device_info, "sw_version") == "1.0"
 
     subtype = next(item for item in DEVICE_SENSORS if item.key == "device_subtype")
     entity = AmbientikaDeviceSensor(coordinator, SERIAL, subtype)

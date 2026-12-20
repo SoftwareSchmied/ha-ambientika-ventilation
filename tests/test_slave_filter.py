@@ -45,11 +45,11 @@ from custom_components.ambientika_ventilation.models import (
 from custom_components.ambientika_ventilation.sensor import SENSORS, AmbientikaSensor
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import (
+
+from .ha_testing import (
     MockConfigEntry,
     async_fire_time_changed,
 )
-
 from .options_helpers import open_general
 
 MASTER = "AABBCCDDEEFF"

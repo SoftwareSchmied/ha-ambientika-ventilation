@@ -19,7 +19,8 @@ from custom_components.ambientika_ventilation.const import CONF_USER_ID, DOMAIN
 from homeassistant import config_entries
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.data_entry_flow import FlowResultType
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from .ha_testing import MockConfigEntry
 
 
 async def test_user_flow_success(hass) -> None:
@@ -372,7 +373,8 @@ async def test_legacy_entry_title_is_renamed(hass) -> None:
 
     from custom_components.ambientika_ventilation import async_setup_entry
     from custom_components.ambientika_ventilation.const import DOMAIN, INTEGRATION_TITLE
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from .ha_testing import MockConfigEntry
 
     entry = MockConfigEntry(domain=DOMAIN, title="Ambientika Ventilation", data={})
     entry.add_to_hass(hass)

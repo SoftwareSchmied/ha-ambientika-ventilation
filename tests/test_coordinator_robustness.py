@@ -37,11 +37,11 @@ from homeassistant.exceptions import (
 )
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import UpdateFailed
-from pytest_homeassistant_custom_component.common import (
+
+from .ha_testing import (
     MockConfigEntry,
     async_capture_events,
 )
-
 from .test_offline_readback import OFF_STATUS, packet
 from .test_resilience import GEMINI, MASTER, polling_coordinator, write_coordinator
 

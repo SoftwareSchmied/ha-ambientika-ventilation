@@ -40,7 +40,12 @@ jobs:
 
   newest-home-assistant:
     # Early warning against the newest Home Assistant release. It installs the
-    # latest unpinned test stack and never blocks a merge.
+    # newest pytest-homeassistant, which Home Assistant core publishes with
+    # every release and which pins its matching Home Assistant version. The
+    # community package pytest-homeassistant-custom-component is no longer
+    # updated and must not be used here: with a newer Home Assistant pip
+    # backtracks to a years-old release that brings pytest 6. This job never
+    # blocks a merge.
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 15
@@ -56,8 +61,7 @@ jobs:
           cache: pip
       - name: Install the newest Home Assistant test stack
         run: |
-          python -m pip install -e ".[test]"
-          python -m pip install --upgrade homeassistant pytest-homeassistant-custom-component
+          python -m pip install -e . pytest-homeassistant pytest-cov
       - name: Report the tested version
         run: python -c "import homeassistant.const as c; print(c.__version__)"
       - name: Test without the coverage gate

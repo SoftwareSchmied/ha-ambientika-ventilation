@@ -60,8 +60,8 @@ from custom_components.ambientika_ventilation.sensor import (
 )
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import ServiceValidationError
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from .ha_testing import MockConfigEntry
 from .hub_helpers import fake_entry, runtime
 from .options_helpers import open_general
 from .test_entities import SERIAL, coordinator_with_status

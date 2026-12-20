@@ -21,9 +21,9 @@ from custom_components.ambientika_ventilation.models import (
     parse_status,
 )
 from custom_components.ambientika_ventilation.sensor import SENSORS
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from .analytics_helpers import Clock, snap, step
+from .ha_testing import MockConfigEntry
 
 MASTER = "AABBCCDDEEFF"
 
