@@ -105,6 +105,8 @@ tested on hardware, see "Known limitations".
   reports, for masters and slaves.
 - Zone and house airflow, power and recovered heat power add the units that have
   a value and carry the attribute `partial` while a unit has none.
+- `commands_confirmed` never decreases any more: a confirmed command that is
+  rejected afterwards stays counted in both counters.
 - A change inside the recorder throttle window is written when the window ends
   and is no longer held back until the next update; values are still not
   smoothed.

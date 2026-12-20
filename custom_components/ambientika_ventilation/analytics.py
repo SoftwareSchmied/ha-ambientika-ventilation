@@ -33,7 +33,7 @@ import statistics
 from collections import deque
 from collections.abc import Hashable, Mapping
 from dataclasses import dataclass, field, replace
-from datetime import datetime, time, timedelta
+from datetime import UTC, datetime, time, timedelta
 from types import MappingProxyType
 from typing import Any, Final
 
@@ -399,6 +399,7 @@ class _Device:
     damper_open_since: float | None = None
     hum_alarm_since: float | None = None
     night_alarm_since: float | None = None
+    last_wall: datetime | None = None
     dir_since: float | None = None
     last_dir: str | None = None
     last_moving_dir: str | None = None
@@ -553,8 +554,7 @@ class AnalyticsEngine:
         dev.zone = snapshot.zone
         dev.house = snapshot.house
         self._expire(dev, now)
-        self._roll_day(dev, wall)
-        self._credit(dev, now)
+        self._advance(dev, now, wall)
         if dev.tracking_since is None:
             dev.tracking_since = wall
 
@@ -635,6 +635,7 @@ class AnalyticsEngine:
             dev.latency_local = latency
         else:
             dev.latency_cloud = latency
+        dev.last_wall = wall
         if not command.confirmed:
             command.confirmed = True
             dev.cmd_confirmed += 1
@@ -776,15 +777,33 @@ class AnalyticsEngine:
         for key in [k for k in dev.usage if k < cutoff]:
             del dev.usage[key]
 
-    def _credit(self, dev: _Device, now: float) -> None:
-        """Credit the time since the last update to the previous state."""
-        moment, last = dev.moment, dev.last_now
-        if moment is None or last is None:
-            return
-        dt = now - last
-        if dt <= 0:
-            return
-        dt = min(dt, self.config.max_gap_s)
+    def _advance(self, dev: _Device, now: float, wall: datetime) -> None:
+        """Credit the time since the last update, split at local midnight.
+
+        The part before midnight goes to the old day, the rest to the new one
+        (the boundary is the local midnight, so a DST day is handled by the
+        zone's own rules).
+        """
+        moment, last, last_wall = dev.moment, dev.last_now, dev.last_wall
+        dt = 0.0
+        if moment is not None and last is not None and now > last:
+            dt = min(now - last, self.config.max_gap_s)
+        before = 0.0
+        if dt > 0 and last_wall is not None and last_wall.date() != wall.date():
+            boundary = datetime.combine(wall.date(), time.min, tzinfo=wall.tzinfo)
+            start = last_wall.astimezone(UTC)
+            span = (wall.astimezone(UTC) - start).total_seconds()
+            if span > 0:
+                share = (boundary.astimezone(UTC) - start).total_seconds() / span
+                before = dt * min(max(share, 0.0), 1.0)
+        if before > 0 and moment is not None:
+            self._credit(dev, moment, before)
+        self._roll_day(dev, wall)
+        if dt - before > 0 and moment is not None:
+            self._credit(dev, moment, dt - before)
+
+    def _credit(self, dev: _Device, moment: _Moment, dt: float) -> None:
+        """Credit ``dt`` seconds to the state held until now."""
         today = dev.today or ""
         if moment.ventilating:
             dev.operating_s += dt

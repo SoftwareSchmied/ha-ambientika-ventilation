@@ -283,6 +283,10 @@ A change between available and unavailable is reported immediately. Values with
 by default. Heartbeats never create a state write: the engine only reports
 meaningful changes.
 
+Credit at local midnight: the time between two updates that crosses midnight is
+split at the local midnight (daylight saving time follows the zone's rules), so
+the per-day figures (`operating_hours_today`, alarm minutes, filter usage buckets)
+are not shifted to the new day.
 
 ## Persistence format
 
