@@ -759,3 +759,20 @@ async def test_unsupported_and_skipped_units_count_as_failed_readings(
 
     stats = coordinator.failed_readings.stats(GEMINI)
     assert (stats.total, stats.last_kind) == (1, "unsupported")
+
+
+async def test_unexpected_error_in_the_verification_does_not_block_the_button(
+    hass, caplog
+) -> None:
+    """An unforeseen exception ends the verification as unconfirmed, not running."""
+    coordinator, api = write_coordinator(hass, FILTER_BAD)
+    api.async_device_status.side_effect = RuntimeError("boom")
+
+    await coordinator.async_reset_filter(MASTER)
+    await _verified(coordinator)
+
+    assert coordinator.filter_reset_status(MASTER) == "unconfirmed"
+    assert not coordinator._filter_reset_tasks
+    await coordinator.async_reset_filter(MASTER)
+    assert api.async_reset_filter.await_count == 2
+    await _verified(coordinator)
