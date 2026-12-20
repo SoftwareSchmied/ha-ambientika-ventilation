@@ -66,6 +66,9 @@ class DerivedDescription:
     """Allowed states of an enum sensor."""
     attributes: tuple[str, ...] = ()
     """Extra values (engine keys) to expose as state attributes."""
+    partial: bool = False
+    """Scope total of units' values: the engine key ``<key>_partial`` is True
+    while some unit has no value, exposed as the attribute ``partial``."""
     requires: tuple[str, ...] = ()
     """Preconditions (``REQ_*``) for creating the entity."""
 
@@ -872,6 +875,7 @@ def _build() -> tuple[DerivedDescription, ...]:
                 min_change=1.0,
                 min_interval_s=60.0,
                 estimate=True,
+                partial=True,
             )
         )
         d.append(
@@ -887,6 +891,7 @@ def _build() -> tuple[DerivedDescription, ...]:
                 min_change=0.1,
                 min_interval_s=60.0,
                 estimate=True,
+                partial=True,
             )
         )
         d.append(
@@ -957,6 +962,7 @@ def _build() -> tuple[DerivedDescription, ...]:
                 min_change=1.0,
                 min_interval_s=60.0,
                 estimate=True,
+                partial=True,
                 requires=(REQ_OUTDOOR,),
             )
         )

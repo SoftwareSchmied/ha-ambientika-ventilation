@@ -253,9 +253,25 @@ dropped would be read by Home Assistant as a reset).
 ### Zone and house totals (F16)
 
 `zone_*` and `house_*`: airflow, estimated power, estimated energy, air volume,
-running units, unit count (and recovered heat with an outdoor source), summed over
-the latest values of the units. Call `update` for all units of a zone in the same
-cycle. `outdoor_dew_point` and `outdoor_absolute_humidity` are house values.
+running units, unit count (and recovered heat with an outdoor source).
+`outdoor_dew_point` and `outdoor_absolute_humidity` are house values.
+
+* **Instantaneous totals** (airflow, power, recovered heat power) add the latest
+  values of the units. When a unit of the scope has no value (for example an
+  unknown fan stage), the total is the sum of the units that do, and the sensor
+  carries the attribute `partial: true` until all units report. If no unit has a
+  value the total is unknown. This holds for all three totals alike.
+* **Cumulative totals** (energy, air volume, recovered heat energy) are
+  accumulated from the increments of the unit counters, not summed from them. A
+  unit that joins a zone or house adds nothing for its past, a unit that leaves
+  (moved, or its role set to NotConfigured, which drops its counters) keeps what
+  it contributed, and a unit that is set up again counts from zero. The totals
+  therefore never decrease, so the Energy dashboard shows no phantom days or
+  resets. The counters of a unit that stays away are remembered for 7 days, a
+  scope nobody visits for 7 days is forgotten.
+* A unit's increments between two updates are only added while it is a member of
+  the scope; the time between its last update in the old scope and its leaving
+  is lost (at most one update interval).
 
 ### Outdoor weather (F13)
 
@@ -298,13 +314,18 @@ are not shifted to the new day.
 
 ## Persistence format
 
-`export_state()` returns `{"version": 1, "devices": {serial: {...}}}` with plain
-JSON types. Per unit: `operating_s`, `on_s`, `mode_s`/`stage_s`/`direction_s`
+`export_state()` returns `{"version": 2, "devices": {serial: {...}}, "scopes":
+{scope id: {...}}}` with plain JSON types. Per unit: `operating_s`, `on_s`, `mode_s`/`stage_s`/`direction_s`
 (seconds by key), `reversals`, `volume_m3`, `energy_kwh`, `recovered_kwh`,
 `loss_kwh`, alarm seconds (total and today), `today` (date), `filter_s`,
 `filter_status`, `filter_reset`, `tracking_since`, `filter_medium_s`,
 `filter_bad_s`, `usage` (date to seconds), `held` (temperature, humidity, `at`),
-`timed_started` and `commands` counters. Timestamps are ISO 8601 strings. Unknown
+`timed_started` and `commands` counters. Per zone or house scope (`zone:<id>`,
+`house`, `house:<id>`): `totals` (`energy_kwh`, `volume_m3`, `recovered_kwh`),
+`seen`, and `members` (per unit the counters last seen as `base`, `away`, `gone`
+and `seen`). Timestamps are ISO 8601 strings. Version 1 stores (without
+`scopes`) are read: the scope totals then start from the sum of the unit counters
+(what was shown before, so nothing jumps) and are saved as version 2. Unknown
 versions and malformed data are ignored.
 
 ## All derived values
