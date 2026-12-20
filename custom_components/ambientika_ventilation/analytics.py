@@ -32,7 +32,7 @@ import math
 import statistics
 from collections import deque
 from collections.abc import Hashable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from types import MappingProxyType
 from typing import Any, Final
@@ -112,6 +112,9 @@ MOVING_PHASES: Final = frozenset({"exhaust", "intake", "reversing", "running"})
 HALF_CYCLE_S: Final = 70.0
 CYCLE_DUTY: Final = 60.0 / 70.0
 """Moving share of a half cycle (about 10 s of 70 s stand still)."""
+REVERSAL_HOLD_S: Final = 20.0
+"""A stop of the fan up to this long after a moving phase is a reversal pause:
+the instantaneous values keep the moving figures (the pause is about 10 s)."""
 FLOW_PATTERN_S: Final = 150.0
 """Constant direction longer than two half cycles means a flow mode."""
 DEFAULT_AVERAGE_WINDOW_S: Final = 30 * 60.0
@@ -399,6 +402,7 @@ class _Device:
     dir_since: float | None = None
     last_dir: str | None = None
     last_moving_dir: str | None = None
+    last_moving: _Moment | None = None
     last_reversal: float | None = None
     ext_reversals: int | None = None
     half_cycles: deque[float] = field(
@@ -560,12 +564,13 @@ class AnalyticsEngine:
         self._events(dev, snapshot, now, wall)
         held_t, held_h = self._held(dev, wall)
         moment = self._moment(snapshot, phase, outdoor, held_t, held_h)
+        shown = self._shown(dev, snapshot, phase, moment, now)
         dev.moment = moment
         dev.last_now = now
 
         context = self._context(phase, settled)
         raw = self._values(
-            dev, snapshot, moment, (valid, context), serial, now, wall, outdoor
+            dev, snapshot, (moment, shown), (valid, context), serial, now, wall, outdoor
         )
         dev.raw = raw
         return self._finish(serial, "device", raw, now)
@@ -999,13 +1004,48 @@ class AnalyticsEngine:
         if eps is not None and indoor_ah is not None and outdoor_ah is not None:
             moment.moisture_gh = eps * moment.fresh * max(indoor_ah - outdoor_ah, 0.0)
 
+    @staticmethod
+    def _shown(
+        dev: _Device, snap: Snapshot, phase: str | None, moment: _Moment, now: float
+    ) -> _Moment:
+        """Return the moment whose instantaneous values are published.
+
+        The ~10 s stop between two half cycles is credited as standstill, but the
+        flow, power and heat values stay at the moving figures for it: the
+        recorder budget keeps one value per minute, and a pause value that won
+        that race would stand for most of the next cycle.
+        """
+        if phase in ("exhaust", "intake", "running"):
+            dev.last_moving = moment
+            return moment
+        previous = dev.last_moving
+        if (
+            phase == "reversing"
+            and previous is not None
+            and dev.dir_since is not None
+            and now - dev.dir_since <= REVERSAL_HOLD_S
+            and is_cyclic(snap)
+        ):
+            return replace(
+                moment,
+                airflow=previous.airflow,
+                fresh=previous.fresh,
+                power_w=previous.power_w,
+                recovered_w=previous.recovered_w,
+                loss_w=previous.loss_w,
+                moisture_gh=previous.moisture_gh,
+            )
+        if phase != "reversing":
+            dev.last_moving = None
+        return moment
+
     # ------------------------------------------------------------ outputs
 
     def _values(
         self,
         dev: _Device,
         snap: Snapshot,
-        moment: _Moment,
+        moments: tuple[_Moment, _Moment],
         validity: tuple[bool, str],
         serial: str,
         now: float,
@@ -1013,6 +1053,7 @@ class AnalyticsEngine:
         outdoor: OutdoorConditions | None,
     ) -> dict[str, Any]:
         cfg = self.config
+        moment, shown = moments
         valid, context = validity
         out: dict[str, Any] = {}
         hours = 1.0 / 3600.0
@@ -1034,21 +1075,21 @@ class AnalyticsEngine:
             statistics.fmean(dev.half_cycles) if dev.half_cycles else None
         )
         # F5 / F6
-        out["airflow"] = moment.airflow
-        out["fresh_air_flow"] = moment.fresh
+        out["airflow"] = shown.airflow
+        out["fresh_air_flow"] = shown.fresh
         out["air_volume"] = dev.volume_m3
         volume = cfg.room_volumes.get(serial)
         out["air_change_rate"] = (
-            moment.fresh / volume if volume and moment.fresh is not None else None
+            shown.fresh / volume if volume and shown.fresh is not None else None
         )
-        out["power_estimate"] = moment.power_w
+        out["power_estimate"] = shown.power_w
         out["energy_estimate"] = dev.energy_kwh
         # F7
-        out["heat_recovered_power"] = moment.recovered_w
+        out["heat_recovered_power"] = shown.recovered_w
         out["heat_recovered_energy"] = dev.recovered_kwh
-        out["ventilation_loss_power"] = moment.loss_w
+        out["ventilation_loss_power"] = shown.loss_w
         out["ventilation_loss_energy"] = dev.loss_kwh
-        out["moisture_recovered"] = moment.moisture_gh
+        out["moisture_recovered"] = shown.moisture_gh
         # F8 / F12
         held_t, held_h = self._held(dev, wall)
         indoor_ah = psy.absolute_humidity(held_t, held_h)
