@@ -52,6 +52,7 @@ PLATFORMS: Final = (
     Platform.SWITCH,
     Platform.BUTTON,
     Platform.CALENDAR,
+    Platform.CLIMATE,
 )
 
 OPERATING_MODES: Final = (
@@ -145,6 +146,29 @@ def operating_modes_for_device(device_type: str | None) -> tuple[str, ...]:
     if device_type == "Gemini":
         return GEMINI_OPERATING_MODES
     return NON_GEMINI_OPERATING_MODES
+
+
+def turn_on_mode(
+    current_mode: str | None,
+    last_mode: str | None,
+    device_type: str | None,
+    *,
+    with_speed: bool = False,
+) -> str | None:
+    """Return the mode a "turn on" request writes (None keeps the current mode).
+
+    A speed request outside a mode that accepts one needs heat recovery; from
+    Off the last user operating mode comes back when the device type offers it.
+    """
+    if with_speed and not mode_allows_setting(current_mode, "fan_speed"):
+        return "ManualHeatRecovery"
+    if current_mode != "Off":
+        return current_mode
+    if last_mode in USER_OPERATING_MODES and last_mode in operating_modes_for_device(
+        device_type
+    ):
+        return last_mode
+    return "ManualHeatRecovery"
 
 
 def mode_allows_setting(mode: str | None, field: str) -> bool:
@@ -245,3 +269,30 @@ MAX_BACKOFF_EXPONENT: Final = 16
 FILTER_RESET_VERIFY_ATTEMPTS: Final = 3
 FILTER_RESET_VERIFY_DELAY: Final = 12.0
 FILTER_RESET_STATES: Final = ("idle", "running", "confirmed", "unconfirmed")
+
+# --- Climate, numeric twins and labels ----------------------------------------
+
+HUMIDITY_LEVEL_PERCENT: Final = {"Dry": 40, "Normal": 60, "Moist": 75}
+"""Relative humidity (%) each target level stands for (also the select labels)."""
+CLIMATE_MIN_HUMIDITY: Final = 40
+CLIMATE_MAX_HUMIDITY: Final = 75
+CLIMATE_HUMIDITY_STEP: Final = 5
+
+# Stable index of each reported value for the numeric twin sensors (long-term
+# statistics). The positions are part of the entity contract: never reorder,
+# only append. Operating modes are the cloud's numeric codes (Turbo is the
+# retired mode 12); fan speeds, humidity levels and filter states count from 0.
+OPERATING_MODE_INDEX: Final = {
+    mode: index for index, mode in enumerate(REPORTED_OPERATING_MODES)
+}
+FAN_SPEED_INDEX: Final = {speed: index for index, speed in enumerate(FAN_SPEEDS)}
+HUMIDITY_LEVEL_INDEX: Final = {
+    level: index for index, level in enumerate(HUMIDITY_LEVELS)
+}
+FILTER_STATUS_INDEX: Final = {
+    status: index for index, status in enumerate(FILTER_STATUSES)
+}
+
+SLAVE_ROLES: Final = ("SlaveEqualMaster", "SlaveOppositeMaster")
+
+SIGNAL_RAW_OFFSET: Final = 256

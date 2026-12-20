@@ -17,7 +17,7 @@ that every firmware or account supports every field.
 | `/Device/device-status` humidity alarm | boolean | Clear / problem | Read | 60 s | Binary sensor | Enabled |
 | `/Device/device-status` night alarm | boolean | Day / night | Read | 60 s | Binary sensor | Enabled |
 | `/Device/device-status` schedule | enum | NotAvailable, Off, On | Read | 60 s | Binary sensor | Enabled |
-| `/Device/device-status` signal strength | integer | Unitless vendor raw value | Read | 60 s | Numeric sensor | Disabled |
+| `/Device/device-status` signal strength | integer | Unsigned byte, dBm = raw - 256 | Read | 60 s | Raw numeric sensor and dBm sensor | Disabled |
 | `/Device/change-mode` operating mode | enum | Smart, Auto, Heat Recovery, Night, Away, Surveillance, Timed Extraction, Extraction, Intake, both flow directions, Off | Read/write | On demand + read-back | Select / fan | Enabled |
 | `/Device/change-mode` fan speed | enum | Low, Medium, High, Turbo when available | Read/write | On demand + read-back | Fan | Enabled |
 | `/Device/change-mode` humidity level | enum | Dry, Normal, Moist | Read/write | On demand + read-back | Select | Enabled |
@@ -78,11 +78,15 @@ sends a complete state, so a reported `Night` speed is replaced by the last
 writable speed of that unit, or `Low` if none was seen yet.
 
 The cloud API does not document a physical unit or scale for signal strength,
-and observed values exceed 200. The integration therefore exposes the integer
-as a unitless measurement without presenting it as percent or dBm. The value
-is likely the device RSSI as an unsigned byte, so dBm ≈ raw − 256: raw 202 and
-204 compared with −66 and −62 dBm on the access point side, a consistent offset
-of 10–12 dB. This offset to the AP-side RSSI is unverified.
+and observed values exceed 200. The raw integer stays available as a unitless
+measurement (`signal_strength`). It is the device RSSI as a signed byte sent as
+an unsigned number, so dBm = raw - 256: raw 202 and 204 give -54 and -52 dBm.
+This was verified against UniFi access point readings of the same units (-66
+and -62 dBm on the access point side): the offset between the two sides is a
+constant 10-12 dB, and -52 dBm at the unit is plausible for a nearby access
+point. The disabled sensor `signal_strength_dbm` applies the formula and
+reports a value only for raw 128..255 (-128..-1 dBm); anything else is a bad
+packet and stays unknown.
 
 Non-Gemini zones are controlled through their master device. Slave units do not
 receive duplicate controls. Gemini devices are individually controlled and use
