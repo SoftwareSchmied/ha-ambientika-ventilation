@@ -741,7 +741,12 @@
         "name": "Páratartalom célértéke (szám)"
       },
       "filter_status_raw": {
-        "name": "Szűrő állapota (nyers)"
+        "name": "Szűrő állapota (nyers)",
+        "state": {
+          "good": "Rendben",
+          "medium": "Piszkos",
+          "bad": "Tisztítást igényel"
+        }
       },
       "filter_status_num": {
         "name": "Szűrő állapota (szám)"

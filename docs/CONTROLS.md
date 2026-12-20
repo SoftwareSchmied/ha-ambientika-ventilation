@@ -12,8 +12,8 @@ marked as not configured during discovery retain only their static diagnostics.
 
 The default entities of a unit are listed in [ENTITIES.md](ENTITIES.md#default-entities-per-unit).
 
-Unknown API values become unavailable for the affected entity instead of
-stopping the integration. New devices and newly reported light/Turbo
+Unknown API values show as unknown on the affected entity (enum sensors keep
+the text in the attribute `raw_value`) instead of stopping the integration. New devices and newly reported light/Turbo
 capabilities are adopted without restarting Home Assistant.
 
 Manual writes follow the same safety rules as app version 1.5.1. Fan speed,

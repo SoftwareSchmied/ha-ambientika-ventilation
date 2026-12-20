@@ -741,7 +741,12 @@
         "name": "Niiskuse siht (number)"
       },
       "filter_status_raw": {
-        "name": "Filtri olek (toorväärtus)"
+        "name": "Filtri olek (toorväärtus)",
+        "state": {
+          "good": "OK",
+          "medium": "Must",
+          "bad": "Vajab puhastamist"
+        }
       },
       "filter_status_num": {
         "name": "Filtri olek (number)"
