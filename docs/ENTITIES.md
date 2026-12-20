@@ -10,8 +10,8 @@ Renaming a room or device therefore does not create duplicate entities.
 | Fan | `ventilation` | Power, Low/Medium/High/Turbo speed, Night preset | Zone masters and Gemini devices |
 | Climate | `climate` | One card for the unit: off / fan only, operating modes as presets, Low/Medium/High (Turbo when allowed) as fan modes, humidity target | Zone masters and Gemini devices |
 | Select | `operating_mode` | Supported operating modes for the device family | Zone masters and Gemini devices |
-| Select | `humidity_level` | Low (40 %) / Medium (60 %) / High (75 %) humidity target | When the active mode permits it |
-| Select | `light_sensor_level` | "Twilight sensor" (German: Dämmerungssensor): Off / Low sensitivity / High sensitivity | When reported and permitted |
+| Select | `humidity_level` | Low (40 %) / Medium (60 %) / High (75 %) humidity target | Always shown; a change is accepted only in modes that permit it |
+| Select | `light_sensor_level` | "Twilight sensor" (German: Dämmerungssensor): Off / Low sensitivity / High sensitivity | Created when the unit reports a twilight sensor; a change is accepted only in modes that permit it |
 | Switch | `schedule_control` | Enable or disable an existing weekly schedule | Devices with schedule support |
 | Button | `reset_filter` | Reset filter status after replacement | Only while filter status is Medium or Bad (slaves: only with the option, see "Filter reset of slaves") |
 | Calendar | `schedule_calendar` | Weekly schedule as recurring events; editable when the account and unit allow it | Units with a loaded schedule |

@@ -741,7 +741,12 @@
         "name": "Vochtigheidsdoel (nummer)"
       },
       "filter_status_raw": {
-        "name": "Filterstatus (ruw)"
+        "name": "Filterstatus (ruw)",
+        "state": {
+          "good": "OK",
+          "medium": "Vuil",
+          "bad": "Reiniging nodig"
+        }
       },
       "filter_status_num": {
         "name": "Filterstatus (nummer)"

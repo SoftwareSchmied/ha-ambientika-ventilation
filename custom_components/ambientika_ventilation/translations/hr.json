@@ -741,7 +741,12 @@
         "name": "Ciljna vlažnost (broj)"
       },
       "filter_status_raw": {
-        "name": "Stanje filtra (sirovo)"
+        "name": "Stanje filtra (sirovo)",
+        "state": {
+          "good": "U redu",
+          "medium": "Prljav",
+          "bad": "Potrebno čišćenje"
+        }
       },
       "filter_status_num": {
         "name": "Stanje filtra (broj)"
