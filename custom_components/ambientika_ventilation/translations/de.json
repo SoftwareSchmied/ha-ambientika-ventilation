@@ -652,6 +652,49 @@
       },
       "house_time": {
         "name": "Uhrzeit des Hauses"
+      },
+      "fan_speed": {
+        "name": "Lüfterstufe",
+        "state": {
+          "low": "Niedrig",
+          "medium": "Mittel",
+          "high": "Hoch",
+          "night": "Nacht",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Signalstärke (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Betriebsart (Zahl)"
+      },
+      "fan_speed_num": {
+        "name": "Lüfterstufe (Zahl)"
+      },
+      "humidity_level_num": {
+        "name": "Feuchteziel (Zahl)"
+      },
+      "filter_status_num": {
+        "name": "Filterstatus (Zahl)"
+      },
+      "zone_operating_mode": {
+        "name": "Betriebsart des Zonen-Masters",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatik",
+          "heat_recovery": "Wärmerückgewinnung",
+          "night": "Nacht",
+          "away": "Abwesend",
+          "surveillance": "Überwachung",
+          "timed_extraction": "Zeitgesteuerte Abluft",
+          "extraction": "Abluft",
+          "intake": "Zuluft",
+          "master_slave_flow": "Master-zu-Slave-Luftstrom",
+          "slave_master_flow": "Slave-zu-Master-Luftstrom",
+          "off": "Aus",
+          "turbo": "Turbo (veraltet)"
+        }
       }
     },
     "binary_sensor": {
@@ -731,9 +774,9 @@
       "humidity_level": {
         "name": "Feuchteziel",
         "state": {
-          "dry": "Trocken",
-          "normal": "Normal",
-          "moist": "Feucht"
+          "dry": "Trocken (40 %)",
+          "normal": "Normal (60 %)",
+          "moist": "Feucht (75 %)"
         }
       },
       "light_sensor_level": {
@@ -758,6 +801,36 @@
     "calendar": {
       "schedule": {
         "name": "Zeitplan"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Smart",
+              "auto": "Automatik",
+              "heat_recovery": "Wärmerückgewinnung",
+              "night": "Nacht",
+              "away": "Abwesend",
+              "surveillance": "Überwachung",
+              "timed_extraction": "Zeitgesteuerte Abluft",
+              "extraction": "Abluft",
+              "intake": "Zuluft",
+              "master_slave_flow": "Master-zu-Slave-Luftstrom",
+              "slave_master_flow": "Slave-zu-Master-Luftstrom"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Niedrig",
+              "medium": "Mittel",
+              "high": "Hoch",
+              "night": "Nacht",
+              "turbo": "Turbo"
+            }
+          }
+        }
       }
     }
   },

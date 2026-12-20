@@ -6,6 +6,29 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- Add a **climate entity** per controllable unit (`<serial>_climate`): off /
+  fan only, the operating modes as presets, Low/Medium/High (Turbo when
+  allowed) as fan modes with Night and Turbo shown read-only, and the humidity
+  target as the real levels 40, 60 and 75 %. It prefers the last valid room
+  temperature and humidity of the derived data. No `hvac_action`.
+- Add the sensor `fan_speed` (`<serial>_fan_speed`) with the speed reported by
+  the unit, including the automatic Night and Turbo speeds (masters and
+  slaves).
+- Add the sensor `zone_operating_mode` for slave units: the operating mode of
+  the zone master.
+- Add the disabled diagnostic sensors `signal_strength_dbm` (raw - 256, device
+  class signal strength) and the numeric twins `operating_mode_num`,
+  `fan_speed_num`, `humidity_level_num` and `filter_status_num` for long-term
+  statistics. The indexes are documented in `docs/ENTITIES.md`.
+- The humidity target labels show their thresholds: Dry (40 %), Normal (60 %),
+  Moist (75 %). The state keys are unchanged.
+- Add the logo files (`logo*.png`, `dark_logo*.png`) to the brand folder.
+- Verify (with a test) that deleted entities come back with their entity ID,
+  name and area when the integration is deleted and set up again, and document
+  it.
+- Confirm in tests that the light sensor select is created as soon as a unit
+  reports a level other than `NotAvailable` and never for units without it.
+
 - Rename the integration to **Ambientika Integration** (formerly Ambientika
   Ventilation). The domain `ambientika_ventilation`, entity IDs and settings
   stay the same; an existing entry with the old default title is renamed at

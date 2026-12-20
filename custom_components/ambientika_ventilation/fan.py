@@ -18,10 +18,9 @@ from .const import (
     HUMIDITY_LEVELS,
     LIGHT_SENSOR_LEVELS,
     OPERATING_MODES,
-    USER_OPERATING_MODES,
     WRITABLE_FAN_SPEEDS,
     mode_allows_setting,
-    operating_modes_for_device,
+    turn_on_mode,
 )
 from .coordinator import AmbientikaCoordinator
 from .entity import AmbientikaEntity
@@ -160,18 +159,13 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
         status = self.status
         if status is None:
             return
-        mode = status.operating_mode
         device_type = self.device_data.device.device_type or status.device_type
-        allowed_modes = operating_modes_for_device(device_type)
-        if percentage is not None and not mode_allows_setting(mode, "fan_speed"):
-            mode = "ManualHeatRecovery"
-        elif mode == "Off":
-            mode = (
-                status.last_operating_mode
-                if status.last_operating_mode in USER_OPERATING_MODES
-                and status.last_operating_mode in allowed_modes
-                else "ManualHeatRecovery"
-            )
+        mode = turn_on_mode(
+            status.operating_mode,
+            status.last_operating_mode,
+            device_type,
+            with_speed=percentage is not None,
+        )
         speed = self._speed_for_percentage(percentage) if percentage else None
         await self.coordinator.async_write_state(
             self._serial,
