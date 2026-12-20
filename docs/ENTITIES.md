@@ -13,7 +13,7 @@ Renaming a room or device therefore does not create duplicate entities.
 | Select | `humidity_level` | Low (40 %) / Medium (60 %) / High (75 %) humidity target | When the active mode permits it |
 | Select | `light_sensor_level` | "Twilight sensor" (German: Dämmerungssensor): Off / Low sensitivity / High sensitivity | When reported and permitted |
 | Switch | `schedule_control` | Enable or disable an existing weekly schedule | Devices with schedule support |
-| Button | `reset_filter` | Reset filter status after replacement | Only while filter status is Medium or Bad (slaves: only with the option, see "Filter reset of slaves") |
+| Button | `reset_filter` | Reset filter status after cleaning the filter | Only while filter status is Medium or Bad (slaves: only with the option, see "Filter reset of slaves") |
 | Calendar | `schedule_calendar` | Weekly schedule as recurring events; editable when the account and unit allow it | Units with a loaded schedule |
 
 Manual controls are intentionally rejected while a schedule is active or the
@@ -54,8 +54,8 @@ field as `field: option` lines. The calendar is read-only when the account
 lacks the feature or the unit reports `NotAvailable`.
 
 Actions on the calendar: `set_time_slot`, `delete_time_slot`, `clear_schedule`
-(needs `confirm: true`) and `get_schedule` (returns the slots). See the README
-section "Schedules".
+and `copy_schedule_day` (both need `confirm: true`) and `get_schedule` (returns
+the slots). See [Schedules](SCHEDULES.md).
 
 ## Primary sensors
 
@@ -65,7 +65,7 @@ section "Schedules".
 | Sensor | `humidity` | Relative humidity in % (plausibility-filtered; 100 when the sensor is saturated) |
 | Sensor | `humidity_raw` | Relative humidity as reported, unfiltered (diagnostic, disabled by default) |
 | Sensor | `air_quality` | Vendor air-quality classification, shown with the app's words: Very good / Good / Medium / Poor / Bad (German: Sehr gut / Gut / Mittelmäßig / Wenig / Schlecht) |
-| Sensor | `filter_status` | Good, replace soon, or replace. For a slave whose filter maintenance is recorded (option) it reads Good while the record holds |
+| Sensor | `filter_status` | OK, Dirty or Needs cleaning (the app's words for Good, Medium and Bad). For a slave whose filter maintenance is recorded (option) it reads Good while the record holds |
 | Sensor | `filter_status_raw` | The filter status the unit itself reports, never changed by a maintenance record (diagnostic, disabled by default) |
 | Sensor | `fan_speed` | Fan speed reported by the unit: low, medium, high, night or turbo (also the automatic Night and Turbo speeds); masters and slaves |
 | Sensor | `zone_operating_mode` | Slave units only: operating mode of the zone master (same house and zone); unavailable while the master has no status |
@@ -228,14 +228,14 @@ available and untested on real hardware. Unique IDs are
 
 | Platform | Unique ID | Value | Created for |
 | --- | --- | --- | --- |
-| Binary sensor | `<entry id>_neuracell_radon_protection` | Radon Protection Active (safety); attributes `radon_threshold`, `radon_value_alarm`, `radon_signal_alarm` | any radon source |
-| Binary sensor | `<entry id>_neuracell_radon_meter_connected` | Radon Meter Connected (connectivity) | any radon source |
-| Sensor | `<entry id>_neuracell_radon_level` | Radon Level, highest current value in Bq/m³ | radon sensors |
-| Binary sensor | `<entry id>_neuracell_dewpoint_block` | Ventilation Blocked (Dew Point) | any dew-point source |
-| Binary sensor | `<entry id>_neuracell_dewpoint_controller_connected` | Dew-Point Controller Connected (connectivity) | any dew-point source |
-| Binary sensor | `<entry id>_neuracell_dewpoint_fallback` | Fallback Ventilation Active (problem) | any dew-point source |
-| Sensor | `<entry id>_neuracell_dewpoint_indoor` | Dew Point Indoor in °C | the four sensors |
-| Sensor | `<entry id>_neuracell_dewpoint_outdoor` | Dew Point Outdoor in °C | the four sensors |
+| Binary sensor | `<entry id>_neuracell_radon_protection` | Radon protection active (safety); attributes `radon_threshold`, `radon_value_alarm`, `radon_signal_alarm` | any radon source |
+| Binary sensor | `<entry id>_neuracell_radon_meter_connected` | Radon meter connected (connectivity) | any radon source |
+| Sensor | `<entry id>_neuracell_radon_level` | Radon level, highest current value in Bq/m³ | radon sensors |
+| Binary sensor | `<entry id>_neuracell_dewpoint_block` | Ventilation blocked (dew point) | any dew-point source |
+| Binary sensor | `<entry id>_neuracell_dewpoint_controller_connected` | Dew-point controller connected (connectivity) | any dew-point source |
+| Binary sensor | `<entry id>_neuracell_dewpoint_fallback` | Fallback ventilation active (problem) | any dew-point source |
+| Sensor | `<entry id>_neuracell_dewpoint_indoor` | Dew point indoor in °C | the four sensors |
+| Sensor | `<entry id>_neuracell_dewpoint_outdoor` | Dew point outdoor in °C | the four sensors |
 
 Connected entities report "unknown" while the source has not been judged yet
 (first 90 seconds after a start). Entities of a source that is no longer
@@ -245,7 +245,7 @@ configured are removed at the next reload.
 
 All entities below come from the derived-data engine (see
 [Derived data](DERIVED_DATA.md) for formulas and the recorder budget and the
-README section "Derived data" for the options). They exist per scope:
+[Derived data](DERIVED_DATA.md#options-and-counter-persistence) for the options). They exist per scope:
 
 * **Unit** (`<serial>_<key>`): on the unit's own device.
 * **Zone** (`<house>_<zone index>_<key>`): totals of the units of one zone, on
@@ -266,9 +266,9 @@ Numbers for an account with one house, two zones and two masters:
 
 | Configuration | Unit entities (enabled / total) | Zone entities | House entities | Total |
 | --- | --- | --- | --- | --- |
-| Local reception on, no outdoor source | 44 / 144 | 10 / 12 | 5 / 6 | 59 / 162 |
-| Local reception on, with outdoor source | 56 / 158 | 10 / 16 | 7 / 10 | 73 / 184 |
-| Local reception off, no outdoor source | 38 / 126 | 10 / 12 | 5 / 6 | 53 / 144 |
+| Local reception on, no outdoor source | 48 / 148 | 10 / 12 | 5 / 6 | 63 / 166 |
+| Local reception on, with outdoor source | 60 / 162 | 10 / 16 | 7 / 10 | 77 / 188 |
+| Local reception off, no outdoor source | 42 / 130 | 10 / 12 | 5 / 6 | 57 / 148 |
 
 A room volume adds one enabled air change rate per unit that has one.
 
@@ -386,7 +386,7 @@ Each controllable zone master or Gemini unit receives the entities below. Config
 | Climate | One card per unit: off / fan only, operating modes, fan speed, humidity target | Enabled |
 | Select | Operating mode | Enabled |
 | Select | Humidity target | Enabled |
-| Select | Light sensor sensitivity | Enabled when supported |
+| Select | Twilight sensor | Enabled when supported |
 | Sensor | Temperature | Enabled |
 | Sensor | Humidity | Enabled |
 | Sensor | Air quality | Enabled |
@@ -404,7 +404,7 @@ Each controllable zone master or Gemini unit receives the entities below. Config
 | Sensor | Signal strength, raw and in dBm | Disabled |
 | Sensors | Numeric twins of operating mode, fan speed, humidity target and filter status (long-term statistics) | Disabled |
 | Sensor | Last operating mode | Disabled |
-| Sensors | Reported operating mode, humidity target and light sensor sensitivity (exactly as the cloud reports them) | Disabled |
+| Sensors | Reported operating mode, humidity target and twilight sensor (exactly as the cloud reports them) | Disabled |
 | Sensor | Weekly schedule entries and details | Disabled when available |
 | Sensors | Device role, type, subtype, and cloud IDs | Disabled |
 | Sensors | Installation and firmware versions | Disabled |
