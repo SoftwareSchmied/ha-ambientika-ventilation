@@ -39,6 +39,7 @@ from .coordinator import AmbientikaCoordinator
 from .hub import AmbientikaHub
 from .local.listener import AmbientikaUdpListener, UdpBindError, probe
 from .local.models import Freshness, LocalZoneState
+from .store_util import async_load_store
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -102,7 +103,7 @@ class AmbientikaLocal:
 
     async def async_load(self) -> None:
         """Load the cached topology and the last probe result."""
-        stored = await self._store.async_load()
+        stored = await async_load_store(self._store)
         if not isinstance(stored, Mapping):
             return
         self._hub.import_topology(stored.get("topology"))

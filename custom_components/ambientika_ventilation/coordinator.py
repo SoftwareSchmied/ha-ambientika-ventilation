@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import time
 from collections import deque
@@ -113,6 +114,7 @@ from .schedule import (
     validate_slot,
 )
 from .stale import StaleDeviceTracker
+from .store_util import async_load_store
 from .unit_health import FailedReadingTracker
 
 LOGGER = logging.getLogger(__name__)
@@ -952,10 +954,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
 
     async def _async_load_feature_flags(self) -> None:
         """Use the stored feature flags when the server call failed."""
-        try:
-            stored = await self._flags_store.async_load()
-        except (OSError, ValueError):
-            return
+        stored = await async_load_store(self._flags_store)
         if isinstance(stored, dict):
             self._feature_flags = {
                 key: value for key, value in stored.items() if isinstance(value, bool)
@@ -2241,6 +2240,19 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                         serial, device_id, schedule_id, days, snapshot
                     )
                     raise self._schedule_error(serial, err) from err
+                except asyncio.CancelledError:
+                    # Home Assistant is stopping or the caller was cancelled
+                    # halfway: put the days back before giving up, and do not
+                    # let a second cancellation interrupt the restore.
+                    restore = asyncio.ensure_future(
+                        self._async_restore_days(
+                            serial, device_id, schedule_id, days, snapshot
+                        )
+                    )
+                    restore.add_done_callback(_consume_exception)
+                    with contextlib.suppress(HomeAssistantError):
+                        await asyncio.shield(restore)
+                    raise
             finally:
                 await self._async_reload_schedule(serial, device_id)
         return len(copies)
