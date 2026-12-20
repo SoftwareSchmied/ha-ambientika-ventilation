@@ -77,9 +77,14 @@ mean of the last 20 intervals between reversals (expected: 70 s), which needs an
 ### Power and energy (F6, estimate)
 
 Per unit and stage: night 3.9, low 4.2, medium 5.5, high 6.7 W while
-ventilating (including the reversal pause), standby 0.5 W otherwise (an
-assumption, nothing is published). A calibration factor `power_scale` scales the
-stage values. `energy_estimate` (kWh, `total_increasing`) integrates the power,
+moving air, standby 0.5 W otherwise (an assumption, nothing is published).
+The ~10 s reversal pause and the start-up standstill count as standby. In
+cloud-only heat recovery operation, where the pause is not visible, the power is
+the 60/70 weighted mean of stage power and standby. The instantaneous
+`power_estimate`, `airflow` and heat values keep their moving figures through
+a reversal pause (up to 20 s after the last moving phase), because the recorder
+budget would otherwise sample the pause; the counters always credit it.
+A calibration factor `power_scale` scales the stage values. `energy_estimate` (kWh, `total_increasing`) integrates the power,
 usable in the energy dashboard.
 
 ### Recovered heat and ventilation loss (F7, estimate)

@@ -946,3 +946,14 @@ def test_reversal_hold_ends_for_a_long_stop(
     out = step(engine, clock, snap(direction="stopped", physical_stage=None))
     assert val(out, "airflow") == 0
     assert val(out, "power_estimate") == 0.5
+
+
+def test_cloud_only_power_counts_the_cycle_standstill(clock: Clock) -> None:
+    """Without UDP the heat recovery standstill is part of the energy, as with UDP."""
+    cloud = snap(direction=None, coupling=None, physical_stage=None, running=None)
+    out = run(AnalyticsEngine(), clock, cloud, 36000, every=300)
+    # 10 h of Low: (4.2 W * 60/70 + 0.5 W * 10/70) = 3.671 W
+    assert val(out, "energy_estimate") == pytest.approx(0.0367, abs=0.0005)
+    ext = replace(cloud, operating_mode="Expulsion")
+    out = run(AnalyticsEngine(), Clock(), ext, 36000, every=300)
+    assert val(out, "energy_estimate") == pytest.approx(0.042, abs=0.0005)
