@@ -10,7 +10,10 @@ from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
 
 import pytest
 from aiohttp import ClientSession
-from custom_components.ambientika_ventilation import make_evaluate_hub
+from custom_components.ambientika_ventilation import (
+    ensure_unique_id,
+    make_evaluate_hub,
+)
 from custom_components.ambientika_ventilation.analytics_manager import (
     TICK_SKIP_AFTER_REFRESH,
     AmbientikaAnalytics,
@@ -19,11 +22,13 @@ from custom_components.ambientika_ventilation.api import (
     AmbientikaApiClient,
     AmbientikaServerError,
 )
+from custom_components.ambientika_ventilation.const import DOMAIN
 from custom_components.ambientika_ventilation.coordinator import AmbientikaCoordinator
 from custom_components.ambientika_ventilation.models import is_controllable_device
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import ConfigEntryError, HomeAssistantError
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
+from .ha_testing import MockConfigEntry
 from .hub_helpers import HOUSE, MASTER, SLAVE, cloud, device, local, make_hub
 from .test_api import BASE_URL, FakeResponse, future_expiry
 from .test_coordinator_fixes import make
@@ -383,3 +388,46 @@ async def test_the_tick_skips_a_full_refresh_right_after_the_poll(
     analytics._active = False
     analytics._on_tick(datetime.now(UTC))
     analytics.refresh.assert_not_called()
+
+
+# --- legacy entries without a unique id -------------------------------------
+
+
+def legacy_entry(hass, user_id: object = 42, **kwargs: Any) -> MockConfigEntry:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={"username": "user@example.com", "user_id": user_id},
+        **kwargs,
+    )
+    entry.add_to_hass(hass)
+    return entry
+
+
+async def test_a_legacy_entry_gets_its_unique_id_at_setup(hass) -> None:
+    entry = legacy_entry(hass)
+    assert entry.unique_id is None
+
+    ensure_unique_id(hass, entry)
+
+    assert entry.unique_id == f"{DOMAIN}_42"
+
+
+async def test_a_second_entry_for_the_same_account_is_refused(hass) -> None:
+    first = legacy_entry(hass, title="First")
+    ensure_unique_id(hass, first)
+    second = legacy_entry(hass, title="Second")
+
+    with pytest.raises(ConfigEntryError) as error:
+        ensure_unique_id(hass, second)
+
+    assert error.value.translation_key == "duplicate_account"
+    assert second.unique_id is None
+    # The first entry is not its own duplicate.
+    ensure_unique_id(hass, first)
+
+
+@pytest.mark.parametrize("user_id", [None, "42", 0, -1, True])
+async def test_an_unusable_stored_user_id_leaves_the_entry_alone(hass, user_id) -> None:
+    entry = legacy_entry(hass, user_id)
+    ensure_unique_id(hass, entry)
+    assert entry.unique_id is None
