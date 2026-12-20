@@ -717,6 +717,15 @@
           "off": "Aus",
           "turbo": "Turbo (veraltet)"
         }
+      },
+      "radon_level": {
+        "name": "Radonwert"
+      },
+      "dewpoint_indoor": {
+        "name": "Taupunkt innen"
+      },
+      "dewpoint_outdoor": {
+        "name": "Taupunkt außen"
       }
     },
     "binary_sensor": {
@@ -773,6 +782,21 @@
       },
       "free_cooling_active": {
         "name": "Freie Kühlung aktiv"
+      },
+      "radon_protection": {
+        "name": "Radonschutz aktiv"
+      },
+      "radon_meter_connected": {
+        "name": "Radonmessgerät verbunden"
+      },
+      "dewpoint_block": {
+        "name": "Lüftung gesperrt (Taupunkt)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Taupunktregler verbunden"
+      },
+      "dewpoint_fallback": {
+        "name": "Ersatzlüftung aktiv"
       }
     },
     "select": {
@@ -860,6 +884,19 @@
     "step": {
       "init": {
         "title": "Ambientika-Optionen",
+        "description": "Wähle aus, welche Optionen du ändern willst. Jede Seite wird für sich gespeichert.",
+        "menu_options": {
+          "general": "Allgemein",
+          "radon": "NeuraCell-X Radonschutz",
+          "dewpoint": "NeuraCell-X Taupunktsteuerung"
+        }
+      },
+      "volumes": {
+        "title": "Raumvolumen",
+        "description": "Optional: Gib das Luftvolumen in m³ des Raums an, den jedes Gerät versorgt. Es wird für die Luftwechselrate verwendet. Ein leeres Feld überspringt das Gerät."
+      },
+      "general": {
+        "title": "Ambientika-Optionen",
         "description": "Lege fest, wie oft die Ambientika-Cloud abgefragt wird. Das Gerät meldet etwa alle 30 Sekunden, kürzere Abstände bringen nichts. Nach einem Befehl fragt die Integration drei Minuten lang alle 30 Sekunden ab und wird bei einer nicht erreichbaren Cloud automatisch langsamer. Der lokale UDP-Empfang ergänzt Live-Werte aus den Broadcasts der Geräte in deinem Netzwerk. Die Außenquelle und die Filterbasis steuern die abgeleiteten Werte; der nächste Schritt fragt die Raumvolumen ab.",
         "data": {
           "scan_interval": "Abfrageintervall",
@@ -890,10 +927,64 @@
           "temperature_avg_hysteresis": "Den gemittelten Temperaturwert beibehalten, bis er sich um mindestens so viele Kelvin ändert (0 = aus, bis 5)."
         }
       },
-      "volumes": {
-        "title": "Raumvolumen",
-        "description": "Optional: Gib das Luftvolumen in m³ des Raums an, den jedes Gerät versorgt. Es wird für die Luftwechselrate verwendet. Ein leeres Feld überspringt das Gerät."
+      "radon": {
+        "title": "NeuraCell-X Radonschutz",
+        "description": "Optional und aus, bis eine Quelle gewählt ist. Solange der Radonwert hoch ist, läuft jedes steuerbare Gerät im Zuluftmodus (Intake) mit der gewählten Lüfterstufe; danach bekommt jedes Gerät seinen vorherigen Modus, seine Lüfterstufe und sein Feuchtelevel zurück. Nicht an echter Hardware getestet: nur als Komfortfunktion nutzen, nie als einzige Radon-Absicherung.",
+        "data": {
+          "radon_entities": "Radonsensoren",
+          "radon_alarm_entity": "Radon-Alarm-Entität",
+          "radon_threshold": "Alarmschwelle",
+          "radon_hysteresis": "Hysterese",
+          "radon_protection_fan": "Lüfterstufe während des Schutzes",
+          "radon_meter_timeout": "Zeitlimit des Messgeräts"
+        },
+        "data_description": {
+          "radon_entities": "Ein oder mehrere Sensoren in Bq/m³ (pCi/L wird umgerechnet). Der höchste Wert zählt.",
+          "radon_alarm_entity": "Eine Binär-Entität, die bei aktivem Radonalarm an ist. Sie lässt sich mit den Sensoren kombinieren; jede von beiden hält den Schutz an.",
+          "radon_threshold": "Der Schutz startet bei diesem Wert (50 bis 1000 Bq/m³, Standard 300).",
+          "radon_hysteresis": "Der Schutz endet, wenn der Wert so weit unter der Schwelle liegt (Standard 50).",
+          "radon_protection_fan": "Lüfterstufe des Zuluftmodus.",
+          "radon_meter_timeout": "Minuten ohne brauchbaren Wert, bis das Messgerät als getrennt gilt (0 = sobald es nicht verfügbar ist, Standard 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "NeuraCell-X Taupunktsteuerung",
+        "description": "Optional und aus, bis eine Quelle gewählt ist. Wähle genau eine Quelle: eine Sperr-Entität, einen Taupunktregler oder die vier Sensoren. Solange Lüften Feuchte hereinbrächte, werden die gewählten Geräte ausgeschaltet; danach bekommen sie ihren vorherigen Zustand zurück. Nicht an echter Hardware getestet.",
+        "data": {
+          "dewpoint_block_entity": "Sperr-Entität",
+          "dewpoint_controller_entity": "Taupunktregler-Entität",
+          "dewpoint_indoor_temp_entity": "Innentemperatur-Sensor",
+          "dewpoint_indoor_humidity_entity": "Innenfeuchte-Sensor",
+          "dewpoint_outdoor_temp_entity": "Außentemperatur-Sensor",
+          "dewpoint_outdoor_humidity_entity": "Außenfeuchte-Sensor",
+          "dewpoint_block_devices": "Auszuschaltende Geräte",
+          "dewpoint_margin": "Sicherheitsabstand",
+          "dewpoint_hysteresis": "Hysterese",
+          "dewpoint_source_timeout": "Zeitlimit der Quelle",
+          "dewpoint_lost_action": "Wenn die Quelle ausfällt",
+          "dewpoint_fallback_timeout": "Ersatzlüftung nach",
+          "dewpoint_fallback_fan": "Lüfterstufe der Ersatzlüftung"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "An bedeutet: nicht lüften.",
+          "dewpoint_controller_entity": "An, solange der Regler lüftet; aus bedeutet: nicht lüften.",
+          "dewpoint_indoor_temp_entity": "Mit den vier Sensoren wird das Lüften gesperrt, wenn der Außentaupunkt auf oder über dem Innentaupunkt minus Sicherheitsabstand liegt. Alle vier werden gebraucht.",
+          "dewpoint_indoor_humidity_entity": "Relative Feuchte in Prozent.",
+          "dewpoint_outdoor_temp_entity": "Außentemperatur.",
+          "dewpoint_outdoor_humidity_entity": "Relative Feuchte in Prozent.",
+          "dewpoint_block_devices": "Leer lassen für alle Geräte. Der Radonschutz gilt immer für jedes Gerät.",
+          "dewpoint_margin": "Grad unter dem Innentaupunkt, bei denen die Sperre beginnt (0 bis 20, Standard 1,0).",
+          "dewpoint_hysteresis": "Zusätzliche Grad, bevor die Sperre endet (Standard 0,5).",
+          "dewpoint_source_timeout": "Minuten, die eine nicht verfügbare Quelle schweigen darf, bis sie als getrennt gilt (0 = sofort, Standard 30).",
+          "dewpoint_lost_action": "Was die Sperre tut, solange die Quelle getrennt ist.",
+          "dewpoint_fallback_timeout": "Hält die Sperre Geräte aus und meldet sich weder die Taupunktquelle noch ein Radonmessgerät so viele Minuten lang, lüften die gesperrten Geräte mit Wärmerückgewinnung auf niedriger Stufe (0 = nie, Standard 30).",
+          "dewpoint_fallback_fan": "Lüfterstufe der Ersatzlüftung."
+        }
       }
+    },
+    "error": {
+      "dewpoint_one_source": "Wähle nur eine Quelle: eine Sperr-Entität, eine Regler-Entität oder die vier Sensoren.",
+      "dewpoint_four_sensors": "Die vier Sensoren (Innen- und Außentemperatur und -feuchte) werden zusammen gebraucht."
     }
   },
   "services": {
@@ -994,6 +1085,20 @@
       "options": {
         "operating": "Betriebsstunden (Lüfter bewegt Luft)",
         "on_time": "Einschaltdauer"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Niedrig",
+        "medium": "Mittel",
+        "high": "Hoch"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Letzte Entscheidung beibehalten",
+        "release": "Sperre aufheben",
+        "block": "Sperren"
       }
     }
   },

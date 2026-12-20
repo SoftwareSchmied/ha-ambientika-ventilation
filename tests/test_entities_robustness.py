@@ -63,6 +63,7 @@ from homeassistant.exceptions import ServiceValidationError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from .hub_helpers import fake_entry, runtime
+from .options_helpers import open_general
 from .test_entities import SERIAL, coordinator_with_status
 
 SENSOR = {description.key: description for description in SENSORS}
@@ -477,7 +478,7 @@ async def test_options_flow_stores_the_polling_interval(hass) -> None:
     entry.add_to_hass(hass)
 
     with patch.object(hass.config_entries, "async_schedule_reload") as reload:
-        result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await open_general(hass, entry.entry_id)
         assert result["type"] is FlowResultType.FORM
         schema_key = next(iter(result["data_schema"].schema))
         assert schema_key.default() == 90
@@ -496,7 +497,7 @@ async def test_options_flow_defaults_to_sixty_seconds(hass) -> None:
     entry = MockConfigEntry(domain=DOMAIN, data={})
     entry.add_to_hass(hass)
 
-    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await open_general(hass, entry.entry_id)
 
     assert next(iter(result["data_schema"].schema)).default() == 60
     assert isinstance(AmbientikaOptionsFlow(), AmbientikaOptionsFlow)

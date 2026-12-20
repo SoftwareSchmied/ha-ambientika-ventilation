@@ -193,6 +193,13 @@ class CommandObserver(Protocol):
         """Record an accepted filter reset."""
 
 
+class WriteProtection(Protocol):
+    """NeuraCell-X hook: holds a user's write back while protection holds a unit."""
+
+    def defer_write(self, serial: str, fields: Mapping[str, Any]) -> bool:
+        """Return True when the write was deferred and must not be sent now."""
+
+
 @dataclass(slots=True)
 class _PendingWrite:
     """Commands for one device that are collected before they are sent."""
@@ -294,6 +301,8 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         """Hybrid data hub, set by the setup before the first refresh."""
         self.command_observer: CommandObserver | None = None
         """Derived-data statistics of commands, set by the setup."""
+        self.protection: WriteProtection | None = None
+        """NeuraCell-X protection hook (see ``async_write_state``), set by the setup."""
         self._last_success_mono: float | None = None
         self._last_failure_mono: float | None = None
         self._last_change_mono: float | None = None
@@ -1211,13 +1220,21 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         humidity_level: str | None = None,
         light_sensor_level: str | None = None,
         schedule_mode: bool | None = None,
-    ) -> None:
+        force: bool = False,
+    ) -> bool | None:
         """Write a validated state, merging commands that arrive together.
 
         Commands for the same device within a short window are combined into
         one request, based on the last known state plus unconfirmed commands.
         The call returns once the cloud confirmed the result or after the
         read-back attempts.
+
+        ``force`` is reserved for the NeuraCell-X protection (radon protection,
+        dew-point block and their restore). A forced write is sent at once,
+        under the unit's write lock, and skips the filter-Bad lock, the
+        schedule lock and the per-mode setting check. It is never merged with
+        other commands. Slaves stay read-only. A forced write returns whether
+        the read-back confirmed the result; other writes return None.
         """
         requested = {
             field: value
@@ -1230,6 +1247,21 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             )
             if value is not None
         }
+        if force:
+            return await self._async_execute_write(serial, requested, force=True)
+        # --- NeuraCell-X protection hook: while protection holds the unit, a
+        # change of mode, fan speed or humidity is kept and applied on release.
+        if (
+            self.protection is not None
+            and requested.keys() & {"operating_mode", "fan_speed", "humidity_level"}
+            and self.protection.defer_write(serial, requested)
+        ):
+            LOGGER.debug(
+                "Ambientika change for %s deferred: protection holds the unit",
+                mask_serial(serial),
+            )
+            return None
+        # --- end of the protection hook
         pending = self._pending_writes.get(serial)
         if pending is not None:
             merged = {**pending.fields, **requested}
@@ -1255,6 +1287,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 f"{DOMAIN}_write_{mask_serial(serial)}",
             )
         await asyncio.shield(pending.future)
+        return None
 
     async def _async_flush_write(self, serial: str, pending: _PendingWrite) -> None:
         """Send the collected commands and report the outcome to every caller."""
@@ -1271,8 +1304,13 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         else:
             pending.future.set_result(None)
 
-    def _plan_write(self, serial: str, fields: dict[str, Any]) -> _WritePlan:
-        """Validate commands against the current state and build the full state."""
+    def _plan_write(
+        self, serial: str, fields: dict[str, Any], *, force: bool = False
+    ) -> _WritePlan:
+        """Validate commands against the current state and build the full state.
+
+        ``force`` skips the locks and the per-mode setting check (protection).
+        """
         device_data = self.data.devices.get(serial) if self.data else None
         status = device_data.status if device_data else None
         if device_data is None or status is None:
@@ -1296,10 +1334,11 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             field for field, value in requested_settings.items() if value is not None
         }
 
-        if explicitly_changed and status.filter_status == "Bad":
+        if explicitly_changed and status.filter_status == "Bad" and not force:
             raise validation_error("controls_locked_filter")
         if (
             explicitly_changed
+            and not force
             and status.schedule_state == "On"
             and schedule_mode is not False
         ):
@@ -1314,7 +1353,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 placeholders={"mode": operating_mode},
             )
         for field in explicitly_changed - {"operating_mode"}:
-            if not mode_allows_setting(target_mode, field):
+            if not force and not mode_allows_setting(target_mode, field):
                 raise validation_error(
                     "setting_unavailable",
                     placeholders={
@@ -1353,6 +1392,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             field: value
             for field, value in requested_settings.items()
             if value is not None
+            and (field == "operating_mode" or mode_allows_setting(target_mode, field))
         }
         expected["operating_mode"] = str(target_mode)
         if schedule_mode is not None:
@@ -1368,10 +1408,15 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             status=status,
         )
 
-    async def _async_execute_write(self, serial: str, fields: dict[str, Any]) -> None:
-        """Send one validated command and confirm it with a delayed read-back."""
+    async def _async_execute_write(
+        self, serial: str, fields: dict[str, Any], *, force: bool = False
+    ) -> bool:
+        """Send one validated command and confirm it with a delayed read-back.
+
+        Returns whether the read-back showed the written values.
+        """
         async with self._write_lock(serial):
-            plan = self._plan_write(serial, fields)
+            plan = self._plan_write(serial, fields, force=force)
             if self.hub is not None:
                 self.hub.set_expected(serial, plan.expected, ttl=EXPECTED_COMMAND_TTL)
             observer = self.command_observer
@@ -1430,7 +1475,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 "Ambientika read-back for %s dropped: a newer command was sent",
                 mask_serial(serial),
             )
-            return
+            return matched
         if matched and latest is not None:
             refreshed = latest
         else:
@@ -1442,6 +1487,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             refreshed = _with_expected(latest or plan.status, plan.expected)
         self._remember_writable(serial, refreshed)
         self._apply_status(serial, refreshed, confirmed=matched and latest is not None)
+        return matched
 
     def note_unconfirmed_command(self, serial: str, key: str, value: object) -> None:
         """Log and count a commanded mode that the cloud never confirmed.
