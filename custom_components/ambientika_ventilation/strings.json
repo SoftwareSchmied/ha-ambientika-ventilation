@@ -56,7 +56,8 @@
     "abort": {
       "already_configured": "This Ambientika account is already configured",
       "reauth_successful": "Authentication was renewed successfully",
-      "reconfigure_successful": "The credentials were updated successfully"
+      "reconfigure_successful": "The credentials were updated successfully",
+      "already_in_progress": "Setup of this integration is already in progress"
     }
   },
   "exceptions": {
@@ -652,6 +653,18 @@
       },
       "house_time": {
         "name": "House time"
+      },
+      "filter_reset_status": {
+        "name": "Filter reset status",
+        "state": {
+          "idle": "Idle",
+          "running": "Verifying",
+          "confirmed": "Confirmed",
+          "unconfirmed": "Not confirmed"
+        }
+      },
+      "failed_readings": {
+        "name": "Failed readings"
       }
     },
     "binary_sensor": {
@@ -773,7 +786,9 @@
           "outdoor_weather": "Outdoor weather entity",
           "outdoor_temperature": "Outdoor temperature sensor",
           "outdoor_humidity": "Outdoor humidity sensor",
-          "filter_basis": "Filter hours count"
+          "filter_basis": "Filter hours count",
+          "availability_failure_threshold": "Failed polls before unavailable",
+          "command_coalesce_ms": "Command merge window"
         },
         "data_description": {
           "scan_interval": "Seconds between cloud updates (30 to 600).",
@@ -782,7 +797,9 @@
           "outdoor_weather": "A weather entity for the outdoor temperature and humidity. Enables heat recovery, outdoor dew point and drying potential.",
           "outdoor_temperature": "Optional temperature sensor; used instead of the weather entity's temperature.",
           "outdoor_humidity": "Optional humidity sensor; used instead of the weather entity's humidity.",
-          "filter_basis": "Operating hours count only while the fan moves air; powered-on time counts whenever the unit is on."
+          "filter_basis": "Operating hours count only while the fan moves air; powered-on time counts whenever the unit is on.",
+          "availability_failure_threshold": "Number of failed cloud polls in a row (1 to 10) after which the entities become unavailable. Until then they keep their last values. A unit that reports itself offline is shown unavailable at once.",
+          "command_coalesce_ms": "Milliseconds (0 to 10000) in which several commands for one unit are merged into one request. 0 sends every command on its own."
         }
       },
       "volumes": {

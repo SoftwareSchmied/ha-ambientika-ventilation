@@ -152,6 +152,17 @@ one has been silent for 3 heartbeats, about 81 s). More
 than 10 frames in 10 s per zone are dropped. Rejected frames never change
 state; they are counted per reason in the diagnostics.
 
+Sender pinning applies only after a host was seen in 2 consecutive accepted
+frames, so a single foreign frame cannot lock the real unit out.
+
+Trust assumption: the broadcasts are unauthenticated UDP, and anybody in the
+network (or in a routed VLAN) can forge them. Local data is informative only:
+it is never used for commands, settings (operating mode, speed, levels) are
+taken from the cloud or from your own pending command, and the hub counts a
+conflict when the fresh cloud status contradicts a local "power on" for 3
+cloud cycles (see the `conflicts` diagnostics). Pinning and the plausibility
+rules are an aid against mistakes and noise, not a security boundary.
+
 Freshness per zone: fresh below 3 heartbeats (about 81 s), stale from 81 s,
 lost from 300 s, never before the first frame.
 
@@ -192,8 +203,13 @@ Behavior:
 
 - Overlapping slots on one day are rejected locally. Slots that only touch (one
   ends when the next starts) are allowed. The cloud answers HTTP 400
-  (`Schedule.OverlapError`) for an overlap; any HTTP 400 on these endpoints is
-  read as an overlap, as the app does, unless the body names another problem.
+  (`Schedule.OverlapError`) for an overlap; any HTTP 400 on creating (POST) or
+  replacing (PUT) a slot is read as an overlap, as the app does, unless the body
+  names another problem. An HTTP 400 on deleting a slot is a plain rejection.
+- The schedule is read again right before every create, update and clear (the
+  local overlap check works on the cloud's current slots), after the cloud
+  reports an overlap, and every 30 minutes while the unit reports a schedule
+  state. A failed read is repeated with the next poll.
 - 404 on update or delete means the slot is unknown; a deleted slot that is
   already gone counts as deleted.
 - 406 means the unit did not answer, 401 triggers the normal login recovery,

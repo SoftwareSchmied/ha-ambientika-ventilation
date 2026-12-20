@@ -222,14 +222,20 @@ async def test_read_back_auth_failure_starts_reauth(hass) -> None:
 
 
 @pytest.mark.parametrize(
-    ("read_back", "expected"),
+    ("read_back", "expected", "reset_status"),
     [
-        ([packet(filtersStatus="Good", temperature=20)], 20),
-        ([packet(filtersStatus="Bad"), packet(filtersStatus="Bad")], 16),
+        ([packet(filtersStatus="Good", temperature=20)], 20, "confirmed"),
+        (
+            [packet(filtersStatus="Bad")] * 3,
+            16,
+            "unconfirmed",
+        ),
     ],
 )
-async def test_filter_reset_read_back(hass, read_back, expected) -> None:
-    """A filter reset shows Good even when the cloud has not caught up yet."""
+async def test_filter_reset_read_back(
+    hass, read_back, expected, reset_status, caplog
+) -> None:
+    """A filter reset is only shown as Good once the unit reports it."""
     coordinator, api = write_coordinator(
         hass,
         AmbientikaStatus(
@@ -246,5 +252,9 @@ async def test_filter_reset_read_back(hass, read_back, expected) -> None:
     await coordinator.async_reset_filter(MASTER)
 
     status = coordinator.data.devices[MASTER].status
-    assert status.filter_status == "Good"
+    assert status.filter_status == read_back[-1]["filtersStatus"]
     assert status.temperature == expected
+    assert api.async_device_status.await_count == len(read_back)
+    assert coordinator.filter_reset_status(MASTER) == reset_status
+    warnings = [r for r in caplog.records if "filter reset" in r.getMessage()]
+    assert len(warnings) == (reset_status == "unconfirmed")

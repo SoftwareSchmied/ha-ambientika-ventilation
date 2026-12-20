@@ -58,10 +58,12 @@ class AmbientikaResetFilterButton(AmbientikaEntity, ButtonEntity):
 
     @property
     def available(self) -> bool:
-        """Match the app by offering reset only when replacement is due."""
+        """Offer the reset once the filter is due soon (Medium) or overdue (Bad)."""
         status = self.status
         return (
-            super().available and status is not None and status.filter_status == "Bad"
+            super().available
+            and status is not None
+            and status.filter_status in ("Medium", "Bad")
         )
 
     async def async_press(self) -> None:

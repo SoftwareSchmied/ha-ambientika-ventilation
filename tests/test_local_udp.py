@@ -182,6 +182,7 @@ def test_rejects_unknown_zone_and_house(tracker: UdpZoneTracker) -> None:
 
 def test_sender_pinning(tracker: UdpZoneTracker, clock: Clock) -> None:
     tracker.process(frame(host="10.0.0.1"))
+    tracker.process(frame(host="10.0.0.1"))  # the second frame pins the sender
     clock.now += 10
     other = tracker.process(frame(state=0x29, host="10.0.0.2"))
     assert other.reason is RejectReason.SENDER_PINNED
@@ -192,7 +193,8 @@ def test_sender_pinning(tracker: UdpZoneTracker, clock: Clock) -> None:
     clock.now += 290  # 300 s since the last accepted frame
     accepted = tracker.process(frame(state=0x29, host="10.0.0.2"))
     assert accepted.changed and accepted.state is not None
-    # the new host is pinned now
+    # one frame does not pin the new host yet, the second one does
+    assert tracker.process(frame(state=0x29, host="10.0.0.2")).reason is None
     assert tracker.process(frame(host="10.0.0.1")).reason is RejectReason.SENDER_PINNED
 
 
