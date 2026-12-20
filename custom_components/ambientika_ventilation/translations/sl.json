@@ -182,10 +182,10 @@
       "message": "Oblak ni sporočil identifikatorja za »{kind}« te enote. Poskusite znova po naslednjem odkrivanju naprav."
     },
     "rename_no_target": {
-      "message": "Izberite entiteto ali napravo enote Ambientika."
+      "message": "Izberite entiteto, napravo ali območje enote Ambientika."
     },
     "rename_one_target": {
-      "message": "Izberite entitete ali naprave natanko ene naprave, cone ali hiše na klic."
+      "message": "Izberite cilj, ki vodi do natanko ene naprave, cone ali hiše na klic. Območja z več enotami ni mogoče uporabiti za preimenovanje naprave."
     },
     "rename_rejected": {
       "message": "Oblak Ambientika je zavrnil novo ime."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "Štirje senzorji (notranja in zunanja temperatura ter vlažnost) so potrebni skupaj."
     },
     "abort": {
-      "no_units": "Ta račun nima enot za nastavitev"
+      "no_units": "Ta račun nima enot za nastavitev",
+      "entry_not_loaded": "Integracija ni naložena. Počakajte, da se zažene, nato znova odprite možnosti"
     }
   },
   "services": {

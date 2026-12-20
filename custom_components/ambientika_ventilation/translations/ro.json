@@ -182,10 +182,10 @@
       "message": "Cloud-ul nu a raportat un identificator pentru {kind} al acestei unități. Încercați din nou după următoarea descoperire a dispozitivelor."
     },
     "rename_no_target": {
-      "message": "Alegeți o entitate sau un dispozitiv al unei unități Ambientika."
+      "message": "Alegeți o entitate, un dispozitiv sau o încăpere a unei unități Ambientika."
     },
     "rename_one_target": {
-      "message": "Alegeți entități sau dispozitive ale unui singur dispozitiv, ale unei singure zone sau ale unei singure case pentru fiecare apel."
+      "message": "Alegeți o țintă care duce la exact un dispozitiv, o zonă sau o casă pentru fiecare apel. O încăpere cu mai multe unități nu poate fi folosită pentru redenumirea unui dispozitiv."
     },
     "rename_rejected": {
       "message": "Cloud-ul Ambientika a respins noul nume."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "Cei patru senzori (temperatură și umiditate interioare și exterioare) sunt necesari împreună."
     },
     "abort": {
-      "no_units": "Acest cont nu are unități de configurat"
+      "no_units": "Acest cont nu are unități de configurat",
+      "entry_not_loaded": "Integrarea nu este încărcată. Așteptați până când a pornit, apoi deschideți din nou opțiunile"
     }
   },
   "services": {

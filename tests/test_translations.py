@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
+
+import pytest
 
 
 def _keys(value, prefix="") -> set[str]:
@@ -161,3 +164,54 @@ def test_icons_exist_for_derived_entities_and_the_calendar() -> None:
         assert icons["sensor"][key]["default"].startswith("mdi:")
     assert icons["calendar"]["schedule"]["default"] == "mdi:calendar-clock"
     assert "last_local_frame" not in icons["sensor"]
+
+
+TRANSLATIONS = sorted((ROOT / "translations").glob("*.json"))
+_PLACEHOLDER = re.compile(r"\{[^{}]*\}")
+
+
+def _strings(value, prefix="") -> dict[str, str]:
+    """Flatten a translation tree into path -> string."""
+    if isinstance(value, dict):
+        return {
+            item: text
+            for key, child in value.items()
+            for item, text in _strings(child, f"{prefix}.{key}" if prefix else key).items()
+        }
+    return {prefix: value}
+
+
+def _placeholders(text: object) -> set[str]:
+    return set(_PLACEHOLDER.findall(text)) if isinstance(text, str) else set()
+
+
+def test_translation_files_are_found() -> None:
+    """The parametrised checks below must not silently run on nothing."""
+    assert len(TRANSLATIONS) >= 25
+    assert {"en", "de"} <= {path.stem for path in TRANSLATIONS}
+
+
+@pytest.mark.parametrize("path", TRANSLATIONS, ids=lambda path: path.stem)
+def test_translation_file_is_robust(path: Path) -> None:
+    """Every language mirrors the English keys, placeholders and encoding."""
+    raw = path.read_bytes()
+    text = raw.decode("utf-8")  # raises on invalid UTF-8
+    assert "\ufffd" not in text
+    assert b"\r" not in raw
+    assert text.endswith("\n")
+
+    english = _strings(_load("translations/en.json"))
+    current = _strings(json.loads(text))
+
+    assert set(current) == set(english)
+    for key, value in current.items():
+        assert isinstance(value, str), key
+        assert value.strip(), f"empty string at {key}"
+        assert _placeholders(value) == _placeholders(english[key]), key
+
+
+def test_strings_json_and_english_carry_the_same_keys() -> None:
+    """strings.json and en.json expose the same keys."""
+    assert set(_strings(_load("strings.json"))) == set(
+        _strings(_load("translations/en.json"))
+    )

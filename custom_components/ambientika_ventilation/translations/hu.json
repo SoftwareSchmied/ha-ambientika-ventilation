@@ -182,10 +182,10 @@
       "message": "A felhő nem jelentett azonosítót az egység ehhez: {kind}. Próbálja újra az eszközök következő felderítése után."
     },
     "rename_no_target": {
-      "message": "Válasszon egy Ambientika-egység entitását vagy eszközét."
+      "message": "Válasszon egy Ambientika-egység entitását, eszközét vagy területét."
     },
     "rename_one_target": {
-      "message": "Hívásonként pontosan egy eszköz, zóna vagy ház entitásait vagy eszközeit válassza ki."
+      "message": "Olyan célt válasszon, amely hívásonként pontosan egy eszközhöz, zónához vagy házhoz vezet. Több egységet tartalmazó terület nem használható egy eszköz átnevezésére."
     },
     "rename_rejected": {
       "message": "Az Ambientika felhő elutasította az új nevet."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "A négy érzékelő (beltéri és kültéri hőmérséklet és páratartalom) együtt szükséges."
     },
     "abort": {
-      "no_units": "Ennek a fióknak nincsenek beállítható egységei"
+      "no_units": "Ennek a fióknak nincsenek beállítható egységei",
+      "entry_not_loaded": "Az integráció nincs betöltve. Várja meg, amíg elindul, majd nyissa meg újra a beállításokat"
     }
   },
   "services": {

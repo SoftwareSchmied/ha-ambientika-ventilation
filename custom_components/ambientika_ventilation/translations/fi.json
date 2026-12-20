@@ -182,10 +182,10 @@
       "message": "Pilvi ei ilmoittanut tunnistetta tämän laitteen kohteelle {kind}. Yritä uudelleen seuraavan laitehaun jälkeen."
     },
     "rename_no_target": {
-      "message": "Valitse Ambientika-laitteen entiteetti tai laite."
+      "message": "Valitse Ambientika-laitteen entiteetti, laite tai alue."
     },
     "rename_one_target": {
-      "message": "Valitse kutsua kohden entiteetit tai laitteet täsmälleen yhdestä laitteesta, vyöhykkeestä tai kodista."
+      "message": "Valitse kohde, joka johtaa kutsua kohden täsmälleen yhteen laitteeseen, vyöhykkeeseen tai kotiin. Aluetta, jolla on useita laitteita, ei voi käyttää laitteen nimeämiseen uudelleen."
     },
     "rename_rejected": {
       "message": "Ambientika-pilvi hylkäsi uuden nimen."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "Neljä anturia (sisä- ja ulkolämpötila sekä -kosteus) tarvitaan yhdessä."
     },
     "abort": {
-      "no_units": "Tilillä ei ole määritettäviä laitteita"
+      "no_units": "Tilillä ei ole määritettäviä laitteita",
+      "entry_not_loaded": "Integraatiota ei ole ladattu. Odota, että se on käynnistynyt, ja avaa asetukset sitten uudelleen"
     }
   },
   "services": {
