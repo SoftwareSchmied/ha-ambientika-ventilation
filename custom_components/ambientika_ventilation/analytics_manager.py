@@ -98,6 +98,7 @@ from .hub import AmbientikaHub
 from .local.models import Coupling
 from .local_manager import AmbientikaLocal
 from .models import AmbientikaDevice
+from .store_util import async_load_store
 from .weather_input import WeatherInput
 
 _LOGGER = logging.getLogger(__name__)
@@ -296,7 +297,7 @@ class AmbientikaAnalytics:
 
     async def async_load(self) -> None:
         """Restore the counters saved by the previous run."""
-        self.engine.import_state(await self._store.async_load())
+        self.engine.import_state(await async_load_store(self._store))
 
     def attach(self) -> Callable[[], None]:
         """Follow coordinator, local changes, the timer and the outdoor entities."""

@@ -121,7 +121,20 @@ async def test_http_statuses_become_typed_errors(read, status) -> None:
         await READS[read](client)
 
 
-@pytest.mark.parametrize("retry_after", [None, "0", "2", "999999", "-5", "abc", "nan", "inf", "Wed, 21 Oct 2026 07:28:00 GMT"])
+@pytest.mark.parametrize(
+    "retry_after",
+    [
+        None,
+        "0",
+        "2",
+        "999999",
+        "-5",
+        "abc",
+        "nan",
+        "inf",
+        "Wed, 21 Oct 2026 07:28:00 GMT",
+    ],
+)
 async def test_rate_limit_waits_stay_bounded(retry_after) -> None:
     """Whatever Retry-After says, a command waits at most 15 seconds a time."""
     headers = {} if retry_after is None else {"Retry-After": retry_after}
@@ -162,7 +175,11 @@ async def test_wrong_shaped_bodies_never_escape(read, body) -> None:
         pass
 
 
-@pytest.mark.parametrize("text", ["{", "nan", "NaN", "[1,", "\x00", "<html>", "9" * 5000, "[" * 100000], ids=["brace", "nan", "NaN", "partial", "nul", "html", "bigint", "deep"])
+@pytest.mark.parametrize(
+    "text",
+    ["{", "nan", "NaN", "[1,", "\x00", "<html>", "9" * 5000, "[" * 100000],
+    ids=["brace", "nan", "NaN", "partial", "nul", "html", "bigint", "deep"],
+)
 async def test_invalid_json_in_a_success_is_a_response_error(text) -> None:
     """Syntax errors in a 200 answer are typed; in an error answer they are ignored."""
     client = make_client([RawResponse(200, text)])

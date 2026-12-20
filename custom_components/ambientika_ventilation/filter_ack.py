@@ -19,6 +19,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, FILTER_ACK_STORE_VERSION
+from .store_util import async_load_store
 
 LOGGER = logging.getLogger(__name__)
 
@@ -55,10 +56,7 @@ class FilterAcknowledgements:
 
     async def async_load(self) -> None:
         """Read the stored records; without the option nothing is kept."""
-        try:
-            stored = await self._store.async_load()
-        except (OSError, ValueError):
-            stored = None
+        stored = await async_load_store(self._store)
         if not self.enabled:
             if stored:
                 await self._store.async_save(self._export())
