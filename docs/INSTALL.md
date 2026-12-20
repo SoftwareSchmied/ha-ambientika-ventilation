@@ -54,7 +54,10 @@ The climate entity of the former integration has a counterpart here
 (`climate.<unit>`, unique ID `<serial>_climate`), but with honest semantics:
 there is no `hvac_action` and no target temperature, the humidity target shows
 the real levels 40, 60 and 75 % instead of 1..3, and turning on restores the
-last operating mode instead of always starting Auto. The fan entity and the
+last operating mode instead of always starting Auto. The cloud updates that
+"last operating mode" with a delay of up to a few minutes after fast mode
+changes, so turning on right after several quick changes can pick an older
+mode. The fan entity and the
 explicit selects remain available next to it. Automations that targeted the
 old climate entity must be pointed at the new entity once.
 
