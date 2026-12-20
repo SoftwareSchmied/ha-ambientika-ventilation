@@ -952,3 +952,22 @@ def test_documentation_covers_every_entity_and_warns_about_hardware() -> None:
     assert "NeuraCell-X" in readme
     assert "not yet tested on hardware" in readme.lower()
     assert "untested on real hardware" in guide.lower()
+
+
+async def test_an_unexpected_error_in_a_protective_write_is_a_failed_write(
+    hass: HomeAssistant, cloud: Cloud, clock: Clock, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Any error ends one write as failed: the controller backs off and retries."""
+    set_radon(hass, "10")
+    entry = await start(hass, clock, RADON_OPTIONS)
+    cloud.api.async_change_mode.side_effect = RuntimeError("boom")
+    set_radon(hass, "500")
+    await settle(hass)
+    failed = len(cloud.api.async_change_mode.call_args_list)
+    assert failed >= 1
+    assert not entry.runtime_data.neuracell._running
+    await tick(hass, clock, 5)
+    assert len(cloud.api.async_change_mode.call_args_list) == failed
+    cloud.api.async_change_mode.side_effect = cloud.change
+    await tick(hass, clock, 30)
+    assert cloud.modes()[MASTER][0] == "Intake"
