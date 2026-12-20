@@ -18,12 +18,18 @@ with the cloud values.
 
 What the local data adds:
 
-- For power, running and last seen, every unit has an **effective** entity,
+- For power and running, every unit has an **effective** entity,
   which prefers the local value while it is fresh and falls back to the cloud.
   Disabled variants `... (Cloud)` and `... (local)` show the raw sources.
 - New entities: physical direction, physical fan stage, zone coupling,
-  running, last seen (local), and a diagnostic data source (`local_udp`,
-  `cloud`, `degraded`, `offline`). The heartbeat age is available, disabled.
+  running, a diagnostic data source (`local_udp`, `cloud`, `degraded`,
+  `offline`) and a diagnostic **local connection** sensor per unit. The local
+  connection is on while frames are fresh and off after about 81 s without a
+  frame; it is unavailable until the first frame. Every frame rewrites the
+  unchanged state, so `last_reported` is the time of the last frame, and while
+  it is off the attribute `last_contact` holds that time. This replaces the
+  former "last seen" and "heartbeat age" sensors, which wrote a recorder row
+  every minute.
 - The fan, its presets and the selects always follow the setting reported by
   the cloud and your last command, never the broadcast. An idle unit in Away
   mode therefore stays "on".
@@ -41,7 +47,7 @@ Options (**Settings → Devices & services → Ambientika → Configure**):
 | Create raw source variants | Off (default) | Enables the `... (Cloud)` and `... (local)` entities. |
 
 With reception **Off** the local-only entities (direction, fan stage, coupling,
-heartbeat age) and the `... (local)` variants are not created.
+local connection) and the `... (local)` variants are not created.
 
 Network requirements: the broadcasts must reach Home Assistant. Home Assistant
 OS and Supervised work without changes. A Docker container needs

@@ -74,7 +74,8 @@ the slots). See [Schedules](SCHEDULES.md).
 | Binary sensor | `filter_problem` | Filter needs attention |
 | Binary sensor | `night` | Night detected by the unit |
 | Binary sensor | `schedule` | Weekly schedule is active; off for a unit without a schedule (slaves, units reporting `NotAvailable`) |
-| Binary sensor | `cloud_connection` | The cloud has current status data for the unit (diagnostic; available while the unit is offline) |
+| Binary sensor | `cloud_connection` | The cloud has current status data for the unit (diagnostic; available while the unit is offline). Rewritten on every successful poll: `last_reported` is the last contact; while off, the attribute `last_contact` holds it |
+| Binary sensor | `local_connection` | Local frames of the unit's zone are fresh (diagnostic; only with local reception; unavailable until the first frame). Rewritten on every frame; while off, `last_contact` holds the last frame |
 
 ## Local data and data sources
 
@@ -92,16 +93,13 @@ local value while it is fresh, plus a cloud and a local variant. See
 | Sensor | `<serial>_physical_stage` | Physical fan stage: night, low, medium, high; unknown while idle | Enabled | Yes |
 | Sensor | `<serial>_coupling` | Zone coupling: idle, opposite, same | Enabled | Yes |
 | Sensor | `<serial>_data_source` | `local_udp`, `cloud`, `degraded` or `offline` (diagnostic) | Enabled | Yes |
-| Sensor | `<serial>_last_seen` | Latest sign of life from cloud or local (diagnostic, written at most once per minute) | Enabled | Yes |
-| Sensor | `<serial>_last_seen_local` | Latest local frame (diagnostic, written at most once per minute); replaces the former `last_local_frame` entity | Enabled with local reception | Yes |
-| Sensor | `<serial>_last_seen_cloud` | Latest cloud poll of the unit | Disabled | Yes |
-| Sensor | `<serial>_heartbeat_age` | Seconds since the last local frame (diagnostic, written at most once per minute) | Disabled | Snapshot every minute, no statistics |
-| Binary sensor | `<entry id>_cloud_reachable` | Cloud delivered data recently and without repeated failures (account device) | Enabled | Yes |
+| Binary sensor | `<serial>_local_connection` | Local frames are fresh (diagnostic, connectivity). Every frame rewrites the state, so `last_reported` is the last frame; while off, the attribute `last_contact` holds it. Replaces `last_seen_local` and `heartbeat_age` | Enabled with local reception | Yes, a row only when the state changes |
+| Binary sensor | `<entry id>_cloud_reachable` | Cloud delivered data recently and without repeated failures (account device). Every successful poll rewrites the state, so `last_reported` is the last success; while off, `last_contact` holds it. Replaces `cloud_last_success` | Enabled | Yes, a row only when the state changes |
 | Sensor | `<entry id>_cloud_consecutive_failures` | Failed polls in a row (account device) | Enabled | Yes |
-| Sensor | `<entry id>_cloud_success_rate`, `_cloud_last_latency`, `_cloud_last_success`, `_cloud_last_failure_kind` | Request health (account device) | Disabled | Yes |
+| Sensor | `<entry id>_cloud_success_rate`, `_cloud_last_latency`, `_cloud_last_failure_kind` | Request health (account device) | Disabled | Yes |
 
 While the local reception is **Off**, the local-only entities (direction,
-physical stage, coupling, heartbeat age) and all `_local` variants are not
+physical stage, coupling, local connection) and all `_local` variants are not
 created; the udp-dependent derived values below are skipped as well.
 
 The effective entities carry the attribute `source` (`local_udp`, `expected`,
@@ -129,7 +127,7 @@ configured number of failed polls in a row (option **Failed polls before
 unavailable**, default 3). A unit that reports itself offline, or whose status
 could not be read, is unavailable at once, and recovers automatically on the
 next successful poll. Entities that show a value from the hub (physical stage,
-power and running, last seen) are "unknown" while their data source is fresh
+power and running) are "unknown" while their data source is fresh
 but makes no statement (for example the fan stage of an idling unit), and
 "unavailable" only when no data source is usable.
 
@@ -329,7 +327,6 @@ A room volume adds one enabled air change rate per unit that has one.
 | Sensor | `<serial>_humidity_avg` | Humidity (average) | % | Enabled | Yes |  |
 | Binary sensor | `<serial>_measurement_valid` | Measurement representative |  | Enabled | Yes |  |
 | Sensor | `<serial>_measurement_context` | Measurement context |  | Disabled | No |  |
-| Sensor | `<serial>_measurement_last_valid` | Last valid measurement |  | Disabled | No |  |
 | Sensor | `<serial>_drying_potential` | Drying potential | g/m³ | Enabled | Yes | outdoor |
 | Binary sensor | `<serial>_outdoor_humidifies` | Outdoor air would humidify |  | Enabled | Yes | outdoor |
 | Sensor | `<serial>_air_quality_index` | Air quality index |  | Enabled | Yes |  |
@@ -404,6 +401,7 @@ Each controllable zone master or Gemini unit receives the entities below. Config
 | Binary sensor | Night detected | Enabled |
 | Binary sensor | Schedule active | Enabled |
 | Binary sensor | Cloud connection (diagnostic, stays available while a unit is offline) | Enabled |
+| Binary sensor | Local connection (diagnostic, with local reception) | Enabled |
 | Switch | Schedule control | Enabled when supported |
 | Button | Reset filter status | Available when the filter status is Medium or Bad |
 | Calendar | Weekly schedule (editable when supported) | Enabled when a schedule exists |
@@ -415,3 +413,18 @@ Each controllable zone master or Gemini unit receives the entities below. Config
 | Sensors | Device role, type, subtype, and cloud IDs | Disabled |
 | Sensors | Installation and firmware versions | Disabled |
 | Sensors | House, zone, and room assignment | Disabled when available |
+
+## Recorder budget
+
+An entity must not change its state or attributes without a reason: Home
+Assistant writes a recorder row for every change and the integration cannot
+exclude its entities from the recorder. Therefore:
+
+- Times and ages that move with every poll or heartbeat are no entities
+  (retired: `last_seen`, `last_seen_cloud`, `last_seen_local`, `heartbeat_age`,
+  `cloud_last_success`, `measurement_last_valid`). The connection sensors carry
+  the same information in `last_reported` and `last_contact`.
+- Counters of runtime and totals change while a unit runs, throttled by the
+  rules in [DERIVED_DATA.md](DERIVED_DATA.md).
+- A test sets up every entity, lets ten minutes of unchanged data pass and
+  fails if any entity changes without a real input change.

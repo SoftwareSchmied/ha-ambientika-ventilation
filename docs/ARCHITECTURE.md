@@ -121,8 +121,11 @@ per-entity timers.
   local change.
 - Notifications are sent only when the effective value, the source, the
   availability or a raw variant changes. Identical heartbeats notify nothing.
-  Volatile values (`last_seen`, `heartbeat_age`) notify only when they become
-  available or unavailable; their entities write at most once per 60 s.
+  The connectivity sensors are the exception: they subscribe to every accepted
+  local frame (`subscribe_local_contact`) and to every successful poll and
+  rewrite their unchanged state, which moves only `last_reported` and writes no
+  recorder row. Times and ages are no datapoints: they would change with every
+  poll or heartbeat.
 - Local `power` claims "on" only for a moving direction or a non-idle
   coupling. An idle frame makes no claim (`None`), because a unit in Away mode
   idles locally for long periods while it is on; the effective value then
@@ -140,11 +143,11 @@ for example a cloud outage while UDP still flows) or `offline`.
 
 - The effective entity keeps the unique ID `<serial>_<key>`, so history and
   automations survive.
-- For datapoints with `has_variants` (`power`, `running`, `last_seen`) the
+- For datapoints with `has_variants` (`power`, `running`) the
   variants `<serial>_<key>_cloud` and `<serial>_<key>_local` always exist but
   are disabled by default. The option "Create raw source variants" enables
   them in the entity registry before the platforms load (no reload needed).
-- Local-only datapoints (direction, physical stage, coupling, heartbeat age)
+- Local-only datapoints (direction, physical stage, coupling)
   and the diagnostic `data_source` are normal entities.
 - The attribute `source` is recorded (few distinct values); `age_s` is listed
   in `_unrecorded_attributes`.

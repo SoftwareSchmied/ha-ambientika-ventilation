@@ -74,7 +74,7 @@ Manual install, migration from the former integration and removal: [docs/INSTALL
 
 | Capability | In practice |
 |---|---|
-| Local data | Direction, real fan stage and heartbeat straight from the units, with the cloud as fallback |
+| Local data | Direction, real fan stage and local connection straight from the units, with the cloud as fallback |
 | Command confirmation in about 6 seconds | Local feedback confirms a command long before the next cloud refresh |
 | About 100 derived values | Energy, airflow, dew point, filter forecast and more, all checkable in the entity list |
 | Schedules as an editable calendar | Create, edit and delete weekly slots in the calendar card, with copy day |
@@ -106,7 +106,7 @@ Please report unexpected behaviour with the diagnostics download.
 
 ## Highlights
 
-**Local data.** The integration listens passively on UDP port 45000 plus the zone index and adds physical direction, physical fan stage, zone coupling, running state, last seen and a data-source diagnostic (`local_udp`, `cloud`, `degraded`, `offline`). If the cloud is down, local values keep the state current. Reception is Automatic (default), On or Off under Configure. Docker needs `network_mode: host`; Home Assistant OS and Supervised work as they are. Details: [docs/LOCAL_DATA.md](docs/LOCAL_DATA.md).
+**Local data.** The integration listens passively on UDP port 45000 plus the zone index and adds physical direction, physical fan stage, zone coupling, running state, a local connection sensor and a data-source diagnostic (`local_udp`, `cloud`, `degraded`, `offline`). If the cloud is down, local values keep the state current. Reception is Automatic (default), On or Off under Configure. Docker needs `network_mode: host`; Home Assistant OS and Supervised work as they are. Details: [docs/LOCAL_DATA.md](docs/LOCAL_DATA.md).
 
 **Schedules without the app.** Every weekly time slot shows up as a recurring event in the house time zone. Create, edit or delete it in the calendar card, or use the actions `set_time_slot`, `delete_time_slot`, `clear_schedule`, `get_schedule` and `copy_schedule_day`. The copy action checks everything first and restores the target days if a request fails. More in [docs/SCHEDULES.md](docs/SCHEDULES.md).
 
@@ -154,7 +154,7 @@ English and German are maintained by the project; the other languages have not y
 | Fan, preset | Ventilation power and speed, Night |
 | Select | Operating mode, humidity target, twilight sensor (when supported) |
 | Sensor | Temperature, humidity, air quality, filter status, fan speed |
-| Binary sensor | Humidity alarm, filter attention, night detected, schedule active, cloud connection |
+| Binary sensor | Humidity alarm, filter attention, night detected, schedule active, cloud connection, local connection |
 | Switch, button, calendar | Schedule control, reset filter status, weekly schedule |
 
 Diagnostic and detail entities are disabled by default. The full catalog is in [docs/ENTITIES.md](docs/ENTITIES.md).

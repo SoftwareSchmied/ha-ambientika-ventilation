@@ -6,6 +6,52 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking: the entities that ticked every minute are retired.** The sensors
+  `last_seen`, `last_seen_cloud`, `last_seen_local` and `heartbeat_age` of each
+  unit, the account sensor `cloud_last_success` and the disabled derived sensor
+  `measurement_last_valid` wrote a new row to the recorder database every
+  minute, because their value is a time that moves with every poll or
+  heartbeat. About two thirds of the rows of the integration came from them.
+  An update removes them from the entity registry; automations, dashboards and
+  templates that use them must be changed. The values stay in the diagnostics
+  download.
+- **Replacement: the connection sensors.** A connection sensor is rewritten on
+  every contact with the same state. Home Assistant then only moves the
+  `last_reported` time of the state and stores it in the existing row: no new
+  row per minute, and no recorder configuration is needed.
+  - `binary_sensor.<unit>_cloud_connection` (existing): `last_reported` is the
+    last poll that delivered status for the unit.
+  - `binary_sensor.<unit>_local_connection` (new, diagnostic, per unit with
+    local reception): on while local frames are fresh, off after about 81 s
+    without a frame. It is unavailable until the first frame was received and
+    does not exist while the local reception is Off.
+  - `binary_sensor.ambientika_cloud_cloud_reachable` (existing, account
+    device): `last_reported` is the last successful poll.
+  - While a connection sensor is off, the attribute `last_contact` holds the
+    time of the last contact (ISO 8601). It is set when the sensor turns off and
+    removed when it turns on, so it never writes a row by itself.
+  Template examples for the exact last contact (replace the entity ids):
+
+  ```jinja
+  {{ relative_time(states.binary_sensor.living_room_local_connection.last_reported) }}
+  {{ state_attr('binary_sensor.living_room_cloud_connection', 'last_contact') }}
+  {{ (now() - states.binary_sensor.living_room_cloud_connection.last_reported).total_seconds() }}
+  ```
+
+  `last_reported` is the last contact while the sensor is on; while it is off
+  use `last_contact`.
+- The 60 s write throttle of the volatile diagnostics is removed together with
+  the entities that needed it. `cloud_success_rate` (disabled by default) is
+  rounded to 0.1 % so that it no longer changes with every poll after a failure.
+
+### Added
+
+- Regression tests that set up every entity, let ten minutes of unchanged data
+  pass (polls, heartbeats, freshness and analytics ticks) and assert that no
+  entity writes a recorder row without a real change.
+
 ## [1.0.0-beta.2] - 2026-12-20
 
 Second beta of 1.0. It builds on beta.1 with closer parity to the official

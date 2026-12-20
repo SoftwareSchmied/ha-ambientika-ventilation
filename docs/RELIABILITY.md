@@ -57,3 +57,28 @@ command never overwrites the commanded values.
 The action `ambientika_ventilation.set_state` sets operating mode, fan speed,
 humidity target, and twilight sensor setting of one or more units in a single
 command; only the given values change and the usual mode rules apply.
+
+## When did a unit last answer?
+
+The connection sensors answer this without filling the recorder database:
+
+| Question | Entity | Where to read it |
+| --- | --- | --- |
+| Does the cloud have current data for the unit? | `binary_sensor.<unit>_cloud_connection` | state; `last_reported` is the last successful poll |
+| Does the unit send local frames? | `binary_sensor.<unit>_local_connection` | state; `last_reported` is the last frame |
+| Does the integration reach the cloud at all? | `binary_sensor.ambientika_cloud_cloud_reachable` | state; `last_reported` is the last successful poll |
+
+While a sensor is off, the attribute `last_contact` holds the time of the last
+contact. It is set when the sensor turns off and removed when it turns on.
+
+```jinja
+{{ relative_time(states.binary_sensor.living_room_local_connection.last_reported) }}
+{{ state_attr('binary_sensor.living_room_cloud_connection', 'last_contact') }}
+```
+
+Why no "last seen" sensor: a time that moves with every poll or heartbeat is a
+new state every minute, and Home Assistant writes a recorder row for each of
+them (about 8 000 rows per day and unit). A rewrite with an unchanged state
+only moves `last_reported`, which the recorder stores in the existing row.
+The retired sensors' values are part of the diagnostics download
+(`local_last_seen`, `cloud_last_seen`, ages and the cloud health times).

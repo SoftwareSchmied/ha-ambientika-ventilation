@@ -398,7 +398,6 @@ configured), `room_volume`, `udp` (meaningful only with the local source).
 | `humidity_avg` | device | % | humidity | measurement | yes | yes | 1 | 0.1 | 60 s | Humidity (average) | Feuchte (Mittelwert) |  |
 | `measurement_valid` | device |  |  |  | yes | yes |  |  | 0 s | Measurement representative | Messung repräsentativ |  |
 | `measurement_context` | device |  | enum |  | no | no |  |  | 0 s | Measurement context | Messkontext |  |
-| `measurement_last_valid` | device |  | timestamp |  | no | no |  | 60.0 | 60 s | Last valid measurement | Letzte gültige Messung |  |
 | `drying_potential` | device | g/m³ |  | measurement | yes | yes | 1 | 0.1 | 60 s | Drying potential | Trocknungspotenzial | outdoor |
 | `outdoor_humidifies` | device |  | problem |  | yes | yes |  |  | 60 s | Outdoor air would humidify | Außenluft würde befeuchten | outdoor |
 | `air_quality_index` | device |  |  | measurement | yes | yes | 0 | 1.0 | 60 s | Air quality index | Luftqualitätsindex |  |
