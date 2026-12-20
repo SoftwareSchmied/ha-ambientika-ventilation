@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
@@ -20,9 +21,10 @@ from custom_components.ambientika_ventilation.analytics_manager import (
 )
 from custom_components.ambientika_ventilation.api import (
     AmbientikaApiClient,
+    AmbientikaAuthError,
     AmbientikaServerError,
 )
-from custom_components.ambientika_ventilation.const import DOMAIN
+from custom_components.ambientika_ventilation.const import DOMAIN, LOGIN_REJECTED_PAUSE
 from custom_components.ambientika_ventilation.coordinator import AmbientikaCoordinator
 from custom_components.ambientika_ventilation.models import is_controllable_device
 from homeassistant.exceptions import ConfigEntryError, HomeAssistantError
@@ -431,3 +433,78 @@ async def test_an_unusable_stored_user_id_leaves_the_entry_alone(hass, user_id) 
     entry = legacy_entry(hass, user_id)
     ensure_unique_id(hass, entry)
     assert entry.unique_id is None
+
+
+# --- the vendor integration signs in next to this one -----------------------
+
+
+def invalidated_client(
+    *, login_answers: list[FakeResponse]
+) -> tuple[AmbientikaApiClient, dict[str, int]]:
+    """Return a client whose old token was invalidated by another sign-in."""
+    counts = {"login": 0, "ok": 0, "rejected": 0}
+    logins = list(login_answers)
+
+    async def request(method: str, url: str, **kwargs: Any) -> FakeResponse:
+        path = url.removeprefix(BASE_URL)
+        if path == "/Users/authenticate":
+            counts["login"] += 1
+            return logins.pop(0) if len(logins) > 1 else logins[0]
+        if kwargs["headers"].get("Authorization") == "Bearer old":
+            counts["rejected"] += 1
+            return FakeResponse(401)
+        counts["ok"] += 1
+        return FakeResponse(200, [])
+
+    session = MagicMock(spec=ClientSession)
+    session.request = AsyncMock(side_effect=request)
+    client = AmbientikaApiClient(
+        cast(ClientSession, session),
+        BASE_URL,
+        "user@example.com",
+        "pw",
+        token="old",
+        user_id=1,
+        expires_at=future_expiry(),
+    )
+    return client, counts
+
+
+NEW_LOGIN = FakeResponse(
+    200, {"id": 1, "jwtToken": "new", "expiresAt": future_expiry()}
+)
+
+
+async def test_a_token_invalidated_by_another_sign_in_is_replaced_once() -> None:
+    """Requests rejected together share one login and all succeed."""
+    client, counts = invalidated_client(login_answers=[NEW_LOGIN])
+
+    results = await asyncio.gather(*(client.async_houses_info() for _ in range(6)))
+
+    assert results == [[]] * 6
+    assert counts["login"] == 1
+    assert counts["ok"] == 6
+
+
+async def test_a_refused_login_is_paused_and_tried_again_afterwards() -> None:
+    """No login storm while refused; the next attempt after the pause works."""
+    client, counts = invalidated_client(
+        login_answers=[FakeResponse(401, {"message": "busy"}), NEW_LOGIN]
+    )
+
+    outcomes = await asyncio.gather(
+        *(client.async_houses_info() for _ in range(5)), return_exceptions=True
+    )
+    assert all(isinstance(item, AmbientikaAuthError) for item in outcomes)
+    assert counts["login"] == 1  # the refusal is not repeated by the others
+
+    # Still inside the pause: nothing is sent to the login endpoint.
+    with pytest.raises(AmbientikaAuthError):
+        await client.async_houses_info()
+    assert counts["login"] == 1
+
+    # After the pause the sign-in works again and requests recover.
+    client._login_rejected_at = time.monotonic() - LOGIN_REJECTED_PAUSE - 1
+    assert await client.async_houses_info() == []
+    assert counts["login"] == 2
+    assert client._login_rejected_at is None
