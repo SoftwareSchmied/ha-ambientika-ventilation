@@ -599,6 +599,18 @@ class AnalyticsEngine:
         """Return the units the engine holds counters for."""
         return tuple(self._devices)
 
+    def last_valid_measurements(self) -> list[str]:
+        """Return the times of the last valid measurement of each unit (ISO).
+
+        There is no entity for this: a timestamp that moves with every valid
+        reading would write a recorder row per update. Diagnostics report it.
+        """
+        return sorted(
+            dev.held_at.isoformat()
+            for dev in self._devices.values()
+            if dev.held_at is not None
+        )
+
     def forget(self, serial: str) -> None:
         """Drop a unit's live state and counters (device removed)."""
         self._devices.pop(serial, None)
@@ -1245,7 +1257,6 @@ class AnalyticsEngine:
         out["room_humidity"] = held_h
         out["measurement_valid"] = valid
         out["measurement_context"] = context
-        out["measurement_last_valid"] = dev.held_at
         out.update(self._averages(dev, snap, valid, now, serial))
         potential = drying_potential(indoor_ah, outdoor)
         out["drying_potential"] = potential

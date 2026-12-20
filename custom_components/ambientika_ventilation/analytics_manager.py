@@ -793,4 +793,5 @@ class AmbientikaAnalytics:
             "filter_basis": self.config.filter_basis,
             "average_window_min": self.config.average_window_s / 60.0,
             "pending_commands": sum(len(p) for p in self._pending.values()),
+            "last_valid_measurements": self.engine.last_valid_measurements(),
         }

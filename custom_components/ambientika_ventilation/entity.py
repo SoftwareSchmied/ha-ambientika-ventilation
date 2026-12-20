@@ -10,10 +10,10 @@ from typing import Any
 from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity import Entity, EntityDescription
-from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
-from .const import CLOUD_DEVICE_PREFIX, DOMAIN, HOUSE_DEVICE_PREFIX, THROTTLE_INTERVAL
+from .const import CLOUD_DEVICE_PREFIX, DOMAIN, HOUSE_DEVICE_PREFIX
 from .coordinator import AmbientikaCoordinator, firmware_text
 from .datapoints import Source, variant_keys
 from .hub import AmbientikaHub, CloudHealth, ResolvedValue
@@ -132,8 +132,6 @@ class HubFields:
     """Key in the datapoint table."""
     variant: str | None = None
     """``cloud`` or ``local`` to show one raw source, None for the effective value."""
-    throttled: bool = False
-    """Volatile value, written at most once per :data:`THROTTLE_INTERVAL`."""
     local_only: bool = False
     """Exists only with local reception (``local_udp`` is not ``off``)."""
 
@@ -251,11 +249,7 @@ class AmbientikaHubEntity(AmbientikaEntity):
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Expose the winning source (recorded) and the value age (unrecorded)."""
         resolved = self._resolved
-        if (
-            self._hub_fields.variant is not None
-            or self._hub_fields.throttled
-            or resolved.source is None
-        ):
+        if self._hub_fields.variant is not None or resolved.source is None:
             return None
         attributes: dict[str, Any] = {"source": resolved.source.value}
         if resolved.age_s is not None:
@@ -271,12 +265,6 @@ class AmbientikaHubEntity(AmbientikaEntity):
                 self._serial, self._hub_fields.datapoint, self._on_resolved
             )
         )
-        if self._hub_fields.throttled:
-            self.async_on_remove(
-                async_track_time_interval(
-                    self.hass, self._on_throttle_tick, THROTTLE_INTERVAL
-                )
-            )
 
     @callback
     def _handle_coordinator_update(self) -> None:
@@ -287,10 +275,30 @@ class AmbientikaHubEntity(AmbientikaEntity):
         self._resolved = resolved
         self.async_write_ha_state()
 
-    @callback
-    def _on_throttle_tick(self, _now: datetime) -> None:
-        self._resolved = self._hub.resolve(self._serial, self._hub_fields.datapoint)
-        self.async_write_ha_state()
+
+class LastContact:
+    """Mixin of the connectivity sensors: the time of the last contact.
+
+    A connectivity sensor is rewritten with its unchanged state on every
+    contact (poll or frame). Home Assistant then only moves ``last_reported``
+    of the state, which the recorder stores in the existing row, so a contact
+    costs no new row. While the sensor is off, ``last_contact`` carries the
+    time of the last contact; it is set at the transition to off and removed at
+    the transition to on, so no attribute changes while the state stays.
+    """
+
+    _contact_at: datetime | None = None
+
+    def _note_contact(self, connected: bool) -> None:
+        """Remember now as the last contact while the connection is up."""
+        if connected:
+            self._contact_at = dt_util.utcnow().replace(microsecond=0)
+
+    def _contact_attributes(self, connected: bool) -> dict[str, str] | None:
+        """Return ``last_contact`` while disconnected and a contact is known."""
+        if connected or self._contact_at is None:
+            return None
+        return {"last_contact": self._contact_at.isoformat()}
 
 
 class AmbientikaCloudEntity(Entity):

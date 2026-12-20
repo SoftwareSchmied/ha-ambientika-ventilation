@@ -27,11 +27,13 @@ from .entity import (
     AmbientikaEntity,
     AmbientikaHubEntity,
     HubFields,
+    LastContact,
     hub_device_serials,
     hub_entity_wanted,
     with_variants,
 )
-from .hub import AmbientikaHub
+from .hub import AmbientikaHub, CloudHealth
+from .local.models import Freshness
 from .models import AmbientikaStatus
 from .neuracell_ha import neuracell_binary_sensors
 
@@ -71,6 +73,15 @@ HUB_BINARY_SENSORS: tuple[AmbientikaHubBinarySensorDescription, ...] = (
             device_class=BinarySensorDeviceClass.RUNNING,
         )
     ),
+)
+
+LOCAL_CONNECTION = AmbientikaHubBinarySensorDescription(
+    key="local_connection",
+    translation_key="local_connection",
+    datapoint="local_link",
+    local_only=True,
+    device_class=BinarySensorDeviceClass.CONNECTIVITY,
+    entity_category=EntityCategory.DIAGNOSTIC,
 )
 
 BINARY_SENSORS = (
@@ -171,6 +182,11 @@ async def async_setup_entry(
             for description in HUB_BINARY_SENSORS
             if hub_entity_wanted(description, local_off)
         )
+        if not local_off:
+            entities.extend(
+                AmbientikaLocalConnection(coordinator, hub, serial)
+                for serial in sorted(hub_serials)
+            )
         derived = [
             target
             for target in runtime.analytics.targets("binary_sensor")
@@ -219,12 +235,14 @@ class AmbientikaBinarySensor(AmbientikaEntity, BinarySensorEntity):
         return self.entity_description.is_on_fn(status)
 
 
-class AmbientikaCloudConnection(AmbientikaEntity, BinarySensorEntity):
+class AmbientikaCloudConnection(LastContact, AmbientikaEntity, BinarySensorEntity):
     """Show whether the cloud currently has status data from the unit.
 
     Unlike the other entities this one stays available while the unit is
     offline, so that an outage is visible as "disconnected" instead of
-    "unavailable".
+    "unavailable". Every successful poll rewrites the state, so
+    ``last_reported`` is the time of the last cloud contact; while the sensor
+    is off, the attribute ``last_contact`` holds that time.
     """
 
     _attr_translation_key = "cloud_connection"
@@ -234,6 +252,27 @@ class AmbientikaCloudConnection(AmbientikaEntity, BinarySensorEntity):
     def __init__(self, coordinator: AmbientikaCoordinator, serial: str) -> None:
         """Initialize the connection sensor."""
         super().__init__(coordinator, serial, "cloud_connection")
+
+    async def async_added_to_hass(self) -> None:
+        """Also follow polls that changed nothing: they are contacts."""
+        await super().async_added_to_hass()
+        self._note_contact(self.is_on)
+        self.async_on_remove(self.coordinator.async_add_poll_listener(self._on_poll))
+
+    @callback
+    def _on_poll(self) -> None:
+        self._note_contact(self.is_on)
+        self.async_write_ha_state()
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        self._note_contact(self.is_on)
+        super()._handle_coordinator_update()
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str] | None:
+        """Return the time of the last contact while disconnected."""
+        return self._contact_attributes(self.is_on)
 
     @property
     def available(self) -> bool:
@@ -276,8 +315,64 @@ class AmbientikaHubBinarySensor(AmbientikaHubEntity, BinarySensorEntity):
         return value if isinstance(value, bool) else None
 
 
-class AmbientikaCloudReachable(AmbientikaCloudEntity, BinarySensorEntity):
-    """Whether the cloud delivered data recently and without repeated failures."""
+class AmbientikaLocalConnection(LastContact, AmbientikaHubEntity, BinarySensorEntity):
+    """Whether the unit's zone delivers fresh local frames.
+
+    Every accepted frame rewrites the state, so ``last_reported`` is the time
+    of the last frame; while the sensor is off, ``last_contact`` holds that
+    time. The entity is unavailable until the first frame was received.
+    """
+
+    entity_description: AmbientikaHubBinarySensorDescription
+
+    def __init__(
+        self, coordinator: AmbientikaCoordinator, hub: AmbientikaHub, serial: str
+    ) -> None:
+        """Initialize the local connection sensor of one unit."""
+        super().__init__(coordinator, hub, serial, LOCAL_CONNECTION)
+        self.entity_description = LOCAL_CONNECTION
+
+    @property
+    def is_on(self) -> bool:
+        """Return whether local frames are fresh."""
+        return self.hub_value is True
+
+    @property
+    def available(self) -> bool:
+        """Report a state once a local frame of the zone was received."""
+        liveness = self._hub.liveness(self._serial)
+        return (
+            liveness is not None
+            and liveness.local_freshness is not Freshness.NEVER
+            and self._serial in self.coordinator.data.devices
+        )
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str] | None:
+        """Return the time of the last frame while disconnected."""
+        return self._contact_attributes(self.is_on)
+
+    async def async_added_to_hass(self) -> None:
+        """Follow every accepted frame, also one that changes nothing."""
+        await super().async_added_to_hass()
+        self._note_contact(self.is_on)
+        self.async_on_remove(
+            self._hub.subscribe_local_contact(self._serial, self._on_contact)
+        )
+
+    @callback
+    def _on_contact(self) -> None:
+        self._resolved = self._hub.resolve(self._serial, self._hub_fields.datapoint)
+        self._note_contact(self.is_on)
+        self.async_write_ha_state()
+
+
+class AmbientikaCloudReachable(LastContact, AmbientikaCloudEntity, BinarySensorEntity):
+    """Whether the cloud delivered data recently and without repeated failures.
+
+    Every successful poll rewrites the state (``last_reported`` is the last
+    contact); while off, ``last_contact`` holds the time of the last success.
+    """
 
     _attr_translation_key = "cloud_reachable"
     _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
@@ -286,6 +381,30 @@ class AmbientikaCloudReachable(AmbientikaCloudEntity, BinarySensorEntity):
     def __init__(self, entry_id: str, hub: AmbientikaHub) -> None:
         """Initialize the cloud reachability sensor."""
         super().__init__(entry_id, hub, "cloud_reachable")
+        self._last_success: float | None = None
+
+    async def async_added_to_hass(self) -> None:
+        """Remember the last success before following the hub."""
+        self._last_success = self._hub.cloud_health.last_success_at
+        self._note_contact(self.is_on)
+        await super().async_added_to_hass()
+
+    @callback
+    def _on_hub(self, reachable: bool, health: CloudHealth) -> None:
+        succeeded = health.last_success_at != self._last_success
+        self._last_success = health.last_success_at
+        if succeeded and reachable:
+            # A poll that changed nothing is still a contact.
+            self._note_contact(True)
+            self._last_written = self._signature()
+            self.async_write_ha_state()
+            return
+        super()._on_hub(reachable, health)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str] | None:
+        """Return the time of the last success while unreachable."""
+        return self._contact_attributes(self.is_on)
 
     @property
     def is_on(self) -> bool:

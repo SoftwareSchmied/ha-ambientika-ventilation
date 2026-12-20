@@ -202,8 +202,6 @@ PROBE_DURATION: Final = 60.0
 NO_FRAMES_AFTER: Final = 300.0
 # A UDP-driven change asks the cloud for confirmation at most this often.
 UDP_REFRESH_MIN_INTERVAL: Final = 30.0
-# Volatile diagnostics (heartbeat age, last seen) are written at most this often.
-THROTTLE_INTERVAL: Final = timedelta(seconds=60)
 
 STORE_VERSION: Final = 1
 STORE_KEY_PREFIX: Final = f"{DOMAIN}"
@@ -274,8 +272,20 @@ MIN_COMMAND_COALESCE_MS: Final = 0
 MAX_COMMAND_COALESCE_MS: Final = 10000
 """Commands for one unit within this window are merged into one request."""
 
-RETIRED_UNIQUE_ID_SUFFIXES: Final = ("_last_local_frame",)
-"""Entities of development builds that no later version provides any more."""
+RETIRED_UNIQUE_ID_SUFFIXES: Final = (
+    "_last_local_frame",
+    "_last_seen",
+    "_last_seen_cloud",
+    "_last_seen_local",
+    "_heartbeat_age",
+    "_cloud_last_success",
+    "_measurement_last_valid",
+)
+"""Entities that no later version provides any more.
+
+The "last seen" timestamps, the heartbeat age and the last cloud success wrote a
+new recorder row every minute; the connection sensors replace them (their
+``last_reported`` and ``last_contact``)."""
 
 CONF_VARIANTS_ENABLED: Final = "variants_enabled_by_integration"
 """Entry data: unique ids of raw variant entities that the integration enabled."""

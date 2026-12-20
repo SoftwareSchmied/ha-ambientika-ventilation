@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Mapping
+from datetime import datetime
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -270,12 +271,19 @@ def _liveness(liveness: DeviceLiveness | None) -> dict[str, Any] | None:
         "data_source": liveness.data_source,
         "local_freshness": liveness.local_freshness.value,
         "local_age_s": _rounded(liveness.local_age_s),
+        "local_last_seen": _iso(liveness.local_last_seen),
         "local_engaged": liveness.local_engaged,
         "cloud_reachable": liveness.cloud_reachable,
         "cloud_age_s": _rounded(liveness.cloud_age_s),
+        "cloud_last_seen": _iso(liveness.cloud_last_seen),
         "conflicts": liveness.conflicts,
         "in_conflict": liveness.in_conflict,
     }
+
+
+def _iso(value: datetime | None) -> str | None:
+    """Return a time as ISO text (not recorded: diagnostics are no entity state)."""
+    return None if value is None else value.isoformat()
 
 
 def _rounded(value: float | None) -> float | None:

@@ -439,6 +439,7 @@ async def test_diagnostics_summarize_the_runtime_without_values(
         "filter_basis": "operating",
         "average_window_min": 30.0,
         "pending_commands": 0,
+        "last_valid_measurements": [],
     }
 
 

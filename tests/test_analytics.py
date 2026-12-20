@@ -304,7 +304,7 @@ def test_validity_settling_and_hold(engine: AnalyticsEngine, clock: Clock) -> No
     assert val(out, "dew_point") == 10.2  # 243.12 g / (17.62 - g)
     assert val(out, "absolute_humidity") == 9.1  # 216.7 * 12.40 / 294.15
     assert val(out, "comfort") == "comfortable"
-    assert val(out, "measurement_last_valid") == clock.wall.replace(second=0)
+    assert engine.last_valid_measurements() == [clock.wall.isoformat()]
     # stopped again: last valid values are held, raw duct readings ignored
     clock.advance(60)
     out = step(engine, clock, off)
@@ -772,16 +772,8 @@ def test_recorder_threshold_and_datetime(clock: Clock) -> None:
     assert "room_humidity" not in out.changed
     out = step(engine, clock, snap(humidity=52))
     assert out.changed["room_humidity"] == 52
-    # timestamps move only by their threshold of one minute
-    clock.advance(120)
-    out = step(engine, clock, snap())
-    assert "measurement_last_valid" in out.changed
-    clock.advance(30)
-    out = step(engine, clock, snap())
-    assert "measurement_last_valid" not in out.changed
-    clock.advance(120)
-    out = step(engine, clock, snap())
-    assert "measurement_last_valid" in out.changed
+    # a "last valid" timestamp would move with every reading: it is no entity
+    assert "measurement_last_valid" not in out.values
 
 
 def test_values_cover_all_descriptions(engine: AnalyticsEngine, clock: Clock) -> None:

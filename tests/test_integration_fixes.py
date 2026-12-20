@@ -109,7 +109,7 @@ def test_subscribers_of_a_removed_device_become_unavailable() -> None:
     seen: list[ResolvedValue] = []
     other: list[ResolvedValue] = []
     hub.subscribe("AA0000000002", "power", seen.append)
-    hub.subscribe("AA0000000002", "last_seen", seen.append)
+    hub.subscribe("AA0000000002", "data_source", seen.append)
     hub.subscribe("AA0000000001", "power", other.append)
     assert hub.resolve("AA0000000002", "power").value is True
 
@@ -117,7 +117,7 @@ def test_subscribers_of_a_removed_device_become_unavailable() -> None:
 
     assert [(item.key, item.value) for item in seen] == [
         ("power", None),
-        ("last_seen", None),
+        ("data_source", None),
     ]
     assert not any(item.reachable() for item in seen)
     assert other == []

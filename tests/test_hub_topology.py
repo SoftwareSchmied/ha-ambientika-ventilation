@@ -195,4 +195,3 @@ def test_malformed_local_inputs_are_ignored() -> None:
     assert hub.resolve(MASTER, "direction").value is Direction.UNKNOWN
     hub.update_local(local(clock, with_frame=False))
     assert hub.resolve(MASTER, "local_link").value is False
-    assert hub.resolve(MASTER, "heartbeat_age").value is None

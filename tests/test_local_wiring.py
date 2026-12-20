@@ -15,7 +15,12 @@ from custom_components.ambientika_ventilation.local.models import (
     Direction,
     LocalSpeed,
 )
-from homeassistant.const import EVENT_STATE_CHANGED, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import (
+    EVENT_STATE_CHANGED,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+    EntityCategory,
+)
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
@@ -180,7 +185,6 @@ EFFECTIVE = {
         "physical_stage",
         "coupling",
         "data_source",
-        "last_seen",
     ],
 }
 VARIANTS = {
@@ -190,8 +194,14 @@ VARIANTS = {
         "running_cloud",
         "running_local",
     ],
-    "sensor": ["last_seen_cloud"],
+    "sensor": [],
 }
+RETIRED = (
+    ("sensor", "last_seen"),
+    ("sensor", "last_seen_cloud"),
+    ("sensor", "last_seen_local"),
+    ("sensor", "heartbeat_age"),
+)
 
 
 async def test_effective_entities_exist_and_variants_are_disabled(hass, cloud) -> None:
@@ -208,18 +218,14 @@ async def test_effective_entities_exist_and_variants_are_disabled(hass, cloud) -
             assert entry is not None
             assert entry.disabled_by is er.RegistryEntryDisabler.INTEGRATION, key
             assert hass.states.get(entry.entity_id) is None
-    # The local last-seen time replaces the former last local frame entity.
-    last_local = registry.async_get(
-        entity_id(hass, "sensor", f"{MASTER}_last_seen_local")
+    # The ticking timestamps are gone; the connection sensors replace them.
+    for domain, key in RETIRED:
+        assert registry.async_get_entity_id(domain, DOMAIN, f"{MASTER}_{key}") is None
+    local = registry.async_get(
+        entity_id(hass, "binary_sensor", f"{MASTER}_local_connection")
     )
-    assert last_local is not None and last_local.disabled_by is None
-    assert (
-        registry.async_get_entity_id("sensor", DOMAIN, f"{MASTER}_last_local_frame")
-        is None
-    )
-    heartbeat = registry.async_get(entity_id(hass, "sensor", f"{MASTER}_heartbeat_age"))
-    assert heartbeat is not None
-    assert heartbeat.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert local is not None and local.disabled_by is None
+    assert local.entity_category is EntityCategory.DIAGNOSTIC
     # The existing cloud entities keep their unique ids.
     assert entity_id(hass, "sensor", f"{MASTER}_temperature")
     assert entity_id(hass, "fan", f"{MASTER}_ventilation")
@@ -240,7 +246,7 @@ async def test_cloud_health_entities_belong_to_one_service_device(hass, cloud) -
     assert reachable.disabled_by is None
     assert hass.states.get(reachable.entity_id).state == "on"
     assert hass.states.get(failures.entity_id).state == "0"
-    for key in ("success_rate", "last_latency", "last_success", "last_failure_kind"):
+    for key in ("success_rate", "last_latency", "last_failure_kind"):
         item = registry.async_get(
             entity_id(hass, "sensor", f"{entry.entry_id}_cloud_{key}")
         )
@@ -272,15 +278,12 @@ async def test_cloud_health_values_follow_the_hub(hass, cloud) -> None:
     assert sensors["cloud_last_failure_kind"].native_value == "timeout"
     assert sensors["cloud_last_failure_kind"].extra_state_attributes == {"timeout": 1}
     assert sensors["cloud_consecutive_failures"].extra_state_attributes is None
-    stamp = sensors["cloud_last_success"].native_value
-    assert stamp is not None and abs((dt_util.utcnow() - stamp).total_seconds()) < 5
-    assert sensors["cloud_last_success"].native_value is stamp  # cached, no jitter
+    assert "cloud_last_success" not in sensors  # replaced by cloud_reachable
 
     cloud.metrics.successful_requests = 0
     cloud.metrics.failed_requests = 0
     runtime.hub.update_cloud_health(type(runtime.hub.cloud_health)())
     assert sensors["cloud_success_rate"].native_value is None
-    assert sensors["cloud_last_success"].native_value is None
     assert sensors["cloud_last_failure_kind"].extra_state_attributes is None
 
 
@@ -358,28 +361,6 @@ async def test_heartbeats_do_not_write_states(hass, cloud) -> None:
     assert written == []
 
 
-async def test_throttled_entities_write_once_per_minute(hass, cloud) -> None:
-    """The local last-seen time follows heartbeats only on the 60 s timer."""
-    entry = await setup_entry(hass)
-    runtime = entry.runtime_data
-    unique = f"{MASTER}_last_seen_local"
-    first_wall = (dt_util.utcnow() - timedelta(seconds=30)).replace(microsecond=0)
-    runtime.local._on_state(zone_state(n=1, wall=first_wall), True)
-    await hass.async_block_till_done()
-    first = state_of(hass, "sensor", unique).state
-    assert dt_util.parse_datetime(first) == first_wall
-
-    second_wall = dt_util.utcnow().replace(microsecond=0)
-    runtime.local._on_state(zone_state(n=2, wall=second_wall), False)
-    await hass.async_block_till_done()
-    assert state_of(hass, "sensor", unique).state == first
-
-    await tick(hass, 61)
-    assert dt_util.parse_datetime(state_of(hass, "sensor", unique).state) == (
-        second_wall
-    )
-
-
 async def test_variant_entities_show_the_raw_sources(hass, cloud) -> None:
     """Enabled variants expose the cloud and local raw value of one datapoint."""
     entry = await setup_entry(hass)
@@ -436,10 +417,6 @@ async def test_raw_variants_option_enables_the_variant_entities(hass, cloud) -> 
     assert hass.states.get(variant) is not None
     assert registry.async_get(user_choice).disabled_by is er.RegistryEntryDisabler.USER
     assert hass.states.get(user_choice) is None
-    assert (
-        hass.states.get(entity_id(hass, "sensor", f"{MASTER}_last_seen_cloud"))
-        is not None
-    )
 
 
 async def test_new_installation_with_raw_variants_creates_them_enabled(

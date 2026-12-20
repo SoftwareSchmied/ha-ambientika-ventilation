@@ -129,6 +129,7 @@ class DeviceLiveness:
     local_freshness: Freshness
     local_age_s: float | None
     local_last_seen: datetime | None
+    cloud_last_seen: datetime | None
     local_engaged: bool
     """Whether local data has replaced cloud data (hysteresis passed)."""
     cloud_reachable: bool
@@ -218,6 +219,7 @@ class AmbientikaHub:
         self._cache: dict[tuple[str, str], object] = {}
         self._topology_subs: dict[int, Callable[[frozenset[str]], None]] = {}
         self._hub_subs: dict[int, Callable[[bool, CloudHealth], None]] = {}
+        self._contact_subs: dict[str, dict[int, Callable[[], None]]] = {}
         self._hub_signature: object = None
         self._token = 0
         self.on_command_expired: Callable[[str, str, Any], None] | None = None
@@ -330,6 +332,10 @@ class AmbientikaHub:
         serials = self._zones.get(zone, ())
         for serial in serials:
             self._refresh_device(serial, now)
+        if fresh and is_new:
+            for serial in serials:
+                for callback in list(self._contact_subs.get(serial, {}).values()):
+                    self._call(callback)
         return serials
 
     def set_expected(
@@ -459,8 +465,7 @@ class AmbientikaHub:
         """Call ``callback(resolved)`` when the datapoint changes; return unsubscribe.
 
         Changes of the effective value, the source, availability or any raw
-        variant notify. Volatile datapoints (``last_seen``, ``heartbeat_age``)
-        only notify when the value or one of its variants becomes (un)available.
+        variant notify. Heartbeats and polls without a change do not.
         """
         if key not in DATAPOINTS:
             raise KeyError(key)
@@ -481,6 +486,27 @@ class AmbientikaHub:
                 self._cache.pop((serial, key), None)
                 if not self._subs[serial]:
                     del self._subs[serial]
+
+        return unsubscribe
+
+    def subscribe_local_contact(
+        self, serial: str, callback: Callable[[], None]
+    ) -> Callable[[], None]:
+        """Call ``callback()`` for every accepted local frame of the unit's zone.
+
+        Unlike :meth:`subscribe` this also reports frames that change nothing,
+        so a connectivity entity can move ``last_reported`` of its state.
+        """
+        token = self._next_token()
+        self._contact_subs.setdefault(serial, {})[token] = callback
+
+        def unsubscribe() -> None:
+            callbacks = self._contact_subs.get(serial)
+            if callbacks is None or token not in callbacks:
+                return
+            del callbacks[token]
+            if not callbacks:
+                del self._contact_subs[serial]
 
         return unsubscribe
 
@@ -658,6 +684,7 @@ class AmbientikaHub:
             local_freshness=(local.freshness if local is not None else Freshness.NEVER),
             local_age_s=None if local is None else local.age_s,
             local_last_seen=None if local is None else local.received_wall,
+            cloud_last_seen=record.cloud_wall,
             local_engaged=engaged,
             cloud_reachable=cloud_fresh,
             cloud_age_s=cloud_age,
@@ -669,7 +696,6 @@ class AmbientikaHub:
             now=now,
             status=status,
             cloud_age_s=cloud_age,
-            cloud_wall=record.cloud_wall,
             expected={key: item[0] for key, item in expected.items()},
             local=local,
             cloud_fresh=cloud_fresh,
@@ -719,23 +745,18 @@ class AmbientikaHub:
             and self._usable(source, description, context)
         )
         for source in description.sources:
-            if source in description.stale_ok or self._usable(
-                source, description, context
-            ):
+            if self._usable(source, description, context):
                 variants[source] = description.extractors[source](inputs)
             else:
                 variants[source] = None
         present = [source for source, value in variants.items() if value is not None]
         chosen: Source | None
-        if description.policy is MergePolicy.LATEST:
-            chosen = max(present, key=lambda source: variants[source], default=None)
+        local = [source for source in present if source in LOCAL_SOURCES]
+        rest = [source for source in present if source not in LOCAL_SOURCES]
+        if local and (context.engaged or not rest):
+            chosen = local[0]
         else:
-            local = [source for source in present if source in LOCAL_SOURCES]
-            rest = [source for source in present if source not in LOCAL_SOURCES]
-            if local and (context.engaged or not rest):
-                chosen = local[0]
-            else:
-                chosen = rest[0] if rest else None
+            chosen = rest[0] if rest else None
         if chosen is None:
             return ResolvedValue(
                 key, description.stale_value, None, None, variants, fresh
@@ -752,14 +773,6 @@ class AmbientikaHub:
     def _signature(
         description: DatapointDescription, resolved: ResolvedValue
     ) -> object:
-        if description.volatile:
-            # The source of a "latest" value flips with every cloud poll and
-            # heartbeat, so only the availability of the value and of each
-            # variant notifies.
-            return (
-                resolved.value is not None,
-                tuple((s, v is not None) for s, v in resolved.variants.items()),
-            )
         return (
             resolved.value,
             resolved.source,

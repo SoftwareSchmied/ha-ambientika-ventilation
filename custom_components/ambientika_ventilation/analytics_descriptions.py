@@ -583,19 +583,6 @@ def _build() -> tuple[DerivedDescription, ...]:
     )
     d.append(
         DerivedDescription(
-            "measurement_last_valid",
-            "Last valid measurement",
-            "Letzte gültige Messung",
-            device_class="timestamp",
-            enabled_default=False,
-            recorded=False,
-            min_change=60.0,
-            min_interval_s=60.0,
-            entity_category=DIAGNOSTIC,
-        )
-    )
-    d.append(
-        DerivedDescription(
             "drying_potential",
             "Drying potential",
             "Trocknungspotenzial",

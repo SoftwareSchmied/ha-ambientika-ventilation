@@ -261,10 +261,13 @@ async def test_new_entities_of_the_upgrade_start_disabled_where_expected(
             registry.async_get_entity_id("binary_sensor", DOMAIN, f"{MASTER}_{key}")
         )
         assert item.disabled_by is er.RegistryEntryDisabler.INTEGRATION, key
-    heartbeat = registry.async_get(
+    assert (
         registry.async_get_entity_id("sensor", DOMAIN, f"{MASTER}_heartbeat_age")
+        is None
     )
-    assert heartbeat.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert registry.async_get_entity_id(
+        "binary_sensor", DOMAIN, f"{MASTER}_local_connection"
+    )
     assert registry.async_get_entity_id("climate", DOMAIN, f"{MASTER}_climate")
 
 
@@ -414,7 +417,44 @@ async def test_retired_last_local_frame_entity_is_removed(hass, cloud) -> None:
     )
     await start(hass, entry)
     assert registry.async_get(retired.entity_id) is None
-    assert registry.async_get_entity_id("sensor", DOMAIN, f"{MASTER}_last_seen_local")
+    assert not registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{MASTER}_last_seen_local"
+    )
+
+
+async def test_retired_ticking_entities_are_removed(hass, cloud) -> None:
+    """Last seen, heartbeat age and last cloud success leave the registry."""
+    entry = old_entry(hass)
+    registry = er.async_get(hass)
+    retired = [
+        registry.async_get_or_create(
+            "sensor",
+            DOMAIN,
+            unique_id,
+            config_entry=entry,
+            suggested_object_id=f"retired_{index}",
+        )
+        for index, unique_id in enumerate(
+            (
+                f"{MASTER}_last_seen",
+                f"{MASTER}_last_seen_cloud",
+                f"{MASTER}_last_seen_local",
+                f"{MASTER}_heartbeat_age",
+                f"{entry.entry_id}_cloud_last_success",
+            )
+        )
+    ]
+    kept = registry.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        f"{entry.entry_id}_cloud_last_latency",
+        config_entry=entry,
+        suggested_object_id="kept",
+    )
+    await start(hass, entry)
+    for item in retired:
+        assert registry.async_get(item.entity_id) is None, item.unique_id
+    assert registry.async_get(kept.entity_id) is not None
 
 
 # --- coexistence with the vendor integration ------------------------------------

@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import time
 from collections.abc import Callable
-from dataclasses import dataclass, replace
-from datetime import datetime, timedelta
+from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -56,7 +55,6 @@ from .entity import (
     house_device_info,
     hub_device_serials,
     hub_entity_wanted,
-    with_variants,
 )
 from .hub import (
     DATA_SOURCE_CLOUD,
@@ -407,17 +405,6 @@ def _options(enum: type[Direction] | type[Coupling] | type[LocalSpeed]) -> list[
     return [item.value for item in enum if item.value != "unknown"]
 
 
-_LAST_SEEN, _LAST_SEEN_CLOUD, _LAST_SEEN_LOCAL = with_variants(
-    AmbientikaHubSensorDescription(
-        key="last_seen",
-        translation_key="last_seen",
-        datapoint="last_seen",
-        device_class=SensorDeviceClass.TIMESTAMP,
-        entity_category=EntityCategory.DIAGNOSTIC,
-        throttled=True,
-    )
-)
-
 HUB_SENSORS: tuple[AmbientikaHubSensorDescription, ...] = (
     AmbientikaHubSensorDescription(
         key="direction",
@@ -456,21 +443,6 @@ HUB_SENSORS: tuple[AmbientikaHubSensorDescription, ...] = (
             DATA_SOURCE_OFFLINE,
         ],
     ),
-    AmbientikaHubSensorDescription(
-        key="heartbeat_age",
-        translation_key="heartbeat_age",
-        datapoint="heartbeat_age",
-        local_only=True,
-        device_class=SensorDeviceClass.DURATION,
-        native_unit_of_measurement=UnitOfTime.SECONDS,
-        suggested_display_precision=0,
-        entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
-        throttled=True,
-    ),
-    _LAST_SEEN,
-    _LAST_SEEN_CLOUD,
-    replace(_LAST_SEEN_LOCAL, entity_registry_enabled_default=True),
 )
 
 CLOUD_SENSORS: tuple[AmbientikaCloudSensorDescription, ...] = (
@@ -490,7 +462,7 @@ CLOUD_SENSORS: tuple[AmbientikaCloudSensorDescription, ...] = (
         value_fn=lambda hub: (
             None
             if hub.cloud_health.success_rate is None
-            else hub.cloud_health.success_rate * 100
+            else round(hub.cloud_health.success_rate * 100, 1)
         ),
     ),
     AmbientikaCloudSensorDescription(
@@ -502,14 +474,6 @@ CLOUD_SENSORS: tuple[AmbientikaCloudSensorDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
         value_fn=lambda hub: hub.cloud_health.last_latency_s,
-    ),
-    AmbientikaCloudSensorDescription(
-        key="cloud_last_success",
-        translation_key="cloud_last_success",
-        device_class=SensorDeviceClass.TIMESTAMP,
-        entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
-        value_fn=lambda hub: hub.cloud_health.last_success_at,
     ),
     AmbientikaCloudSensorDescription(
         key="cloud_last_failure_kind",
@@ -988,20 +952,11 @@ class AmbientikaCloudSensor(AmbientikaCloudEntity, SensorEntity):
         """Initialize the cloud-health sensor."""
         super().__init__(entry_id, hub, description.key)
         self.entity_description = description
-        self._wall: tuple[float, datetime] | None = None
 
     @property
     def native_value(self) -> Any:
-        """Return the health value; monotonic stamps become wall clock times."""
-        value = self.entity_description.value_fn(self._hub)
-        if self.entity_description.device_class is not SensorDeviceClass.TIMESTAMP:
-            return value
-        if value is None:
-            return None
-        if self._wall is None or self._wall[0] != value:
-            age = timedelta(seconds=max(time.monotonic() - value, 0.0))
-            self._wall = (value, (dt_util.utcnow() - age).replace(microsecond=0))
-        return self._wall[1]
+        """Return the health value."""
+        return self.entity_description.value_fn(self._hub)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:

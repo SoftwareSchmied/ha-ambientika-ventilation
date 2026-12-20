@@ -299,8 +299,6 @@ def test_notifications_only_on_change() -> None:
         "direction",
         "physical_stage",
         "coupling",
-        "heartbeat_age",
-        "last_seen",
         "local_link",
         "data_source",
         "temperature",
@@ -350,55 +348,47 @@ def test_cloud_variant_change_notifies_even_if_effective_is_local() -> None:
     assert seen[0].variants[Source.CLOUD] is False
 
 
-def test_volatile_notifies_on_availability_only() -> None:
+def test_local_contact_reports_every_fresh_frame_only() -> None:
+    """Frames that change nothing are contacts; watchdog reports are not."""
     hub, clock = start()
-    ages: list[ResolvedValue] = []
-    seen: list[ResolvedValue] = []
-    hub.subscribe(MASTER, "heartbeat_age", ages.append)
-    hub.subscribe(MASTER, "last_seen", seen.append)
-    assert len(seen) == 0
+    contacts: list[str] = []
+    stop = hub.subscribe_local_contact(MASTER, lambda: contacts.append("frame"))
     hub.update_local(local(clock, n=1))
-    assert len(ages) == 1  # became available
-    assert seen[-1].source is Source.LOCAL_UDP
-    before = (len(ages), len(seen))
-    clock.advance(30)
-    hub.update_local(local(clock, n=2))
+    clock.advance(27)
+    hub.update_local(local(clock, n=2))  # identical content: still a contact
+    assert contacts == ["frame", "frame"]
     clock.advance(100)
-    hub.evaluate()  # stale, still reports the age
-    assert hub.resolve(MASTER, "heartbeat_age").value == 100.0
-    assert (len(ages), len(seen)) == before
-    # A newer cloud poll flips the source of the latest timestamp: no notification.
-    hub.update_cloud(cloud(device()))
-    assert hub.resolve(MASTER, "last_seen").source is Source.CLOUD
-    assert (len(ages), len(seen)) == before
+    hub.evaluate()
+    hub.update_local(local(clock, n=2, at=clock.now - 100))  # same frame, stale
+    assert contacts == ["frame", "frame"]
+    other = hub.subscribe_local_contact(MASTER, lambda: None)
+    stop()
+    stop()  # unsubscribing twice is harmless
+    other()
+    clock.advance(1)
+    hub.update_local(local(clock, n=3))
+    assert contacts == ["frame", "frame"]
 
 
-def test_last_seen_picks_latest_source() -> None:
+def test_failing_contact_callback_does_not_break_the_hub() -> None:
+    hub, clock = start()
+
+    def broken() -> None:
+        raise RuntimeError("boom")
+
+    hub.subscribe_local_contact(MASTER, broken)
+    hub.update_local(local(clock, n=1))
+    assert hub.resolve(MASTER, "local_link").value is True
+
+
+def test_liveness_keeps_the_last_contact_times() -> None:
+    """The times of the retired "last seen" entities stay in the diagnostics."""
     hub, clock = start()
     hub.update_local(local(clock, n=1))
-    clock.advance(30)
-    hub.update_cloud(cloud(device()))
-    seen = hub.resolve(MASTER, "last_seen")
-    assert seen.source is Source.CLOUD
-    assert seen.value == clock.wall()
-    assert seen.age_s == 0
-    clock.advance(30)
-    hub.update_local(local(clock, n=2))
-    seen = hub.resolve(MASTER, "last_seen")
-    assert seen.source is Source.LOCAL_UDP
-    assert set(seen.variants) == {Source.LOCAL_UDP, Source.CLOUD}
-    # Still available while both sources are stale.
-    clock.advance(1000)
-    assert hub.resolve(MASTER, "last_seen").value is not None
-
-
-def test_last_seen_unavailable_without_data() -> None:
-    hub, _clock = make_hub()
-    hub.update_cloud(cloud(device(no_status=True)))
-    seen = hub.resolve(MASTER, "last_seen")
-    assert seen.value is None
-    assert not seen.available
-    assert seen.source is None
+    live = hub.liveness(MASTER)
+    assert live is not None
+    assert live.local_last_seen == clock.wall()
+    assert live.cloud_last_seen == clock.wall()
 
 
 def test_cloud_outage_with_local_flowing() -> None:

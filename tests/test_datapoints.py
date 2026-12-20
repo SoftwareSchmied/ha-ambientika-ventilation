@@ -57,7 +57,6 @@ def inputs(**kwargs: object) -> DatapointInputs:
         "now": 0.0,
         "status": None,
         "cloud_age_s": None,
-        "cloud_wall": None,
     }
     base.update(kwargs)
     return DatapointInputs(**base)  # type: ignore[arg-type]
@@ -89,13 +88,12 @@ def test_overlap_and_local_only_sources() -> None:
         Source.LOCAL_UDP,
         Source.CLOUD_HEURISTIC,
     )
-    assert DATAPOINTS["last_seen"].policy is MergePolicy.LATEST
-    for key in ("physical_stage", "direction", "coupling", "heartbeat_age"):
+    for key in ("physical_stage", "direction", "coupling"):
         assert DATAPOINTS[key].sources == (Source.LOCAL_UDP,)
         assert not DATAPOINTS[key].has_variants
     for key in ("local_link", "cloud_reachable", "data_source"):
         assert DATAPOINTS[key].policy is MergePolicy.DERIVED
-    assert variant_keys() == ("power", "running", "last_seen")
+    assert variant_keys() == ("power", "running")
 
 
 def test_cloud_extractors() -> None:
@@ -167,12 +165,8 @@ def test_local_running_and_physical_values() -> None:
 
 
 def test_liveness_extractors() -> None:
-    age = DATAPOINTS["heartbeat_age"].extractors[Source.LOCAL_UDP]
-    assert age(inputs(local=view())) == 5.0
-    assert age(inputs()) is None
-    seen = DATAPOINTS["last_seen"]
-    assert seen.extractors[Source.LOCAL_UDP](inputs()) is None
-    assert seen.extractors[Source.CLOUD](inputs()) is None
+    for retired in ("heartbeat_age", "last_seen"):
+        assert retired not in DATAPOINTS  # they ticked: see the connection sensors
     link = DATAPOINTS["local_link"].derive
     assert link is not None
     assert link(inputs()) is False

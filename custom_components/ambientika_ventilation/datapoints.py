@@ -81,8 +81,6 @@ class MergePolicy(StrEnum):
 
     PRIORITY = "priority"
     """First usable source in :data:`SELECTION_ORDER` (with local hysteresis)."""
-    LATEST = "latest"
-    """The most recent timestamp among the sources."""
     DERIVED = "derived"
     """Computed by the hub from device state; no source."""
 
@@ -146,7 +144,6 @@ class DatapointInputs:
     status: AmbientikaStatus | None
     """Last cloud status; None when the unit is offline or failed."""
     cloud_age_s: float | None
-    cloud_wall: datetime | None
     expected: Mapping[str, Any] = field(default_factory=dict)
     local: LocalView | None = None
     cloud_fresh: bool = False
@@ -167,10 +164,6 @@ class DatapointDescription:
     """Whether `_cloud`/`_local` variant entities apply (>= 2 raw sources)."""
     ttl: Mapping[Source, float] = field(default_factory=dict)
     """Per-source freshness override in seconds (see :data:`DEFAULT_TTL`)."""
-    stale_ok: frozenset[Source] = frozenset()
-    """Sources extracted even when stale (liveness values)."""
-    volatile: bool = False
-    """Changes on every heartbeat; only availability and source notify."""
     stale_value: Any = None
     """Value reported when no source is usable."""
     derive: Extractor | None = None
@@ -262,18 +255,6 @@ def _local_running(inp: DatapointInputs) -> bool | None:
     return local.running
 
 
-def _heartbeat_age(inp: DatapointInputs) -> float | None:
-    return round(inp.local.age_s, 1) if inp.local is not None else None
-
-
-def _local_seen(inp: DatapointInputs) -> datetime | None:
-    return inp.local.received_wall if inp.local is not None else None
-
-
-def _cloud_seen(inp: DatapointInputs) -> datetime | None:
-    return inp.cloud_wall
-
-
 def _local_link(inp: DatapointInputs) -> bool:
     return inp.local is not None and inp.local.fresh
 
@@ -334,14 +315,6 @@ _TABLE: tuple[DatapointDescription, ...] = (
         {Source.LOCAL_UDP: _local_running, Source.CLOUD_HEURISTIC: _cloud_power},
         has_variants=True,
     ),
-    DatapointDescription(
-        "last_seen",
-        {Source.LOCAL_UDP: _local_seen, Source.CLOUD: _cloud_seen},
-        policy=MergePolicy.LATEST,
-        has_variants=True,
-        stale_ok=frozenset({Source.LOCAL_UDP, Source.CLOUD}),
-        volatile=True,
-    ),
     # Local only.
     DatapointDescription("physical_stage", {Source.LOCAL_UDP: _local_stage}),
     DatapointDescription(
@@ -353,12 +326,6 @@ _TABLE: tuple[DatapointDescription, ...] = (
         "coupling",
         {Source.LOCAL_UDP: _local("coupling")},
         stale_value=Coupling.UNKNOWN,
-    ),
-    DatapointDescription(
-        "heartbeat_age",
-        {Source.LOCAL_UDP: _heartbeat_age},
-        stale_ok=frozenset({Source.LOCAL_UDP}),
-        volatile=True,
     ),
     # Derived by the hub.
     _derived("local_link", _local_link),

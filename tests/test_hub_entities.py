@@ -71,9 +71,9 @@ def test_attributes_expose_source_and_unrecorded_age() -> None:
     assert "age_s" in entity._unrecorded_attributes
     entity._resolved = ResolvedValue("power", True, Source.CLOUD, None, {})
     assert entity.extra_state_attributes == {"source": "cloud"}
-    # Throttled values carry no source: it flips with every poll.
-    throttled = hub_entity(AmbientikaHubSensor, "last_seen", hub)
-    assert throttled.extra_state_attributes is None
+    # A variant shows one raw source and carries no source attribute.
+    variant = hub_entity(AmbientikaHubBinarySensor, "power_local", hub)
+    assert variant.extra_state_attributes is None
 
 
 def test_enum_sensor_ignores_values_outside_its_options() -> None:
