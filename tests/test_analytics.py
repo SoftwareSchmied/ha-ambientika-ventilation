@@ -899,3 +899,50 @@ def test_import_ignores_non_finite_numbers(
     assert values["energy_estimate"] == pytest.approx(0.0, abs=0.001)
     assert values["room_temperature"] is None
     assert values["commands_sent"] == 0
+
+
+def test_reversal_pause_does_not_flap_instant_values(
+    engine: AnalyticsEngine, clock: Clock
+) -> None:
+    """The ~10 s stop of a reversal must not reach the throttled sensors.
+
+    The recorder budget keeps the first value after 60 s; a pause value that
+    wins that race would stand for most of the next cycle.
+    """
+    pattern = (("exhaust", 60), ("stopped", 10), ("intake", 60), ("stopped", 10))
+    changes: list[tuple[int, str]] = []
+    at = 0
+    while at < 3600:
+        for direction, seconds in pattern:
+            changes.append((at, direction))
+            at += seconds
+    # every direction change and a timer tick every minute
+    moments = sorted({t for t, _ in changes} | set(range(0, 3600, 60)))
+    reported: dict[str, list[float]] = {"airflow": [], "power_estimate": []}
+    direction = "exhaust"
+    for moment in moments:
+        direction = dict(changes).get(moment, direction)
+        clock.mono, clock.wall = 1000.0 + moment, WALL0 + timedelta(seconds=moment)
+        out = step(engine, clock, snap(direction=direction))
+        for key, values in reported.items():
+            if key in out.changed:
+                values.append(out.changed[key])
+    assert set(reported["airflow"]) == {20}
+    assert set(reported["power_estimate"]) == {4.2}
+    # the integrals still see the pause: 6/7 of the time moves air
+    values = step(engine, clock, snap(direction="exhaust")).values
+    assert values["air_volume"] == pytest.approx(20 * 6 / 7, abs=0.3)
+
+
+def test_reversal_hold_ends_for_a_long_stop(
+    engine: AnalyticsEngine, clock: Clock
+) -> None:
+    """A standstill that lasts (start-up after a command) shows no airflow."""
+    step(engine, clock, snap(direction="exhaust"))
+    clock.advance(30)
+    out = step(engine, clock, snap(direction="stopped", physical_stage=None))
+    assert val(out, "airflow") == 20  # first seconds of a reversal pause
+    clock.advance(30)
+    out = step(engine, clock, snap(direction="stopped", physical_stage=None))
+    assert val(out, "airflow") == 0
+    assert val(out, "power_estimate") == 0.5
