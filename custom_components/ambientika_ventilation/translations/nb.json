@@ -586,7 +586,7 @@
         "name": "Fuktalarm i dag"
       },
       "humidity_alarm_current": {
-        "name": "Fuktalarm akkurat nå"
+        "name": "Fuktalarm siden"
       },
       "night_alarm_duration": {
         "name": "Varighet av nattalarm"
@@ -595,7 +595,7 @@
         "name": "Nattalarm i dag"
       },
       "night_alarm_current": {
-        "name": "Nattalarm akkurat nå"
+        "name": "Nattalarm siden"
       },
       "command_latency": {
         "name": "Siste kommandos responstid"

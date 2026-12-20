@@ -586,7 +586,7 @@
         "name": "Alarm wilgotności dzisiaj"
       },
       "humidity_alarm_current": {
-        "name": "Bieżący alarm wilgotności"
+        "name": "Alarm wilgotności od"
       },
       "night_alarm_duration": {
         "name": "Czas trwania alarmu nocnego"
@@ -595,7 +595,7 @@
         "name": "Alarm nocny dzisiaj"
       },
       "night_alarm_current": {
-        "name": "Bieżący alarm nocny"
+        "name": "Alarm nocny od"
       },
       "command_latency": {
         "name": "Opóźnienie ostatniego polecenia"

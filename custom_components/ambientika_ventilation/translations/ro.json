@@ -586,7 +586,7 @@
         "name": "Alarma de umiditate astăzi"
       },
       "humidity_alarm_current": {
-        "name": "Alarma de umiditate curentă"
+        "name": "Alarma de umiditate din"
       },
       "night_alarm_duration": {
         "name": "Durata alarmei de noapte"
@@ -595,7 +595,7 @@
         "name": "Alarma de noapte astăzi"
       },
       "night_alarm_current": {
-        "name": "Alarma de noapte curentă"
+        "name": "Alarma de noapte din"
       },
       "command_latency": {
         "name": "Latența ultimei comenzi"

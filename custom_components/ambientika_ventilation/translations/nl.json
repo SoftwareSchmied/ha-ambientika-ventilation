@@ -586,7 +586,7 @@
         "name": "Vochtalarm vandaag"
       },
       "humidity_alarm_current": {
-        "name": "Vochtalarm actueel"
+        "name": "Vochtalarm sinds"
       },
       "night_alarm_duration": {
         "name": "Duur nachtalarm"
@@ -595,7 +595,7 @@
         "name": "Nachtalarm vandaag"
       },
       "night_alarm_current": {
-        "name": "Nachtalarm actueel"
+        "name": "Nachtalarm sinds"
       },
       "command_latency": {
         "name": "Latentie laatste opdracht"

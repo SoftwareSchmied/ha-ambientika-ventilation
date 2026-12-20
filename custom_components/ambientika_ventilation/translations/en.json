@@ -586,7 +586,7 @@
         "name": "Humidity alarm today"
       },
       "humidity_alarm_current": {
-        "name": "Humidity alarm current"
+        "name": "Humidity alarm since"
       },
       "night_alarm_duration": {
         "name": "Night alarm duration"
@@ -595,7 +595,7 @@
         "name": "Night alarm today"
       },
       "night_alarm_current": {
-        "name": "Night alarm current"
+        "name": "Night alarm since"
       },
       "command_latency": {
         "name": "Last command latency"

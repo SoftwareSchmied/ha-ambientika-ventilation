@@ -586,7 +586,7 @@
         "name": "Alarm vlažnosti danas"
       },
       "humidity_alarm_current": {
-        "name": "Trenutni alarm vlažnosti"
+        "name": "Alarm vlažnosti od"
       },
       "night_alarm_duration": {
         "name": "Trajanje noćnog alarma"
@@ -595,7 +595,7 @@
         "name": "Noćni alarm danas"
       },
       "night_alarm_current": {
-        "name": "Trenutni noćni alarm"
+        "name": "Noćni alarm od"
       },
       "command_latency": {
         "name": "Latencija zadnje naredbe"

@@ -586,7 +586,7 @@
         "name": "Páratartalom-riasztás ma"
       },
       "humidity_alarm_current": {
-        "name": "Páratartalom-riasztás jelenleg"
+        "name": "Páratartalom-riasztás kezdete"
       },
       "night_alarm_duration": {
         "name": "Éjszakai riasztás időtartama"
@@ -595,7 +595,7 @@
         "name": "Éjszakai riasztás ma"
       },
       "night_alarm_current": {
-        "name": "Éjszakai riasztás jelenleg"
+        "name": "Éjszakai riasztás kezdete"
       },
       "command_latency": {
         "name": "Utolsó parancs késleltetése"

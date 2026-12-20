@@ -586,7 +586,7 @@
         "name": "Drėgmės signalas šiandien"
       },
       "humidity_alarm_current": {
-        "name": "Dabartinis drėgmės signalas"
+        "name": "Drėgmės signalas nuo"
       },
       "night_alarm_duration": {
         "name": "Nakties signalo trukmė"
@@ -595,7 +595,7 @@
         "name": "Nakties signalas šiandien"
       },
       "night_alarm_current": {
-        "name": "Dabartinis nakties signalas"
+        "name": "Nakties signalas nuo"
       },
       "command_latency": {
         "name": "Paskutinės komandos delsa"

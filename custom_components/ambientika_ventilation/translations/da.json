@@ -586,7 +586,7 @@
         "name": "Fugtalarm i dag"
       },
       "humidity_alarm_current": {
-        "name": "Fugtalarm lige nu"
+        "name": "Fugtalarm siden"
       },
       "night_alarm_duration": {
         "name": "Varighed af natalarm"
@@ -595,7 +595,7 @@
         "name": "Natalarm i dag"
       },
       "night_alarm_current": {
-        "name": "Natalarm lige nu"
+        "name": "Natalarm siden"
       },
       "command_latency": {
         "name": "Seneste kommandos latenstid"

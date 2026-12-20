@@ -418,10 +418,10 @@ configured), `room_volume`, `udp` (meaningful only with the local source).
 | `damper_state` | device |  | enum |  | no | no |  |  | 0 s | Damper state (estimate) | Klappenzustand |  |
 | `humidity_alarm_duration` | device | h | duration | total_increasing | no | yes | 2 | 0.01 | 300 s | Humidity alarm duration | Feuchtealarm Dauer |  |
 | `humidity_alarm_today` | device | min | duration |  | no | no | 0 | 1.0 | 300 s | Humidity alarm today | Feuchtealarm heute |  |
-| `humidity_alarm_current` | device |  | timestamp |  | no | no |  | 60.0 | 0 s | Humidity alarm current | Feuchtealarm aktuell |  |
+| `humidity_alarm_current` | device |  | timestamp |  | no | no |  | 60.0 | 0 s | Humidity alarm since | Feuchtealarm seit |  |
 | `night_alarm_duration` | device | h | duration | total_increasing | no | yes | 2 | 0.01 | 300 s | Night alarm duration | Nachtalarm Dauer |  |
 | `night_alarm_today` | device | min | duration |  | no | no | 0 | 1.0 | 300 s | Night alarm today | Nachtalarm heute |  |
-| `night_alarm_current` | device |  | timestamp |  | no | no |  | 60.0 | 0 s | Night alarm current | Nachtalarm aktuell |  |
+| `night_alarm_current` | device |  | timestamp |  | no | no |  | 60.0 | 0 s | Night alarm since | Nachtalarm seit |  |
 | `command_latency` | device | s | duration |  | no | no | 1 | 0.1 | 0 s | Last command latency | Letzte Befehlslatenz |  |
 | `command_latency_cloud` | device | s | duration |  | no | no | 1 | 0.1 | 0 s | Command latency (cloud) | Befehlslatenz (Cloud) |  |
 | `command_latency_local` | device | s | duration |  | no | no | 1 | 0.1 | 0 s | Command latency (local) | Befehlslatenz (lokal) |  |

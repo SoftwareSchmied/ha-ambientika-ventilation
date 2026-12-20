@@ -586,7 +586,7 @@
         "name": "Alarma de humedad hoy"
       },
       "humidity_alarm_current": {
-        "name": "Alarma de humedad actual"
+        "name": "Alarma de humedad desde"
       },
       "night_alarm_duration": {
         "name": "Duración de la alarma nocturna"
@@ -595,7 +595,7 @@
         "name": "Alarma nocturna hoy"
       },
       "night_alarm_current": {
-        "name": "Alarma nocturna actual"
+        "name": "Alarma nocturna desde"
       },
       "command_latency": {
         "name": "Latencia del último comando"

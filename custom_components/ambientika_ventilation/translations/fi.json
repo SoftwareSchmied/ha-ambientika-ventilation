@@ -586,7 +586,7 @@
         "name": "Kosteushälytys tänään"
       },
       "humidity_alarm_current": {
-        "name": "Kosteushälytys nyt"
+        "name": "Kosteushälytys alkoi"
       },
       "night_alarm_duration": {
         "name": "Yöhälytyksen kesto"
@@ -595,7 +595,7 @@
         "name": "Yöhälytys tänään"
       },
       "night_alarm_current": {
-        "name": "Yöhälytys nyt"
+        "name": "Yöhälytys alkoi"
       },
       "command_latency": {
         "name": "Viimeisimmän komennon viive"

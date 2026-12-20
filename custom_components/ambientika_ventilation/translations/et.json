@@ -586,7 +586,7 @@
         "name": "Niiskusalarm täna"
       },
       "humidity_alarm_current": {
-        "name": "Niiskusalarm praegu"
+        "name": "Niiskusalarm alates"
       },
       "night_alarm_duration": {
         "name": "Öise alarmi kestus"
@@ -595,7 +595,7 @@
         "name": "Öine alarm täna"
       },
       "night_alarm_current": {
-        "name": "Öine alarm praegu"
+        "name": "Öine alarm alates"
       },
       "command_latency": {
         "name": "Viimase käsu viivitus"

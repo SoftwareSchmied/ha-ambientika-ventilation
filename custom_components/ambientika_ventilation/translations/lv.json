@@ -586,7 +586,7 @@
         "name": "Mitruma trauksme šodien"
       },
       "humidity_alarm_current": {
-        "name": "Pašreizējā mitruma trauksme"
+        "name": "Mitruma trauksme kopš"
       },
       "night_alarm_duration": {
         "name": "Nakts trauksmes ilgums"
@@ -595,7 +595,7 @@
         "name": "Nakts trauksme šodien"
       },
       "night_alarm_current": {
-        "name": "Pašreizējā nakts trauksme"
+        "name": "Nakts trauksme kopš"
       },
       "command_latency": {
         "name": "Pēdējās komandas latentums"

@@ -49,7 +49,8 @@ All notable changes to this project are documented here. The format follows
 - `night_alarm_current` and `humidity_alarm_current` (disabled by default) are
   now timestamps: the start of the running alarm, unknown while no alarm
   runs. Before, they were the minutes of the running alarm and wrote a row every
-  minute. The entity ids stay; the device class and the unit change.
+  minute. The entity ids stay; the device class and the unit change, and the
+  names are now "Night alarm since" and "Humidity alarm since" (all languages).
 - Every counter that grows while a unit runs (air volume, energy, recovered
   heat, hours, runtime, alarm sums, also the zone and house totals) is written at
   most every 5 minutes. The exact value is written when a unit stops, at local

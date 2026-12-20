@@ -586,7 +586,7 @@
         "name": "Feuchtealarm heute"
       },
       "humidity_alarm_current": {
-        "name": "Feuchtealarm aktuell"
+        "name": "Feuchtealarm seit"
       },
       "night_alarm_duration": {
         "name": "Nachtalarm Dauer"
@@ -595,7 +595,7 @@
         "name": "Nachtalarm heute"
       },
       "night_alarm_current": {
-        "name": "Nachtalarm aktuell"
+        "name": "Nachtalarm seit"
       },
       "command_latency": {
         "name": "Letzte Befehlslatenz"

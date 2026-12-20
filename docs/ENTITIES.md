@@ -347,10 +347,10 @@ A room volume adds one enabled air change rate per unit that has one.
 | Sensor | `<serial>_damper_state` | Damper state |  | Disabled | No |  |
 | Sensor | `<serial>_humidity_alarm_duration` | Humidity alarm duration | h | Disabled | Yes |  |
 | Sensor | `<serial>_humidity_alarm_today` | Humidity alarm today | min | Disabled | No |  |
-| Sensor | `<serial>_humidity_alarm_current` | Start of the running humidity alarm (timestamp; unknown without an alarm) | | Disabled | No |  |
+| Sensor | `<serial>_humidity_alarm_current` | Humidity alarm since: start of the running alarm (timestamp; unknown without an alarm) | | Disabled | No |  |
 | Sensor | `<serial>_night_alarm_duration` | Night alarm duration | h | Disabled | Yes |  |
 | Sensor | `<serial>_night_alarm_today` | Night alarm today | min | Disabled | No |  |
-| Sensor | `<serial>_night_alarm_current` | Start of the running night alarm (timestamp; unknown without an alarm) | | Disabled | No |  |
+| Sensor | `<serial>_night_alarm_current` | Night alarm since: start of the running alarm (timestamp; unknown without an alarm) | | Disabled | No |  |
 | Sensor | `<serial>_command_latency` | Last command latency | s | Disabled | No |  |
 | Sensor | `<serial>_command_latency_cloud` | Command latency (cloud) | s | Disabled | No |  |
 | Sensor | `<serial>_command_latency_local` | Command latency (local) | s | Disabled | No |  |

@@ -586,7 +586,7 @@
         "name": "Alarm vlhkosti dnes"
       },
       "humidity_alarm_current": {
-        "name": "Aktuálny alarm vlhkosti"
+        "name": "Alarm vlhkosti od"
       },
       "night_alarm_duration": {
         "name": "Trvanie nočného alarmu"
@@ -595,7 +595,7 @@
         "name": "Nočný alarm dnes"
       },
       "night_alarm_current": {
-        "name": "Aktuálny nočný alarm"
+        "name": "Nočný alarm od"
       },
       "command_latency": {
         "name": "Latencia posledného príkazu"

@@ -586,7 +586,7 @@
         "name": "Alarma d'humitat avui"
       },
       "humidity_alarm_current": {
-        "name": "Alarma d'humitat actual"
+        "name": "Alarma d'humitat des de"
       },
       "night_alarm_duration": {
         "name": "Durada de l'alarma nocturna"
@@ -595,7 +595,7 @@
         "name": "Alarma nocturna avui"
       },
       "night_alarm_current": {
-        "name": "Alarma nocturna actual"
+        "name": "Alarma nocturna des de"
       },
       "command_latency": {
         "name": "Latència de la darrera ordre"

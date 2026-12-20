@@ -798,8 +798,8 @@ def _build() -> tuple[DerivedDescription, ...]:
         d.append(
             DerivedDescription(
                 f"{prefix}_current",
-                f"{en} current",
-                f"{de} aktuell",
+                f"{en} since",
+                f"{de} seit",
                 device_class="timestamp",
                 enabled_default=False,
                 recorded=False,

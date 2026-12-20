@@ -586,7 +586,7 @@
         "name": "Fuktlarm idag"
       },
       "humidity_alarm_current": {
-        "name": "Fuktlarm just nu"
+        "name": "Fuktlarm sedan"
       },
       "night_alarm_duration": {
         "name": "Varaktighet för nattlarm"
@@ -595,7 +595,7 @@
         "name": "Nattlarm idag"
       },
       "night_alarm_current": {
-        "name": "Nattlarm just nu"
+        "name": "Nattlarm sedan"
       },
       "command_latency": {
         "name": "Senaste kommandots latens"
