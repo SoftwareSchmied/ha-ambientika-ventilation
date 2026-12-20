@@ -11,6 +11,10 @@ from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
 import pytest
 from aiohttp import ClientSession
 from custom_components.ambientika_ventilation import make_evaluate_hub
+from custom_components.ambientika_ventilation.analytics_manager import (
+    TICK_SKIP_AFTER_REFRESH,
+    AmbientikaAnalytics,
+)
 from custom_components.ambientika_ventilation.api import (
     AmbientikaApiClient,
     AmbientikaServerError,
@@ -351,3 +355,31 @@ async def test_schedules_are_read_in_slices_and_completed_reads_are_kept(
     assert len(coordinator._schedules) == 1  # the completed read is kept
     # Everything not read yet stays due for the next poll.
     assert set(serials) - set(coordinator._schedules) <= coordinator._schedule_due
+
+
+# --- analytics: no second full refresh right after the poll -----------------
+
+
+async def test_the_tick_skips_a_full_refresh_right_after_the_poll(
+    hass, houses_payload
+) -> None:
+    analytics = AmbientikaAnalytics.__new__(AmbientikaAnalytics)
+    now = [100.0]
+    analytics._clock = lambda: now[0]
+    analytics.engine = MagicMock(serials=())
+    analytics._pending = {}
+    analytics._active = True
+    analytics._full_refresh_at = 95.0
+    analytics.refresh = MagicMock()
+
+    analytics._on_tick(datetime.now(UTC))
+    analytics.refresh.assert_not_called()  # a poll refreshed 5 s ago
+
+    now[0] = 95.0 + TICK_SKIP_AFTER_REFRESH + 1
+    analytics._on_tick(datetime.now(UTC))
+    analytics.refresh.assert_called_once_with()
+
+    analytics.refresh.reset_mock()
+    analytics._active = False
+    analytics._on_tick(datetime.now(UTC))
+    analytics.refresh.assert_not_called()

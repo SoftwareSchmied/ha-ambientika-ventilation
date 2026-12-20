@@ -105,6 +105,8 @@ _LOGGER = logging.getLogger(__name__)
 
 Listener = Callable[[Mapping[str, Any]], None]
 
+# The 60 s tick skips its full refresh when one ran this recently (the poll).
+TICK_SKIP_AFTER_REFRESH: Final = 30.0
 _UNAVAILABLE: Final = frozenset({STATE_UNAVAILABLE, STATE_UNKNOWN, "", "none"})
 
 _COUPLING_BY_MODE: Final[Mapping[str, Coupling]] = {
@@ -291,6 +293,7 @@ class AmbientikaAnalytics:
         self._active = False
         self._save_pending = False
         self._poll_refreshed = False
+        self._full_refresh_at: float | None = None
         self._refresh_failing = False
         self.updates = 0
 
@@ -529,6 +532,8 @@ class AmbientikaAnalytics:
         now = self._clock()
         wall = self._wall_clock()
         if serials is None:
+            self._full_refresh_at = now
+        if serials is None:
             self._read_outdoor()
         outdoor = self.weather.current(now)
         units = self.units()
@@ -595,7 +600,12 @@ class AmbientikaAnalytics:
         for serial in set(self.engine.serials) | self._pending.keys():
             self.engine.expire_commands(serial, now)
             self._prune(serial, now)
-        if self._active:
+        # A poll just ran a full refresh: a second one would only repeat it.
+        recent = (
+            self._full_refresh_at is not None
+            and now - self._full_refresh_at < TICK_SKIP_AFTER_REFRESH
+        )
+        if self._active and not recent:
             self.refresh()
 
     @callback
