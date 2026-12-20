@@ -564,6 +564,7 @@ async def test_config_entry_diagnostics_include_token_and_poll_history(hass) -> 
         ),
         version=1,
         minor_version=1,
+        options={},
         data={},
     )
     result = await async_get_config_entry_diagnostics(hass, entry)
