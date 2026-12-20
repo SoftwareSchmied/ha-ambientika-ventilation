@@ -1,0 +1,1252 @@
+{
+  "title": "Ambientika integrācija",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Savienošana ar Ambientika",
+        "description": "Ievadiet akreditācijas datus, ko izmantojat Ambientika lietotnē.",
+        "data": {
+          "username": "E-pasta adrese",
+          "password": "Parole",
+          "token_only": "Neglabāt paroli"
+        },
+        "data_description": {
+          "username": "E-pasta adrese, kas reģistrēta Ambientika lietotnē.",
+          "password": "Ambientika mākoņa konta parole.",
+          "token_only": "Glabāt tikai atjaunojamo piekļuves pilnvaru. Parole netiek glabāta Home Assistant krātuvē; ja pilnvaru nevar savlaicīgi atjaunot, jums tiks lūgts pieteikties vēlreiz. Home Assistant jāpalaiž vismaz reizi dažos mēnešos."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Atkārtoti savienot Ambientika",
+        "description": "Ievadiet derīgus Ambientika akreditācijas datus, lai atjaunotu piekļuvi.",
+        "data": {
+          "username": "E-pasta adrese",
+          "password": "Parole",
+          "token_only": "Neglabāt paroli"
+        },
+        "data_description": {
+          "username": "E-pasta adrese, kas reģistrēta Ambientika lietotnē.",
+          "password": "Ambientika mākoņa konta pašreizējā parole.",
+          "token_only": "Glabāt tikai atjaunojamo piekļuves pilnvaru. Parole netiek glabāta Home Assistant krātuvē; ja pilnvaru nevar savlaicīgi atjaunot, jums tiks lūgts pieteikties vēlreiz. Home Assistant jāpalaiž vismaz reizi dažos mēnešos."
+        }
+      },
+      "reconfigure": {
+        "title": "Atjaunināt Ambientika akreditācijas datus",
+        "description": "Ievadiet viena un tā paša Ambientika konta pašreizējos akreditācijas datus.",
+        "data": {
+          "username": "E-pasta adrese",
+          "password": "Parole",
+          "token_only": "Neglabāt paroli"
+        },
+        "data_description": {
+          "username": "E-pasta adrese, kas reģistrēta Ambientika lietotnē.",
+          "password": "Ambientika mākoņa konta pašreizējā parole.",
+          "token_only": "Glabāt tikai atjaunojamo piekļuves pilnvaru. Parole netiek glabāta Home Assistant krātuvē; ja pilnvaru nevar savlaicīgi atjaunot, jums tiks lūgts pieteikties vēlreiz. Home Assistant jāpalaiž vismaz reizi dažos mēnešos."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nevar izveidot savienojumu ar Ambientika mākoni",
+      "invalid_auth": "Akreditācijas dati nav derīgi",
+      "invalid_response": "Ambientika mākonis atgrieza nederīgu atbildi",
+      "no_devices": "Šajā kontā netika atrasta neviena atbalstīta ierīce",
+      "wrong_account": "Šie akreditācijas dati pieder citam kontam",
+      "unknown": "Neparedzēta kļūda"
+    },
+    "abort": {
+      "already_configured": "Šis Ambientika konts jau ir konfigurēts",
+      "reauth_successful": "Autentifikācija tika veiksmīgi atjaunota",
+      "reconfigure_successful": "Akreditācijas dati tika veiksmīgi atjaunināti",
+      "already_in_progress": "Šīs integrācijas iestatīšana jau notiek"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Ventilācijas iekārtas stāvokli nevar nolasīt."
+    },
+    "device_not_controllable": {
+      "message": "Vadīt var tikai zonas galvenās ierīces."
+    },
+    "controls_locked_filter": {
+      "message": "Ierīces vadība ir bloķēta, līdz filtra statuss tiek atiestatīts."
+    },
+    "controls_locked_schedule": {
+      "message": "Pirms manuālo iestatījumu maiņas izslēdziet iknedēļas grafiku."
+    },
+    "unsupported_operating_mode": {
+      "message": "Darbības režīmu {mode} šis ierīces tips neatbalsta."
+    },
+    "setting_unavailable": {
+      "message": "{setting} nevar mainīt režīmā {mode}."
+    },
+    "schedule_unsupported": {
+      "message": "Šī ierīce neatbalsta iknedēļas grafiku."
+    },
+    "incomplete_writable_state": {
+      "message": "Ierīce nepaziņoja pilnīgu rakstāmo stāvokli."
+    },
+    "cloud_command_failed": {
+      "message": "Ambientika mākonis nepieņēma komandu."
+    },
+    "filter_reset_failed": {
+      "message": "Filtra statusu nevarēja atiestatīt, izmantojot Ambientika mākoni."
+    },
+    "unsupported_preset_mode": {
+      "message": "Ventilatora sākotnējais iestatījums {preset} netiek atbalstīts."
+    },
+    "invalid_fan_percentage": {
+      "message": "Ventilatora procentuālajai vērtībai jābūt no 1 līdz 100."
+    },
+    "unsupported_select_option": {
+      "message": "Opcija {option} netiek atbalstīta."
+    },
+    "device_offline": {
+      "message": "Ventilācijas iekārta uz komandu neatbildēja. Pārbaudiet, vai tā ir tiešsaistē Ambientika lietotnē."
+    },
+    "auth_failed": {
+      "message": "Ambientika mākonis noraidīja saglabātos akreditācijas datus. Atkārtoti autentificējiet integrāciju."
+    },
+    "set_state_empty": {
+      "message": "Iestatiet vismaz vienu vērtību."
+    },
+    "update_failed": {
+      "message": "Neizdevās atjaunināt no Ambientika mākoņa: {details}"
+    },
+    "schedule_read_only": {
+      "message": "Šīs iekārtas iknedēļas grafiks ir tikai lasāms. Kontam nepieciešama iknedēļas plānotāja funkcija, un iekārtai jāziņo par grafiku."
+    },
+    "schedule_write_failed": {
+      "message": "Ambientika mākonis nepieņēma grafika izmaiņas."
+    },
+    "schedule_invalid_id": {
+      "message": "{value} nav derīgs identifikators."
+    },
+    "schedule_invalid_day": {
+      "message": "{value} nav derīga nedēļas diena."
+    },
+    "schedule_invalid_time": {
+      "message": "Laikam {field} jābūt diennakts laikam ar nulle sekundēm, piemēram, 07:30."
+    },
+    "schedule_time_order": {
+      "message": "Sākuma laikam jābūt pirms beigu laika vienā un tajā pašā dienā. Laika intervāli nedrīkst šķērsot pusnakti."
+    },
+    "schedule_invalid_value": {
+      "message": "{value} nav atļauts laukam {field} laika intervālā."
+    },
+    "time_slot_overlap": {
+      "message": "Laika intervāls pārklājas ar citu laika intervālu tajā pašā dienā."
+    },
+    "time_slot_not_found": {
+      "message": "Šāds laika intervāls nepastāv."
+    },
+    "time_slot_incomplete": {
+      "message": "Jaunam laika intervālam nepieciešama diena, sākuma laiks, beigu laiks un darbības režīms."
+    },
+    "clear_schedule_not_confirmed": {
+      "message": "Ieslēdziet apstiprinājumu, lai izdzēstu visus laika intervālus."
+    },
+    "calendar_event_not_weekly": {
+      "message": "Kā laika intervālu var saglabāt tikai notikumus, kas atkārtojas katru nedēļu savā nedēļas dienā, bez beigu datuma, skaita vai intervāla."
+    },
+    "calendar_event_not_representable": {
+      "message": "Laika intervāls sākas un beidzas vienā dienā pilnā minūtē. Visas dienas notikumus saglabāt nevar."
+    },
+    "calendar_event_mode_missing": {
+      "message": "Norādiet darbības režīmu notikuma nosaukumā (piemēram, Nakts) vai aprakstā ierakstiet mode: night."
+    },
+    "calendar_recurrence_unsupported": {
+      "message": "Atsevišķu atkārtojumu mainīt nevar. Rediģējiet vai dzēsiet visu iknedēļas notikumu."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Ieslēdziet apstiprinājumu, lai aizstātu mērķa dienu laika intervālus."
+    },
+    "copy_day_no_target": {
+      "message": "Izvēlieties vismaz vienu mērķa dienu."
+    },
+    "copy_day_same_day": {
+      "message": "Avota diena nevar būt arī mērķa diena."
+    },
+    "copy_day_no_slots": {
+      "message": "Avota dienai nav laika intervālu, ko kopēt."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "Dienas kopēšana neizdevās, un iepriekšējos laika intervālus nevarēja pilnībā atjaunot. Pārbaudiet grafiku Ambientika lietotnē."
+    },
+    "rename_name_empty": {
+      "message": "Jaunais nosaukums nedrīkst būt tukšs."
+    },
+    "rename_name_too_long": {
+      "message": "Jaunajā nosaukumā var būt ne vairāk kā 50 rakstzīmes."
+    },
+    "rename_target_unknown": {
+      "message": "Mākonis nepaziņoja identifikatoru šīs iekārtas objektam {kind}. Mēģiniet vēlreiz pēc nākamās ierīču atklāšanas."
+    },
+    "rename_no_target": {
+      "message": "Izvēlieties Ambientika iekārtas entītiju vai ierīci."
+    },
+    "rename_one_target": {
+      "message": "Katrā izsaukumā izvēlieties tikai viena objekta (ierīces, zonas vai mājas) entītijas vai ierīces."
+    },
+    "rename_rejected": {
+      "message": "Ambientika mākonis noraidīja jauno nosaukumu."
+    },
+    "rename_failed": {
+      "message": "Nevarēja sazināties ar Ambientika mākoni, lai pārdēvētu. Mēģiniet vēlreiz vēlāk."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Ventilācija",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "night": "Nakts"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperatūra"
+      },
+      "humidity": {
+        "name": "Mitrums"
+      },
+      "signal_strength": {
+        "name": "Signāla stiprums"
+      },
+      "air_quality": {
+        "name": "Gaisa kvalitāte",
+        "state": {
+          "very_good": "Ļoti laba",
+          "good": "Laba",
+          "medium": "Vidēja",
+          "poor": "Slikta",
+          "bad": "Ļoti slikta"
+        }
+      },
+      "filter_status": {
+        "name": "Filtra statuss",
+        "state": {
+          "good": "Kārtībā",
+          "medium": "Netīrs",
+          "bad": "Jātīra"
+        }
+      },
+      "packet_type": {
+        "name": "Pakešu tips"
+      },
+      "last_operating_mode": {
+        "name": "Pēdējais darbības režīms",
+        "state": {
+          "smart": "Viedais",
+          "auto": "Automātisks",
+          "heat_recovery": "Siltuma atgūšana",
+          "night": "Nakts",
+          "away": "Prombūtne",
+          "surveillance": "Uzraudzība",
+          "timed_extraction": "Laika ierobežota nosūkšana",
+          "extraction": "Nosūkšana",
+          "intake": "Pievade",
+          "master_slave_flow": "Plūsma no galvenās uz pakārtoto",
+          "slave_master_flow": "Plūsma no pakārtotās uz galveno",
+          "off": "Izslēgts",
+          "turbo": "Turbo (novecojis)"
+        }
+      },
+      "device_type": {
+        "name": "Ierīces tips"
+      },
+      "device_subtype": {
+        "name": "Ierīces apakštips"
+      },
+      "device_role": {
+        "name": "Ierīces loma",
+        "state": {
+          "master": "Galvenā",
+          "slave_equal_master": "Pakārtotā, sinhronizēta",
+          "slave_opposite_master": "Pakārtotā, mainīga",
+          "not_configured": "Nav konfigurēta"
+        }
+      },
+      "installation": {
+        "name": "Uzstādījums"
+      },
+      "micro_firmware": {
+        "name": "Kontroliera programmaparatūra"
+      },
+      "radio_firmware": {
+        "name": "Radio programmaparatūra"
+      },
+      "radio_at_firmware": {
+        "name": "Radio AT programmaparatūra"
+      },
+      "house": {
+        "name": "Māja"
+      },
+      "zone": {
+        "name": "Zona"
+      },
+      "room": {
+        "name": "Telpa"
+      },
+      "device_id": {
+        "name": "Mākoņa ierīces ID"
+      },
+      "house_id": {
+        "name": "Mākoņa mājas ID"
+      },
+      "room_id": {
+        "name": "Mākoņa telpas ID"
+      },
+      "zone_id": {
+        "name": "Mākoņa zonas ID"
+      },
+      "zone_index": {
+        "name": "Zonas indekss"
+      },
+      "schedule_entries": {
+        "name": "Grafika ieraksti"
+      },
+      "direction": {
+        "name": "Fiziskais virziens",
+        "state": {
+          "stopped": "Apturēts",
+          "exhaust": "Nosūkšana",
+          "intake": "Pievade"
+        }
+      },
+      "physical_stage": {
+        "name": "Ventilatora fiziskais līmenis",
+        "state": {
+          "night": "Nakts",
+          "low": "Zems",
+          "medium": "Vidējs",
+          "high": "Augsts"
+        }
+      },
+      "coupling": {
+        "name": "Zonu savienojums",
+        "state": {
+          "idle": "Dīkstāve",
+          "opposite": "Pretējs",
+          "same": "Vienāds"
+        }
+      },
+      "data_source": {
+        "name": "Datu avots",
+        "state": {
+          "local_udp": "Lokāli (UDP)",
+          "cloud": "Mākonis",
+          "degraded": "Pasliktināts",
+          "offline": "Bezsaistē"
+        }
+      },
+      "heartbeat_age": {
+        "name": "Lokālā sirdspukstu vecums"
+      },
+      "last_seen": {
+        "name": "Pēdējo reizi redzēts"
+      },
+      "last_seen_cloud": {
+        "name": "Pēdējo reizi redzēts (mākonis)"
+      },
+      "last_seen_local": {
+        "name": "Pēdējo reizi redzēts (lokāli)"
+      },
+      "cloud_consecutive_failures": {
+        "name": "Mākoņa secīgās kļūmes"
+      },
+      "cloud_success_rate": {
+        "name": "Mākoņa veiksmes rādītājs"
+      },
+      "cloud_last_latency": {
+        "name": "Mākoņa pēdējā latentums"
+      },
+      "cloud_last_success": {
+        "name": "Mākoņa pēdējais veiksmīgais pieprasījums"
+      },
+      "cloud_last_failure_kind": {
+        "name": "Mākoņa pēdējās kļūmes veids"
+      },
+      "operating_hours": {
+        "name": "Darbības stundas"
+      },
+      "on_hours": {
+        "name": "Ieslēgtā stāvokļa stundas"
+      },
+      "operating_hours_today": {
+        "name": "Darbības stundas šodien"
+      },
+      "runtime_mode_smart": {
+        "name": "Darbības laiks: viedais"
+      },
+      "runtime_mode_auto": {
+        "name": "Darbības laiks: automātisks"
+      },
+      "runtime_mode_heat_recovery": {
+        "name": "Darbības laiks: siltuma atgūšana"
+      },
+      "runtime_mode_night": {
+        "name": "Darbības laiks: nakts"
+      },
+      "runtime_mode_away": {
+        "name": "Darbības laiks: prombūtne"
+      },
+      "runtime_mode_surveillance": {
+        "name": "Darbības laiks: uzraudzība"
+      },
+      "runtime_mode_timed_extraction": {
+        "name": "Darbības laiks: laika ierobežota nosūkšana"
+      },
+      "runtime_mode_extraction": {
+        "name": "Darbības laiks: nosūkšana"
+      },
+      "runtime_mode_intake": {
+        "name": "Darbības laiks: pievade"
+      },
+      "runtime_mode_master_slave_flow": {
+        "name": "Darbības laiks: plūsma no galvenās uz pakārtoto"
+      },
+      "runtime_mode_slave_master_flow": {
+        "name": "Darbības laiks: plūsma no pakārtotās uz galveno"
+      },
+      "runtime_mode_off": {
+        "name": "Izslēgtā laika ilgums"
+      },
+      "runtime_mode_turbo": {
+        "name": "Darbības laiks: turbo"
+      },
+      "runtime_stage_night": {
+        "name": "Darbības laiks, nakts līmenis"
+      },
+      "runtime_stage_low": {
+        "name": "Darbības laiks, zems līmenis"
+      },
+      "runtime_stage_medium": {
+        "name": "Darbības laiks, vidējs līmenis"
+      },
+      "runtime_stage_high": {
+        "name": "Darbības laiks, augsts līmenis"
+      },
+      "runtime_stage_turbo": {
+        "name": "Darbības laiks, turbo līmenis"
+      },
+      "runtime_direction_exhaust": {
+        "name": "Darbības laiks, nosūkšana"
+      },
+      "runtime_direction_intake": {
+        "name": "Darbības laiks, pievade"
+      },
+      "runtime_direction_stopped": {
+        "name": "Darbības laiks, apturēts vai maina virzienu"
+      },
+      "reversals": {
+        "name": "Virziena maiņas"
+      },
+      "heat_recovery_cycles": {
+        "name": "Siltuma atgūšanas cikli"
+      },
+      "half_cycle_duration": {
+        "name": "Pusciklu ilgums"
+      },
+      "airflow": {
+        "name": "Gaisa plūsma"
+      },
+      "fresh_air_flow": {
+        "name": "Svaigā gaisa plūsma"
+      },
+      "air_volume": {
+        "name": "Pārvietotā gaisa tilpums"
+      },
+      "air_change_rate": {
+        "name": "Gaisa apmaiņas intensitāte"
+      },
+      "power_estimate": {
+        "name": "Aprēķinātā jauda"
+      },
+      "energy_estimate": {
+        "name": "Aprēķinātā enerģija"
+      },
+      "heat_recovered_power": {
+        "name": "Atgūtā siltuma jauda"
+      },
+      "heat_recovered_energy": {
+        "name": "Atgūtā siltuma enerģija"
+      },
+      "ventilation_loss_power": {
+        "name": "Ventilācijas siltuma zudumu jauda"
+      },
+      "ventilation_loss_energy": {
+        "name": "Ventilācijas siltuma zudumu enerģija"
+      },
+      "moisture_recovered": {
+        "name": "Atgūtais mitrums"
+      },
+      "dew_point": {
+        "name": "Rasas punkts"
+      },
+      "absolute_humidity": {
+        "name": "Absolūtais mitrums"
+      },
+      "humidity_setpoint": {
+        "name": "Mitruma mērķvērtība"
+      },
+      "humidity_setpoint_distance": {
+        "name": "Mitruma atstatums no mērķvērtības"
+      },
+      "comfort": {
+        "name": "Mitruma komforts",
+        "state": {
+          "too_dry": "Pārāk sauss",
+          "dry": "Sauss",
+          "comfortable": "Komfortabls",
+          "humid": "Mitrs",
+          "too_humid": "Pārāk mitrs"
+        }
+      },
+      "room_temperature": {
+        "name": "Telpas temperatūra (pēdējā derīgā)"
+      },
+      "room_humidity": {
+        "name": "Telpas mitrums (pēdējais derīgais)"
+      },
+      "measurement_context": {
+        "name": "Mērījuma konteksts",
+        "state": {
+          "stopped": "Apturēts",
+          "settling": "Stabilizējas",
+          "exhaust": "Nosūkšana",
+          "intake": "Pievade",
+          "reversing": "Maina virzienu",
+          "running": "Darbojas",
+          "unknown": "Nezināms"
+        }
+      },
+      "measurement_last_valid": {
+        "name": "Pēdējais derīgais mērījums"
+      },
+      "drying_potential": {
+        "name": "Žūšanas potenciāls"
+      },
+      "air_quality_index": {
+        "name": "Gaisa kvalitātes indekss"
+      },
+      "filter_hours": {
+        "name": "Filtra darbības stundas"
+      },
+      "filter_remaining_hours": {
+        "name": "Filtra atlikušās stundas"
+      },
+      "filter_alarm_predicted": {
+        "name": "Gaidāmais filtra trauksmes datums"
+      },
+      "filter_clean_due": {
+        "name": "Filtra tīrīšanas termiņš"
+      },
+      "filter_replace_due": {
+        "name": "Filtra nomaiņas termiņš"
+      },
+      "filter_last_reset": {
+        "name": "Filtra pēdējā atiestatīšana"
+      },
+      "filter_medium_hours": {
+        "name": "Filtra stundas vidējā līmenī"
+      },
+      "filter_alarm_hours": {
+        "name": "Filtra stundas trauksmes līmenī"
+      },
+      "smart_behaviour": {
+        "name": "Viedā uzvedība",
+        "state": {
+          "idle": "Dīkstāve",
+          "heat_recovery": "Siltuma atgūšana",
+          "night_heat_recovery": "Nakts siltuma atgūšana",
+          "free_cooling": "Bezmaksas dzesēšana"
+        }
+      },
+      "timed_exhaust_ends": {
+        "name": "Laika ierobežotās nosūkšanas beigas"
+      },
+      "damper_state": {
+        "name": "Aizvara stāvoklis",
+        "state": {
+          "closed": "Aizvērts",
+          "opening": "Atveras",
+          "open": "Atvērts",
+          "closing": "Aizveras"
+        }
+      },
+      "humidity_alarm_duration": {
+        "name": "Mitruma trauksmes ilgums"
+      },
+      "humidity_alarm_today": {
+        "name": "Mitruma trauksme šodien"
+      },
+      "humidity_alarm_current": {
+        "name": "Pašreizējā mitruma trauksme"
+      },
+      "night_alarm_duration": {
+        "name": "Nakts trauksmes ilgums"
+      },
+      "night_alarm_today": {
+        "name": "Nakts trauksme šodien"
+      },
+      "night_alarm_current": {
+        "name": "Pašreizējā nakts trauksme"
+      },
+      "command_latency": {
+        "name": "Pēdējās komandas latentums"
+      },
+      "command_latency_cloud": {
+        "name": "Komandas latentums (mākonis)"
+      },
+      "command_latency_local": {
+        "name": "Komandas latentums (lokāli)"
+      },
+      "command_latency_average": {
+        "name": "Vidējais komandu latentums"
+      },
+      "commands_sent": {
+        "name": "Nosūtītās komandas"
+      },
+      "commands_confirmed": {
+        "name": "Apstiprinātās komandas"
+      },
+      "commands_unconfirmed": {
+        "name": "Neapstiprinātās komandas"
+      },
+      "commands_rejected": {
+        "name": "Noraidītās komandas"
+      },
+      "zone_airflow": {
+        "name": "Zonas gaisa plūsma"
+      },
+      "zone_power": {
+        "name": "Zonas aprēķinātā jauda"
+      },
+      "zone_energy": {
+        "name": "Zonas aprēķinātā enerģija"
+      },
+      "zone_air_volume": {
+        "name": "Zonas pārvietotā gaisa tilpums"
+      },
+      "zone_running_units": {
+        "name": "Zonas darbojošās iekārtas"
+      },
+      "zone_units": {
+        "name": "Zonas iekārtas"
+      },
+      "zone_heat_recovered_power": {
+        "name": "Zonas atgūtā siltuma jauda"
+      },
+      "zone_heat_recovered_energy": {
+        "name": "Zonas atgūtā siltuma enerģija"
+      },
+      "house_airflow": {
+        "name": "Mājas gaisa plūsma"
+      },
+      "house_power": {
+        "name": "Mājas aprēķinātā jauda"
+      },
+      "house_energy": {
+        "name": "Mājas aprēķinātā enerģija"
+      },
+      "house_air_volume": {
+        "name": "Mājas pārvietotā gaisa tilpums"
+      },
+      "house_running_units": {
+        "name": "Mājas darbojošās iekārtas"
+      },
+      "house_units": {
+        "name": "Mājas iekārtas"
+      },
+      "house_heat_recovered_power": {
+        "name": "Mājas atgūtā siltuma jauda"
+      },
+      "house_heat_recovered_energy": {
+        "name": "Mājas atgūtā siltuma enerģija"
+      },
+      "outdoor_dew_point": {
+        "name": "Āra rasas punkts"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Āra absolūtais mitrums"
+      },
+      "house_address": {
+        "name": "Mājas adrese"
+      },
+      "house_latitude": {
+        "name": "Mājas ģeogrāfiskais platums"
+      },
+      "house_longitude": {
+        "name": "Mājas ģeogrāfiskais garums"
+      },
+      "house_time_zone": {
+        "name": "Mājas laika josla"
+      },
+      "house_time": {
+        "name": "Mājas laiks"
+      },
+      "filter_reset_status": {
+        "name": "Filtra atiestatīšanas statuss",
+        "state": {
+          "idle": "Dīkstāve",
+          "running": "Pārbauda",
+          "confirmed": "Apstiprināts",
+          "unconfirmed": "Nav apstiprināts"
+        }
+      },
+      "failed_readings": {
+        "name": "Neizdevušies nolasījumi"
+      },
+      "humidity_raw": {
+        "name": "Mitrums (neapstrādāts)"
+      },
+      "temperature_avg": {
+        "name": "Temperatūra (vidējā)"
+      },
+      "humidity_avg": {
+        "name": "Mitrums (vidējais)"
+      },
+      "fan_speed": {
+        "name": "Ventilatora ātrums",
+        "state": {
+          "low": "Zems",
+          "medium": "Vidējs",
+          "high": "Augsts",
+          "night": "Nakts",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Signāla stiprums (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Darbības režīms (skaitlis)"
+      },
+      "fan_speed_num": {
+        "name": "Ventilatora ātrums (skaitlis)"
+      },
+      "humidity_level_num": {
+        "name": "Mitruma mērķis (skaitlis)"
+      },
+      "filter_status_num": {
+        "name": "Filtra statuss (skaitlis)"
+      },
+      "zone_operating_mode": {
+        "name": "Zonas galvenās ierīces darbības režīms",
+        "state": {
+          "smart": "Viedais",
+          "auto": "Automātisks",
+          "heat_recovery": "Siltuma atgūšana",
+          "night": "Nakts",
+          "away": "Prombūtne",
+          "surveillance": "Uzraudzība",
+          "timed_extraction": "Laika ierobežota nosūkšana",
+          "extraction": "Nosūkšana",
+          "intake": "Pievade",
+          "master_slave_flow": "Plūsma no galvenās uz pakārtoto",
+          "slave_master_flow": "Plūsma no pakārtotās uz galveno",
+          "off": "Izslēgts",
+          "turbo": "Turbo (novecojis)"
+        }
+      },
+      "radon_level": {
+        "name": "Radona līmenis"
+      },
+      "dewpoint_indoor": {
+        "name": "Rasas punkts telpās"
+      },
+      "dewpoint_outdoor": {
+        "name": "Rasas punkts ārā"
+      },
+      "operating_mode_reported": {
+        "name": "Darbības režīms (ziņotais)",
+        "state": {
+          "smart": "Viedais",
+          "auto": "Automātisks",
+          "heat_recovery": "Siltuma atgūšana",
+          "night": "Nakts",
+          "away": "Prombūtne",
+          "surveillance": "Uzraudzība",
+          "timed_extraction": "Laika ierobežota nosūkšana",
+          "extraction": "Nosūkšana",
+          "intake": "Pievade",
+          "master_slave_flow": "Plūsma no galvenās uz pakārtoto",
+          "slave_master_flow": "Plūsma no pakārtotās uz galveno",
+          "off": "Izslēgts",
+          "turbo": "Turbo (novecojis)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Mitruma mērķis (ziņotais)",
+        "state": {
+          "dry": "Zems (40 %)",
+          "normal": "Vidējs (60 %)",
+          "moist": "Augsts (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Krēslas sensors (ziņotais)",
+        "state": {
+          "off": "Izslēgts",
+          "low": "Zema jutība",
+          "medium": "Augsta jutība",
+          "not_available": "Nav pieejams"
+        }
+      }
+    },
+    "binary_sensor": {
+      "humidity_alarm": {
+        "name": "Mitruma trauksme"
+      },
+      "filter_problem": {
+        "name": "Filtram nepieciešama uzmanība"
+      },
+      "night": {
+        "name": "Konstatēta nakts"
+      },
+      "schedule": {
+        "name": "Grafiks"
+      },
+      "cloud_connection": {
+        "name": "Savienojums ar mākoni"
+      },
+      "power": {
+        "name": "Barošana"
+      },
+      "power_cloud": {
+        "name": "Barošana (mākonis)"
+      },
+      "power_local": {
+        "name": "Barošana (lokāli)"
+      },
+      "running": {
+        "name": "Darbojas"
+      },
+      "running_cloud": {
+        "name": "Darbojas (mākonis)"
+      },
+      "running_local": {
+        "name": "Darbojas (lokāli)"
+      },
+      "cloud_reachable": {
+        "name": "Mākonis sasniedzams"
+      },
+      "measurement_valid": {
+        "name": "Reprezentatīvs mērījums"
+      },
+      "outdoor_humidifies": {
+        "name": "Āra gaiss mitrinātu"
+      },
+      "humidity_exhaust_active": {
+        "name": "Mitruma nosūkšana aktīva"
+      },
+      "night_reduction_active": {
+        "name": "Nakts samazinājums aktīvs"
+      },
+      "timed_exhaust_active": {
+        "name": "Laika ierobežotā nosūkšana aktīva"
+      },
+      "free_cooling_active": {
+        "name": "Bezmaksas dzesēšana aktīva"
+      },
+      "radon_protection": {
+        "name": "Radona aizsardzība aktīva"
+      },
+      "radon_meter_connected": {
+        "name": "Radona mērītājs pievienots"
+      },
+      "dewpoint_block": {
+        "name": "Ventilācija bloķēta (rasas punkts)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Rasas punkta kontrolieris pievienots"
+      },
+      "dewpoint_fallback": {
+        "name": "Rezerves ventilācija aktīva"
+      }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Darbības režīms",
+        "state": {
+          "smart": "Viedais",
+          "auto": "Automātisks",
+          "heat_recovery": "Siltuma atgūšana",
+          "night": "Nakts",
+          "away": "Prombūtne",
+          "surveillance": "Uzraudzība",
+          "timed_extraction": "Laika ierobežota nosūkšana",
+          "extraction": "Nosūkšana",
+          "intake": "Pievade",
+          "master_slave_flow": "Plūsma no galvenās uz pakārtoto",
+          "slave_master_flow": "Plūsma no pakārtotās uz galveno",
+          "off": "Izslēgts"
+        }
+      },
+      "humidity_level": {
+        "name": "Mitruma mērķis",
+        "state": {
+          "dry": "Zems (40 %)",
+          "normal": "Vidējs (60 %)",
+          "moist": "Augsts (75 %)"
+        }
+      },
+      "light_sensor_level": {
+        "name": "Krēslas sensors",
+        "state": {
+          "off": "Izslēgts",
+          "low": "Zema jutība",
+          "medium": "Augsta jutība"
+        }
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Grafika vadība"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Atiestatīt filtra statusu"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Grafiks"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Viedais",
+              "auto": "Automātisks",
+              "heat_recovery": "Siltuma atgūšana",
+              "night": "Nakts",
+              "away": "Prombūtne",
+              "surveillance": "Uzraudzība",
+              "timed_extraction": "Laika ierobežota nosūkšana",
+              "extraction": "Nosūkšana",
+              "intake": "Pievade",
+              "master_slave_flow": "Plūsma no galvenās uz pakārtoto",
+              "slave_master_flow": "Plūsma no pakārtotās uz galveno"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Zems",
+              "medium": "Vidējs",
+              "high": "Augsts",
+              "night": "Nakts",
+              "turbo": "Turbo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ambientika opcijas",
+        "description": "Izvēlieties, kuras opcijas mainīt. Katra lapa tiek saglabāta atsevišķi.",
+        "menu_options": {
+          "general": "Vispārīgi",
+          "averaging": "Vidējošana katrai iekārtai",
+          "radon": "NeuraCell-X radona aizsardzība",
+          "dewpoint": "NeuraCell-X rasas punkta kontrole"
+        }
+      },
+      "volumes": {
+        "title": "Telpu tilpumi",
+        "description": "Neobligāti: ievadiet telpas gaisa tilpumu m³, ko apkalpo katra iekārta. To izmanto gaisa apmaiņas intensitātes aprēķinam. Atstājiet lauku tukšu, lai izlaistu iekārtu."
+      },
+      "general": {
+        "title": "Ambientika opcijas",
+        "description": "Izvēlieties, cik bieži tiek aptaujāts Ambientika mākonis. Iekārta ziņo aptuveni ik pēc 30 sekundēm, tāpēc īsāki intervāli nedod neko. Pēc komandas integrācija trīs minūtes aptauj ik pēc 30 sekundēm un automātiski palēnina darbu, kamēr mākonis nav sasniedzams. Lokālā UDP uztveršana pievieno tiešraides vērtības no iekārtu apraides jūsu tīklā. Āra avots un filtra pamats nosaka atvasinātās vērtības; nākamajā solī tiek jautāts par telpu tilpumiem.",
+        "data": {
+          "scan_interval": "Aptaujas intervāls",
+          "local_udp": "Lokālā UDP uztveršana",
+          "raw_variants": "Izveidot neapstrādātu avotu variantus",
+          "outdoor_weather": "Āra laika apstākļu entītija",
+          "outdoor_temperature": "Āra temperatūras sensors",
+          "outdoor_humidity": "Āra mitruma sensors",
+          "filter_basis": "Filtra stundu skaitīšana",
+          "availability_failure_threshold": "Neveiksmīgas aptaujas pirms nepieejamības",
+          "command_coalesce_ms": "Komandu apvienošanas logs",
+          "average_window_min": "Vidējošanas logs",
+          "humidity_avg_hysteresis": "Mitruma vidējā histerēze",
+          "temperature_avg_hysteresis": "Temperatūras vidējā histerēze"
+        },
+        "data_description": {
+          "scan_interval": "Sekundes starp mākoņa atjauninājumiem (no 30 līdz 600).",
+          "local_udp": "Automātiskais režīms klausās līdz 60 sekundēm pēc katras palaišanas un turpina klausīties tikai tad, ja jūsu iekārtas tiek sadzirdētas. Ieslēgts klausās vienmēr un ziņo par problēmu, ja nekas nesaņem. Izslēgts nekad neklausās.",
+          "raw_variants": "Iespējot papildu mākoņa un lokālos variantus parametriem barošana, darbojas un pēdējo reizi redzēts. Tie pēc noklusējuma tiek izveidoti atspējoti.",
+          "outdoor_weather": "Laika apstākļu entītija āra temperatūrai un mitrumam. Iespējo siltuma atgūšanu, āra rasas punktu un žūšanas potenciālu.",
+          "outdoor_temperature": "Neobligāts temperatūras sensors; izmanto laika apstākļu entītijas temperatūras vietā.",
+          "outdoor_humidity": "Neobligāts mitruma sensors; izmanto laika apstākļu entītijas mitruma vietā.",
+          "filter_basis": "Darbības stundas skaita tikai tad, kad ventilators pārvieto gaisu; ieslēgtā stāvokļa laiks skaita visu laiku, kamēr iekārta ir ieslēgta.",
+          "availability_failure_threshold": "Neveiksmīgu mākoņa aptauju skaits pēc kārtas (no 1 līdz 10), pēc kura entītijas kļūst nepieejamas. Līdz tam tās saglabā pēdējās vērtības. Iekārta, kas ziņo, ka ir bezsaistē, uzreiz tiek rādīta kā nepieejama.",
+          "command_coalesce_ms": "Milisekundes (no 0 līdz 10000), kuru laikā vairākas vienas iekārtas komandas tiek apvienotas vienā pieprasījumā. 0 nosūta katru komandu atsevišķi.",
+          "average_window_min": "Derīgo telpas nolasījumu minūtes vidējotajā temperatūrā un mitrumā (no 1 līdz 240).",
+          "humidity_avg_hysteresis": "Saglabāt vidējoto mitrumu, līdz tas mainās vismaz par tik procentpunktiem (0 = izslēgts, līdz 10).",
+          "temperature_avg_hysteresis": "Saglabāt vidējoto temperatūru, līdz tā mainās vismaz par tik kelviniem (0 = izslēgts, līdz 5)."
+        }
+      },
+      "radon": {
+        "title": "NeuraCell-X radona aizsardzība",
+        "description": "Neobligāti, un izslēgts, līdz tiek izvēlēts avots. Kamēr radona līmenis ir augsts, katra vadāmā iekārta darbojas režīmā Pievade ar izvēlēto ventilatora ātrumu; pēc tam katrai iekārtai tiek atjaunots iepriekšējais režīms, ventilatora ātrums un mitruma līmenis. Nav pārbaudīts uz īstas aparatūras: izmantojiet tikai kā ērtību, nekad kā vienīgo radona aizsardzību.",
+        "data": {
+          "radon_entities": "Radona sensori",
+          "radon_alarm_entity": "Radona trauksmes entītija",
+          "radon_threshold": "Trauksmes slieksnis",
+          "radon_hysteresis": "Histerēze",
+          "radon_protection_fan": "Ventilatora ātrums aizsardzības laikā",
+          "radon_meter_timeout": "Mērītāja noildze"
+        },
+        "data_description": {
+          "radon_entities": "Viens vai vairāki sensori Bq/m³ (pCi/L tiek pārrēķināts). Tiek ņemta vērā augstākā vērtība.",
+          "radon_alarm_entity": "Bināra entītija, kas ir ieslēgta, kamēr ir aktīva radona trauksme. To var apvienot ar sensoriem; jebkurš no tiem uztur aizsardzību ieslēgtu.",
+          "radon_threshold": "Aizsardzība sākas pie šīs vērtības (no 50 līdz 1000 Bq/m³, pēc noklusējuma 300).",
+          "radon_hysteresis": "Aizsardzība beidzas, kad vērtība ir tik daudz zem sliekšņa (pēc noklusējuma 50).",
+          "radon_protection_fan": "Režīma Pievade ventilatora ātrums.",
+          "radon_meter_timeout": "Minūtes bez izmantojamas vērtības, līdz mērītājs tiek uzskatīts par atvienotu (0 = tiklīdz tas kļūst nepieejams, pēc noklusējuma 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "NeuraCell-X rasas punkta kontrole",
+        "description": "Neobligāti, un izslēgts, līdz tiek izvēlēts avots. Izvēlieties tieši vienu avotu: bloķēšanas entītiju, rasas punkta kontrolieri vai četrus sensorus. Kamēr ventilācija ienestu mitrumu, izvēlētās iekārtas tiek izslēgtas; pēc tam tām tiek atjaunots iepriekšējais stāvoklis. Nav pārbaudīts uz īstas aparatūras.",
+        "data": {
+          "dewpoint_block_entity": "Bloķēšanas entītija",
+          "dewpoint_controller_entity": "Rasas punkta kontroliera entītija",
+          "dewpoint_indoor_temp_entity": "Telpu temperatūras sensors",
+          "dewpoint_indoor_humidity_entity": "Telpu mitruma sensors",
+          "dewpoint_outdoor_temp_entity": "Āra temperatūras sensors",
+          "dewpoint_outdoor_humidity_entity": "Āra mitruma sensors",
+          "dewpoint_block_devices": "Izslēdzamās iekārtas",
+          "dewpoint_margin": "Rezerve",
+          "dewpoint_hysteresis": "Histerēze",
+          "dewpoint_source_timeout": "Avota noildze",
+          "dewpoint_lost_action": "Kad avots ir zaudēts",
+          "dewpoint_fallback_timeout": "Rezerves ventilācija pēc",
+          "dewpoint_fallback_fan": "Rezerves ventilatora ātrums"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "Ieslēgts nozīmē: neventilēt.",
+          "dewpoint_controller_entity": "Ieslēgts, kamēr kontrolieris ventilē; izslēgts nozīmē: neventilēt.",
+          "dewpoint_indoor_temp_entity": "Ar četriem sensoriem ventilācija tiek bloķēta, kad āra rasas punkts ir vienāds ar telpu rasas punktu mīnus rezerve vai augstāks. Nepieciešami visi četri.",
+          "dewpoint_indoor_humidity_entity": "Relatīvais mitrums procentos.",
+          "dewpoint_outdoor_temp_entity": "Āra temperatūra.",
+          "dewpoint_outdoor_humidity_entity": "Relatīvais mitrums procentos.",
+          "dewpoint_block_devices": "Atstājiet tukšu visām iekārtām. Radona aizsardzība vienmēr attiecas uz katru iekārtu.",
+          "dewpoint_margin": "Grādi zem telpu rasas punkta, pie kuriem sākas bloķēšana (no 0 līdz 20, pēc noklusējuma 1,0).",
+          "dewpoint_hysteresis": "Papildu grādi pirms bloķēšanas beigām (pēc noklusējuma 0,5).",
+          "dewpoint_source_timeout": "Minūtes, cik ilgi nepieejams avots drīkst klusēt, līdz tiek uzskatīts par atvienotu (0 = uzreiz, pēc noklusējuma 30).",
+          "dewpoint_lost_action": "Ko bloķēšana dara, kamēr avots ir atvienots.",
+          "dewpoint_fallback_timeout": "Ja bloķēšana notur iekārtas izslēgtas un ne rasas punkta avots, ne radona mērītājs neziņo tik minūtes, bloķētās iekārtas darbojas siltuma atgūšanā zemā līmenī (0 = nekad, pēc noklusējuma 30).",
+          "dewpoint_fallback_fan": "Rezerves ventilācijas ventilatora ātrums."
+        }
+      },
+      "averaging": {
+        "title": "Vidējošana: {unit}",
+        "description": "Neobligāti pārrakstījumi iekārtai {unit}. Atstājiet lauku tukšu, lai izmantotu globālo vērtību no vispārīgās lapas. Lapa tiek rādīta vienu reizi katrai iekārtai.",
+        "data": {
+          "window_min": "Vidējošanas logs",
+          "humidity_hysteresis": "Mitruma histerēze",
+          "temperature_hysteresis": "Temperatūras histerēze"
+        },
+        "data_description": {
+          "window_min": "Vidējotās temperatūras un mitruma logs, no 1 līdz 240 minūtēm.",
+          "humidity_hysteresis": "Mazākās mitruma izmaiņas, kas pārvieto vidējo vērtību, no 0 līdz 10 %.",
+          "temperature_hysteresis": "Mazākās temperatūras izmaiņas, kas pārvieto vidējo vērtību, no 0 līdz 5 K."
+        }
+      }
+    },
+    "error": {
+      "dewpoint_one_source": "Izvēlieties tikai vienu avotu: bloķēšanas entītiju, kontroliera entītiju vai četrus sensorus.",
+      "dewpoint_four_sensors": "Četri sensori (telpu un āra temperatūra un mitrums) ir nepieciešami kopā."
+    },
+    "abort": {
+      "no_units": "Šajā kontā nav iekārtu, ko konfigurēt"
+    }
+  },
+  "services": {
+    "set_state": {
+      "name": "Iestatīt stāvokli",
+      "description": "Iestatiet darbības režīmu, ventilatora ātrumu, mitruma mērķi un gaismas sensora jutību ar vienu komandu. Mainās tikai norādītās vērtības.",
+      "fields": {
+        "operating_mode": {
+          "name": "Darbības režīms",
+          "description": "Jaunais darbības režīms."
+        },
+        "fan_speed": {
+          "name": "Ventilatora ātrums",
+          "description": "Jaunais ventilatora ātrums; tikai režīmiem ar izvēlamu ātrumu."
+        },
+        "humidity_level": {
+          "name": "Mitruma mērķis",
+          "description": "Jaunais mitruma mērķis; tikai režīmos Automātisks un Uzraudzība."
+        },
+        "light_sensor_level": {
+          "name": "Gaismas sensora jutība",
+          "description": "Jaunā gaismas sensora jutība; tikai režīmos Viedais un Automātisks."
+        }
+      }
+    },
+    "set_time_slot": {
+      "name": "Iestatīt laika intervālu",
+      "description": "Izveidojiet iknedēļas laika intervālu vai mainiet esošu, ja norādīts laika intervāla identifikators. Izlaistās vērtības paliek nemainītas. Intervāls nedrīkst pārklāties ar citu intervālu tajā pašā dienā.",
+      "fields": {
+        "slot_id": {
+          "name": "Laika intervāls",
+          "description": "Maināmā esošā laika intervāla identifikators. Atstājiet tukšu, lai izveidotu jaunu. Izmantojiet pakalpojumu Iegūt grafiku, lai izvadītu identifikatorus."
+        },
+        "day": {
+          "name": "Diena",
+          "description": "Laika intervāla nedēļas diena."
+        },
+        "start": {
+          "name": "Sākums",
+          "description": "Sākuma laiks. Sekundēm jābūt nullei."
+        },
+        "end": {
+          "name": "Beigas",
+          "description": "Beigu laiks tajā pašā dienā, pēc sākuma. Sekundēm jābūt nullei."
+        },
+        "operating_mode": {
+          "name": "Darbības režīms",
+          "description": "Laika intervāla darbības režīms."
+        },
+        "fan_speed": {
+          "name": "Ventilatora ātrums",
+          "description": "Ventilatora ātrums. Jaunam laika intervālam pēc noklusējuma ir zems. Turbo tikai tad, ja iekārta to atļauj."
+        },
+        "humidity_level": {
+          "name": "Mitruma mērķis",
+          "description": "Mitruma mērķis. Jaunam laika intervālam pēc noklusējuma ir normāls."
+        },
+        "light_sensor_level": {
+          "name": "Gaismas sensora jutība",
+          "description": "Gaismas sensora jutība. Jaunam laika intervālam pēc noklusējuma ir izslēgts."
+        }
+      }
+    },
+    "delete_time_slot": {
+      "name": "Dzēst laika intervālu",
+      "description": "Dzēst vienu iknedēļas laika intervālu.",
+      "fields": {
+        "slot_id": {
+          "name": "Laika intervāls",
+          "description": "Dzēšamā laika intervāla identifikators."
+        }
+      }
+    },
+    "clear_schedule": {
+      "name": "Notīrīt grafiku",
+      "description": "Dzēst visus iekārtas iknedēļas laika intervālus. To nevar atsaukt.",
+      "fields": {
+        "confirm": {
+          "name": "Apstiprināt",
+          "description": "Jābūt ieslēgtam, lai izdzēstu visus laika intervālus."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Iegūt grafiku",
+      "description": "Atgriezt iekārtas iknedēļas laika intervālus kopā ar to identifikatoriem."
+    },
+    "copy_schedule_day": {
+      "name": "Kopēt grafika dienu",
+      "description": "Aizstāt vienas vai vairāku dienu laika intervālus ar avota dienas intervālu kopiju. Vispirms viss tiek pārbaudīts; ja pieprasījums neizdodas, iepriekšējie intervāli tiek atjaunoti.",
+      "fields": {
+        "source_day": {
+          "name": "Avota diena",
+          "description": "Nedēļas diena, kuras laika intervāli tiek kopēti."
+        },
+        "target_days": {
+          "name": "Mērķa dienas",
+          "description": "Nedēļas dienas, kuru laika intervāli tiek dzēsti un aizstāti ar kopijām."
+        },
+        "confirm": {
+          "name": "Apstiprināt",
+          "description": "Jābūt ieslēgtam: mērķa dienu laika intervāli tiek aizstāti."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Pārdēvēt ierīci",
+      "description": "Pārdēvējiet iekārtu Ambientika mākonī, tāpat kā oficiālajā lietotnē (pārbaudiet savā uzstādījumā). Nosaukums tiek apgriezts, un tajā ir no 1 līdz 50 rakstzīmēm.",
+      "fields": {
+        "name": {
+          "name": "Jaunais nosaukums",
+          "description": "Ierīces jaunais nosaukums."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Pārdēvēt zonu",
+      "description": "Pārdēvējiet izvēlētās iekārtas zonu Ambientika mākonī, tāpat kā oficiālajā lietotnē (pārbaudiet savā uzstādījumā).",
+      "fields": {
+        "name": {
+          "name": "Jaunais nosaukums",
+          "description": "Zonas jaunais nosaukums."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Pārdēvēt māju",
+      "description": "Pārdēvējiet izvēlētās iekārtas māju Ambientika mākonī, tāpat kā oficiālajā lietotnē (pārbaudiet savā uzstādījumā).",
+      "fields": {
+        "name": {
+          "name": "Jaunais nosaukums",
+          "description": "Mājas jaunais nosaukums."
+        }
+      }
+    }
+  },
+  "selector": {
+    "local_udp": {
+      "options": {
+        "auto": "Automātiski (noteikt)",
+        "on": "Ieslēgts",
+        "off": "Izslēgts"
+      }
+    },
+    "filter_basis": {
+      "options": {
+        "operating": "Darbības stundas (ventilators pārvieto gaisu)",
+        "on_time": "Ieslēgtā stāvokļa laiks"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Zems",
+        "medium": "Vidējs",
+        "high": "Augsts"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Paturēt pēdējo lēmumu",
+        "release": "Atcelt bloķēšanu",
+        "block": "Bloķēt"
+      }
+    }
+  },
+  "issues": {
+    "local_udp_bind_failed": {
+      "title": "Lokālo UDP uztveršanu nevar sākt",
+      "description": "Integrācija nevarēja atvērt lokālo UDP portu(-us) {ports}. Iespējams, tos jau izmanto cita programma. Lokālai uztveršanai iekārtu apraidei jāsasniedz Home Assistant: Home Assistant OS un Supervised darbojas uzreiz, Docker konteineram vajag network_mode: host, un iekārtām citā VLAN vajag Home Assistant interfeisu šajā VLAN (Home Assistant OS: ha network vlan) vai apraides retranslatoru; ugunsmūra noteikumi apraidi nepārsūta. Iestatiet opciju uz Izslēgts vai Automātiski, ja nevēlaties lokālos datus. Mākoņa dati turpina darboties."
+    },
+    "local_udp_no_frames": {
+      "title": "Netika saņemta neviena lokālā apraide",
+      "description": "Lokālā UDP uztveršana ir ieslēgta un klausās portā(-os) {ports}, taču vairākas minūtes neatnāca neviena apraide no jūsu iekārtām. Lokālai uztveršanai apraidei jāsasniedz Home Assistant: Home Assistant OS un Supervised darbojas uzreiz, Docker konteineram vajag network_mode: host, un iekārtām citā VLAN vajag Home Assistant interfeisu šajā VLAN (Home Assistant OS: ha network vlan) vai apraides retranslatoru; ugunsmūra noteikumi apraidi nepārsūta. Šī problēma pazūd pati, tiklīdz tiek saņemti kadri. Mākoņa dati turpina darboties."
+    }
+  }
+}
