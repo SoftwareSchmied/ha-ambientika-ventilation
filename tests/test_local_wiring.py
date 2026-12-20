@@ -25,6 +25,7 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
+from .options_helpers import open_general
 from .wiring_helpers import (
     MASTER,
     FakeListener,
@@ -508,7 +509,7 @@ async def test_options_flow_offers_local_options_with_defaults(hass) -> None:
     entry = MockConfigEntry(domain=DOMAIN, data={})
     entry.add_to_hass(hass)
 
-    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await open_general(hass, entry.entry_id)
 
     defaults = {
         str(key): key.default()
@@ -534,7 +535,7 @@ async def test_options_flow_saves_local_options(hass) -> None:
     entry.add_to_hass(hass)
 
     with patch.object(hass.config_entries, "async_schedule_reload") as reload:
-        result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await open_general(hass, entry.entry_id)
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
             {
@@ -565,7 +566,7 @@ async def test_options_flow_rejects_an_unknown_mode(hass) -> None:
 
     entry = MockConfigEntry(domain=DOMAIN, data={})
     entry.add_to_hass(hass)
-    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await open_general(hass, entry.entry_id)
     with pytest.raises(vol.Invalid):
         result["data_schema"]({"scan_interval": 60, "local_udp": "sometimes"})
 

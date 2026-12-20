@@ -185,6 +185,29 @@ They are created only when the cloud reports the value. The privacy rule is
 unchanged: address, coordinates and time are never attributes of any entity and
 never part of the diagnostics download.
 
+## NeuraCell-X
+
+On the device `neuracell_x_<entry id>` ("NeuraCell-X"). Optional: nothing is
+created until a radon or dew-point source is configured under **Configure**,
+and only the entities of the configured sources exist. All are always
+available and untested on real hardware. Unique IDs are
+`<entry id>_neuracell_<key>`.
+
+| Platform | Unique ID | Value | Created for |
+| --- | --- | --- | --- |
+| Binary sensor | `<entry id>_neuracell_radon_protection` | Radon Protection Active (safety); attributes `radon_threshold`, `radon_value_alarm`, `radon_signal_alarm` | any radon source |
+| Binary sensor | `<entry id>_neuracell_radon_meter_connected` | Radon Meter Connected (connectivity) | any radon source |
+| Sensor | `<entry id>_neuracell_radon_level` | Radon Level, highest current value in Bq/m³ | radon sensors |
+| Binary sensor | `<entry id>_neuracell_dewpoint_block` | Ventilation Blocked (Dew Point) | any dew-point source |
+| Binary sensor | `<entry id>_neuracell_dewpoint_controller_connected` | Dew-Point Controller Connected (connectivity) | any dew-point source |
+| Binary sensor | `<entry id>_neuracell_dewpoint_fallback` | Fallback Ventilation Active (problem) | any dew-point source |
+| Sensor | `<entry id>_neuracell_dewpoint_indoor` | Dew Point Indoor in °C | the four sensors |
+| Sensor | `<entry id>_neuracell_dewpoint_outdoor` | Dew Point Outdoor in °C | the four sensors |
+
+Connected entities report "unknown" while the source has not been judged yet
+(first 90 seconds after a start). Entities of a source that is no longer
+configured are removed at the next reload.
+
 ## Derived data
 
 All entities below come from the derived-data engine (see

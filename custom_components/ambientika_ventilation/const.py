@@ -296,3 +296,61 @@ FILTER_STATUS_INDEX: Final = {
 SLAVE_ROLES: Final = ("SlaveEqualMaster", "SlaveOppositeMaster")
 
 SIGNAL_RAW_OFFSET: Final = 256
+
+# --- NeuraCell-X protection (radon and dew point) ---------------------------
+
+CONF_RADON_ENTITIES: Final = "radon_entities"
+CONF_RADON_ALARM_ENTITY: Final = "radon_alarm_entity"
+CONF_RADON_THRESHOLD: Final = "radon_threshold"
+CONF_RADON_HYSTERESIS: Final = "radon_hysteresis"
+CONF_RADON_FAN: Final = "radon_protection_fan"
+CONF_RADON_TIMEOUT: Final = "radon_meter_timeout"
+CONF_DEW_BLOCK_ENTITY: Final = "dewpoint_block_entity"
+CONF_DEW_CONTROLLER_ENTITY: Final = "dewpoint_controller_entity"
+CONF_DEW_INDOOR_TEMP: Final = "dewpoint_indoor_temp_entity"
+CONF_DEW_INDOOR_HUMIDITY: Final = "dewpoint_indoor_humidity_entity"
+CONF_DEW_OUTDOOR_TEMP: Final = "dewpoint_outdoor_temp_entity"
+CONF_DEW_OUTDOOR_HUMIDITY: Final = "dewpoint_outdoor_humidity_entity"
+CONF_DEW_BLOCK_DEVICES: Final = "dewpoint_block_devices"
+CONF_DEW_MARGIN: Final = "dewpoint_margin"
+CONF_DEW_HYSTERESIS: Final = "dewpoint_hysteresis"
+CONF_DEW_TIMEOUT: Final = "dewpoint_source_timeout"
+CONF_DEW_LOST_ACTION: Final = "dewpoint_lost_action"
+CONF_DEW_FALLBACK_TIMEOUT: Final = "dewpoint_fallback_timeout"
+CONF_DEW_FALLBACK_FAN: Final = "dewpoint_fallback_fan"
+
+RADON_OPTION_KEYS: Final = (
+    CONF_RADON_ENTITIES,
+    CONF_RADON_ALARM_ENTITY,
+    CONF_RADON_THRESHOLD,
+    CONF_RADON_HYSTERESIS,
+    CONF_RADON_FAN,
+    CONF_RADON_TIMEOUT,
+)
+DEW_OPTION_KEYS: Final = (
+    CONF_DEW_BLOCK_ENTITY,
+    CONF_DEW_CONTROLLER_ENTITY,
+    CONF_DEW_INDOOR_TEMP,
+    CONF_DEW_INDOOR_HUMIDITY,
+    CONF_DEW_OUTDOOR_TEMP,
+    CONF_DEW_OUTDOOR_HUMIDITY,
+    CONF_DEW_BLOCK_DEVICES,
+    CONF_DEW_MARGIN,
+    CONF_DEW_HYSTERESIS,
+    CONF_DEW_TIMEOUT,
+    CONF_DEW_LOST_ACTION,
+    CONF_DEW_FALLBACK_TIMEOUT,
+    CONF_DEW_FALLBACK_FAN,
+)
+NEURACELL_OPTION_KEYS: Final = RADON_OPTION_KEYS + DEW_OPTION_KEYS
+PROTECTION_FANS: Final = ("low", "medium", "high")
+DEFAULT_RADON_THRESHOLD: Final = 300
+DEFAULT_RADON_HYSTERESIS: Final = 50
+DEFAULT_RADON_TIMEOUT: Final = 30
+DEFAULT_DEW_MARGIN: Final = 1.0
+DEFAULT_DEW_HYSTERESIS: Final = 0.5
+DEFAULT_DEW_TIMEOUT: Final = 30
+DEFAULT_DEW_FALLBACK_TIMEOUT: Final = 30
+NEURACELL_STORE_KEY_PREFIX: Final = f"{DOMAIN}.neuracell"
+NEURACELL_STORE_VERSION: Final = 1
+NEURACELL_DEVICE_PREFIX: Final = "neuracell_x_"
