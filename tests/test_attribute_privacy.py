@@ -16,6 +16,8 @@ from custom_components.ambientika_ventilation.binary_sensor import (
 from custom_components.ambientika_ventilation.button import (
     AmbientikaResetFilterButton,
 )
+from custom_components.ambientika_ventilation.calendar import AmbientikaScheduleCalendar
+from custom_components.ambientika_ventilation.climate import AmbientikaClimate
 from custom_components.ambientika_ventilation.fan import AmbientikaFan
 from custom_components.ambientika_ventilation.models import (
     AmbientikaSchedule,
@@ -31,8 +33,14 @@ from custom_components.ambientika_ventilation.sensor import (
     AmbientikaHouseSensor,
     AmbientikaScheduleSensor,
     AmbientikaSensor,
+    AmbientikaZoneModeSensor,
 )
 from custom_components.ambientika_ventilation.switch import AmbientikaScheduleSwitch
+from custom_components.ambientika_ventilation.unit_health import FailedReadingTracker
+from custom_components.ambientika_ventilation.unit_sensors import (
+    AmbientikaFailedReadingsSensor,
+    AmbientikaFilterResetStatusSensor,
+)
 
 from .test_entities import SERIAL, coordinator_with_status
 
@@ -104,8 +112,18 @@ def _all_entities():
     entities += [
         AmbientikaHouseSensor(coordinator, HOUSE_ID, item) for item in HOUSE_SENSORS
     ]
+    # Climate, calendar, zone mode and the per-unit health sensors.
+    coordinator.failed_readings = FailedReadingTracker()
+    coordinator.filter_reset_status.return_value = "idle"
     analytics = MagicMock()
     analytics.values.return_value = {}
+    entities += [
+        AmbientikaClimate(coordinator, analytics, SERIAL),
+        AmbientikaScheduleCalendar(coordinator, SERIAL),
+        AmbientikaZoneModeSensor(coordinator, SERIAL),
+        AmbientikaFilterResetStatusSensor(coordinator, SERIAL),
+        AmbientikaFailedReadingsSensor(coordinator, SERIAL),
+    ]
     for item in DESCRIPTIONS:
         target = DerivedTarget(item, SERIAL, f"{SERIAL}_{item.key}", MagicMock())
         cls = (
