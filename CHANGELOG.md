@@ -46,6 +46,18 @@ All notable changes to this project are documented here. The format follows
   the entities that needed it. `cloud_success_rate` (disabled by default) is
   rounded to 0.1 % so that it no longer changes with every poll after a failure.
 
+- `night_alarm_current` and `humidity_alarm_current` (disabled by default) are
+  now timestamps: the start of the running alarm, unknown while no alarm
+  runs. Before, they were the minutes of the running alarm and wrote a row every
+  minute. The entity ids stay; the device class and the unit change.
+- Every counter that grows while a unit runs (air volume, energy, recovered
+  heat, hours, runtime, alarm sums, also the zone and house totals) is written at
+  most every 5 minutes. The exact value is written when a unit stops, at local
+  midnight and when the entry unloads; nothing is lost and the long-term
+  statistics are unchanged, only the write cadence is.
+- The connection sensors restore `last_contact` after a restart of Home
+  Assistant while they are off.
+
 ### Added
 
 - Regression tests that set up every entity, let ten minutes of unchanged data

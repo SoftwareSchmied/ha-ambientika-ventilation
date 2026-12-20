@@ -513,8 +513,12 @@ class _Gate:
                 changed[key] = value
         return changed
 
-    def flush(self, now: float) -> dict[str, dict[str, Any]]:
-        """Write the held back values whose throttle window has ended."""
+    def flush(self, now: float, *, force: bool = False) -> dict[str, dict[str, Any]]:
+        """Write the held back values whose throttle window has ended.
+
+        ``force`` writes all of them now (a unit stopped, midnight, unload), so
+        the shown value is exact.
+        """
         written: dict[str, dict[str, Any]] = {}
         for slot, value in list(self._pending.items()):
             record = self._last.get(slot)
@@ -523,7 +527,7 @@ class _Gate:
                 del self._pending[slot]
                 continue
             last, at = record
-            if now - at < desc.min_interval_s:
+            if not force and now - at < desc.min_interval_s:
                 continue
             del self._pending[slot]
             if _differs(slot[1], value, last):
@@ -1270,7 +1274,7 @@ class AnalyticsEngine:
         # F11 / F19
         out.update(self._automatics(dev, snap, moment, now, wall))
         # F17
-        out.update(self._alarms(dev, now))
+        out.update(self._alarms(dev, now, wall))
         # F18
         out.update(self._commands(dev))
         return out
@@ -1473,9 +1477,13 @@ class AnalyticsEngine:
         since = dev.stop_since if dev.stop_since is not None else now
         return "closing" if now - since < self.config.damper_close_s else "closed"
 
-    def _alarms(self, dev: _Device, now: float) -> dict[str, Any]:
-        def current(since: float | None) -> float:
-            return 0.0 if since is None else max(now - since, 0.0) / 60.0
+    def _alarms(self, dev: _Device, now: float, wall: datetime) -> dict[str, Any]:
+        def current(since: float | None) -> datetime | None:
+            # The start of the running alarm: it changes once per alarm, a
+            # running duration would change every minute.
+            if since is None:
+                return None
+            return wall - timedelta(seconds=max(now - since, 0.0))
 
         return {
             "humidity_alarm_duration": dev.humidity_alarm_s / 3600.0,
@@ -1599,9 +1607,12 @@ class AnalyticsEngine:
         ]:
             del self._scopes[scope_id]
 
-    def flush(self, now: float) -> dict[str, dict[str, Any]]:
-        """Return the values the throttle held back whose window has ended."""
-        return self._gate.flush(now)
+    def flush(self, now: float, *, force: bool = False) -> dict[str, dict[str, Any]]:
+        """Return the values the throttle held back whose window has ended.
+
+        With ``force`` every held back value is returned, whatever its window.
+        """
+        return self._gate.flush(now, force=force)
 
     def _finish(
         self, scope_id: str, scope: str, raw: Mapping[str, Any], now: float

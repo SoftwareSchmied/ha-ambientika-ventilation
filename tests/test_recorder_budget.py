@@ -238,6 +238,13 @@ async def test_a_running_unit_in_steady_state_writes_no_row_for_time_alone(
         if not accumulates(ids[entity_id])
     }
     assert not noisy, f"entities that changed without a real change: {noisy}"
+    # An accumulator is written at most every five minutes, not every minute.
+    heavy = {
+        ids[entity_id]: count
+        for entity_id, count in recorder.changed.items()
+        if count > 2
+    }
+    assert not heavy, f"accumulators that wrote more than twice: {heavy}"
 
     # The connectivity sensors were rewritten on every contact instead.
     connected = {
@@ -411,3 +418,159 @@ async def test_the_last_contact_stays_fixed_while_the_sensor_is_off(
     assert recorder.changed[local] == 0
     final = hass.states.get(local)
     assert final is not None and final.attributes["last_contact"] == contact
+
+
+# --- a running night alarm ---------------------------------------------------
+
+
+async def test_a_night_alarm_writes_its_start_once_and_its_sums_rarely(
+    hass: HomeAssistant, houses_payload, status_payload, everything_enabled, freezer
+) -> None:
+    """The start is one row per alarm; the sums follow the five-minute pattern."""
+    alarm = {**status_payload, "nightAlarm": True}
+    with patch_session(mock_api(houses_payload, alarm)), fake_listeners():
+        entry = await setup_all(hass)
+        frames = Frames(entry)
+        frames.send(first=True)
+        await hass.async_block_till_done()
+        registry = registry_of(hass, entry)
+        await minutes(hass, freezer, entry, frames, WARM_UP_MINUTES)
+        by_unique = {item.unique_id: eid for eid, item in registry.items()}
+        names = ("night_alarm_current", "night_alarm_today", "night_alarm_duration")
+        watched = {name: by_unique[f"{MASTER}_{name}"] for name in names}
+        started = hass.states.get(watched["night_alarm_current"])
+        assert started is not None and started.state not in ("unknown", "unavailable")
+
+        recorder = Recorder(hass, set(watched.values()))
+        await minutes(hass, freezer, entry, frames, MINUTES)
+        recorder.stop()
+
+        assert recorder.changed[watched["night_alarm_current"]] == 0
+        assert recorder.changed[watched["night_alarm_today"]] <= 2
+        assert recorder.changed[watched["night_alarm_duration"]] <= 2
+        still = hass.states.get(watched["night_alarm_current"])
+        assert still is not None and still.state == started.state
+
+
+async def test_the_exact_value_is_written_when_the_unit_stops(
+    hass: HomeAssistant, cloud, everything_enabled, freezer
+) -> None:
+    """A value held back by the five-minute window is written at the stop."""
+    entry = await setup_all(hass)
+    frames = Frames(entry)
+    frames.send(first=True)
+    await hass.async_block_till_done()
+    registry = registry_of(hass, entry)
+    volume = next(
+        eid
+        for eid, item in registry.items()
+        if item.unique_id == f"{MASTER}_air_volume"
+    )
+    await minutes(hass, freezer, entry, frames, WARM_UP_MINUTES)
+    engine = entry.runtime_data.analytics.engine
+    # The unit stops: the shown value equals the counter, however recent the
+    # last write was.
+    stopped = {**cloud.async_device_status.side_effect(MASTER), "operatingMode": "Off"}
+    cloud.async_device_status.side_effect = lambda serial: {
+        **stopped,
+        "deviceSerialNumber": serial,
+    }
+    cloud.async_house_devices_status.return_value["zoneDevicesInfo"][0][
+        "statusPacket"
+    ] = stopped
+    frames.frame.update(coupling=Coupling.IDLE, direction=Direction.STOPPED)
+    await half_minute(hass, freezer, entry, frames, poll=True)
+    await half_minute(hass, freezer, entry, frames, poll=True)
+    shown = float(hass.states.get(volume).state)
+    exact = engine.export_state()["devices"][MASTER]["volume_m3"]
+    assert shown == pytest.approx(exact, abs=0.05)
+
+
+async def test_flush_all_writes_the_held_back_values_at_midnight_and_stop(
+    hass: HomeAssistant, cloud, everything_enabled, freezer
+) -> None:
+    """The midnight and unload paths write the values the window held back."""
+    entry = await setup_all(hass)
+    analytics = entry.runtime_data.analytics
+    frames = Frames(entry)
+    frames.send(first=True)
+    await minutes(hass, freezer, entry, frames, 2)
+    written: list[str] = []
+    real = analytics.engine.flush
+
+    def spy(now, *, force=False):
+        result = real(now, force=force)
+        written.append("force" if force else "window")
+        return result
+
+    analytics.engine.flush = spy
+    analytics._wall_clock = dt_util.now  # follow the frozen time
+    freezer.move_to(dt_util.now().replace(hour=23, minute=59, second=45))
+    analytics._on_tick(dt_util.utcnow())
+    freezer.tick(timedelta(seconds=30))
+    analytics._on_tick(dt_util.utcnow())  # the date changed
+    assert written[-2:] == ["force", "force"]
+    await analytics.async_stop()
+    assert written[-1] == "force"
+
+
+# --- the last contact survives a restart ------------------------------------
+
+
+async def test_the_last_contact_is_restored_after_a_restart(
+    hass: HomeAssistant,
+) -> None:
+    """A sensor that is off after the start shows the contact it had before."""
+    from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
+
+    from custom_components.ambientika_ventilation.binary_sensor import (
+        AmbientikaCloudConnection,
+        AmbientikaCloudReachable,
+        AmbientikaLocalConnection,
+    )
+    from homeassistant.core import State
+
+    from .hub_helpers import cloud as cloud_data
+    from .hub_helpers import device, make_hub
+    from .test_entities import SERIAL, coordinator_with_status
+
+    previous = State(
+        "binary_sensor.x", "off", {"last_contact": "2026-12-20T10:00:00+00:00"}
+    )
+    hub, _clock = make_hub()
+    hub.update_cloud(cloud_data(device(SERIAL)))
+    coordinator = coordinator_with_status()
+    coordinator.async_add_poll_listener = MagicMock(return_value=lambda: None)
+    entities = [
+        AmbientikaCloudConnection(coordinator, SERIAL),
+        AmbientikaLocalConnection(coordinator, hub, SERIAL),
+        AmbientikaCloudReachable("entry", hub),
+    ]
+    for entity in entities:
+        entity.hass = hass
+        entity.async_get_last_state = AsyncMock(return_value=previous)
+        with patch.object(
+            type(entity), "is_on", new_callable=PropertyMock, return_value=False
+        ):
+            await entity.async_added_to_hass()
+            assert entity.extra_state_attributes == {
+                "last_contact": "2026-12-20T10:00:00+00:00"
+            }, type(entity).__name__
+        # Contact is back: the attribute is removed again.
+        with patch.object(
+            type(entity), "is_on", new_callable=PropertyMock, return_value=True
+        ):
+            entity._note_contact(True)
+            assert entity.extra_state_attributes is None
+        entity.async_get_last_state = AsyncMock(return_value=None)
+    fresh = AmbientikaCloudConnection(coordinator, SERIAL)
+    fresh.hass = hass
+    fresh.async_get_last_state = AsyncMock(return_value=State("a.b", "off", {}))
+    with patch.object(
+        AmbientikaCloudConnection,
+        "is_on",
+        new_callable=PropertyMock,
+        return_value=False,
+    ):
+        await fresh.async_added_to_hass()
+        assert fresh.extra_state_attributes is None  # nothing to restore

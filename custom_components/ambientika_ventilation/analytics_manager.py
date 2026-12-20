@@ -24,7 +24,7 @@ import logging
 import time
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from itertools import count
 from typing import Any, Final
 
@@ -296,6 +296,8 @@ class AmbientikaAnalytics:
         self._availability: dict[str, bool] = {}
         self._pending: dict[str, dict[int, _Pending]] = {}
         self._active = False
+        self._unit_running: dict[str, bool] = {}
+        self._tick_day: date | None = None
         self._save_pending = False
         self._poll_refreshed = False
         self._full_refresh_at: float | None = None
@@ -333,7 +335,8 @@ class AmbientikaAnalytics:
         return detach
 
     async def async_stop(self) -> None:
-        """Write the counters one last time."""
+        """Write the held back values and the counters one last time."""
+        self._flush(self._clock(), force=True)
         self._save_pending = False
         await self._store.async_save(self.engine.export_state())
 
@@ -602,13 +605,21 @@ class AmbientikaAnalytics:
                 self.engine.forget(serial)
                 self._values.pop(serial, None)
             self._active = False
+        stopped = False
         for unit in units.values():
             snapshot = self._snapshot(unit)
-            self._active = self._active or bool(snapshot.power or snapshot.running)
+            running = bool(snapshot.power or snapshot.running)
+            stopped = stopped or (
+                self._unit_running.get(unit.serial, False) and not running
+            )
+            self._unit_running[unit.serial] = running
+            self._active = self._active or running
             derived = self.engine.update(unit.serial, snapshot, now, wall, outdoor)
             self._publish(unit.serial, derived.values, derived.changed)
         self._publish_totals(units, now)
         self._publish_availability()
+        if stopped:
+            self._flush(now, force=True)  # the shown counters are exact at a stop
         self.updates += 1
         self._schedule_save()
 
@@ -663,11 +674,20 @@ class AmbientikaAnalytics:
             self._full_refresh_at is not None
             and now - self._full_refresh_at < TICK_SKIP_AFTER_REFRESH
         )
+        day = self._wall_clock().date()
+        midnight = self._tick_day is not None and day != self._tick_day
+        self._tick_day = day
+        if midnight:
+            self._flush(now, force=True)  # the last values of the old day
         if self._active and not recent:
             self.refresh()
         # Trailing edge of the recorder throttle: values held back during the
         # last window are written now, even when nothing else triggers an update.
-        for scope_id, changed in self.engine.flush(now).items():
+        self._flush(now, force=midnight)
+
+    def _flush(self, now: float, *, force: bool = False) -> None:
+        """Write the values the recorder throttle holds back (all with ``force``)."""
+        for scope_id, changed in self.engine.flush(now, force=force).items():
             self._publish(scope_id, self._values.get(scope_id, {}), changed)
 
     @callback

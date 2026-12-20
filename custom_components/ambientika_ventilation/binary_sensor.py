@@ -386,8 +386,8 @@ class AmbientikaCloudReachable(LastContact, AmbientikaCloudEntity, BinarySensorE
     async def async_added_to_hass(self) -> None:
         """Remember the last success before following the hub."""
         self._last_success = self._hub.cloud_health.last_success_at
-        self._note_contact(self.is_on)
         await super().async_added_to_hass()
+        self._note_contact(self.is_on)
 
     @callback
     def _on_hub(self, reachable: bool, health: CloudHealth) -> None:

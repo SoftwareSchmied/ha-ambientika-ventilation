@@ -375,6 +375,9 @@ async def test_the_tick_skips_a_full_refresh_right_after_the_poll(
     analytics._clock = lambda: now[0]
     analytics.engine = MagicMock(serials=())
     analytics._pending = {}
+    analytics._wall_clock = lambda: datetime.now(UTC)
+    analytics._tick_day = None
+    analytics._values = {}
     analytics._active = True
     analytics._full_refresh_at = 95.0
     analytics.refresh = MagicMock()

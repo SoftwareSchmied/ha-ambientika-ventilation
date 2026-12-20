@@ -347,10 +347,10 @@ A room volume adds one enabled air change rate per unit that has one.
 | Sensor | `<serial>_damper_state` | Damper state |  | Disabled | No |  |
 | Sensor | `<serial>_humidity_alarm_duration` | Humidity alarm duration | h | Disabled | Yes |  |
 | Sensor | `<serial>_humidity_alarm_today` | Humidity alarm today | min | Disabled | No |  |
-| Sensor | `<serial>_humidity_alarm_current` | Humidity alarm current | min | Disabled | No |  |
+| Sensor | `<serial>_humidity_alarm_current` | Start of the running humidity alarm (timestamp; unknown without an alarm) | | Disabled | No |  |
 | Sensor | `<serial>_night_alarm_duration` | Night alarm duration | h | Disabled | Yes |  |
 | Sensor | `<serial>_night_alarm_today` | Night alarm today | min | Disabled | No |  |
-| Sensor | `<serial>_night_alarm_current` | Night alarm current | min | Disabled | No |  |
+| Sensor | `<serial>_night_alarm_current` | Start of the running night alarm (timestamp; unknown without an alarm) | | Disabled | No |  |
 | Sensor | `<serial>_command_latency` | Last command latency | s | Disabled | No |  |
 | Sensor | `<serial>_command_latency_cloud` | Command latency (cloud) | s | Disabled | No |  |
 | Sensor | `<serial>_command_latency_local` | Command latency (local) | s | Disabled | No |  |
@@ -424,7 +424,11 @@ exclude its entities from the recorder. Therefore:
   (retired: `last_seen`, `last_seen_cloud`, `last_seen_local`, `heartbeat_age`,
   `cloud_last_success`, `measurement_last_valid`). The connection sensors carry
   the same information in `last_reported` and `last_contact`.
-- Counters of runtime and totals change while a unit runs, throttled by the
-  rules in [DERIVED_DATA.md](DERIVED_DATA.md).
+- Counters of runtime, volume, energy and alarm sums change while a unit runs.
+  Each is written at most every 5 minutes; the exact value is written when the
+  unit stops, at local midnight and when the entry unloads. See
+  [DERIVED_DATA.md](DERIVED_DATA.md).
+- A running alarm shows its start (one row per alarm), not a running duration.
+- The connection sensors keep `last_contact` across a restart.
 - A test sets up every entity, lets ten minutes of unchanged data pass and
   fails if any entity changes without a real input change.

@@ -15,7 +15,7 @@ changes (value to None and back) are always reported at once.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import Final, Literal
 
@@ -25,6 +25,9 @@ Platform = Literal["sensor", "binary_sensor"]
 SENSOR: Final = "sensor"
 BINARY: Final = "binary_sensor"
 DIAGNOSTIC: Final = "diagnostic"
+
+ACCUMULATOR_INTERVAL_S: Final = 300.0
+"""Minimum time between two writes of a counter that grows while a unit runs."""
 
 MEASUREMENT: Final = "measurement"
 TOTAL_INCREASING: Final = "total_increasing"
@@ -777,25 +780,33 @@ def _build() -> tuple[DerivedDescription, ...]:
                 entity_category=DIAGNOSTIC,
             )
         )
-        for suffix, en_s, de_s in (
-            ("today", "today", "heute"),
-            ("current", "current", "aktuell"),
-        ):
-            d.append(
-                DerivedDescription(
-                    f"{prefix}_{suffix}",
-                    f"{en} {en_s}",
-                    f"{de} {de_s}",
-                    unit="min",
-                    device_class="duration",
-                    enabled_default=False,
-                    recorded=False,
-                    precision=0,
-                    min_change=1.0,
-                    min_interval_s=60.0,
-                    entity_category=DIAGNOSTIC,
-                )
+        d.append(
+            DerivedDescription(
+                f"{prefix}_today",
+                f"{en} today",
+                f"{de} heute",
+                unit="min",
+                device_class="duration",
+                enabled_default=False,
+                recorded=False,
+                precision=0,
+                min_change=1.0,
+                min_interval_s=ACCUMULATOR_INTERVAL_S,
+                entity_category=DIAGNOSTIC,
             )
+        )
+        d.append(
+            DerivedDescription(
+                f"{prefix}_current",
+                f"{en} current",
+                f"{de} aktuell",
+                device_class="timestamp",
+                enabled_default=False,
+                recorded=False,
+                min_change=60.0,
+                entity_category=DIAGNOSTIC,
+            )
+        )
 
     # F18 commands
     d.append(
@@ -1001,7 +1012,16 @@ def _build() -> tuple[DerivedDescription, ...]:
                 requires=(REQ_OUTDOOR,),
             )
         )
-    return tuple(d)
+    # Every accumulator is written at most every five minutes while it grows (a
+    # change inside the window is kept and written when the window ends, when a
+    # unit stops, at midnight and when the entry unloads), like the hour
+    # counters. Otherwise a running unit would write a row per minute.
+    return tuple(
+        replace(desc, min_interval_s=max(desc.min_interval_s, ACCUMULATOR_INTERVAL_S))
+        if desc.state_class == TOTAL_INCREASING
+        else desc
+        for desc in d
+    )
 
 
 DESCRIPTIONS: Final = _build()

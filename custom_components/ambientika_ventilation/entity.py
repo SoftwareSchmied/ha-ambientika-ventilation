@@ -10,6 +10,7 @@ from typing import Any
 from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity import Entity, EntityDescription
+from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
@@ -276,7 +277,7 @@ class AmbientikaHubEntity(AmbientikaEntity):
         self.async_write_ha_state()
 
 
-class LastContact:
+class LastContact(RestoreEntity):
     """Mixin of the connectivity sensors: the time of the last contact.
 
     A connectivity sensor is rewritten with its unchanged state on every
@@ -284,10 +285,20 @@ class LastContact:
     of the state, which the recorder stores in the existing row, so a contact
     costs no new row. While the sensor is off, ``last_contact`` carries the
     time of the last contact; it is set at the transition to off and removed at
-    the transition to on, so no attribute changes while the state stays.
+    the transition to on, so no attribute changes while the state stays. The
+    time survives a restart: a sensor that is off after the start gets the
+    ``last_contact`` it had before.
     """
 
     _contact_at: datetime | None = None
+
+    async def async_added_to_hass(self) -> None:
+        """Restore the last contact stored with the previous state."""
+        await super().async_added_to_hass()
+        previous = await self.async_get_last_state()
+        raw = None if previous is None else previous.attributes.get("last_contact")
+        if isinstance(raw, str):
+            self._contact_at = dt_util.parse_datetime(raw)
 
     def _note_contact(self, connected: bool) -> None:
         """Remember now as the last contact while the connection is up."""

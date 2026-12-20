@@ -643,17 +643,19 @@ def test_damper_state(engine: AnalyticsEngine, clock: Clock) -> None:
 def test_alarm_durations_and_midnight(engine: AnalyticsEngine, clock: Clock) -> None:
     wet = snap(humidity_alarm=True, night_alarm=True)
     out = run(engine, clock, wet, 600, every=60)
-    assert val(out, "humidity_alarm_current") == 10
+    # the running alarm is shown by its start: it changes once per alarm
+    started = val(out, "humidity_alarm_current")
+    assert abs((clock.wall - started).total_seconds() - 600) <= 120
     assert val(out, "humidity_alarm_today") == 10
     assert val(out, "humidity_alarm_duration") == pytest.approx(0.17, abs=0.01)
-    assert val(out, "night_alarm_current") == 10
+    assert val(out, "night_alarm_current") == started
     out = run(engine, clock, snap(humidity_alarm=False, night_alarm=False), 60)
-    assert val(out, "humidity_alarm_current") == 0
+    assert val(out, "humidity_alarm_current") is None
     assert val(out, "humidity_alarm_today") == 10
     # an unknown alarm state keeps a running episode
     run(engine, clock, wet, 60)
     out = step(engine, clock, snap(humidity_alarm=None))
-    assert val(out, "humidity_alarm_current") == 1
+    assert val(out, "humidity_alarm_current") is not None
     # midnight: the today counters restart, totals stay
     clock.wall = clock.wall.replace(hour=23, minute=59)
     run(engine, clock, wet, 120, every=60)

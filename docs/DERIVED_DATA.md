@@ -237,7 +237,7 @@ number.
 ### Alarm durations (F17)
 
 `*_alarm_duration` (h, total), `*_alarm_today` (min, resets at local midnight),
-`*_alarm_current` (min of the running episode) for the humidity and the night
+`*_alarm_current` (the start of the running episode, a timestamp; unknown while no alarm runs, so it writes one row per alarm) for the humidity and the night
 alarm.
 
 ### Commands (F18)
@@ -293,7 +293,7 @@ diagnostics. It stays diagnostics-only (no entity, no recorder load); see
 Every description carries `precision` (decimals), `min_change` and
 `min_interval_s`. A value is reported only when it differs from the last reported
 value by at least `min_change` and at least `min_interval_s` have passed
-(power and energy: 60 s; counters of hours: 5 to 10 min; filter dates: 1 h and 6 h).
+(measurements: 60 s; every counter that grows while a unit runs, such as air volume, energy and the hour counters: 5 min or more; filter dates: 1 h and 6 h).
 A change between available and unavailable is reported immediately. Values with
 `recorded = no` carry no state class (no long-term statistics) and are disabled
 by default. Heartbeats never create a state write: the engine only reports
@@ -378,14 +378,14 @@ configured), `room_volume`, `udp` (meaningful only with the local source).
 | `half_cycle_duration` | device | s | duration |  | no | no | 0 | 2.0 | 300 s | Half cycle duration | Halbzyklus-Dauer | udp |
 | `airflow` | device | m³/h | volume_flow_rate | measurement | yes | yes | 0 | 1.0 | 60 s | Airflow (estimate) | Luftmenge |  |
 | `fresh_air_flow` | device | m³/h | volume_flow_rate | measurement | no | yes | 0 | 1.0 | 60 s | Fresh air flow (estimate) | Frischluftmenge |  |
-| `air_volume` | device | m³ | volume | total_increasing | yes | yes | 1 | 0.1 | 60 s | Air volume moved (estimate) | Bewegtes Luftvolumen |  |
+| `air_volume` | device | m³ | volume | total_increasing | yes | yes | 1 | 0.1 | 300 s | Air volume moved (estimate) | Bewegtes Luftvolumen |  |
 | `air_change_rate` | device | 1/h |  | measurement | yes | yes | 2 | 0.05 | 60 s | Air change rate (estimate) | Luftwechselrate | room_volume |
 | `power_estimate` | device | W | power | measurement | yes | yes | 1 | 0.1 | 60 s | Estimated power (estimate) | Geschätzte Leistung |  |
-| `energy_estimate` | device | kWh | energy | total_increasing | yes | yes | 3 | 0.001 | 60 s | Estimated energy (estimate) | Geschätzte Energie |  |
+| `energy_estimate` | device | kWh | energy | total_increasing | yes | yes | 3 | 0.001 | 300 s | Estimated energy (estimate) | Geschätzte Energie |  |
 | `heat_recovered_power` | device | W | power | measurement | yes | yes | 0 | 1.0 | 60 s | Recovered heat power (estimate) | Zurückgewonnene Wärme Leistung | outdoor |
-| `heat_recovered_energy` | device | kWh | energy | total_increasing | yes | yes | 3 | 0.001 | 60 s | Recovered heat energy (estimate) | Zurückgewonnene Wärme Energie | outdoor |
+| `heat_recovered_energy` | device | kWh | energy | total_increasing | yes | yes | 3 | 0.001 | 300 s | Recovered heat energy (estimate) | Zurückgewonnene Wärme Energie | outdoor |
 | `ventilation_loss_power` | device | W | power | measurement | yes | yes | 0 | 1.0 | 60 s | Ventilation heat loss power (estimate) | Lüftungswärmeverlust Leistung | outdoor |
-| `ventilation_loss_energy` | device | kWh | energy | total_increasing | yes | yes | 3 | 0.001 | 60 s | Ventilation heat loss energy (estimate) | Lüftungswärmeverlust Energie | outdoor |
+| `ventilation_loss_energy` | device | kWh | energy | total_increasing | yes | yes | 3 | 0.001 | 300 s | Ventilation heat loss energy (estimate) | Lüftungswärmeverlust Energie | outdoor |
 | `moisture_recovered` | device | g/h |  |  | no | no | 0 | 5.0 | 300 s | Recovered moisture (estimate) | Zurückgewonnene Feuchte | outdoor |
 | `dew_point` | device | °C | temperature | measurement | yes | yes | 1 | 0.1 | 60 s | Dew point | Taupunkt |  |
 | `absolute_humidity` | device | g/m³ | absolute_humidity | measurement | yes | yes | 1 | 0.1 | 60 s | Absolute humidity | Absolute Feuchte |  |
@@ -417,35 +417,35 @@ configured), `room_volume`, `udp` (meaningful only with the local source).
 | `timed_exhaust_ends` | device |  | timestamp |  | no | no |  | 60.0 | 0 s | Timed extraction ends (estimate) | Zeitabluft endet |  |
 | `damper_state` | device |  | enum |  | no | no |  |  | 0 s | Damper state (estimate) | Klappenzustand |  |
 | `humidity_alarm_duration` | device | h | duration | total_increasing | no | yes | 2 | 0.01 | 300 s | Humidity alarm duration | Feuchtealarm Dauer |  |
-| `humidity_alarm_today` | device | min | duration |  | no | no | 0 | 1.0 | 60 s | Humidity alarm today | Feuchtealarm heute |  |
-| `humidity_alarm_current` | device | min | duration |  | no | no | 0 | 1.0 | 60 s | Humidity alarm current | Feuchtealarm aktuell |  |
+| `humidity_alarm_today` | device | min | duration |  | no | no | 0 | 1.0 | 300 s | Humidity alarm today | Feuchtealarm heute |  |
+| `humidity_alarm_current` | device |  | timestamp |  | no | no |  | 60.0 | 0 s | Humidity alarm current | Feuchtealarm aktuell |  |
 | `night_alarm_duration` | device | h | duration | total_increasing | no | yes | 2 | 0.01 | 300 s | Night alarm duration | Nachtalarm Dauer |  |
-| `night_alarm_today` | device | min | duration |  | no | no | 0 | 1.0 | 60 s | Night alarm today | Nachtalarm heute |  |
-| `night_alarm_current` | device | min | duration |  | no | no | 0 | 1.0 | 60 s | Night alarm current | Nachtalarm aktuell |  |
+| `night_alarm_today` | device | min | duration |  | no | no | 0 | 1.0 | 300 s | Night alarm today | Nachtalarm heute |  |
+| `night_alarm_current` | device |  | timestamp |  | no | no |  | 60.0 | 0 s | Night alarm current | Nachtalarm aktuell |  |
 | `command_latency` | device | s | duration |  | no | no | 1 | 0.1 | 0 s | Last command latency | Letzte Befehlslatenz |  |
 | `command_latency_cloud` | device | s | duration |  | no | no | 1 | 0.1 | 0 s | Command latency (cloud) | Befehlslatenz (Cloud) |  |
 | `command_latency_local` | device | s | duration |  | no | no | 1 | 0.1 | 0 s | Command latency (local) | Befehlslatenz (lokal) |  |
 | `command_latency_average` | device | s | duration |  | no | no | 1 | 0.1 | 0 s | Average command latency | Mittlere Befehlslatenz |  |
-| `commands_sent` | device |  |  | total_increasing | no | yes | 0 | 1 | 60 s | Commands sent | Gesendete Befehle |  |
-| `commands_confirmed` | device |  |  | total_increasing | no | yes | 0 | 1 | 60 s | Commands confirmed | Bestätigte Befehle |  |
-| `commands_unconfirmed` | device |  |  | total_increasing | no | yes | 0 | 1 | 60 s | Commands unconfirmed | Unbestätigte Befehle |  |
-| `commands_rejected` | device |  |  | total_increasing | no | yes | 0 | 1 | 60 s | Commands rejected | Abgelehnte Befehle |  |
+| `commands_sent` | device |  |  | total_increasing | no | yes | 0 | 1 | 300 s | Commands sent | Gesendete Befehle |  |
+| `commands_confirmed` | device |  |  | total_increasing | no | yes | 0 | 1 | 300 s | Commands confirmed | Bestätigte Befehle |  |
+| `commands_unconfirmed` | device |  |  | total_increasing | no | yes | 0 | 1 | 300 s | Commands unconfirmed | Unbestätigte Befehle |  |
+| `commands_rejected` | device |  |  | total_increasing | no | yes | 0 | 1 | 300 s | Commands rejected | Abgelehnte Befehle |  |
 | `zone_airflow` | zone | m³/h | volume_flow_rate | measurement | yes | yes | 0 | 1.0 | 60 s | Zone airflow (estimate) | Zone Luftmenge |  |
 | `zone_power` | zone | W | power | measurement | yes | yes | 1 | 0.1 | 60 s | Zone estimated power (estimate) | Zone geschätzte Leistung |  |
-| `zone_energy` | zone | kWh | energy | total_increasing | yes | yes | 3 | 0.001 | 60 s | Zone estimated energy (estimate) | Zone geschätzte Energie |  |
-| `zone_air_volume` | zone | m³ | volume | total_increasing | yes | yes | 1 | 0.1 | 60 s | Zone air volume moved (estimate) | Zone bewegtes Luftvolumen |  |
+| `zone_energy` | zone | kWh | energy | total_increasing | yes | yes | 3 | 0.001 | 300 s | Zone estimated energy (estimate) | Zone geschätzte Energie |  |
+| `zone_air_volume` | zone | m³ | volume | total_increasing | yes | yes | 1 | 0.1 | 300 s | Zone air volume moved (estimate) | Zone bewegtes Luftvolumen |  |
 | `zone_running_units` | zone |  |  | measurement | yes | yes | 0 | 1.0 | 0 s | Zone running units | Zone laufende Geräte |  |
 | `zone_units` | zone |  |  |  | no | no | 0 | 1.0 | 0 s | Zone units | Zone Geräte |  |
 | `zone_heat_recovered_power` | zone | W | power | measurement | no | yes | 0 | 1.0 | 60 s | Zone recovered heat power (estimate) | Zone zurückgewonnene Wärme Leistung | outdoor |
-| `zone_heat_recovered_energy` | zone | kWh | energy | total_increasing | no | yes | 3 | 0.001 | 60 s | Zone recovered heat energy (estimate) | Zone zurückgewonnene Wärme Energie | outdoor |
+| `zone_heat_recovered_energy` | zone | kWh | energy | total_increasing | no | yes | 3 | 0.001 | 300 s | Zone recovered heat energy (estimate) | Zone zurückgewonnene Wärme Energie | outdoor |
 | `house_airflow` | house | m³/h | volume_flow_rate | measurement | yes | yes | 0 | 1.0 | 60 s | House airflow (estimate) | Haus Luftmenge |  |
 | `house_power` | house | W | power | measurement | yes | yes | 1 | 0.1 | 60 s | House estimated power (estimate) | Haus geschätzte Leistung |  |
-| `house_energy` | house | kWh | energy | total_increasing | yes | yes | 3 | 0.001 | 60 s | House estimated energy (estimate) | Haus geschätzte Energie |  |
-| `house_air_volume` | house | m³ | volume | total_increasing | yes | yes | 1 | 0.1 | 60 s | House air volume moved (estimate) | Haus bewegtes Luftvolumen |  |
+| `house_energy` | house | kWh | energy | total_increasing | yes | yes | 3 | 0.001 | 300 s | House estimated energy (estimate) | Haus geschätzte Energie |  |
+| `house_air_volume` | house | m³ | volume | total_increasing | yes | yes | 1 | 0.1 | 300 s | House air volume moved (estimate) | Haus bewegtes Luftvolumen |  |
 | `house_running_units` | house |  |  | measurement | yes | yes | 0 | 1.0 | 0 s | House running units | Haus laufende Geräte |  |
 | `house_units` | house |  |  |  | no | no | 0 | 1.0 | 0 s | House units | Haus Geräte |  |
 | `house_heat_recovered_power` | house | W | power | measurement | no | yes | 0 | 1.0 | 60 s | House recovered heat power (estimate) | Haus zurückgewonnene Wärme Leistung | outdoor |
-| `house_heat_recovered_energy` | house | kWh | energy | total_increasing | no | yes | 3 | 0.001 | 60 s | House recovered heat energy (estimate) | Haus zurückgewonnene Wärme Energie | outdoor |
+| `house_heat_recovered_energy` | house | kWh | energy | total_increasing | no | yes | 3 | 0.001 | 300 s | House recovered heat energy (estimate) | Haus zurückgewonnene Wärme Energie | outdoor |
 | `outdoor_dew_point` | house | °C | temperature | measurement | yes | yes | 1 | 0.1 | 60 s | Outdoor dew point | Außentaupunkt | outdoor |
 | `outdoor_absolute_humidity` | house | g/m³ | absolute_humidity | measurement | yes | yes | 1 | 0.1 | 60 s | Outdoor absolute humidity | Absolute Außenfeuchte | outdoor |
 
