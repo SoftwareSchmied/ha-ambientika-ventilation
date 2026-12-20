@@ -159,6 +159,10 @@ CONTEXT_SCHEDULE = "schedule"
 CONTEXT_SCHEDULE_WRITE = "schedule_write"
 CONTEXT_RENAME = "rename"
 
+REFRESH_RETRY_BASE = 15.0
+REFRESH_RETRY_MAX = 120.0
+"""Pause in seconds between token refresh retries while the token is still valid."""
+
 TRANSIENT_ERRORS = (
     AmbientikaConnectionError,
     AmbientikaServerError,
@@ -259,6 +263,8 @@ class AmbientikaApiClient:
         self._token_callback = token_callback
         self._auth_lock = asyncio.Lock()
         self._login_rejected_at: float | None = None
+        self._refresh_failures = 0
+        self._refresh_retry_at = 0.0
         self._semaphore = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
         # Commands never queue behind a hanging poll.
         self._command_semaphore = asyncio.Semaphore(MAX_CONCURRENT_COMMANDS)
@@ -577,18 +583,43 @@ class AmbientikaApiClient:
         )
 
     async def _ensure_token(self) -> None:
-        """Authenticate or refresh a JWT using one serialized operation."""
+        """Authenticate or refresh a JWT using one serialized operation.
+
+        A refresh that fails for a reason other than a rejection (timeout,
+        server error) is not fatal while the token has not expired: the valid
+        token keeps being used and the refresh is retried with a growing pause.
+        """
         if self._token is not None and not _expires_soon(self._expires_at):
             return
         async with self._auth_lock:
             if self._token is not None and not _expires_soon(self._expires_at):
                 return
             if self._token is not None:
+                if time.monotonic() < self._refresh_retry_at and not _expired(
+                    self._expires_at
+                ):
+                    return
                 try:
                     await self.async_refresh_token()
                     return
                 except AmbientikaAuthError:
                     self._token = None
+                except AmbientikaApiError as err:
+                    if _expired(self._expires_at):
+                        raise
+                    self._refresh_failures += 1
+                    pause = min(
+                        REFRESH_RETRY_MAX,
+                        REFRESH_RETRY_BASE * 2 ** (self._refresh_failures - 1),
+                    )
+                    self._refresh_retry_at = time.monotonic() + pause
+                    LOGGER.debug(
+                        "Ambientika token refresh failed (%s); the token is still "
+                        "valid and the refresh is retried in %d s",
+                        describe_error(err),
+                        pause,
+                    )
+                    return
             await self.async_authenticate()
 
     async def _request(
@@ -744,6 +775,8 @@ class AmbientikaApiClient:
         self._user_id = user_id
         self._token = token
         self._expires_at = expires_at
+        self._refresh_failures = 0
+        self._refresh_retry_at = 0.0
         session = AmbientikaToken(user_id=user_id, token=token, expires_at=expires_at)
         if self._token_callback is not None:
             self._token_callback(session)
@@ -954,6 +987,11 @@ def _date_text(value: object) -> str:
         else:
             return value
     return (datetime.now(UTC) + timedelta(minutes=30)).isoformat()
+
+
+def _expired(value: str | None) -> bool:
+    """Return whether the token is absent, invalid, or already expired."""
+    return _expires_within(value, timedelta(0))
 
 
 def _expires_soon(value: str | None) -> bool:
