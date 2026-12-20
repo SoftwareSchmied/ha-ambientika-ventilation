@@ -14,6 +14,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from aiohttp import ClientError, ClientResponse, ClientSession, ClientTimeout
+from aiohttp.streams import StreamReader
 
 from .const import (
     CONNECT_TIMEOUT,
@@ -21,6 +22,7 @@ from .const import (
     LIGHT_SENSOR_LEVELS,
     MAX_CONCURRENT_COMMANDS,
     MAX_CONCURRENT_REQUESTS,
+    MAX_RESPONSE_BYTES,
     OPERATING_MODES,
     REQUEST_TIMEOUT,
     WRITABLE_FAN_SPEEDS,
@@ -699,6 +701,9 @@ class AmbientikaApiClient:
                         params=params,
                         json=json_body,
                         headers=headers,
+                        # The cloud API never redirects; following one would
+                        # resend the credentials or token body to another place.
+                        allow_redirects=False,
                         timeout=ClientTimeout(
                             total=REQUEST_TIMEOUT, connect=CONNECT_TIMEOUT
                         ),
@@ -735,7 +740,7 @@ async def _response_payload(response: ClientResponse) -> Any:
     """Parse JSON when present and ignore error response details."""
     if response.status == 204 or response.content_length == 0:
         return None
-    text = await response.text()
+    text = await _bounded_text(response)
     if not text:
         return None
     try:
@@ -744,6 +749,25 @@ async def _response_payload(response: ClientResponse) -> Any:
         if 200 <= response.status < 300:
             raise AmbientikaResponseError("Ambientika returned invalid JSON") from None
         return None
+
+
+async def _bounded_text(response: ClientResponse) -> str:
+    """Return the body text, refusing a body larger than MAX_RESPONSE_BYTES."""
+    too_large = AmbientikaResponseError("Ambientika response is too large")
+    length = response.content_length
+    if length is not None and length > MAX_RESPONSE_BYTES:
+        raise too_large
+    content = getattr(response, "content", None)
+    if not isinstance(content, StreamReader):
+        return await response.text()
+    chunks: list[bytes] = []
+    total = 0
+    async for chunk in content.iter_chunked(65536):
+        total += len(chunk)
+        if total > MAX_RESPONSE_BYTES:
+            raise too_large
+        chunks.append(chunk)
+    return b"".join(chunks).decode("utf-8", errors="replace")
 
 
 def _endpoint_label(path: str) -> str:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import unicodedata
 from typing import Final
 
 MAX_NAME_LENGTH: Final = 50
@@ -21,11 +22,15 @@ def clean_name(value: object) -> str:
     """Return the trimmed name, or raise ``InvalidNameError``.
 
     The name must be text, not empty after trimming and at most
-    :data:`MAX_NAME_LENGTH` characters long.
+    :data:`MAX_NAME_LENGTH` characters long. Control characters (line breaks,
+    tabs, NUL and the like) are replaced by a space, because they have no place
+    in a name shown in the app and in Home Assistant.
     """
     if not isinstance(value, str):
         raise InvalidNameError("rename_name_empty")
-    name = value.strip()
+    name = "".join(
+        " " if unicodedata.category(char) == "Cc" else char for char in value
+    ).strip()
     if not name:
         raise InvalidNameError("rename_name_empty")
     if len(name) > MAX_NAME_LENGTH:
