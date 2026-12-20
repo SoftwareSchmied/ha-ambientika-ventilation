@@ -741,7 +741,12 @@
         "name": "Kosteustavoite (numero)"
       },
       "filter_status_raw": {
-        "name": "Suodattimen tila (raaka)"
+        "name": "Suodattimen tila (raaka)",
+        "state": {
+          "good": "OK",
+          "medium": "Likainen",
+          "bad": "Vaatii puhdistusta"
+        }
       },
       "filter_status_num": {
         "name": "Suodattimen tila (numero)"

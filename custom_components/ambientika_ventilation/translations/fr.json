@@ -741,7 +741,12 @@
         "name": "Consigne d'humidité (numéro)"
       },
       "filter_status_raw": {
-        "name": "État du filtre (brut)"
+        "name": "État du filtre (brut)",
+        "state": {
+          "good": "OK",
+          "medium": "Encrassé",
+          "bad": "À nettoyer"
+        }
       },
       "filter_status_num": {
         "name": "État du filtre (numéro)"

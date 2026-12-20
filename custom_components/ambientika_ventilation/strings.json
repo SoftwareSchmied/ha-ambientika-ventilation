@@ -741,7 +741,12 @@
         "name": "Humidity target (number)"
       },
       "filter_status_raw": {
-        "name": "Filter status raw"
+        "name": "Filter status raw",
+        "state": {
+          "good": "OK",
+          "medium": "Dirty",
+          "bad": "Needs cleaning"
+        }
       },
       "filter_status_num": {
         "name": "Filter status (number)"
