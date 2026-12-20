@@ -268,6 +268,9 @@ MIN_COMMAND_COALESCE_MS: Final = 0
 MAX_COMMAND_COALESCE_MS: Final = 10000
 """Commands for one unit within this window are merged into one request."""
 
+RETIRED_UNIQUE_ID_SUFFIXES: Final = ("_last_local_frame",)
+"""Entities of development builds that no later version provides any more."""
+
 CONF_VARIANTS_ENABLED: Final = "variants_enabled_by_integration"
 """Entry data: unique ids of raw variant entities that the integration enabled."""
 
