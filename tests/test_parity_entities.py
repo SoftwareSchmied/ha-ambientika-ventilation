@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 from dataclasses import replace
 from pathlib import Path
@@ -749,3 +750,57 @@ async def test_deleted_entities_come_back_after_a_new_setup(hass, one_zone) -> N
     assert fan.entity_id == fan_id
     assert fan.area_id == area.id
     assert fan.icon == "mdi:fan-alert"
+
+
+# --- Home Assistant version compatibility ---------------------------------------
+
+
+def test_climate_uses_the_classic_temperature_api_before_2026_11(monkeypatch) -> None:
+    """Without native_* on ClimateEntity only the classic names are provided."""
+    from custom_components.ambientika_ventilation import climate as module
+    from homeassistant.components.climate import ClimateEntity
+
+    monkeypatch.delattr(ClimateEntity, "native_current_temperature", raising=False)
+    reloaded = importlib.reload(module)
+    try:
+        assert reloaded.NATIVE_TEMPERATURE_API is False
+        members = vars(reloaded.AmbientikaClimate)
+        assert "current_temperature" in members
+        assert "native_current_temperature" not in members
+        assert "_attr_temperature_unit" in members
+        assert "_attr_native_temperature_unit" not in members
+    finally:
+        monkeypatch.undo()
+        importlib.reload(module)
+
+
+def test_climate_uses_the_native_temperature_api_from_2026_11(
+    monkeypatch, caplog
+) -> None:
+    """With native_* on ClimateEntity only the native names are provided."""
+    from custom_components.ambientika_ventilation import climate as module
+    from homeassistant.components.climate import ClimateEntity
+
+    monkeypatch.setattr(
+        ClimateEntity, "native_current_temperature", None, raising=False
+    )
+    reloaded = importlib.reload(module)
+    try:
+        assert reloaded.NATIVE_TEMPERATURE_API is True
+        members = vars(reloaded.AmbientikaClimate)
+        assert "native_current_temperature" in members
+        assert "current_temperature" not in members
+        assert "_attr_native_temperature_unit" in members
+        assert "_attr_temperature_unit" not in members
+        coordinator = coordinator_with_status()
+        entity = reloaded.AmbientikaClimate(
+            coordinator,
+            MagicMock(values=MagicMock(return_value={"room_temperature": 21.5})),
+            SERIAL,
+        )
+        assert entity.native_current_temperature == 21.5
+        assert entity._attr_native_temperature_unit == "\u00b0C"
+        assert "deprecated" not in caplog.text
+    finally:
+        monkeypatch.undo()
+        importlib.reload(module)

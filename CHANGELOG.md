@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- The climate entity is compatible with Home Assistant 2026.11 and later: it
+  provides `native_current_temperature` and `native_temperature_unit` there, so
+  Home Assistant no longer logs deprecation warnings at import. Older versions
+  (from 2026.9) keep using the classic names.
+
 ### Vendor parity (1.0.0-beta.2)
 
 - The filter reset button returns right after the reset was sent. The read-back
