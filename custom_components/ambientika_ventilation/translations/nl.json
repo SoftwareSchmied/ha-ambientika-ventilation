@@ -182,10 +182,10 @@
       "message": "De cloud heeft geen id gemeld voor de {kind} van deze eenheid. Probeer het opnieuw na de volgende apparaatdetectie."
     },
     "rename_no_target": {
-      "message": "Kies een entiteit of apparaat van een Ambientika-eenheid."
+      "message": "Kies een entiteit, apparaat of gebied van een Ambientika-eenheid."
     },
     "rename_one_target": {
-      "message": "Kies per aanroep entiteiten of apparaten van precies één apparaat, zone of woning."
+      "message": "Kies een doel dat per aanroep naar precies één apparaat, zone of woning leidt. Een gebied met meerdere eenheden kan niet worden gebruikt om een apparaat te hernoemen."
     },
     "rename_rejected": {
       "message": "De Ambientika-cloud heeft de nieuwe naam geweigerd."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "De vier sensoren (temperatuur en luchtvochtigheid binnen en buiten) zijn samen nodig."
     },
     "abort": {
-      "no_units": "Dit account heeft geen eenheden om te configureren"
+      "no_units": "Dit account heeft geen eenheden om te configureren",
+      "entry_not_loaded": "De integratie is niet geladen. Wacht tot deze is gestart en open de opties daarna opnieuw"
     }
   },
   "services": {

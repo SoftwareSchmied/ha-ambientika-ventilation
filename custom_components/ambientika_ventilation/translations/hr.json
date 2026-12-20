@@ -182,10 +182,10 @@
       "message": "Oblak nije prijavio identifikator za „{kind}” ove jedinice. Pokušajte ponovno nakon sljedećeg otkrivanja uređaja."
     },
     "rename_no_target": {
-      "message": "Odaberite entitet ili uređaj Ambientika jedinice."
+      "message": "Odaberite entitet, uređaj ili područje Ambientika jedinice."
     },
     "rename_one_target": {
-      "message": "Odaberite entitete ili uređaje točno jednog uređaja, jedne zone ili jedne kuće po pozivu."
+      "message": "Odaberite cilj koji vodi do točno jednog uređaja, jedne zone ili jedne kuće po pozivu. Područje s više jedinica ne može se koristiti za preimenovanje uređaja."
     },
     "rename_rejected": {
       "message": "Ambientika oblak odbio je novo ime."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "Četiri senzora (unutarnja i vanjska temperatura i vlažnost) potrebna su zajedno."
     },
     "abort": {
-      "no_units": "Ovaj račun nema jedinica za konfiguriranje"
+      "no_units": "Ovaj račun nema jedinica za konfiguriranje",
+      "entry_not_loaded": "Integracija nije učitana. Pričekajte da se pokrene, a zatim ponovno otvorite opcije"
     }
   },
   "services": {

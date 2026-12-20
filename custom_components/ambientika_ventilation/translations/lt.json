@@ -182,10 +182,10 @@
       "message": "Debesis nepateikė šio įrenginio objekto „{kind}“ identifikatoriaus. Bandykite dar kartą po kito įrenginių aptikimo."
     },
     "rename_no_target": {
-      "message": "Pasirinkite Ambientika įrenginio esybę arba įrenginį."
+      "message": "Pasirinkite Ambientika įrenginio esybę, įrenginį arba sritį."
     },
     "rename_one_target": {
-      "message": "Pasirinkite tik vieno įrenginio, zonos arba namo esybes ar įrenginius per vieną iškvietimą."
+      "message": "Pasirinkite paskirtį, kuri per vieną iškvietimą veda tiksliai prie vieno įrenginio, zonos arba namo. Srities su keliais įrenginiais negalima naudoti įrenginiui pervadinti."
     },
     "rename_rejected": {
       "message": "Ambientika debesis atmetė naują pavadinimą."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "Keturių jutiklių (vidaus ir lauko temperatūros bei drėgmės) reikia kartu."
     },
     "abort": {
-      "no_units": "Ši paskyra neturi konfigūruotinų įrenginių"
+      "no_units": "Ši paskyra neturi konfigūruotinų įrenginių",
+      "entry_not_loaded": "Integracija neįkelta. Palaukite, kol ji bus paleista, tada vėl atidarykite parinktis"
     }
   },
   "services": {

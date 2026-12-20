@@ -182,10 +182,10 @@
       "message": "El núvol no ha notificat cap identificador per a {kind} d'aquesta unitat. Torna-ho a provar després del proper descobriment de dispositius."
     },
     "rename_no_target": {
-      "message": "Tria una entitat o un dispositiu d'una unitat Ambientika."
+      "message": "Tria una entitat, un dispositiu o una àrea d'una unitat Ambientika."
     },
     "rename_one_target": {
-      "message": "Tria entitats o dispositius d'un únic dispositiu, zona o casa per crida."
+      "message": "Tria un objectiu que porti exactament a un dispositiu, una zona o una casa per crida. Una àrea amb diverses unitats no es pot utilitzar per canviar el nom d'un dispositiu."
     },
     "rename_rejected": {
       "message": "El núvol d'Ambientika ha rebutjat el nou nom."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "Els quatre sensors (temperatura i humitat interiors i exteriors) calen junts."
     },
     "abort": {
-      "no_units": "Aquest compte no té unitats per configurar"
+      "no_units": "Aquest compte no té unitats per configurar",
+      "entry_not_loaded": "La integració no està carregada. Espera que s'hagi iniciat i torna a obrir les opcions"
     }
   },
   "services": {

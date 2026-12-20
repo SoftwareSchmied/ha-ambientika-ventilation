@@ -182,10 +182,10 @@
       "message": "Molnet rapporterade inget ID för enhetens {kind}. Försök igen efter nästa enhetssökning."
     },
     "rename_no_target": {
-      "message": "Välj en entitet eller enhet för en Ambientika-enhet."
+      "message": "Välj en entitet, enhet eller ett område för en Ambientika-enhet."
     },
     "rename_one_target": {
-      "message": "Välj entiteter eller enheter för exakt en enhet, zon eller bostad per anrop."
+      "message": "Välj ett mål som leder till exakt en enhet, zon eller bostad per anrop. Ett område med flera enheter kan inte användas för att byta namn på en enhet."
     },
     "rename_rejected": {
       "message": "Ambientika-molnet avvisade det nya namnet."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "De fyra sensorerna (temperatur och luftfuktighet inne och ute) behövs tillsammans."
     },
     "abort": {
-      "no_units": "Det här kontot har inga enheter att konfigurera"
+      "no_units": "Det här kontot har inga enheter att konfigurera",
+      "entry_not_loaded": "Integrationen är inte inläst. Vänta tills den har startat och öppna sedan alternativen igen"
     }
   },
   "services": {

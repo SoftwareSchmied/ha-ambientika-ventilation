@@ -182,10 +182,10 @@
       "message": "Chmura nie zgłosiła identyfikatora dla elementu „{kind}” tego urządzenia. Spróbuj ponownie po następnym wykryciu urządzeń."
     },
     "rename_no_target": {
-      "message": "Wybierz encję lub urządzenie Ambientika."
+      "message": "Wybierz encję, urządzenie lub obszar Ambientika."
     },
     "rename_one_target": {
-      "message": "Wybierz encje lub urządzenia dokładnie jednego urządzenia, strefy lub domu na wywołanie."
+      "message": "Wybierz cel prowadzący do dokładnie jednego urządzenia, jednej strefy lub jednego domu na wywołanie. Obszaru z kilkoma urządzeniami nie można użyć do zmiany nazwy urządzenia."
     },
     "rename_rejected": {
       "message": "Chmura Ambientika odrzuciła nową nazwę."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "Cztery czujniki (temperatura i wilgotność wewnątrz i na zewnątrz) są potrzebne razem."
     },
     "abort": {
-      "no_units": "To konto nie ma urządzeń do skonfigurowania"
+      "no_units": "To konto nie ma urządzeń do skonfigurowania",
+      "entry_not_loaded": "Integracja nie jest załadowana. Poczekaj, aż się uruchomi, a następnie ponownie otwórz opcje"
     }
   },
   "services": {

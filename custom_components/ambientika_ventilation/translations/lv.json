@@ -182,10 +182,10 @@
       "message": "Mākonis nepaziņoja identifikatoru šīs iekārtas objektam {kind}. Mēģiniet vēlreiz pēc nākamās ierīču atklāšanas."
     },
     "rename_no_target": {
-      "message": "Izvēlieties Ambientika iekārtas entītiju vai ierīci."
+      "message": "Izvēlieties Ambientika iekārtas entītiju, ierīci vai apgabalu."
     },
     "rename_one_target": {
-      "message": "Katrā izsaukumā izvēlieties tikai viena objekta (ierīces, zonas vai mājas) entītijas vai ierīces."
+      "message": "Izvēlieties mērķi, kas katrā izsaukumā ved tieši uz vienu ierīci, zonu vai māju. Apgabalu ar vairākām iekārtām nevar izmantot ierīces pārdēvēšanai."
     },
     "rename_rejected": {
       "message": "Ambientika mākonis noraidīja jauno nosaukumu."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "Četri sensori (telpu un āra temperatūra un mitrums) ir nepieciešami kopā."
     },
     "abort": {
-      "no_units": "Šajā kontā nav iekārtu, ko konfigurēt"
+      "no_units": "Šajā kontā nav iekārtu, ko konfigurēt",
+      "entry_not_loaded": "Integrācija nav ielādēta. Pagaidiet, līdz tā ir startēta, un pēc tam atveriet opcijas vēlreiz"
     }
   },
   "services": {

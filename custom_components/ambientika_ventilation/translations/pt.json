@@ -182,10 +182,10 @@
       "message": "A nuvem não comunicou um identificador para {kind} desta unidade. Tente novamente após a próxima deteção de dispositivos."
     },
     "rename_no_target": {
-      "message": "Escolha uma entidade ou um dispositivo de uma unidade Ambientika."
+      "message": "Escolha uma entidade, um dispositivo ou uma área de uma unidade Ambientika."
     },
     "rename_one_target": {
-      "message": "Escolha entidades ou dispositivos de exatamente um dispositivo, zona ou casa por chamada."
+      "message": "Escolha um destino que leve a exatamente um dispositivo, zona ou casa por chamada. Uma área com várias unidades não pode ser usada para mudar o nome de um dispositivo."
     },
     "rename_rejected": {
       "message": "A nuvem Ambientika rejeitou o novo nome."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "Os quatro sensores (temperatura e humidade interiores e exteriores) são necessários em conjunto."
     },
     "abort": {
-      "no_units": "Esta conta não tem unidades para configurar"
+      "no_units": "Esta conta não tem unidades para configurar",
+      "entry_not_loaded": "A integração não está carregada. Aguarde até que tenha iniciado e abra as opções novamente"
     }
   },
   "services": {

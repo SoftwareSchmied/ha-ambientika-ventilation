@@ -182,10 +182,10 @@
       "message": "Skyen rapporterte ingen ID for enhetens {kind}. Prøv igjen etter neste enhetsoppdagelse."
     },
     "rename_no_target": {
-      "message": "Velg en entitet eller enhet fra en Ambientika-enhet."
+      "message": "Velg en entitet, enhet eller et område fra en Ambientika-enhet."
     },
     "rename_one_target": {
-      "message": "Velg entiteter eller enheter fra nøyaktig én enhet, sone eller bolig per kall."
+      "message": "Velg et mål som fører til nøyaktig én enhet, sone eller bolig per kall. Et område med flere enheter kan ikke brukes til å gi en enhet nytt navn."
     },
     "rename_rejected": {
       "message": "Ambientika-skyen avviste det nye navnet."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "De fire sensorene (temperatur og luftfuktighet inne og ute) trengs sammen."
     },
     "abort": {
-      "no_units": "Denne kontoen har ingen enheter å konfigurere"
+      "no_units": "Denne kontoen har ingen enheter å konfigurere",
+      "entry_not_loaded": "Integrasjonen er ikke lastet. Vent til den har startet, og åpne deretter innstillingene på nytt"
     }
   },
   "services": {

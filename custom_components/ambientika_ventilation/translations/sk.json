@@ -182,10 +182,10 @@
       "message": "Cloud nenahlásil identifikátor pre položku „{kind}“ tejto jednotky. Skúste to znova po ďalšom vyhľadaní zariadení."
     },
     "rename_no_target": {
-      "message": "Vyberte entitu alebo zariadenie jednotky Ambientika."
+      "message": "Vyberte entitu, zariadenie alebo oblasť jednotky Ambientika."
     },
     "rename_one_target": {
-      "message": "Vyberte entity alebo zariadenia presne jedného zariadenia, jednej zóny alebo jedného domu na volanie."
+      "message": "Vyberte cieľ, ktorý vedie presne k jednému zariadeniu, jednej zóne alebo jednému domu na volanie. Oblasť s viacerými jednotkami sa nedá použiť na premenovanie zariadenia."
     },
     "rename_rejected": {
       "message": "Cloud Ambientika nový názov odmietol."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "Štyri senzory (vnútorná a vonkajšia teplota a vlhkosť) sú potrebné spolu."
     },
     "abort": {
-      "no_units": "Tento účet nemá žiadne jednotky na konfiguráciu"
+      "no_units": "Tento účet nemá žiadne jednotky na konfiguráciu",
+      "entry_not_loaded": "Integrácia nie je načítaná. Počkajte, kým sa spustí, a potom znova otvorte možnosti"
     }
   },
   "services": {

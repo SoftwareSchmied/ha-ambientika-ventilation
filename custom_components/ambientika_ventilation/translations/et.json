@@ -182,10 +182,10 @@
       "message": "Pilv ei teatanud selle seadme objekti {kind} tunnust. Proovi uuesti pärast järgmist seadmete tuvastamist."
     },
     "rename_no_target": {
-      "message": "Vali Ambientika seadme olem või seade."
+      "message": "Vali Ambientika seadme olem, seade või ala."
     },
     "rename_one_target": {
-      "message": "Vali ühe kõnega olemid või seadmed täpselt ühest seadmest, tsoonist või kodust."
+      "message": "Vali sihtmärk, mis viib ühe kõne kohta täpselt ühe seadme, tsooni või koduni. Mitme seadmega ala ei saa kasutada seadme ümbernimetamiseks."
     },
     "rename_rejected": {
       "message": "Ambientika pilv lükkas uue nime tagasi."
@@ -1073,7 +1073,8 @@
       "dewpoint_four_sensors": "Neli andurit (sise- ja välistemperatuur ning -niiskus) on vaja koos."
     },
     "abort": {
-      "no_units": "Sellel kontol pole seadistatavaid seadmeid"
+      "no_units": "Sellel kontol pole seadistatavaid seadmeid",
+      "entry_not_loaded": "Integratsioon ei ole laaditud. Oota, kuni see on käivitunud, ja ava seejärel suvandid uuesti"
     }
   },
   "services": {
