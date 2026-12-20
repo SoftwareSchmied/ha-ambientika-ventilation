@@ -510,7 +510,13 @@ async def test_filter_reset_status_sensor_follows_the_coordinator(hass) -> None:
     assert sensor.native_value == "idle"
     assert sensor.available is True
     assert sensor.entity_registry_enabled_default is False
-    assert sensor.options == ["idle", "running", "confirmed", "unconfirmed"]
+    assert sensor.options == [
+        "idle",
+        "running",
+        "confirmed",
+        "unconfirmed",
+        "acknowledged",
+    ]
     await sensor.async_added_to_hass()
     coordinator._set_filter_reset_status(MASTER, "running")
 

@@ -59,6 +59,7 @@ async def test_diagnostics_redact_credentials_and_identifiers(hass) -> None:
         failed_readings=FailedReadingTracker(),
         reading_filter=ReadingFilter(),
     )
+    coordinator.effective_status = lambda key: coordinator.data.devices[key].status
     entry = SimpleNamespace(
         runtime_data=SimpleNamespace(
             coordinator=coordinator,

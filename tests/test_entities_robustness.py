@@ -410,6 +410,7 @@ async def test_failed_token_renewal_is_logged_and_does_not_block_setup(
     coordinator = MagicMock()
     coordinator.base_interval = timedelta(seconds=60)
     coordinator.async_config_entry_first_refresh = AsyncMock()
+    coordinator.filter_acks.async_load = AsyncMock()
     session = MagicMock()
     session.close = AsyncMock()
 
@@ -447,6 +448,7 @@ async def test_successful_early_renewal_is_logged(hass, caplog) -> None:
     coordinator = MagicMock()
     coordinator.base_interval = timedelta(seconds=60)
     coordinator.async_config_entry_first_refresh = AsyncMock()
+    coordinator.filter_acks.async_load = AsyncMock()
     session = MagicMock()
     session.close = AsyncMock()
 

@@ -218,6 +218,15 @@ FILTER_BASIS_OPERATING: Final = "operating"
 FILTER_BASIS_ON_TIME: Final = "on_time"
 FILTER_BASES: Final = (FILTER_BASIS_OPERATING, FILTER_BASIS_ON_TIME)
 DEFAULT_FILTER_BASIS: Final = FILTER_BASIS_OPERATING
+# Filter maintenance of slave units: the cloud cannot clear a slave's own
+# counter, so the maintenance can be recorded here instead.
+CONF_SLAVE_FILTER_SOFT_RESET: Final = "slave_filter_soft_reset"
+DEFAULT_SLAVE_FILTER_SOFT_RESET: Final = False
+CONF_FILTER_ACK_TTL_DAYS: Final = "filter_ack_ttl_days"
+DEFAULT_FILTER_ACK_TTL_DAYS: Final = 90
+MIN_FILTER_ACK_TTL_DAYS: Final = 1
+MAX_FILTER_ACK_TTL_DAYS: Final = 3650
+FILTER_ACK_STORE_VERSION: Final = 1
 CONF_AVERAGE_WINDOW_MIN: Final = "average_window_min"
 CONF_HUMIDITY_AVG_HYSTERESIS: Final = "humidity_avg_hysteresis"
 CONF_TEMPERATURE_AVG_HYSTERESIS: Final = "temperature_avg_hysteresis"
@@ -273,7 +282,13 @@ MAX_BACKOFF_EXPONENT: Final = 16
 # A filter reset is verified by reading the unit back this often.
 FILTER_RESET_VERIFY_ATTEMPTS: Final = 3
 FILTER_RESET_VERIFY_DELAY: Final = 12.0
-FILTER_RESET_STATES: Final = ("idle", "running", "confirmed", "unconfirmed")
+FILTER_RESET_STATES: Final = (
+    "idle",
+    "running",
+    "confirmed",
+    "unconfirmed",
+    "acknowledged",
+)
 
 # --- Climate, numeric twins and labels ----------------------------------------
 

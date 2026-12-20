@@ -45,6 +45,8 @@ class AmbientikaBinarySensorDescription(BinarySensorEntityDescription):
     """Describe an Ambientika binary sensor."""
 
     is_on_fn: IsOnFn
+    effective: bool = False
+    """Read the status with a recorded filter maintenance of a slave."""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -82,6 +84,7 @@ BINARY_SENSORS = (
         key="filter_problem",
         translation_key="filter_problem",
         device_class=BinarySensorDeviceClass.PROBLEM,
+        effective=True,
         is_on_fn=lambda status: (
             status.filter_status != "Good" if status.filter_status is not None else None
         ),
@@ -207,9 +210,12 @@ class AmbientikaBinarySensor(AmbientikaEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool | None:
         """Return the current condition."""
-        if self.status is None:
+        status = (
+            self.effective_status if self.entity_description.effective else self.status
+        )
+        if status is None:
             return None
-        return self.entity_description.is_on_fn(self.status)
+        return self.entity_description.is_on_fn(status)
 
 
 class AmbientikaCloudConnection(AmbientikaEntity, BinarySensorEntity):

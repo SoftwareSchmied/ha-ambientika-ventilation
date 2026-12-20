@@ -83,6 +83,8 @@ class AmbientikaSensorDescription(SensorEntityDescription):
 
     value_fn: ValueFn
     enum_values: tuple[str, ...] = ()
+    effective: bool = False
+    """Show the status with a recorded filter maintenance of a slave."""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -166,6 +168,16 @@ SENSORS = (
         key="filter_status",
         translation_key="filter_status",
         device_class=SensorDeviceClass.ENUM,
+        value_fn=lambda status: status.filter_status,
+        enum_values=FILTER_STATUSES,
+        effective=True,
+    ),
+    AmbientikaSensorDescription(
+        key="filter_status_raw",
+        translation_key="filter_status_raw",
+        device_class=SensorDeviceClass.ENUM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value_fn=lambda status: status.filter_status,
         enum_values=FILTER_STATUSES,
     ),
@@ -753,20 +765,29 @@ class AmbientikaSensor(AmbientikaEntity, SensorEntity):
     @property
     def native_value(self) -> Any:
         """Return the parsed and normalized sensor value."""
-        if self.status is None:
+        status = self._shown_status
+        if status is None:
             return None
-        value = self.entity_description.value_fn(self.status)
+        value = self.entity_description.value_fn(status)
         if self.entity_description.enum_values:
             return _enum_state(value, self.entity_description.enum_values)
         return value
 
     @property
+    def _shown_status(self) -> AmbientikaStatus | None:
+        """Return the status this sensor reads: the effective one if described."""
+        if self.entity_description.effective:
+            return self.effective_status
+        return self.status
+
+    @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Keep the raw value when the cloud sends something not yet known."""
         description = self.entity_description
-        if self.status is None or not description.enum_values:
+        status = self._shown_status
+        if status is None or not description.enum_values:
             return None
-        value = description.value_fn(self.status)
+        value = description.value_fn(status)
         if value is not None and _enum_state(value, description.enum_values) is None:
             return {"raw_value": str(value)}
         return None

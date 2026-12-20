@@ -56,6 +56,7 @@ from .const import (
     CONF_DEW_OUTDOOR_TEMP,
     CONF_DEW_TIMEOUT,
     CONF_EXPIRES_AT,
+    CONF_FILTER_ACK_TTL_DAYS,
     CONF_FILTER_BASIS,
     CONF_HUMIDITY_AVG_HYSTERESIS,
     CONF_LOCAL_UDP,
@@ -71,6 +72,7 @@ from .const import (
     CONF_RAW_VARIANTS,
     CONF_ROOM_VOLUMES,
     CONF_SCAN_INTERVAL,
+    CONF_SLAVE_FILTER_SOFT_RESET,
     CONF_TEMPERATURE_AVG_HYSTERESIS,
     CONF_TOKEN,
     CONF_TOKEN_ONLY,
@@ -87,6 +89,7 @@ from .const import (
     DEFAULT_DEW_HYSTERESIS,
     DEFAULT_DEW_MARGIN,
     DEFAULT_DEW_TIMEOUT,
+    DEFAULT_FILTER_ACK_TTL_DAYS,
     DEFAULT_FILTER_BASIS,
     DEFAULT_LOCAL_UDP,
     DEFAULT_RADON_HYSTERESIS,
@@ -94,6 +97,7 @@ from .const import (
     DEFAULT_RADON_TIMEOUT,
     DEFAULT_RAW_VARIANTS,
     DEFAULT_SCAN_INTERVAL,
+    DEFAULT_SLAVE_FILTER_SOFT_RESET,
     DEW_OPTION_KEYS,
     DOMAIN,
     FILTER_BASES,
@@ -102,6 +106,7 @@ from .const import (
     MAX_AVAILABILITY_FAILURE_THRESHOLD,
     MAX_AVERAGE_WINDOW_MIN,
     MAX_COMMAND_COALESCE_MS,
+    MAX_FILTER_ACK_TTL_DAYS,
     MAX_HUMIDITY_AVG_HYSTERESIS,
     MAX_ROOM_VOLUME,
     MAX_SCAN_INTERVAL,
@@ -109,6 +114,7 @@ from .const import (
     MIN_AVAILABILITY_FAILURE_THRESHOLD,
     MIN_AVERAGE_WINDOW_MIN,
     MIN_COMMAND_COALESCE_MS,
+    MIN_FILTER_ACK_TTL_DAYS,
     MIN_SCAN_INTERVAL,
     NEURACELL_OPTION_KEYS,
     PROTECTION_FANS,
@@ -326,6 +332,16 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                 CONF_LOCAL_UDP: user_input[CONF_LOCAL_UDP],
                 CONF_RAW_VARIANTS: bool(user_input[CONF_RAW_VARIANTS]),
                 CONF_FILTER_BASIS: user_input[CONF_FILTER_BASIS],
+                CONF_SLAVE_FILTER_SOFT_RESET: bool(
+                    user_input.get(
+                        CONF_SLAVE_FILTER_SOFT_RESET, DEFAULT_SLAVE_FILTER_SOFT_RESET
+                    )
+                ),
+                CONF_FILTER_ACK_TTL_DAYS: int(
+                    user_input.get(
+                        CONF_FILTER_ACK_TTL_DAYS, DEFAULT_FILTER_ACK_TTL_DAYS
+                    )
+                ),
                 CONF_AVAILABILITY_FAILURE_THRESHOLD: int(
                     user_input.get(
                         CONF_AVAILABILITY_FAILURE_THRESHOLD,
@@ -454,6 +470,28 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                             options=list(FILTER_BASES),
                             mode=SelectSelectorMode.DROPDOWN,
                             translation_key=CONF_FILTER_BASIS,
+                        )
+                    ),
+                    # filter maintenance of slave units
+                    vol.Required(
+                        CONF_SLAVE_FILTER_SOFT_RESET,
+                        default=options.get(
+                            CONF_SLAVE_FILTER_SOFT_RESET,
+                            DEFAULT_SLAVE_FILTER_SOFT_RESET,
+                        ),
+                    ): BooleanSelector(),
+                    vol.Required(
+                        CONF_FILTER_ACK_TTL_DAYS,
+                        default=options.get(
+                            CONF_FILTER_ACK_TTL_DAYS, DEFAULT_FILTER_ACK_TTL_DAYS
+                        ),
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=MIN_FILTER_ACK_TTL_DAYS,
+                            max=MAX_FILTER_ACK_TTL_DAYS,
+                            step=1,
+                            unit_of_measurement="d",
+                            mode=NumberSelectorMode.BOX,
                         )
                     ),
                     # averaged temperature and humidity (w4c quality)

@@ -10,7 +10,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import AmbientikaRuntimeData
 from .coordinator import AmbientikaCoordinator
 from .entity import AmbientikaEntity
-from .models import is_controllable_device
+from .models import is_controllable_device, is_slave_device
 
 PARALLEL_UPDATES = 1
 
@@ -35,7 +35,10 @@ async def async_setup_entry(
             serial
             for serial, device_data in coordinator.data.devices.items()
             if device_data.status is not None
-            and is_controllable_device(device_data.device, device_data.status)
+            and (
+                is_controllable_device(device_data.device, device_data.status)
+                or is_slave_device(device_data.device, device_data.status)
+            )
         } - known
         if serials:
             async_add_entities(
@@ -48,7 +51,12 @@ async def async_setup_entry(
 
 
 class AmbientikaResetFilterButton(AmbientikaEntity, ButtonEntity):
-    """Reset the filter status for one ventilation unit."""
+    """Reset the filter status for one ventilation unit.
+
+    A slave keeps its own counter, which the cloud cannot clear: its reset goes
+    to the unit and to its zone master, and records the maintenance if the
+    option is on.
+    """
 
     entity_description = RESET_FILTER
 
