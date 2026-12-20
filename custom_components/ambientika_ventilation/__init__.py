@@ -66,6 +66,19 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
+def cloud_base_url(value: object) -> str:
+    """Return the stored cloud address, or the default unless it is HTTPS.
+
+    The config flow always stores the default. A hand-edited entry must never
+    make the integration send the password or token over plain HTTP.
+    """
+    if isinstance(value, str) and value.lower().startswith("https://"):
+        return value
+    if value is not None:
+        LOGGER.warning("Ignoring a stored cloud address that is not HTTPS")
+    return DEFAULT_BASE_URL
+
+
 def create_session(hass: HomeAssistant) -> aiohttp.ClientSession:
     """Create the session of one entry with long-lived keep-alive connections.
 
@@ -136,7 +149,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) -
 
     api = AmbientikaApiClient(
         session,
-        entry.data.get(CONF_BASE_URL, DEFAULT_BASE_URL),
+        cloud_base_url(entry.data.get(CONF_BASE_URL)),
         entry.data[CONF_USERNAME],
         entry.data.get(CONF_PASSWORD),
         token=entry.data.get(CONF_TOKEN),
