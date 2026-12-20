@@ -283,6 +283,11 @@ CONF_VARIANTS_ENABLED: Final = "variants_enabled_by_integration"
 # A schedule that is not touched is read again this often while the unit
 # reports a schedule state, so changes made in the app show up.
 SCHEDULE_REFRESH_INTERVAL: Final = timedelta(minutes=30)
+# Schedules are read after the status fetch, outside its time budget: at most
+# this many per poll and for at most this many seconds. What is not read stays
+# due for the next poll, so many units spread over several polls.
+SCHEDULE_READS_PER_POLL: Final = 10
+SCHEDULE_READ_BUDGET: Final = 30.0
 
 # The backoff exponent stops here: 2**16 times the base interval is far above
 # the ten minute limit and a larger exponent only risks an overflow.

@@ -207,6 +207,10 @@ tested on hardware, see "Known limitations".
   its caller with a translated error ("The integration was reloaded while the
   command was being sent") instead of a raw cancellation that a script could
   mistake for its own. A caller that is cancelled itself still is cancelled.
+- Weekly schedules are read after the status fetch, outside its time budget,
+  in slices of at most 10 units per poll and for at most 30 s. Completed reads
+  are kept and the rest stays due, so a slow cloud with many units never marks a
+  poll as failed because of its schedule reads.
 
 ### NeuraCell-X
 
