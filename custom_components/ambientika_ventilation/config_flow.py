@@ -622,15 +622,23 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
     # ------------------------------------------------------------------
 
     def _save_page(
-        self, keys: tuple[str, ...], user_input: dict[str, Any]
+        self,
+        keys: tuple[str, ...],
+        user_input: dict[str, Any],
+        offered: frozenset[str] | None = None,
     ) -> ConfigFlowResult:
-        """Replace the keys of one page, keep every other option."""
-        data = {k: v for k, v in self.config_entry.options.items() if k not in keys}
+        """Replace the keys of one page, keep every other option.
+
+        ``offered`` limits the keys the form showed: a key it did not offer is
+        kept as it is, because the user could not have changed it.
+        """
+        replaced = keys if offered is None else tuple(k for k in keys if k in offered)
+        data = {k: v for k, v in self.config_entry.options.items() if k not in replaced}
         data.update(
             {
                 k: v
                 for k, v in user_input.items()
-                if k in keys and v not in (None, "", [])
+                if k in replaced and v not in (None, "", [])
             }
         )
         return self.async_create_entry(data=data)
@@ -696,12 +704,19 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
         """Configure the dew-point control (off while no source is set)."""
         options: Mapping[str, Any] = self.config_entry.options
         errors: dict[str, str] = {}
+        units = self._unit_labels()
+        if not units and getattr(self.config_entry, "runtime_data", None) is None:
+            # Without a loaded entry the unit selection cannot be offered, and
+            # saving the page would silently change it.
+            return self.async_abort(reason="entry_not_loaded")
         if user_input is not None:
             errors = _dewpoint_errors(user_input)
             if not errors:
-                return self._save_page(DEW_PAGE_KEYS, user_input)
+                offered = frozenset(DEW_PAGE_KEYS) - (
+                    frozenset() if units else {CONF_DEW_BLOCK_DEVICES}
+                )
+                return self._save_page(DEW_PAGE_KEYS, user_input, offered)
             options = {**options, **user_input}
-        units = self._unit_labels()
 
         def entity(key: str, domain: list[str], device_class: str | None = None) -> Any:
             config = EntitySelectorConfig(domain=domain)

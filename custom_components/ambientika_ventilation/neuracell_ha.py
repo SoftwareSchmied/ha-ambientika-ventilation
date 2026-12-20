@@ -84,7 +84,7 @@ from .const import (
     WRITABLE_FAN_SPEEDS,
 )
 from .coordinator import AmbientikaCoordinator, mask_serial
-from .models import is_controllable_device
+from .models import is_controllable_device, turbo_usable
 from .neuracell import (
     COMPUTED_KEYS,
     LOST_ACTIONS,
@@ -377,14 +377,21 @@ class NeuraCellManager:
 
     # -- the write hook ----------------------------------------------------
 
+    def held_baseline(self, serial: str) -> Mapping[str, str | None] | None:
+        """Return the state a protected unit returns to (hook)."""
+        return self.controller.held_baseline(serial)
+
     def defer_write(self, serial: str, fields: Mapping[str, Any]) -> bool:
         """Keep a user's change while protection holds the unit (hook)."""
+        hold = self.controller.holds.get(serial)
+        first = hold is not None and not hold.deferred
         deferred = self.controller.defer_write(serial, fields)
         if deferred:
-            LOGGER.info(
-                "NeuraCell-X: change for %s kept until protection ends",
-                mask_serial(serial),
-            )
+            if first:
+                LOGGER.info(
+                    "NeuraCell-X: changes for %s are held until protection ends",
+                    mask_serial(serial),
+                )
             self._schedule()  # the next pass stores the changed baseline
         return deferred
 
@@ -432,6 +439,7 @@ class NeuraCellManager:
                 status.fan_speed,
                 status.humidity_level,
                 status.last_operating_mode,
+                turbo_usable(status, data.feature_flags),
             )
         return units
 

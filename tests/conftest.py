@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 from unittest.mock import patch
 
+import custom_components.ambientika_ventilation.fan  # noqa: F401
 import pytest
 
 pytest_plugins = "pytest_homeassistant_custom_component"

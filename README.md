@@ -96,7 +96,18 @@ the Ambientika cloud.
 - Weekly schedules as an editable calendar, plus the `set_state` action for
   atomic changes
 - Partial-failure handling, rate-limit backoff, and last-good-value retention
-- Privacy-preserving diagnostics and complete English/German translations
+- Privacy-preserving diagnostics and translations in 25 languages
+
+## Languages
+
+The integration ships 25 languages: English (en), German (de), Italian (it),
+French (fr), Spanish (es), Catalan (ca), Portuguese (pt), Romanian (ro), Dutch
+(nl), Swedish (sv), Danish (da), Norwegian Bokmal (nb), Finnish (fi), Estonian
+(et), Polish (pl), Czech (cs), Slovak (sk), Slovenian (sl), Croatian (hr),
+Ukrainian (uk), Hungarian (hu), Lithuanian (lt), Latvian (lv), Greek (el) and
+Bulgarian (bg). English and German are maintained by the project. The other
+translations have not yet been reviewed by native speakers; corrections are
+welcome through issues or pull requests.
 
 ## Requirements
 
@@ -263,8 +274,10 @@ data:
 The actions `ambientika_ventilation.rename_device`, `rename_zone` and
 `rename_house` rename the object in the Ambientika cloud, exactly like the
 official app does. They are **from the official app; validate on your
-installation.** Target any entity or device of a unit; the zone and house are
-the ones that unit belongs to. One call renames one device, zone or house, and
+installation.** Target any entity, device or area of a unit; the zone and house are
+the ones that unit belongs to. An area works when it leads to exactly one device,
+zone or house (several units of one zone are fine for `rename_zone`, but an area
+with two units cannot rename a device). One call renames one device, zone or house, and
 you give `name`. The name is trimmed, must not be empty and has at most 50
 characters. After a successful rename the name of the Home Assistant device
 follows (for devices and houses), unless you gave it your own name; your own
@@ -448,7 +461,15 @@ block is released, or radon protection takes over.
 ### Behaviour that matters
 
 - **Your own changes:** a mode, fan speed or humidity level you set while
-  protection holds a unit is kept and applied when protection ends.
+  protection holds a unit is kept and applied when protection ends. The request
+  is checked like any other (unit type, what the mode allows) and an invalid one
+  fails with the usual error. A valid one reports success although nothing is
+  sent to the unit yet; the log says once per hold (info level) that changes
+  are held until protection ends. A change that was still queued when
+  protection engaged is held back the same way, so the protective mode is never
+  overwritten by an earlier write. Fan speeds that cannot be written (Night,
+  Standby, or Turbo without permission) are not part of a stored state; the
+  restore leaves the speed to the unit.
 - **Protective writes ignore the locks** of the filter status "Bad" and of the
   weekly schedule; the schedule switch itself is left as it is, so an active
   schedule may still change the unit afterwards (the protection re-asserts

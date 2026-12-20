@@ -22,7 +22,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Final
 
-from .const import mode_allows_setting
+from .const import WRITABLE_FAN_SPEEDS, mode_allows_setting
 from .psychrometrics import dew_point
 
 LOGGER = logging.getLogger(__name__)
@@ -109,6 +109,7 @@ class UnitState:
     fan_speed: str | None
     humidity_level: str | None
     last_mode: str | None = None
+    turbo_available: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,6 +147,8 @@ class Hold:
     restoring: bool = False
     unverified: bool = False
     """The last command was not confirmed by a read-back: wait for a real status."""
+    deferred: bool = False
+    """A user change was already kept for this hold (logged once per hold)."""
 
 
 class SourceWatch:
@@ -217,6 +220,17 @@ def _combine(states: list[bool | None]) -> bool | None:
     return None
 
 
+def writable_fan(value: str | None, turbo_available: bool = True) -> str | None:
+    """Return a fan speed that can be written back, else ``None``.
+
+    Night and Standby are reported but cannot be written; Turbo only can when
+    the unit allows it.
+    """
+    if value == "Turbo" and not turbo_available:
+        return None
+    return value if value in WRITABLE_FAN_SPEEDS else None
+
+
 def _confirms(
     unit: UnitState, mode: str | None, fan: str | None, hum: str | None
 ) -> bool:
@@ -224,7 +238,7 @@ def _confirms(
     if mode is None or unit.mode != mode:
         return False
     if (
-        fan is not None
+        fan in WRITABLE_FAN_SPEEDS
         and mode_allows_setting(mode, "fan_speed")
         and unit.fan_speed != fan
     ):
@@ -520,7 +534,11 @@ class NeuraCellController:
         if mode == TIMED_MODE and unit.last_mode not in (None, TIMED_MODE):
             # The timed extraction ends by itself and returns to this mode.
             mode = unit.last_mode
-        return Hold(mode, unit.fan_speed, unit.humidity_level)
+        return Hold(
+            mode,
+            writable_fan(unit.fan_speed, unit.turbo_available),
+            unit.humidity_level,
+        )
 
     def _protected(self, serial: str, unit: UnitState, hold: Hold) -> bool:
         """Return whether a unit loaded from disk still is in the state we set."""
@@ -679,11 +697,25 @@ class NeuraCellController:
             return False
         for name in ("mode", "fan_speed", "humidity_level"):
             value = fields.get("operating_mode" if name == "mode" else name)
+            if name == "fan_speed":
+                value = writable_fan(value)
             if value is not None:
                 setattr(hold, name, value)
+        hold.deferred = True
         hold.attempts = 0
         self.dirty = True
         return True
+
+    def held_baseline(self, serial: str) -> dict[str, str | None] | None:
+        """Return the state a held unit returns to, or None when it is not held."""
+        hold = self.holds.get(serial)
+        if hold is None:
+            return None
+        return {
+            "operating_mode": hold.mode,
+            "fan_speed": hold.fan_speed,
+            "humidity_level": hold.humidity_level,
+        }
 
     def held(self, serial: str) -> bool:
         """Return whether protection holds this unit (or is restoring it)."""
@@ -742,7 +774,11 @@ class NeuraCellController:
             ):
                 applied = Target(raw_applied[0], raw_applied[1], raw_applied[2])
             self.holds[serial] = Hold(
-                fields[0], fields[1], fields[2], applied=applied, from_disk=True
+                fields[0],
+                writable_fan(fields[1]),
+                fields[2],
+                applied=applied,
+                from_disk=True,
             )
             loaded += 1
         return loaded

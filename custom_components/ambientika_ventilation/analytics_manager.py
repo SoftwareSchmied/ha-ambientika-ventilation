@@ -506,6 +506,7 @@ class AmbientikaAnalytics:
         units = self.units()
         for serial in set(self.engine.serials) - units.keys():
             self.engine.forget(serial)
+            self._values.pop(serial, None)
         self._active = False
         for unit in units.values():
             snapshot = self._snapshot(unit)
