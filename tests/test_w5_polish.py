@@ -239,7 +239,7 @@ def test_texts_exist_in_english_and_german() -> None:
         data = json.loads((ROOT / name).read_text("utf-8"))
         sensor = data["entity"]["sensor"]
         assert sensor["humidity_level_reported"]["state"]["dry"].startswith(
-            ("Dry (40", "Trocken (40")
+            ("Low (40", "Niedrig (40")
         )
         for key in (
             "operating_mode_reported",

@@ -653,19 +653,19 @@ def _load(name: str) -> dict:
 
 
 def test_humidity_labels_carry_the_thresholds() -> None:
-    """Texts only: the state keys stay dry, normal and moist."""
+    """Texts only (wording of the official app): the keys stay dry, normal, moist."""
     english = _load("translations/en.json")["entity"]["select"]["humidity_level"]
     german = _load("translations/de.json")["entity"]["select"]["humidity_level"]
 
     assert english["state"] == {
-        "dry": "Dry (40 %)",
-        "normal": "Normal (60 %)",
-        "moist": "Moist (75 %)",
+        "dry": "Low (40 %)",
+        "normal": "Medium (60 %)",
+        "moist": "High (75 %)",
     }
     assert german["state"] == {
-        "dry": "Trocken (40 %)",
-        "normal": "Normal (60 %)",
-        "moist": "Feucht (75 %)",
+        "dry": "Niedrig (40 %)",
+        "normal": "Mittel (60 %)",
+        "moist": "Hoch (75 %)",
     }
 
 

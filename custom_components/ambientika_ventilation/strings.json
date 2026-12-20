@@ -186,17 +186,17 @@
         "state": {
           "very_good": "Very good",
           "good": "Good",
-          "medium": "Medium",
-          "poor": "Poor",
-          "bad": "Bad"
+          "medium": "Fair",
+          "poor": "Insufficient",
+          "bad": "Poor"
         }
       },
       "filter_status": {
         "name": "Filter status",
         "state": {
-          "good": "Good",
-          "medium": "Replace soon",
-          "bad": "Replace"
+          "good": "OK",
+          "medium": "Dirty",
+          "bad": "Needs cleaning"
         }
       },
       "packet_type": {
@@ -748,17 +748,17 @@
       "humidity_level_reported": {
         "name": "Humidity target (reported)",
         "state": {
-          "dry": "Dry (40 %)",
-          "normal": "Normal (60 %)",
-          "moist": "Moist (75 %)"
+          "dry": "Low (40 %)",
+          "normal": "Medium (60 %)",
+          "moist": "High (75 %)"
         }
       },
       "light_sensor_level_reported": {
         "name": "Light sensor sensitivity (reported)",
         "state": {
           "off": "Off",
-          "low": "Low",
-          "medium": "Medium",
+          "low": "Low sensitivity",
+          "medium": "High sensitivity",
           "not_available": "Not available"
         }
       }
@@ -855,17 +855,17 @@
       "humidity_level": {
         "name": "Humidity target",
         "state": {
-          "dry": "Dry (40 %)",
-          "normal": "Normal (60 %)",
-          "moist": "Moist (75 %)"
+          "dry": "Low (40 %)",
+          "normal": "Medium (60 %)",
+          "moist": "High (75 %)"
         }
       },
       "light_sensor_level": {
         "name": "Light sensor sensitivity",
         "state": {
           "off": "Off",
-          "low": "Low",
-          "medium": "Medium"
+          "low": "Low sensitivity",
+          "medium": "High sensitivity"
         }
       }
     },
