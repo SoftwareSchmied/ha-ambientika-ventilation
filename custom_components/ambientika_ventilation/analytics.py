@@ -972,6 +972,11 @@ class AnalyticsEngine:
             moment.power_w = cfg.standby_w
         elif ventilating and stage is not None and stage in cfg.power_w:
             moment.power_w = cfg.power_w[stage] * cfg.power_scale
+            if phase == "running" and cyclic:
+                # Cloud only: the cycle standstill is unseen, count its standby share.
+                moment.power_w = (
+                    CYCLE_DUTY * moment.power_w + (1.0 - CYCLE_DUTY) * cfg.standby_w
+                )
         # heat and moisture need an outdoor source and a valid room reading
         if outdoor is not None and held_t is not None:
             self._heat(moment, outdoor, held_t, held_h, cyclic)
