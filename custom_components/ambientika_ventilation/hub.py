@@ -575,7 +575,12 @@ class AmbientikaHub:
         for serial, entry in topology.items():
             if entry.zone_key is not None:
                 zones.setdefault(entry.zone_key, []).append(serial)
+        left = self._zones.keys() - zones.keys()
         self._zones = {zone: tuple(serials) for zone, serials in zones.items()}
+        for zone in left:
+            # The zone left the account: its local state and streak go with it.
+            self._local.pop(zone, None)
+            self._streak.pop(zone, None)
         if changed:
             for callback in list(self._topology_subs.values()):
                 self._call(callback, frozenset(topology))

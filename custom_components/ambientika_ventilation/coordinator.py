@@ -1131,6 +1131,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 self._schedule_generation,
                 self._write_failed_at,
                 self._filter_reset_status,
+                self._mode_before_off,
             ):
                 tracked.pop(serial, None)
             for tracked_set in (
@@ -1143,6 +1144,25 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             task = self._filter_reset_tasks.pop(serial, None)
             if task is not None:
                 task.cancel()
+        self._prune_rename_locks()
+
+    def _prune_rename_locks(self) -> None:
+        """Drop the idle rename locks of devices, zones and houses that are gone."""
+        targets = {
+            (kind, target)
+            for device in self._known_devices.values()
+            for kind, target in (
+                ("device", device.device_id),
+                ("zone", device.zone_id),
+                ("house", device.house_id),
+            )
+        }
+        for key in [
+            key
+            for key, lock in self._rename_locks.items()
+            if key not in targets and not lock.locked()
+        ]:
+            del self._rename_locks[key]
 
     def _apply_metadata(self, metadata: dict[str, AmbientikaDeviceMetadata]) -> None:
         """Merge metadata from the house status tree into the known devices.
