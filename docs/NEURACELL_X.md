@@ -8,10 +8,10 @@ until you choose a source. **It is untested on real hardware** (the author has
 neither a radon meter nor a dew-point controller). Use it as a convenience and
 never as your only radon or moisture safeguard.
 
-**Configure** now opens a menu with three pages: **General** (the options
-described elsewhere in this document), **NeuraCell-X radon protection** and
-**NeuraCell-X dew-point control**. Each page saves on its own and keeps the
-options of the others.
+**Configure** opens a menu with four pages: **General** (the options described
+elsewhere in the documentation), **Averaging per unit**, **NeuraCell-X radon
+protection** and **NeuraCell-X dew-point control**. Each page saves on its own
+and keeps the options of the others.
 
 ## Radon protection
 

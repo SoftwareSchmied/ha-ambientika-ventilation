@@ -55,5 +55,5 @@ seconds to reflect a command. A poll that was started before or right after a
 command never overwrites the commanded values.
 
 The action `ambientika_ventilation.set_state` sets operating mode, fan speed,
-humidity target, and light sensor sensitivity of one or more units in a single
+humidity target, and twilight sensor setting of one or more units in a single
 command; only the given values change and the usual mode rules apply.

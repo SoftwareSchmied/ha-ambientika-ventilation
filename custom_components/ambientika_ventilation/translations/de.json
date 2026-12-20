@@ -259,7 +259,7 @@
           "master_slave_flow": "Master-zu-Slave-Luftstrom",
           "slave_master_flow": "Slave-zu-Master-Luftstrom",
           "off": "Aus",
-          "turbo": "Turbo (alt)"
+          "turbo": "Turbo (veraltet)"
         }
       },
       "device_type": {
@@ -793,7 +793,7 @@
           "master_slave_flow": "Master-zu-Slave-Luftstrom",
           "slave_master_flow": "Slave-zu-Master-Luftstrom",
           "off": "Aus",
-          "turbo": "Turbo (alt)"
+          "turbo": "Turbo (veraltet)"
         }
       },
       "humidity_level_reported": {
@@ -1020,7 +1020,7 @@
       },
       "radon": {
         "title": "NeuraCell-X Radonschutz",
-        "description": "Optional und aus, bis eine Quelle gewählt ist. Solange der Radonwert hoch ist, läuft jedes steuerbare Gerät im Zuluftmodus (Intake) mit der gewählten Lüfterstufe; danach bekommt jedes Gerät seinen vorherigen Modus, seine Lüfterstufe und sein Feuchtelevel zurück. Nicht an echter Hardware getestet: nur als Komfortfunktion nutzen, nie als einzige Radon-Absicherung.",
+        "description": "Optional und aus, bis eine Quelle gewählt ist. Solange der Radonwert hoch ist, läuft jedes steuerbare Gerät im Zuluftmodus (Intake) mit der gewählten Lüfterstufe; danach bekommt jedes Gerät seinen vorherigen Modus, seine Lüfterstufe und sein Feuchteziel zurück. Nicht an echter Hardware getestet: nur als Komfortfunktion nutzen, nie als einzige Radon-Absicherung.",
         "data": {
           "radon_entities": "Radonsensoren",
           "radon_alarm_entity": "Radon-Alarm-Entität",
@@ -1099,7 +1099,7 @@
   "services": {
     "set_state": {
       "name": "Zustand setzen",
-      "description": "Setzt Betriebsart, Lüfterstufe, Feuchteziel und Lichtsensor-Empfindlichkeit in einem Befehl. Nur die angegebenen Werte ändern sich.",
+      "description": "Setzt Betriebsart, Lüfterstufe, Feuchteziel und Dämmerungssensor in einem Befehl. Nur die angegebenen Werte ändern sich.",
       "fields": {
         "operating_mode": {
           "name": "Betriebsart",
@@ -1114,8 +1114,8 @@
           "description": "Neues Feuchteziel; nur in den Betriebsarten Automatik und Überwachung."
         },
         "light_sensor_level": {
-          "name": "Lichtsensor-Empfindlichkeit",
-          "description": "Neue Lichtsensor-Empfindlichkeit; nur in den Betriebsarten Smart und Automatik."
+          "name": "Dämmerungssensor",
+          "description": "Neue Einstellung des Dämmerungssensors; nur in den Betriebsarten Smart und Automatik."
         }
       }
     },
@@ -1128,7 +1128,7 @@
           "description": "Kennung eines vorhandenen Zeitfensters, das geändert wird. Leer lassen, um ein neues anzulegen. Mit Zeitplan abrufen lassen sich die Kennungen auflisten."
         },
         "day": {
-          "name": "Day",
+          "name": "Tag",
           "description": "Wochentag des Zeitfensters."
         },
         "start": {
@@ -1152,8 +1152,8 @@
           "description": "Feuchteziel. Für ein neues Zeitfenster ist normal voreingestellt."
         },
         "light_sensor_level": {
-          "name": "Lichtsensor-Empfindlichkeit",
-          "description": "Lichtsensor-Empfindlichkeit. Für ein neues Zeitfenster ist aus voreingestellt."
+          "name": "Dämmerungssensor",
+          "description": "Einstellung des Dämmerungssensors. Für ein neues Zeitfenster ist aus voreingestellt."
         }
       }
     },
