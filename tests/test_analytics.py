@@ -1009,3 +1009,65 @@ def test_restore_never_lowers_a_total_increasing_value(clock: Clock) -> None:
                 "total_increasing"
             ):
                 assert after[key] >= before[key], key
+
+
+# --- a running alarm survives a restart ----------------------------------------
+
+
+def _alarm_state(engine: AnalyticsEngine, clock: Clock) -> dict[str, Any]:
+    run(engine, clock, snap(night_alarm=True, humidity_alarm=True), 1200)
+    return json.loads(json.dumps(engine.export_state()))
+
+
+def _restarted(state: dict[str, Any], clock: Clock, gap: float, **alarm: Any):
+    engine = settled_engine()
+    engine.import_state(state)
+    later = Clock(mono=5.0, wall=clock.wall + timedelta(seconds=gap))
+    return engine, later, step(engine, later, snap(**alarm))
+
+
+def test_a_running_alarm_keeps_its_start_over_a_short_restart(
+    engine: AnalyticsEngine, clock: Clock
+) -> None:
+    out = run(engine, clock, snap(night_alarm=True, humidity_alarm=True), 1200)
+    started = val(out, "night_alarm_current")
+    state = _alarm_state(AnalyticsEngine(), Clock())
+    assert state["devices"]["S1"]["alarm_starts"]["night"] is not None
+    _engine, _later, out = _restarted(
+        json.loads(json.dumps(engine.export_state())),
+        clock,
+        120,
+        night_alarm=True,
+        humidity_alarm=None,  # unknown keeps the running episode
+    )
+    assert val(out, "night_alarm_current") == started
+    assert val(out, "humidity_alarm_current") is not None
+    # the sums continue from the stored values
+    assert val(out, "night_alarm_today") >= 19
+
+
+def test_a_long_gap_or_a_finished_alarm_starts_fresh(
+    engine: AnalyticsEngine, clock: Clock
+) -> None:
+    run(engine, clock, snap(night_alarm=True, humidity_alarm=True), 1200)
+    state = json.loads(json.dumps(engine.export_state()))
+    _e, later, out = _restarted(state, clock, 3 * 3600, night_alarm=True)
+    started = val(out, "night_alarm_current")
+    assert started == later.wall.replace(second=0, microsecond=0)  # fresh start
+    # an alarm that is over after the restart is ended cleanly
+    _e, _later, out = _restarted(
+        state, clock, 120, night_alarm=False, humidity_alarm=False
+    )
+    assert val(out, "night_alarm_current") is None
+    assert val(out, "humidity_alarm_current") is None
+
+
+def test_a_store_without_alarm_starts_still_loads(
+    engine: AnalyticsEngine, clock: Clock
+) -> None:
+    state = _alarm_state(engine, clock)
+    for device in state["devices"].values():
+        del device["alarm_starts"]
+    _e, later, out = _restarted(state, clock, 60, night_alarm=True)
+    assert val(out, "night_alarm_current") == later.wall.replace(second=0)
+    assert val(out, "night_alarm_today") >= 19  # the sums are kept

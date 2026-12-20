@@ -56,6 +56,11 @@ All notable changes to this project are documented here. The format follows
   most every 5 minutes. The exact value is written when a unit stops, at local
   midnight and when the entry unloads; nothing is lost and the long-term
   statistics are unchanged, only the write cadence is.
+- A running night or humidity alarm keeps its start over a restart of Home
+  Assistant: the start is stored with the counters (an optional field of store
+  version 2, so older stores still load). It is kept only when the restart took
+  at most 15 minutes and the unit does not report the alarm as over; otherwise
+  the alarm starts fresh with the first update.
 - The connection sensors restore `last_contact` after a restart of Home
   Assistant while they are off.
 

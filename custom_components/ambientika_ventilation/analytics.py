@@ -54,6 +54,8 @@ from .weather_input import (
     would_humidify,
 )
 
+ALARM_RESTORE_GAP_S: Final = 900.0
+"""A running alarm keeps its start over a restart shorter than this."""
 STATE_VERSION: Final = 2
 """Store format. 2 added the scope totals; version 1 is still read (the totals
 then start from the sum of the unit counters, as they were shown before)."""
@@ -405,6 +407,13 @@ class _Device:
     damper_open_since: float | None = None
     hum_alarm_since: float | None = None
     night_alarm_since: float | None = None
+    hum_alarm_wall: datetime | None = None
+    night_alarm_wall: datetime | None = None
+    """Wall clock start of a running alarm (the monotonic one is lost on restart)."""
+    alarm_restore: tuple[datetime | None, datetime | None, datetime | None] | None = (
+        None
+    )
+    """Stored (humidity start, night start, saved at), applied by the first update."""
     dir_since: float | None = None
     last_dir: str | None = None
     last_moving_dir: str | None = None
@@ -754,6 +763,20 @@ class AnalyticsEngine:
 
     # ------------------------------------------------------------ persistence
 
+    @staticmethod
+    def _alarm_starts(dev: _Device) -> dict[str, Any]:
+        """Return the alarm starts; before the first update the stored ones stay."""
+        humidity, night, saved = (
+            dev.alarm_restore
+            if dev.alarm_restore is not None
+            else (dev.hum_alarm_wall, dev.night_alarm_wall, dev.last_wall)
+        )
+        return {
+            "humidity": _iso(humidity),
+            "night": _iso(night),
+            "saved_at": _iso(saved),
+        }
+
     def export_state(self) -> dict[str, Any]:
         """Return the persistent counters as a JSON-serialisable dict."""
         devices: dict[str, Any] = {}
@@ -773,6 +796,7 @@ class AnalyticsEngine:
                 "night_alarm_s": dev.night_alarm_s,
                 "humidity_today_s": dev.humidity_today_s,
                 "night_today_s": dev.night_today_s,
+                "alarm_starts": self._alarm_starts(dev),
                 "today_op_s": dev.today_op_s,
                 "today": dev.today,
                 "filter_s": dev.filter_s,
@@ -870,6 +894,14 @@ class AnalyticsEngine:
         dev.night_alarm_s = _fl(stored.get("night_alarm_s"))
         dev.humidity_today_s = _fl(stored.get("humidity_today_s"))
         dev.night_today_s = _fl(stored.get("night_today_s"))
+        starts = stored.get("alarm_starts")
+        if isinstance(starts, Mapping):
+            # Absent in stores written before: the alarms then start fresh.
+            dev.alarm_restore = (
+                _dt(starts.get("humidity")),
+                _dt(starts.get("night")),
+                _dt(starts.get("saved_at")),
+            )
         dev.today_op_s = _fl(stored.get("today_op_s"))
         today = stored.get("today")
         dev.today = today if isinstance(today, str) else None
@@ -1053,17 +1085,51 @@ class AnalyticsEngine:
                 if status == "Bad" and dev.filter_bad_s is None:
                     dev.filter_bad_s = dev.filter_s
             dev.filter_status = status
+        self._restore_alarms(dev, snap, now, wall)
         dev.hum_alarm_since = self._episode(
             dev.hum_alarm_since, snap.humidity_alarm, now
         )
         dev.night_alarm_since = self._episode(
             dev.night_alarm_since, snap.night_alarm, now
         )
+        dev.hum_alarm_wall = self._started(dev.hum_alarm_since, now, wall)
+        dev.night_alarm_wall = self._started(dev.night_alarm_since, now, wall)
         if snap.operating_mode == "TimedExpulsion" and snap.power is not False:
             if dev.timed_started is None:
                 dev.timed_started = wall
         elif snap.operating_mode is not None:
             dev.timed_started = None
+
+    @staticmethod
+    def _started(since: float | None, now: float, wall: datetime) -> datetime | None:
+        if since is None:
+            return None
+        return wall - timedelta(seconds=max(now - since, 0.0))
+
+    def _restore_alarms(
+        self, dev: _Device, snap: Snapshot, now: float, wall: datetime
+    ) -> None:
+        """Keep the start of an alarm that was running before a restart.
+
+        Only when the gap since the stored state is short (the alarm cannot have
+        ended and begun again unseen) and the alarm is not reported as over;
+        otherwise the alarm starts fresh with the first update.
+        """
+        restore, dev.alarm_restore = dev.alarm_restore, None
+        if restore is None:
+            return
+        humidity, night, saved = restore
+        if saved is None:
+            return
+        gap = (wall - saved).total_seconds()
+        if not 0 <= gap <= ALARM_RESTORE_GAP_S:
+            return
+        for start, active, since in (
+            (humidity, snap.humidity_alarm, "hum_alarm_since"),
+            (night, snap.night_alarm, "night_alarm_since"),
+        ):
+            if start is not None and active is not False:
+                setattr(dev, since, now - max((wall - start).total_seconds(), 0.0))
 
     @staticmethod
     def _episode(since: float | None, active: bool | None, now: float) -> float | None:
