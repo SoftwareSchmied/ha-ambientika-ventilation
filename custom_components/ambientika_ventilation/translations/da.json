@@ -362,18 +362,6 @@
           "offline": "Offline"
         }
       },
-      "heartbeat_age": {
-        "name": "Lokal heartbeat-alder"
-      },
-      "last_seen": {
-        "name": "Sidst set"
-      },
-      "last_seen_cloud": {
-        "name": "Sidst set (sky)"
-      },
-      "last_seen_local": {
-        "name": "Sidst set (lokalt)"
-      },
       "cloud_consecutive_failures": {
         "name": "Fejl i træk i skyen"
       },
@@ -382,9 +370,6 @@
       },
       "cloud_last_latency": {
         "name": "Skyens seneste latenstid"
-      },
-      "cloud_last_success": {
-        "name": "Skyens seneste succes"
       },
       "cloud_last_failure_kind": {
         "name": "Type af skyens seneste fejl"
@@ -542,9 +527,6 @@
           "running": "Kører",
           "unknown": "Ukendt"
         }
-      },
-      "measurement_last_valid": {
-        "name": "Sidste gyldige måling"
       },
       "drying_potential": {
         "name": "Tørrepotentiale"
@@ -841,6 +823,9 @@
       },
       "cloud_connection": {
         "name": "Skyforbindelse"
+      },
+      "local_connection": {
+        "name": "Lokal forbindelse"
       },
       "power": {
         "name": "Strøm"

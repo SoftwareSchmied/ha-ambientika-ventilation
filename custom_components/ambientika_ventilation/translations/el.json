@@ -362,18 +362,6 @@
           "offline": "Εκτός σύνδεσης"
         }
       },
-      "heartbeat_age": {
-        "name": "Ηλικία τοπικού heartbeat"
-      },
-      "last_seen": {
-        "name": "Τελευταία επικοινωνία"
-      },
-      "last_seen_cloud": {
-        "name": "Τελευταία επικοινωνία (Cloud)"
-      },
-      "last_seen_local": {
-        "name": "Τελευταία επικοινωνία (τοπική)"
-      },
       "cloud_consecutive_failures": {
         "name": "Διαδοχικές αποτυχίες cloud"
       },
@@ -382,9 +370,6 @@
       },
       "cloud_last_latency": {
         "name": "Τελευταία καθυστέρηση cloud"
-      },
-      "cloud_last_success": {
-        "name": "Τελευταία επιτυχία cloud"
       },
       "cloud_last_failure_kind": {
         "name": "Είδος τελευταίας αποτυχίας cloud"
@@ -542,9 +527,6 @@
           "running": "Σε λειτουργία",
           "unknown": "Άγνωστο"
         }
-      },
-      "measurement_last_valid": {
-        "name": "Τελευταία έγκυρη μέτρηση"
       },
       "drying_potential": {
         "name": "Δυναμικό στεγνώματος"
@@ -841,6 +823,9 @@
       },
       "cloud_connection": {
         "name": "Σύνδεση cloud"
+      },
+      "local_connection": {
+        "name": "Τοπική σύνδεση"
       },
       "power": {
         "name": "Τροφοδοσία"

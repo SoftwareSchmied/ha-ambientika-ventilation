@@ -362,18 +362,6 @@
           "offline": "Offline"
         }
       },
-      "heartbeat_age": {
-        "name": "Vechimea heartbeat-ului local"
-      },
-      "last_seen": {
-        "name": "Ultima activitate"
-      },
-      "last_seen_cloud": {
-        "name": "Ultima activitate (cloud)"
-      },
-      "last_seen_local": {
-        "name": "Ultima activitate (local)"
-      },
       "cloud_consecutive_failures": {
         "name": "Eșecuri consecutive ale cloud-ului"
       },
@@ -382,9 +370,6 @@
       },
       "cloud_last_latency": {
         "name": "Ultima latență a cloud-ului"
-      },
-      "cloud_last_success": {
-        "name": "Ultimul succes al cloud-ului"
       },
       "cloud_last_failure_kind": {
         "name": "Tipul ultimului eșec al cloud-ului"
@@ -542,9 +527,6 @@
           "running": "În funcțiune",
           "unknown": "Necunoscut"
         }
-      },
-      "measurement_last_valid": {
-        "name": "Ultima măsurătoare validă"
       },
       "drying_potential": {
         "name": "Potențial de uscare"
@@ -841,6 +823,9 @@
       },
       "cloud_connection": {
         "name": "Conexiune cloud"
+      },
+      "local_connection": {
+        "name": "Conexiune locală"
       },
       "power": {
         "name": "Alimentare"

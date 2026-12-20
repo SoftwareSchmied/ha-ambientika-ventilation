@@ -362,18 +362,6 @@
           "offline": "Brez povezave"
         }
       },
-      "heartbeat_age": {
-        "name": "Starost lokalnega signala delovanja"
-      },
-      "last_seen": {
-        "name": "Nazadnje videno"
-      },
-      "last_seen_cloud": {
-        "name": "Nazadnje videno (oblak)"
-      },
-      "last_seen_local": {
-        "name": "Nazadnje videno (lokalno)"
-      },
       "cloud_consecutive_failures": {
         "name": "Zaporedne napake oblaka"
       },
@@ -382,9 +370,6 @@
       },
       "cloud_last_latency": {
         "name": "Zadnja zakasnitev oblaka"
-      },
-      "cloud_last_success": {
-        "name": "Zadnji uspeh oblaka"
       },
       "cloud_last_failure_kind": {
         "name": "Vrsta zadnje napake oblaka"
@@ -542,9 +527,6 @@
           "running": "Deluje",
           "unknown": "Neznano"
         }
-      },
-      "measurement_last_valid": {
-        "name": "Zadnja veljavna meritev"
       },
       "drying_potential": {
         "name": "Potencial sušenja"
@@ -841,6 +823,9 @@
       },
       "cloud_connection": {
         "name": "Povezava z oblakom"
+      },
+      "local_connection": {
+        "name": "Lokalna povezava"
       },
       "power": {
         "name": "Napajanje"

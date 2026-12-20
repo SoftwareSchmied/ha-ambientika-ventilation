@@ -362,18 +362,6 @@
           "offline": "Võrguühenduseta"
         }
       },
-      "heartbeat_age": {
-        "name": "Kohaliku heartbeat'i vanus"
-      },
-      "last_seen": {
-        "name": "Viimati nähtud"
-      },
-      "last_seen_cloud": {
-        "name": "Viimati nähtud (pilv)"
-      },
-      "last_seen_local": {
-        "name": "Viimati nähtud (kohalik)"
-      },
       "cloud_consecutive_failures": {
         "name": "Pilve järjestikused tõrked"
       },
@@ -382,9 +370,6 @@
       },
       "cloud_last_latency": {
         "name": "Pilve viimane viivitus"
-      },
-      "cloud_last_success": {
-        "name": "Pilve viimane edukas päring"
       },
       "cloud_last_failure_kind": {
         "name": "Pilve viimase tõrke liik"
@@ -542,9 +527,6 @@
           "running": "Töötab",
           "unknown": "Teadmata"
         }
-      },
-      "measurement_last_valid": {
-        "name": "Viimane kehtiv mõõtmine"
       },
       "drying_potential": {
         "name": "Kuivatuspotentsiaal"
@@ -841,6 +823,9 @@
       },
       "cloud_connection": {
         "name": "Pilveühendus"
+      },
+      "local_connection": {
+        "name": "Kohalik ühendus"
       },
       "power": {
         "name": "Toide"

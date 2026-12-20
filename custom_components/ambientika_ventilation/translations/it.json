@@ -362,18 +362,6 @@
           "offline": "Offline"
         }
       },
-      "heartbeat_age": {
-        "name": "Età dell'heartbeat locale"
-      },
-      "last_seen": {
-        "name": "Ultima visualizzazione"
-      },
-      "last_seen_cloud": {
-        "name": "Ultima visualizzazione (cloud)"
-      },
-      "last_seen_local": {
-        "name": "Ultima visualizzazione (locale)"
-      },
       "cloud_consecutive_failures": {
         "name": "Errori consecutivi del cloud"
       },
@@ -382,9 +370,6 @@
       },
       "cloud_last_latency": {
         "name": "Ultima latenza del cloud"
-      },
-      "cloud_last_success": {
-        "name": "Ultimo successo del cloud"
       },
       "cloud_last_failure_kind": {
         "name": "Tipo dell'ultimo errore del cloud"
@@ -542,9 +527,6 @@
           "running": "In funzione",
           "unknown": "Sconosciuto"
         }
-      },
-      "measurement_last_valid": {
-        "name": "Ultima misura valida"
       },
       "drying_potential": {
         "name": "Potenziale di asciugatura"
@@ -841,6 +823,9 @@
       },
       "cloud_connection": {
         "name": "Connessione cloud"
+      },
+      "local_connection": {
+        "name": "Connessione locale"
       },
       "power": {
         "name": "Alimentazione"

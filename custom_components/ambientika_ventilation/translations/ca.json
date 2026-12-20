@@ -362,18 +362,6 @@
           "offline": "Fora de línia"
         }
       },
-      "heartbeat_age": {
-        "name": "Antiguitat del heartbeat local"
-      },
-      "last_seen": {
-        "name": "Darrera activitat"
-      },
-      "last_seen_cloud": {
-        "name": "Darrera activitat (núvol)"
-      },
-      "last_seen_local": {
-        "name": "Darrera activitat (local)"
-      },
       "cloud_consecutive_failures": {
         "name": "Errors consecutius del núvol"
       },
@@ -382,9 +370,6 @@
       },
       "cloud_last_latency": {
         "name": "Darrera latència del núvol"
-      },
-      "cloud_last_success": {
-        "name": "Darrer èxit del núvol"
       },
       "cloud_last_failure_kind": {
         "name": "Tipus del darrer error del núvol"
@@ -542,9 +527,6 @@
           "running": "En funcionament",
           "unknown": "Desconegut"
         }
-      },
-      "measurement_last_valid": {
-        "name": "Darrera mesura vàlida"
       },
       "drying_potential": {
         "name": "Potencial d'assecat"
@@ -841,6 +823,9 @@
       },
       "cloud_connection": {
         "name": "Connexió al núvol"
+      },
+      "local_connection": {
+        "name": "Connexió local"
       },
       "power": {
         "name": "Alimentació"

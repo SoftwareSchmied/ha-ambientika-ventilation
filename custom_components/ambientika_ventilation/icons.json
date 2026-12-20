@@ -224,9 +224,6 @@
       "measurement_context": {
         "default": "mdi:information-outline"
       },
-      "measurement_last_valid": {
-        "default": "mdi:clock-check-outline"
-      },
       "drying_potential": {
         "default": "mdi:water-minus"
       },
@@ -401,18 +398,6 @@
       "data_source": {
         "default": "mdi:database-arrow-right-outline"
       },
-      "heartbeat_age": {
-        "default": "mdi:heart-pulse"
-      },
-      "last_seen": {
-        "default": "mdi:clock-check-outline"
-      },
-      "last_seen_cloud": {
-        "default": "mdi:cloud-clock-outline"
-      },
-      "last_seen_local": {
-        "default": "mdi:lan"
-      },
       "cloud_consecutive_failures": {
         "default": "mdi:cloud-alert-outline"
       },
@@ -421,9 +406,6 @@
       },
       "cloud_last_latency": {
         "default": "mdi:cloud-clock-outline"
-      },
-      "cloud_last_success": {
-        "default": "mdi:cloud-check-outline"
       },
       "cloud_last_failure_kind": {
         "default": "mdi:cloud-alert-outline"
@@ -515,6 +497,12 @@
         "default": "mdi:cloud-check-outline",
         "state": {
           "off": "mdi:cloud-off-outline"
+        }
+      },
+      "local_connection": {
+        "default": "mdi:lan-connect",
+        "state": {
+          "off": "mdi:lan-disconnect"
         }
       },
       "cloud_reachable": {

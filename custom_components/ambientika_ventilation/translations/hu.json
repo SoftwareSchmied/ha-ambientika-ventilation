@@ -362,18 +362,6 @@
           "offline": "Offline"
         }
       },
-      "heartbeat_age": {
-        "name": "Helyi heartbeat kora"
-      },
-      "last_seen": {
-        "name": "Utoljára látva"
-      },
-      "last_seen_cloud": {
-        "name": "Utoljára látva (felhő)"
-      },
-      "last_seen_local": {
-        "name": "Utoljára látva (helyi)"
-      },
       "cloud_consecutive_failures": {
         "name": "Egymást követő felhőhibák"
       },
@@ -382,9 +370,6 @@
       },
       "cloud_last_latency": {
         "name": "Felhő utolsó késleltetése"
-      },
-      "cloud_last_success": {
-        "name": "Felhő utolsó sikere"
       },
       "cloud_last_failure_kind": {
         "name": "Felhő utolsó hibájának típusa"
@@ -542,9 +527,6 @@
           "running": "Működik",
           "unknown": "Ismeretlen"
         }
-      },
-      "measurement_last_valid": {
-        "name": "Utolsó érvényes mérés"
       },
       "drying_potential": {
         "name": "Szárítási potenciál"
@@ -841,6 +823,9 @@
       },
       "cloud_connection": {
         "name": "Felhőkapcsolat"
+      },
+      "local_connection": {
+        "name": "Helyi kapcsolat"
       },
       "power": {
         "name": "Tápellátás"

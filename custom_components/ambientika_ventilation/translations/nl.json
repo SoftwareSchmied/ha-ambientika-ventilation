@@ -362,18 +362,6 @@
           "offline": "Offline"
         }
       },
-      "heartbeat_age": {
-        "name": "Leeftijd van lokale heartbeat"
-      },
-      "last_seen": {
-        "name": "Laatst gezien"
-      },
-      "last_seen_cloud": {
-        "name": "Laatst gezien (cloud)"
-      },
-      "last_seen_local": {
-        "name": "Laatst gezien (lokaal)"
-      },
       "cloud_consecutive_failures": {
         "name": "Opeenvolgende cloudfouten"
       },
@@ -382,9 +370,6 @@
       },
       "cloud_last_latency": {
         "name": "Laatste cloudlatentie"
-      },
-      "cloud_last_success": {
-        "name": "Laatste cloudsucces"
       },
       "cloud_last_failure_kind": {
         "name": "Type laatste cloudfout"
@@ -542,9 +527,6 @@
           "running": "Actief",
           "unknown": "Onbekend"
         }
-      },
-      "measurement_last_valid": {
-        "name": "Laatste geldige meting"
       },
       "drying_potential": {
         "name": "Droogpotentieel"
@@ -841,6 +823,9 @@
       },
       "cloud_connection": {
         "name": "Cloudverbinding"
+      },
+      "local_connection": {
+        "name": "Lokale verbinding"
       },
       "power": {
         "name": "Voeding"

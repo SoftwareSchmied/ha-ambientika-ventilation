@@ -362,18 +362,6 @@
           "offline": "Офлайн"
         }
       },
-      "heartbeat_age": {
-        "name": "Възраст на локалния сигнал за живот"
-      },
-      "last_seen": {
-        "name": "Последно видян"
-      },
-      "last_seen_cloud": {
-        "name": "Последно видян (облак)"
-      },
-      "last_seen_local": {
-        "name": "Последно видян (локално)"
-      },
       "cloud_consecutive_failures": {
         "name": "Поредни неуспехи на облака"
       },
@@ -382,9 +370,6 @@
       },
       "cloud_last_latency": {
         "name": "Последно закъснение на облака"
-      },
-      "cloud_last_success": {
-        "name": "Последен успех на облака"
       },
       "cloud_last_failure_kind": {
         "name": "Вид на последния неуспех на облака"
@@ -542,9 +527,6 @@
           "running": "Работи",
           "unknown": "Неизвестно"
         }
-      },
-      "measurement_last_valid": {
-        "name": "Последно валидно измерване"
       },
       "drying_potential": {
         "name": "Потенциал за сушене"
@@ -841,6 +823,9 @@
       },
       "cloud_connection": {
         "name": "Връзка с облака"
+      },
+      "local_connection": {
+        "name": "Локална връзка"
       },
       "power": {
         "name": "Захранване"

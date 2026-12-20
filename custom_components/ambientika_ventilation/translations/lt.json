@@ -362,18 +362,6 @@
           "offline": "Neprisijungęs"
         }
       },
-      "heartbeat_age": {
-        "name": "Vietinio signalo amžius"
-      },
-      "last_seen": {
-        "name": "Paskutinį kartą matyta"
-      },
-      "last_seen_cloud": {
-        "name": "Paskutinį kartą matyta (debesis)"
-      },
-      "last_seen_local": {
-        "name": "Paskutinį kartą matyta (vietinė)"
-      },
       "cloud_consecutive_failures": {
         "name": "Iš eilės nepavykusių debesies užklausų"
       },
@@ -382,9 +370,6 @@
       },
       "cloud_last_latency": {
         "name": "Paskutinė debesies delsa"
-      },
-      "cloud_last_success": {
-        "name": "Paskutinė debesies sėkmė"
       },
       "cloud_last_failure_kind": {
         "name": "Paskutinės debesies klaidos tipas"
@@ -542,9 +527,6 @@
           "running": "Veikia",
           "unknown": "Nežinoma"
         }
-      },
-      "measurement_last_valid": {
-        "name": "Paskutinis tinkamas matavimas"
       },
       "drying_potential": {
         "name": "Džiovinimo potencialas"
@@ -841,6 +823,9 @@
       },
       "cloud_connection": {
         "name": "Ryšys su debesimi"
+      },
+      "local_connection": {
+        "name": "Vietinis ryšys"
       },
       "power": {
         "name": "Maitinimas"

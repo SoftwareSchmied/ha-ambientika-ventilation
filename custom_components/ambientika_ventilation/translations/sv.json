@@ -362,18 +362,6 @@
           "offline": "Offline"
         }
       },
-      "heartbeat_age": {
-        "name": "Lokal hjärtslagsålder"
-      },
-      "last_seen": {
-        "name": "Senast sedd"
-      },
-      "last_seen_cloud": {
-        "name": "Senast sedd (moln)"
-      },
-      "last_seen_local": {
-        "name": "Senast sedd (lokalt)"
-      },
       "cloud_consecutive_failures": {
         "name": "Fel i följd i molnet"
       },
@@ -382,9 +370,6 @@
       },
       "cloud_last_latency": {
         "name": "Molnets senaste latens"
-      },
-      "cloud_last_success": {
-        "name": "Molnets senaste lyckade anrop"
       },
       "cloud_last_failure_kind": {
         "name": "Typ av molnets senaste fel"
@@ -542,9 +527,6 @@
           "running": "Körs",
           "unknown": "Okänd"
         }
-      },
-      "measurement_last_valid": {
-        "name": "Senaste giltiga mätning"
       },
       "drying_potential": {
         "name": "Torkpotential"
@@ -841,6 +823,9 @@
       },
       "cloud_connection": {
         "name": "Molnanslutning"
+      },
+      "local_connection": {
+        "name": "Lokal anslutning"
       },
       "power": {
         "name": "Ström"

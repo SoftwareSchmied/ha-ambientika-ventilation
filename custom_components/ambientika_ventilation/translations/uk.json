@@ -362,18 +362,6 @@
           "offline": "Офлайн"
         }
       },
-      "heartbeat_age": {
-        "name": "Вік локального сигналу активності"
-      },
-      "last_seen": {
-        "name": "Востаннє бачено"
-      },
-      "last_seen_cloud": {
-        "name": "Востаннє бачено (хмара)"
-      },
-      "last_seen_local": {
-        "name": "Востаннє бачено (локально)"
-      },
       "cloud_consecutive_failures": {
         "name": "Послідовні збої хмари"
       },
@@ -382,9 +370,6 @@
       },
       "cloud_last_latency": {
         "name": "Остання затримка хмари"
-      },
-      "cloud_last_success": {
-        "name": "Останній успіх хмари"
       },
       "cloud_last_failure_kind": {
         "name": "Тип останнього збою хмари"
@@ -542,9 +527,6 @@
           "running": "Працює",
           "unknown": "Невідомо"
         }
-      },
-      "measurement_last_valid": {
-        "name": "Останнє дійсне вимірювання"
       },
       "drying_potential": {
         "name": "Потенціал сушіння"
@@ -841,6 +823,9 @@
       },
       "cloud_connection": {
         "name": "З'єднання з хмарою"
+      },
+      "local_connection": {
+        "name": "Локальне з'єднання"
       },
       "power": {
         "name": "Живлення"

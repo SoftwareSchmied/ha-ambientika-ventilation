@@ -362,18 +362,6 @@
           "offline": "Bezsaistē"
         }
       },
-      "heartbeat_age": {
-        "name": "Lokālā sirdspukstu vecums"
-      },
-      "last_seen": {
-        "name": "Pēdējo reizi redzēts"
-      },
-      "last_seen_cloud": {
-        "name": "Pēdējo reizi redzēts (mākonis)"
-      },
-      "last_seen_local": {
-        "name": "Pēdējo reizi redzēts (lokāli)"
-      },
       "cloud_consecutive_failures": {
         "name": "Mākoņa secīgās kļūmes"
       },
@@ -382,9 +370,6 @@
       },
       "cloud_last_latency": {
         "name": "Mākoņa pēdējā latentums"
-      },
-      "cloud_last_success": {
-        "name": "Mākoņa pēdējais veiksmīgais pieprasījums"
       },
       "cloud_last_failure_kind": {
         "name": "Mākoņa pēdējās kļūmes veids"
@@ -542,9 +527,6 @@
           "running": "Darbojas",
           "unknown": "Nezināms"
         }
-      },
-      "measurement_last_valid": {
-        "name": "Pēdējais derīgais mērījums"
       },
       "drying_potential": {
         "name": "Žūšanas potenciāls"
@@ -841,6 +823,9 @@
       },
       "cloud_connection": {
         "name": "Savienojums ar mākoni"
+      },
+      "local_connection": {
+        "name": "Lokālais savienojums"
       },
       "power": {
         "name": "Barošana"

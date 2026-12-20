@@ -362,18 +362,6 @@
           "offline": "Offline"
         }
       },
-      "heartbeat_age": {
-        "name": "Stáří místního signálu aktivity"
-      },
-      "last_seen": {
-        "name": "Naposledy viděno"
-      },
-      "last_seen_cloud": {
-        "name": "Naposledy viděno (cloud)"
-      },
-      "last_seen_local": {
-        "name": "Naposledy viděno (místně)"
-      },
       "cloud_consecutive_failures": {
         "name": "Po sobě jdoucí chyby cloudu"
       },
@@ -382,9 +370,6 @@
       },
       "cloud_last_latency": {
         "name": "Poslední latence cloudu"
-      },
-      "cloud_last_success": {
-        "name": "Poslední úspěch cloudu"
       },
       "cloud_last_failure_kind": {
         "name": "Druh poslední chyby cloudu"
@@ -542,9 +527,6 @@
           "running": "Běží",
           "unknown": "Neznámý"
         }
-      },
-      "measurement_last_valid": {
-        "name": "Poslední platné měření"
       },
       "drying_potential": {
         "name": "Potenciál sušení"
@@ -841,6 +823,9 @@
       },
       "cloud_connection": {
         "name": "Připojení k cloudu"
+      },
+      "local_connection": {
+        "name": "Místní připojení"
       },
       "power": {
         "name": "Napájení"

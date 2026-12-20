@@ -362,18 +362,6 @@
           "offline": "Ei yhteyttä"
         }
       },
-      "heartbeat_age": {
-        "name": "Paikallisen heartbeatin ikä"
-      },
-      "last_seen": {
-        "name": "Nähty viimeksi"
-      },
-      "last_seen_cloud": {
-        "name": "Nähty viimeksi (pilvi)"
-      },
-      "last_seen_local": {
-        "name": "Nähty viimeksi (paikallinen)"
-      },
       "cloud_consecutive_failures": {
         "name": "Pilven peräkkäiset virheet"
       },
@@ -382,9 +370,6 @@
       },
       "cloud_last_latency": {
         "name": "Pilven viimeisin viive"
-      },
-      "cloud_last_success": {
-        "name": "Pilven viimeisin onnistuminen"
       },
       "cloud_last_failure_kind": {
         "name": "Pilven viimeisimmän virheen laji"
@@ -542,9 +527,6 @@
           "running": "Käynnissä",
           "unknown": "Tuntematon"
         }
-      },
-      "measurement_last_valid": {
-        "name": "Viimeisin kelvollinen mittaus"
       },
       "drying_potential": {
         "name": "Kuivumispotentiaali"
@@ -841,6 +823,9 @@
       },
       "cloud_connection": {
         "name": "Pilviyhteys"
+      },
+      "local_connection": {
+        "name": "Paikallinen yhteys"
       },
       "power": {
         "name": "Virta"
