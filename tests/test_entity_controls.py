@@ -17,6 +17,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.translation import async_get_translations
 
 from .test_offline_readback import MASTER, OFF_STATUS
+from .test_local_wiring import cloud  # noqa: F401
 from .test_resilience import sent, write_coordinator
 
 ON_STATUS = replace(OFF_STATUS, operating_mode="Auto", fan_speed="Low")
@@ -181,3 +182,56 @@ async def test_mode_name_in_the_error_follows_the_language(hass) -> None:
         await coordinator.async_write_state(MASTER, humidity_level="Moist")
 
     assert error.value.translation_placeholders == {"mode": "Wärmerückgewinnung"}
+
+
+# --- O5: a local frame feeds the "mode before off" tracking -------------------
+
+
+async def test_local_frame_remembers_the_running_mode_for_the_next_off(
+    hass, cloud
+) -> None:
+    """A running unit seen by UDP keeps its mode as the one to restore."""
+    from .test_local_wiring import MASTER as UNIT
+    from .test_local_wiring import frames, setup_entry
+
+    entry = await setup_entry(hass)
+    runtime = entry.runtime_data
+    coordinator = runtime.coordinator
+    running = coordinator.data.devices[UNIT].status
+    assert running.operating_mode == "ManualHeatRecovery"
+
+    frames(runtime)
+    await hass.async_block_till_done()
+
+    # The cloud later shows the unit off, with a stale last mode and without
+    # having seen the running status as the previous one.
+    off = replace(running, operating_mode="Off", last_operating_mode="Auto")
+    shown = coordinator._track_mode_before_off(UNIT, off, off)
+    assert shown.last_operating_mode == "ManualHeatRecovery"
+
+
+async def test_idle_local_frame_remembers_nothing(hass, cloud) -> None:
+    """Only moving air proves the mode; an idle frame says nothing."""
+    from custom_components.ambientika_ventilation.local.models import (
+        Coupling,
+        Direction,
+        LocalSpeed,
+    )
+
+    from .test_local_wiring import MASTER as UNIT
+    from .test_local_wiring import frames, setup_entry
+
+    entry = await setup_entry(hass)
+    runtime = entry.runtime_data
+    running = runtime.coordinator.data.devices[UNIT].status
+
+    frames(
+        runtime,
+        coupling=Coupling.IDLE,
+        direction=Direction.STOPPED,
+        speed=LocalSpeed.HIGH,
+    )
+    await hass.async_block_till_done()
+
+    off = replace(running, operating_mode="Off", last_operating_mode="Auto")
+    assert runtime.coordinator._track_mode_before_off(UNIT, off, off) is off

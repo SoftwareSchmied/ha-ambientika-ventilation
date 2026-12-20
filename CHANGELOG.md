@@ -125,6 +125,8 @@ tested on hardware, see "Known limitations".
   in all 25 languages: the setting name is part of a message of its own for fan
   speed, humidity target and twilight sensor, and the mode is named as the
   operating-mode select names it in the system language.
+- With local UDP, a frame that shows a unit running now also feeds the memory of
+  the mode to restore after an off, not only own writes and cloud polls.
 
 ### Schedules
 
