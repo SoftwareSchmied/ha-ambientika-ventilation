@@ -11,6 +11,7 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, EVENT_HOMEASSISTANT_CLOSE
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -116,6 +117,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) -
     """Set up Ambientika from a config entry."""
     if entry.title in LEGACY_INTEGRATION_TITLES:
         hass.config_entries.async_update_entry(entry, title=INTEGRATION_TITLE)
+    ensure_unique_id(hass, entry)
 
     def update_token(token: AmbientikaToken) -> None:
         data = {
@@ -237,6 +239,33 @@ async def async_setup_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) -
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await local.async_start()
     return True
+
+
+def ensure_unique_id(hass: HomeAssistant, entry: AmbientikaConfigEntry) -> None:
+    """Give a legacy entry its account identifier, or refuse a duplicate.
+
+    Entries created before the identifier existed only get it with the first
+    token update, so until then a second entry for the same account could be
+    added. The stored user id is enough to set it at once; if another entry
+    holds the same account, this one does not start.
+    """
+    user_id = entry.data.get(CONF_USER_ID)
+    if entry.unique_id is not None or isinstance(user_id, bool):
+        return
+    if not isinstance(user_id, int) or user_id <= 0:
+        return
+    unique_id = f"{DOMAIN}_{user_id}"
+    other = hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, unique_id)
+    if other is not None and other.entry_id != entry.entry_id:
+        LOGGER.error(
+            "Another Ambientika entry (%s) already uses this account; remove "
+            "this duplicate entry",
+            other.title,
+        )
+        raise ConfigEntryError(
+            translation_domain=DOMAIN, translation_key="duplicate_account"
+        )
+    hass.config_entries.async_update_entry(entry, unique_id=unique_id)
 
 
 def make_evaluate_hub(

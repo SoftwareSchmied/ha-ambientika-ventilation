@@ -213,6 +213,9 @@ tested on hardware, see "Known limitations".
   poll as failed because of its schedule reads.
 - The 60 s analytics tick no longer repeats a full refresh that a poll ran in
   the last 30 s.
+- An entry created before the account identifier existed now gets it at setup
+  from the stored user id instead of with the first token update. A second
+  entry for the same account no longer starts.
 
 ### NeuraCell-X
 
