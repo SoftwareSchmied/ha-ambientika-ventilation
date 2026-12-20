@@ -228,6 +228,16 @@ tested on hardware, see "Known limitations".
   NeuraCell-X, reliability, controls, troubleshooting).
 - `docs/ENTITIES.md` and the other pages under `docs/` document the new
   entities, options and actions.
+- The test stack moved from the discontinued community plugin to
+  `pytest-homeassistant` with Home Assistant 2026.12.3 (pytest 9.2.0,
+  pytest-asyncio 1.5.0). A new CI job `minimum-home-assistant` runs the suite on
+  the minimum version 2026.9.4 with the old plugin.
+- The release workflow is split: a read-only job runs all checks and builds the
+  archive, a second job with write permission only publishes it.
+- Documented: the house sensor shows the house name from the cloud, the
+  beta.1 raw-variant limitation on update, and why `iot_class` stays
+  `cloud_polling`. The README states exactly which Home Assistant versions are
+  tested.
 
 ### Languages
 
