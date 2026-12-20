@@ -28,6 +28,15 @@ def test_icons_only_reference_translated_entities() -> None:
             assert definition["default"].startswith("mdi:")
 
 
+def test_every_action_has_a_description_and_an_icon() -> None:
+    """services.yaml, strings.json and icons.json list the same actions."""
+    actions = set(yaml.safe_load((COMPONENT / "services.yaml").read_text("utf-8")))
+    assert actions == set(_json("strings.json")["services"])
+    assert actions == set(_json("icons.json")["services"])
+    for definition in _json("icons.json")["services"].values():
+        assert definition["service"].startswith("mdi:")
+
+
 def test_quality_scale_statuses_are_honest_and_explained() -> None:
     """Each rule has a valid status and every exempt rule explains why."""
     rules = yaml.safe_load((COMPONENT / "quality_scale.yaml").read_text("utf-8"))[
