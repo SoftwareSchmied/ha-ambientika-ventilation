@@ -435,6 +435,10 @@ class AmbientikaApiClient:
             f"/Schedule/{_positive_id(device_id)}/timeslots",
             json_body=spec.to_payload(0, schedule_id),
             context=CONTEXT_SCHEDULE_WRITE,
+            # Creating is not idempotent: after a timeout or a 5xx the slot may
+            # exist already, so the caller re-reads the schedule before it
+            # sends the request again instead of this client repeating it.
+            attempts=POLL_ATTEMPTS,
         )
 
     async def async_update_time_slot(
@@ -813,7 +817,7 @@ def _http_error(
             trace_id=trace_id,
         )
     if status == 404:
-        if context == CONTEXT_DEVICE_STATUS and (
+        if context in (CONTEXT_DEVICE_STATUS, CONTEXT_COMMAND) and (
             text.rstrip("!. ") == "status packet not found"
         ):
             return AmbientikaStatusUnavailableError(

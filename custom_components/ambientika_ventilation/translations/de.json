@@ -190,6 +190,12 @@
     "rename_rejected": {
       "message": "Die Ambientika-Cloud hat den neuen Namen abgelehnt."
     },
+    "cloud_unreachable": {
+      "message": "Die Ambientika-Cloud ist nicht erreichbar. Versuche es später erneut."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Die Ambientika-Cloud ist nicht erreichbar. Der Zeitplan wurde eventuell geändert; prüfe ihn, bevor du es erneut versuchst."
+    },
     "rename_failed": {
       "message": "Die Ambientika-Cloud war zum Umbenennen nicht erreichbar. Versuche es später erneut."
     }

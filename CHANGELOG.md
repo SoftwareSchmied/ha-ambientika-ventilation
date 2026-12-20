@@ -11,6 +11,28 @@ All notable changes to this project are documented here. The format follows
   Home Assistant no longer logs deprecation warnings at import. Older versions
   (from 2026.9) keep using the classic names.
 
+### Write safety audit (1.0.0-beta.2)
+
+- Creating a time slot (also in "copy day" and its rollback) is never sent twice
+  by mistake: after a timeout, a server error or a rate limit the schedule is read
+  first, and the request is only repeated when the slot is really missing. If the
+  schedule cannot be read, the request is not repeated.
+- A schedule change whose answer was lost now reports that the cloud could not be
+  reached and shows the schedule the cloud actually holds.
+- A failed copy of a day is rolled back in every failure case, and slots with a
+  fan speed the cloud does not accept are restored with Low instead of failing.
+- A poll that read the schedule just before you changed it no longer overwrites
+  the change.
+- Schedule changes no longer wait for fan commands of the same unit, and a long
+  copy of a day no longer holds up fan commands.
+- Commands queued behind one that found the cloud unreachable fail at once
+  instead of waiting out the outage and being replayed later; a clear "cloud
+  could not be reached" message replaces the generic rejection.
+- Renames of the same device, zone or house are sent one after the other, so the
+  last one wins. A second press of the filter reset while one is running sends
+  nothing. A cancelled command no longer leaves its expected values behind.
+- A 404 "Status packet not found" on a command is reported as an offline unit.
+
 ### Final review fixes (1.0.0-beta.2)
 
 - Statuses read back after a command now pass the plausibility filter too, and

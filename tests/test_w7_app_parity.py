@@ -476,7 +476,7 @@ async def test_copy_day_restores_the_target_day_when_a_create_fails(hass) -> Non
         creates += 1
         calls.append(("async_create_time_slot", args, kwargs))
         if creates == 2:
-            raise AmbientikaServerError("boom", status=500)
+            raise AmbientikaApiError("boom")
 
     api.async_create_time_slot.side_effect = flaky
 
@@ -545,7 +545,7 @@ async def test_copy_day_skips_unreadable_slots_while_restoring(hass) -> None:
         creates += 1
         calls.append(("async_create_time_slot", args, kwargs))
         if creates == 1:
-            raise AmbientikaServerError("boom", status=500)
+            raise AmbientikaApiError("boom")
 
     api.async_create_time_slot.side_effect = flaky
     await key_of(coordinator.async_copy_schedule_day(SERIAL, "monday", ["tuesday"]))
