@@ -741,7 +741,12 @@
         "name": "Feuchteziel (Zahl)"
       },
       "filter_status_raw": {
-        "name": "Filterstatus (roh)"
+        "name": "Filterstatus (roh)",
+        "state": {
+          "good": "OK",
+          "medium": "Verschmutzt",
+          "bad": "Reinigung nötig"
+        }
       },
       "filter_status_num": {
         "name": "Filterstatus (Zahl)"

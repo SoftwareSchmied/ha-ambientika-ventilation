@@ -741,7 +741,12 @@
         "name": "Docelowa wilgotność (liczba)"
       },
       "filter_status_raw": {
-        "name": "Stan filtra (surowy)"
+        "name": "Stan filtra (surowy)",
+        "state": {
+          "good": "OK",
+          "medium": "Zabrudzony",
+          "bad": "Wymaga czyszczenia"
+        }
       },
       "filter_status_num": {
         "name": "Stan filtra (liczba)"

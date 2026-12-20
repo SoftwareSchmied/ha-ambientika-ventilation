@@ -741,7 +741,12 @@
         "name": "Humidade pretendida (número)"
       },
       "filter_status_raw": {
-        "name": "Estado do filtro (em bruto)"
+        "name": "Estado do filtro (em bruto)",
+        "state": {
+          "good": "OK",
+          "medium": "Sujo",
+          "bad": "Requer limpeza"
+        }
       },
       "filter_status_num": {
         "name": "Estado do filtro (número)"
