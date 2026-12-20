@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A store written by a newer version, without a migration, or unreadable no
+  longer stops the integration from starting; the data is rebuilt.
+- Answers with undecodable bytes, oversized numbers or extreme nesting, and a
+  login answer with an unusable expiry, are handled as cloud faults.
+- A copy of a schedule day that is cancelled halfway (Home Assistant stopping)
+  puts the target days back.
+- Requests rejected together no longer repeat a login the cloud just refused.
+
 ## [1.0.0-beta.2] - 2026-12-20
 
 Second beta of 1.0. It builds on beta.1 with closer parity to the official
