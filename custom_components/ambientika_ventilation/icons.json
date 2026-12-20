@@ -457,6 +457,15 @@
       },
       "dewpoint_outdoor": {
         "default": "mdi:water-thermometer-outline"
+      },
+      "operating_mode_reported": {
+        "default": "mdi:fan-auto"
+      },
+      "humidity_level_reported": {
+        "default": "mdi:water-percent"
+      },
+      "light_sensor_level_reported": {
+        "default": "mdi:brightness-6"
       }
     },
     "binary_sensor": {

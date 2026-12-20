@@ -48,6 +48,7 @@ from .analytics import (
     AnalyticsConfig,
     AnalyticsEngine,
     Snapshot,
+    UnitAveraging,
     snapshot_from_values,
 )
 from .analytics_descriptions import (
@@ -64,6 +65,7 @@ from .const import (
     ANALYTICS_STORE_VERSION,
     ANALYTICS_TICK,
     CONF_AVERAGE_WINDOW_MIN,
+    CONF_AVERAGING_OVERRIDES,
     CONF_FILTER_BASIS,
     CONF_HUMIDITY_AVG_HYSTERESIS,
     CONF_OUTDOOR_HUMIDITY,
@@ -72,6 +74,9 @@ from .const import (
     CONF_ROOM_VOLUMES,
     CONF_SCAN_INTERVAL,
     CONF_TEMPERATURE_AVG_HYSTERESIS,
+    CONF_UNIT_HUMIDITY_HYSTERESIS,
+    CONF_UNIT_TEMPERATURE_HYSTERESIS,
+    CONF_UNIT_WINDOW_MIN,
     DEFAULT_AVERAGE_WINDOW_MIN,
     DEFAULT_AVG_HYSTERESIS,
     DEFAULT_FILTER_BASIS,
@@ -138,12 +143,54 @@ def room_volumes(entry: ConfigEntry[Any]) -> dict[str, float]:
     return volumes
 
 
+def averaging_overrides(entry: ConfigEntry[Any]) -> dict[str, UnitAveraging]:
+    """Return the per-unit averaging overrides by serial (valid values only)."""
+    stored = entry.options.get(CONF_AVERAGING_OVERRIDES)
+    result: dict[str, UnitAveraging] = {}
+    if not isinstance(stored, Mapping):
+        return result
+    for serial, raw in stored.items():
+        if not isinstance(raw, Mapping):
+            continue
+        window = _optional_bounded(
+            raw.get(CONF_UNIT_WINDOW_MIN),
+            MIN_AVERAGE_WINDOW_MIN,
+            MAX_AVERAGE_WINDOW_MIN,
+        )
+        humidity = _optional_bounded(
+            raw.get(CONF_UNIT_HUMIDITY_HYSTERESIS), 0.0, MAX_HUMIDITY_AVG_HYSTERESIS
+        )
+        temperature = _optional_bounded(
+            raw.get(CONF_UNIT_TEMPERATURE_HYSTERESIS),
+            0.0,
+            MAX_TEMPERATURE_AVG_HYSTERESIS,
+        )
+        if window is None and humidity is None and temperature is None:
+            continue
+        result[str(serial)] = UnitAveraging(
+            window_s=None if window is None else 60.0 * window,
+            humidity_hysteresis=humidity,
+            temperature_hysteresis=temperature,
+        )
+    return result
+
+
+def _optional_bounded(raw: object, low: float, high: float) -> float | None:
+    """Return an option number inside its range, or ``None`` if unusable."""
+    try:
+        value = float(raw)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+    return value if low <= value <= high else None
+
+
 def analytics_config(entry: ConfigEntry[Any]) -> AnalyticsConfig:
     """Build the engine parameters from the options of an entry."""
     basis = entry.options.get(CONF_FILTER_BASIS, DEFAULT_FILTER_BASIS)
     options = entry.options
     return AnalyticsConfig(
         room_volumes=room_volumes(entry),
+        averaging=averaging_overrides(entry),
         filter_basis=basis if basis in FILTER_BASES else DEFAULT_FILTER_BASIS,
         average_window_s=60.0
         * _bounded(

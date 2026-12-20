@@ -39,6 +39,7 @@ from .api import (
 from .const import (
     CONF_AVAILABILITY_FAILURE_THRESHOLD,
     CONF_AVERAGE_WINDOW_MIN,
+    CONF_AVERAGING_OVERRIDES,
     CONF_BASE_URL,
     CONF_COMMAND_COALESCE_MS,
     CONF_DEW_BLOCK_DEVICES,
@@ -73,6 +74,9 @@ from .const import (
     CONF_TEMPERATURE_AVG_HYSTERESIS,
     CONF_TOKEN,
     CONF_TOKEN_ONLY,
+    CONF_UNIT_HUMIDITY_HYSTERESIS,
+    CONF_UNIT_TEMPERATURE_HYSTERESIS,
+    CONF_UNIT_WINDOW_MIN,
     CONF_USER_ID,
     DEFAULT_AVAILABILITY_FAILURE_THRESHOLD,
     DEFAULT_AVERAGE_WINDOW_MIN,
@@ -294,19 +298,22 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
         """Initialize the flow."""
         self._options: dict[str, Any] = {}
         self._units: dict[str, str] = {}
+        self._avg_queue: list[tuple[str, str]] = []
+        self._avg_result: dict[str, dict[str, float]] = {}
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Offer the option pages: general, radon protection, dew-point control."""
         return self.async_show_menu(
-            step_id="init", menu_options=["general", "radon", "dewpoint"]
+            step_id="init", menu_options=["general", "averaging", "radon", "dewpoint"]
         )
 
     def _neuracell_options(self) -> dict[str, Any]:
         """Return the stored NeuraCell-X options (kept by the general page)."""
         stored = self.config_entry.options
-        return {key: stored[key] for key in NEURACELL_OPTION_KEYS if key in stored}
+        keys = (*NEURACELL_OPTION_KEYS, CONF_AVERAGING_OVERRIDES)
+        return {key: stored[key] for key in keys if key in stored}
 
     async def async_step_general(
         self, user_input: dict[str, Any] | None = None
@@ -525,6 +532,65 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                         )
                     )
                     for label, serial in self._units.items()
+                }
+            ),
+        )
+
+    async def async_step_averaging(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Override window and hysteresis of the averages, one unit at a time."""
+        if user_input is None:
+            self._units = self._unit_labels()
+            self._avg_queue = list(self._units.items())
+            self._avg_result = {}
+            if not self._avg_queue:
+                return self.async_abort(reason="no_units")
+        else:
+            _label, serial = self._avg_queue.pop(0)
+            values = {
+                key: float(user_input[key])
+                for key in (
+                    CONF_UNIT_WINDOW_MIN,
+                    CONF_UNIT_HUMIDITY_HYSTERESIS,
+                    CONF_UNIT_TEMPERATURE_HYSTERESIS,
+                )
+                if user_input.get(key) is not None
+            }
+            if values:
+                self._avg_result[serial] = values
+            if not self._avg_queue:
+                data = {
+                    k: v
+                    for k, v in self.config_entry.options.items()
+                    if k != CONF_AVERAGING_OVERRIDES
+                }
+                if self._avg_result:
+                    data[CONF_AVERAGING_OVERRIDES] = self._avg_result
+                return self.async_create_entry(data=data)
+
+        label, serial = self._avg_queue[0]
+        stored = (self.config_entry.options.get(CONF_AVERAGING_OVERRIDES) or {}).get(
+            serial
+        ) or {}
+
+        def suggested(key: str) -> vol.Optional:
+            return vol.Optional(key, description={"suggested_value": stored.get(key)})
+
+        return self.async_show_form(
+            step_id="averaging",
+            description_placeholders={"unit": label},
+            data_schema=vol.Schema(
+                {
+                    suggested(CONF_UNIT_WINDOW_MIN): _number(
+                        MIN_AVERAGE_WINDOW_MIN, MAX_AVERAGE_WINDOW_MIN, 1, "min"
+                    ),
+                    suggested(CONF_UNIT_HUMIDITY_HYSTERESIS): _number(
+                        0, MAX_HUMIDITY_AVG_HYSTERESIS, 0.1, "%"
+                    ),
+                    suggested(CONF_UNIT_TEMPERATURE_HYSTERESIS): _number(
+                        0, MAX_TEMPERATURE_AVG_HYSTERESIS, 0.1, "K"
+                    ),
                 }
             ),
         )

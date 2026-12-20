@@ -139,8 +139,22 @@ Per-unit diagnostics, disabled by default:
 | `<serial>_filter_reset_status` | Outcome of the last filter reset: idle, running (being verified), confirmed, not confirmed. |
 
 The reset button (`<serial>_reset_filter`) is available when the filter status
-is Medium or Bad. After a reset the unit is read back up to three times, about
-12 s apart; the status is shown as reported, never assumed to be Good.
+is Medium or Bad. The press returns once the reset is sent. In the background
+the unit is then read back up to three times, about 12 s apart; the status is
+shown as reported, never assumed to be Good. A second press while this runs is
+ignored.
+
+### Reported values
+
+Disabled by default, not diagnostic; they show exactly what the cloud reports,
+for masters and slaves alike (a slave reports its own values, see also
+`zone_operating_mode` for the master's mode):
+
+| Entity | Shows |
+| --- | --- |
+| `<serial>_operating_mode_reported` | Operating mode of the unit, including a reported Turbo (the select cannot show it). `last_operating_mode` is a different value: the mode before the unit was switched off. |
+| `<serial>_humidity_level_reported` | Humidity target as "Dry (40 %)", "Normal (60 %)", "Moist (75 %)" |
+| `<serial>_light_sensor_level_reported` | Light sensor sensitivity: Off, Low, Medium or Not available |
 
 ### Signal strength in dBm
 

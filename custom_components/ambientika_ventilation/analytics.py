@@ -122,6 +122,15 @@ HALF_CYCLE_WINDOW: Final = 20
 
 
 @dataclass(frozen=True, slots=True)
+class UnitAveraging:
+    """Per-unit overrides of the averaging; ``None`` keeps the global value."""
+
+    window_s: float | None = None
+    humidity_hysteresis: float | None = None
+    temperature_hysteresis: float | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class AnalyticsConfig:
     """Tunable model parameters; defaults are the measured/datasheet figures."""
 
@@ -157,6 +166,8 @@ class AnalyticsConfig:
     """Window of the averaged temperature and humidity."""
     temperature_avg_hysteresis: float = 0.0
     humidity_avg_hysteresis: float = 0.0
+    averaging: Mapping[str, UnitAveraging] = field(default_factory=dict)
+    """Serial -> per-unit overrides of window and hysteresis."""
     poll_interval_s: float = 60.0
     """Poll interval; the average bridges at most two of them."""
 
@@ -1053,7 +1064,7 @@ class AnalyticsEngine:
         out["measurement_valid"] = valid
         out["measurement_context"] = context
         out["measurement_last_valid"] = dev.held_at
-        out.update(self._averages(dev, snap, valid, now))
+        out.update(self._averages(dev, snap, valid, now, serial))
         potential = drying_potential(indoor_ah, outdoor)
         out["drying_potential"] = potential
         out["outdoor_humidifies"] = would_humidify(potential, cfg.humidify_margin)
@@ -1072,12 +1083,30 @@ class AnalyticsEngine:
         return out
 
     def _averages(
-        self, dev: _Device, snap: Snapshot, valid: bool, now: float
+        self,
+        dev: _Device,
+        snap: Snapshot,
+        valid: bool,
+        now: float,
+        serial: str,
     ) -> dict[str, float | None]:
         """Feed valid room readings to the sliding means; idle ones never enter."""
         cfg = self.config
+        unit = cfg.averaging.get(serial) or UnitAveraging()
         feed = valid and not snap.readings_held
-        window = max(cfg.average_window_s, 1.0)
+        window = max(
+            cfg.average_window_s if unit.window_s is None else unit.window_s, 1.0
+        )
+        temperature_hysteresis = (
+            cfg.temperature_avg_hysteresis
+            if unit.temperature_hysteresis is None
+            else unit.temperature_hysteresis
+        )
+        humidity_hysteresis = (
+            cfg.humidity_avg_hysteresis
+            if unit.humidity_hysteresis is None
+            else unit.humidity_hysteresis
+        )
         gap = MAX_GAP_POLLS * cfg.poll_interval_s
         max_age = max(MAX_AGE_S, gap)
         temperature = (
@@ -1090,7 +1119,7 @@ class AnalyticsEngine:
                 temperature,
                 window_s=window,
                 max_gap_s=gap,
-                hysteresis=cfg.temperature_avg_hysteresis,
+                hysteresis=temperature_hysteresis,
                 max_age_s=max_age,
             ),
             "humidity_avg": dev.avg_humidity.update(
@@ -1098,7 +1127,7 @@ class AnalyticsEngine:
                 humidity,
                 window_s=window,
                 max_gap_s=gap,
-                hysteresis=cfg.humidity_avg_hysteresis,
+                hysteresis=humidity_hysteresis,
                 max_age_s=max_age,
             ),
         }

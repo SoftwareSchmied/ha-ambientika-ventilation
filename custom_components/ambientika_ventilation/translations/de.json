@@ -726,6 +726,41 @@
       },
       "dewpoint_outdoor": {
         "name": "Taupunkt außen"
+      },
+      "operating_mode_reported": {
+        "name": "Betriebsart (gemeldet)",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatik",
+          "heat_recovery": "Wärmerückgewinnung",
+          "night": "Nacht",
+          "away": "Abwesend",
+          "surveillance": "Überwachung",
+          "timed_extraction": "Zeitgesteuerte Abluft",
+          "extraction": "Abluft",
+          "intake": "Zuluft",
+          "master_slave_flow": "Master-zu-Slave-Luftstrom",
+          "slave_master_flow": "Slave-zu-Master-Luftstrom",
+          "off": "Aus",
+          "turbo": "Turbo (alt)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Feuchteziel (gemeldet)",
+        "state": {
+          "dry": "Trocken (40 %)",
+          "normal": "Normal (60 %)",
+          "moist": "Feucht (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Lichtsensor-Empfindlichkeit (gemeldet)",
+        "state": {
+          "off": "Aus",
+          "low": "Niedrig",
+          "medium": "Mittel",
+          "not_available": "Nicht verfügbar"
+        }
       }
     },
     "binary_sensor": {
@@ -887,6 +922,7 @@
         "description": "Wähle aus, welche Optionen du ändern willst. Jede Seite wird für sich gespeichert.",
         "menu_options": {
           "general": "Allgemein",
+          "averaging": "Mittelwerte pro Gerät",
           "radon": "NeuraCell-X Radonschutz",
           "dewpoint": "NeuraCell-X Taupunktsteuerung"
         }
@@ -980,11 +1016,28 @@
           "dewpoint_fallback_timeout": "Hält die Sperre Geräte aus und meldet sich weder die Taupunktquelle noch ein Radonmessgerät so viele Minuten lang, lüften die gesperrten Geräte mit Wärmerückgewinnung auf niedriger Stufe (0 = nie, Standard 30).",
           "dewpoint_fallback_fan": "Lüfterstufe der Ersatzlüftung."
         }
+      },
+      "averaging": {
+        "title": "Mittelwerte: {unit}",
+        "description": "Optionale Abweichungen für das Gerät {unit}. Ein leeres Feld verwendet den globalen Wert von der Seite Allgemein. Die Seite erscheint einmal pro Gerät.",
+        "data": {
+          "window_min": "Mittelungsfenster",
+          "humidity_hysteresis": "Feuchte-Hysterese",
+          "temperature_hysteresis": "Temperatur-Hysterese"
+        },
+        "data_description": {
+          "window_min": "Fenster der gemittelten Temperatur und Feuchte, 1 bis 240 Minuten.",
+          "humidity_hysteresis": "Kleinste Feuchteänderung, die den Mittelwert bewegt, 0 bis 10 %.",
+          "temperature_hysteresis": "Kleinste Temperaturänderung, die den Mittelwert bewegt, 0 bis 5 K."
+        }
       }
     },
     "error": {
       "dewpoint_one_source": "Wähle nur eine Quelle: eine Sperr-Entität, eine Regler-Entität oder die vier Sensoren.",
       "dewpoint_four_sensors": "Die vier Sensoren (Innen- und Außentemperatur und -feuchte) werden zusammen gebraucht."
+    },
+    "abort": {
+      "no_units": "Dieses Konto hat keine Geräte zum Einstellen"
     }
   },
   "services": {

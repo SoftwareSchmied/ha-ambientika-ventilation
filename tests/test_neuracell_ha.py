@@ -729,7 +729,7 @@ async def test_options_menu_offers_three_pages_and_general_keeps_the_keys(
     entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.MENU
-    assert result["menu_options"] == ["general", "radon", "dewpoint"]
+    assert result["menu_options"] == ["general", "averaging", "radon", "dewpoint"]
 
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "general"}

@@ -154,6 +154,9 @@ measurement) are a **time-weighted sliding mean of valid room readings**:
   older than `max(600 s, 2 poll intervals)`. After the unit stops, the average
   therefore stands for at most about ten minutes and then becomes unknown;
   `room_temperature` / `room_humidity` keep the last valid value for 12 h.
+* Per unit, window and both hysteresis values can be overridden on the options
+  page "Averaging per unit" (stored as `averaging_overrides` by serial); an
+  empty field uses the global value.
 * Optional hysteresis: `humidity_avg_hysteresis` (0 to 10 points) and
   `temperature_avg_hysteresis` (0 to 5 K), default 0 (off). The shown value
   stays until the mean moved by at least that much.

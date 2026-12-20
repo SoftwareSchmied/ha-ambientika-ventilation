@@ -408,6 +408,12 @@ FILTER_BAD = AmbientikaStatus(
 )
 
 
+async def _verified(coordinator) -> None:
+    """Wait for the background verification of a filter reset."""
+    for task in list(coordinator._filter_reset_tasks.values()):
+        await task
+
+
 async def test_filter_reset_reads_up_to_three_times(hass, caplog) -> None:
     """The reset succeeds as soon as the unit reports Good."""
     coordinator, api = write_coordinator(hass, FILTER_BAD)
@@ -422,6 +428,7 @@ async def test_filter_reset_reads_up_to_three_times(hass, caplog) -> None:
     )
 
     await coordinator.async_reset_filter(MASTER)
+    await _verified(coordinator)
 
     assert seen == ["running", "confirmed"]
     assert api.async_device_status.await_count == 3
@@ -436,11 +443,50 @@ async def test_unconfirmed_filter_reset_keeps_the_reported_status(hass, caplog) 
     api.async_device_status.side_effect = AmbientikaApiError("down")
 
     await coordinator.async_reset_filter(MASTER)
+    await _verified(coordinator)
 
     assert coordinator.filter_reset_status(MASTER) == "unconfirmed"
     assert coordinator.data.devices[MASTER].status.filter_status == "Bad"
     assert caplog.text.count("filter reset") == 1
     assert "unknown" in caplog.text
+
+
+async def test_filter_reset_returns_before_the_verification(hass) -> None:
+    """The press returns while the read-backs run in a background task."""
+    coordinator, api = write_coordinator(hass, FILTER_BAD)
+    gate = asyncio.Event()
+
+    async def slow(*_a, **_k):
+        await gate.wait()
+        return packet(filtersStatus="Good")
+
+    api.async_device_status.side_effect = slow
+
+    await coordinator.async_reset_filter(MASTER)
+
+    assert coordinator.filter_reset_status(MASTER) == "running"
+    assert MASTER in coordinator._filter_reset_tasks
+    await coordinator.async_reset_filter(MASTER)
+    assert api.async_reset_filter.await_count == 1
+    gate.set()
+    await _verified(coordinator)
+    assert coordinator.filter_reset_status(MASTER) == "confirmed"
+    assert not coordinator._filter_reset_tasks
+
+
+async def test_filter_reset_verification_is_cancelled_on_unload(hass) -> None:
+    """Cancelling the task puts the status back to idle."""
+    coordinator, api = write_coordinator(hass, FILTER_BAD)
+    api.async_device_status.side_effect = lambda *_a, **_k: asyncio.sleep(60)
+
+    await coordinator.async_reset_filter(MASTER)
+    task = coordinator._filter_reset_tasks[MASTER]
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+
+    assert coordinator.filter_reset_status(MASTER) == "idle"
+    assert not coordinator._filter_reset_tasks
 
 
 async def test_second_press_during_verification_is_ignored(hass) -> None:
@@ -449,6 +495,7 @@ async def test_second_press_during_verification_is_ignored(hass) -> None:
     coordinator._filter_reset_status[MASTER] = "running"
 
     await coordinator.async_reset_filter(MASTER)
+    await _verified(coordinator)
 
     api.async_reset_filter.assert_not_awaited()
 

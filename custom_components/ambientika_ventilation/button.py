@@ -67,5 +67,5 @@ class AmbientikaResetFilterButton(AmbientikaEntity, ButtonEntity):
         )
 
     async def async_press(self) -> None:
-        """Send the reset command and read back actual status."""
+        """Send the reset command; the read-back verification runs in the background."""
         await self.coordinator.async_reset_filter(self._serial)
