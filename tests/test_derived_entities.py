@@ -504,3 +504,76 @@ def test_entity_documentation_lists_every_derived_entity() -> None:
         assert f"`<house>_{key}`" in text
     assert "last_local_frame" not in text.replace("former `last_local_frame`", "")
     assert "# Derived data" in (root / "docs" / "DERIVED_DATA.md").read_text("utf-8")
+
+
+# --- availability ------------------------------------------------------------
+
+
+def set_failed(runtime, *serials: str) -> None:
+    """Mark units as failed in the coordinator data (an offline unit)."""
+    from dataclasses import replace
+
+    coordinator = runtime.coordinator
+    coordinator.async_set_updated_data(
+        replace(coordinator.data, failed_devices=frozenset(serials))
+    )
+
+
+async def test_derived_entities_follow_the_availability_of_their_unit(
+    hass: HomeAssistant, two_zones
+) -> None:
+    """A unit that is offline makes its measurements unavailable at once.
+
+    Counters keep their last value, zone and house totals stay available while
+    one unit of them does.
+    """
+    from homeassistant.const import STATE_UNAVAILABLE
+
+    entry = await setup_entry(hass)
+    runtime = entry.runtime_data
+    counter = next(
+        d.key
+        for d in DESCRIPTIONS
+        if d.scope == "device" and d.state_class == "total_increasing"
+    )
+    measurement = next(
+        d.key
+        for d in DESCRIPTIONS
+        if d.scope == "device"
+        and d.state_class == "measurement"
+        and d.enabled_default
+        and d.platform == "sensor"
+    )
+    assert state_of(hass, "sensor", f"{MASTER}_{measurement}").state != (
+        STATE_UNAVAILABLE
+    )
+
+    set_failed(runtime, MASTER)
+    await hass.async_block_till_done()
+    assert state_of(hass, "sensor", f"{MASTER}_{measurement}").state == (
+        STATE_UNAVAILABLE
+    )
+    assert state_of(hass, "sensor", f"{SECOND}_{measurement}").state != (
+        STATE_UNAVAILABLE
+    )
+    assert state_of(hass, "sensor", f"{MASTER}_{counter}").state != STATE_UNAVAILABLE
+    # The zone of the failed unit has no other member, the other zone and the
+    # house still have one.
+    zone_key = next(
+        d.key
+        for d in DESCRIPTIONS
+        if d.scope == "zone"
+        and d.state_class == "measurement"
+        and d.enabled_default
+        and d.platform == "sensor"
+    )
+    assert state_of(hass, "sensor", f"10_1_{zone_key}").state == STATE_UNAVAILABLE
+    assert state_of(hass, "sensor", f"10_2_{zone_key}").state != STATE_UNAVAILABLE
+    assert state_of(hass, "sensor", "10_house_airflow").state != STATE_UNAVAILABLE
+
+    set_failed(runtime)
+    await hass.async_block_till_done()
+    assert state_of(hass, "sensor", f"{MASTER}_{measurement}").state != (
+        STATE_UNAVAILABLE
+    )
+    assert state_of(hass, "sensor", f"10_1_{zone_key}").state != STATE_UNAVAILABLE

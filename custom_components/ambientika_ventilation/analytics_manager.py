@@ -94,7 +94,7 @@ from .const import (
 from .coordinator import AmbientikaCoordinator
 from .datapoints import Source
 from .entity import house_device_info, hub_device_serials, unit_device_info
-from .hub import AmbientikaHub
+from .hub import DATA_SOURCE_LOCAL, AmbientikaHub
 from .local.models import Coupling
 from .local_manager import AmbientikaLocal
 from .models import AmbientikaDevice
@@ -104,6 +104,9 @@ from .weather_input import WeatherInput
 _LOGGER = logging.getLogger(__name__)
 
 Listener = Callable[[Mapping[str, Any]], None]
+
+AVAILABILITY_KEY: Final = "__available__"
+"""Key of the change a scope reports when its availability changes."""
 
 _UNAVAILABLE: Final = frozenset({STATE_UNAVAILABLE, STATE_UNKNOWN, "", "none"})
 
@@ -287,6 +290,7 @@ class AmbientikaAnalytics:
         self._values: dict[str, Mapping[str, Any]] = {}
         self._listeners: dict[str, dict[int, Listener]] = {}
         self._tokens = count(1)
+        self._availability: dict[str, bool] = {}
         self._pending: dict[str, dict[int, _Pending]] = {}
         self._active = False
         self._save_pending = False
@@ -459,6 +463,7 @@ class AmbientikaAnalytics:
         """Call ``listener(changed)`` with the reportable changes of a scope."""
         token = next(self._tokens)
         self._listeners.setdefault(scope_id, {})[token] = listener
+        self._availability.setdefault(scope_id, self.scope_available(scope_id))
 
         def unsubscribe() -> None:
             callbacks = self._listeners.get(scope_id)
@@ -467,12 +472,63 @@ class AmbientikaAnalytics:
 
         return unsubscribe
 
+    def _unit_available(self, serial: str) -> bool:
+        """Return whether a unit delivers data (the rule of its own entities).
+
+        The cloud status must be current and the unit not failed or offline; a
+        fresh local frame keeps the unit available during a cloud outage.
+        """
+        coordinator = self._coordinator
+        data = coordinator.data
+        device_data = data.devices.get(serial)
+        if device_data is None:
+            return False
+        if (
+            coordinator.last_update_success
+            and device_data.status is not None
+            and serial not in data.failed_devices
+        ):
+            return True
+        return self._hub.data_source(serial) == DATA_SOURCE_LOCAL
+
+    def scope_available(self, scope_id: str) -> bool:
+        """Return whether a scope has data: a unit, or any member of a zone/house."""
+        kind, _, key = scope_id.partition(":")
+        if not key:
+            return self._unit_available(scope_id)
+        for serial, device_data in self._coordinator.data.devices.items():
+            device = device_data.device
+            if device.role == "NotConfigured" or device.house_id is None:
+                continue
+            if kind == "house":
+                member = str(device.house_id) == key
+            else:
+                member = (
+                    device.zone_index is not None
+                    and f"{device.house_id}_{device.zone_index}" == key
+                )
+            if member and self._unit_available(serial):
+                return True
+        return False
+
+    def _publish_availability(self) -> None:
+        """Tell the entities of every scope whose availability changed."""
+        for scope_id in list(self._listeners):
+            available = self.scope_available(scope_id)
+            if self._availability.get(scope_id) == available:
+                continue
+            self._availability[scope_id] = available
+            self._notify(scope_id, {AVAILABILITY_KEY: available})
+
     def _publish(
         self, scope_id: str, values: Mapping[str, Any], changed: Mapping[str, Any]
     ) -> None:
         self._values[scope_id] = values
         if not changed:
             return
+        self._notify(scope_id, changed)
+
+    def _notify(self, scope_id: str, changed: Mapping[str, Any]) -> None:
         for listener in list(self._listeners.get(scope_id, {}).values()):
             try:
                 listener(changed)
@@ -546,6 +602,7 @@ class AmbientikaAnalytics:
             derived = self.engine.update(unit.serial, snapshot, now, wall, outdoor)
             self._publish(unit.serial, derived.values, derived.changed)
         self._publish_totals(units, now)
+        self._publish_availability()
         self.updates += 1
         self._schedule_save()
 
