@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from itertools import count
@@ -502,17 +502,27 @@ class AmbientikaAnalytics:
             readings_held=self._coordinator.reading_filter.is_held(unit.serial),
         )
 
-    def refresh(self) -> None:
-        """Update every unit, then the zone and house totals; notify changes."""
+    def refresh(self, serials: Iterable[str] | None = None) -> None:
+        """Update the units, then their zone and house totals; notify changes.
+
+        Without ``serials`` every unit is updated. A local change touches one
+        zone only, so it passes the serials of that zone and the other units
+        keep their values until the next poll or tick.
+        """
         now = self._clock()
         wall = self._wall_clock()
-        self._read_outdoor()
+        if serials is None:
+            self._read_outdoor()
         outdoor = self.weather.current(now)
         units = self.units()
-        for serial in set(self.engine.serials) - units.keys():
-            self.engine.forget(serial)
-            self._values.pop(serial, None)
-        self._active = False
+        if serials is not None:
+            wanted = set(serials)
+            units = {s: u for s, u in units.items() if s in wanted}
+        else:
+            for serial in set(self.engine.serials) - units.keys():
+                self.engine.forget(serial)
+                self._values.pop(serial, None)
+            self._active = False
         for unit in units.values():
             snapshot = self._snapshot(unit)
             self._active = self._active or bool(snapshot.power or snapshot.running)
@@ -559,7 +569,7 @@ class AmbientikaAnalytics:
                 ):
                     pending.local_done = True
                     self.engine.command_confirmed(serial, token, now, source="local")
-        self.refresh()
+        self.refresh(serials)
 
     @callback
     def _on_tick(self, _now: datetime) -> None:
