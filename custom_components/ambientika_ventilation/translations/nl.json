@@ -1,0 +1,1252 @@
+{
+  "title": "Ambientika Integration",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Verbinden met Ambientika",
+        "description": "Voer de inloggegevens in die je in de Ambientika-app gebruikt.",
+        "data": {
+          "username": "E-mailadres",
+          "password": "Wachtwoord",
+          "token_only": "Wachtwoord niet opslaan"
+        },
+        "data_description": {
+          "username": "E-mailadres dat in de Ambientika-app is geregistreerd.",
+          "password": "Wachtwoord van het Ambientika-cloudaccount.",
+          "token_only": "Sla alleen het vernieuwbare toegangstoken op. Het wachtwoord blijft buiten de opslag van Home Assistant; als het token niet op tijd kan worden vernieuwd, moet je opnieuw inloggen. Home Assistant moet minstens om de paar maanden een keer draaien."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Ambientika opnieuw verbinden",
+        "description": "Voer geldige Ambientika-inloggegevens in om de toegang te herstellen.",
+        "data": {
+          "username": "E-mailadres",
+          "password": "Wachtwoord",
+          "token_only": "Wachtwoord niet opslaan"
+        },
+        "data_description": {
+          "username": "E-mailadres dat in de Ambientika-app is geregistreerd.",
+          "password": "Huidig wachtwoord van het Ambientika-cloudaccount.",
+          "token_only": "Sla alleen het vernieuwbare toegangstoken op. Het wachtwoord blijft buiten de opslag van Home Assistant; als het token niet op tijd kan worden vernieuwd, moet je opnieuw inloggen. Home Assistant moet minstens om de paar maanden een keer draaien."
+        }
+      },
+      "reconfigure": {
+        "title": "Ambientika-inloggegevens bijwerken",
+        "description": "Voer de huidige inloggegevens van hetzelfde Ambientika-account in.",
+        "data": {
+          "username": "E-mailadres",
+          "password": "Wachtwoord",
+          "token_only": "Wachtwoord niet opslaan"
+        },
+        "data_description": {
+          "username": "E-mailadres dat in de Ambientika-app is geregistreerd.",
+          "password": "Huidig wachtwoord van het Ambientika-cloudaccount.",
+          "token_only": "Sla alleen het vernieuwbare toegangstoken op. Het wachtwoord blijft buiten de opslag van Home Assistant; als het token niet op tijd kan worden vernieuwd, moet je opnieuw inloggen. Home Assistant moet minstens om de paar maanden een keer draaien."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kan geen verbinding maken met de Ambientika-cloud",
+      "invalid_auth": "De inloggegevens zijn ongeldig",
+      "invalid_response": "De Ambientika-cloud heeft een ongeldig antwoord gegeven",
+      "no_devices": "Er zijn geen ondersteunde apparaten gevonden in dit account",
+      "wrong_account": "Deze inloggegevens horen bij een ander account",
+      "unknown": "Onverwachte fout"
+    },
+    "abort": {
+      "already_configured": "Dit Ambientika-account is al geconfigureerd",
+      "reauth_successful": "De authenticatie is succesvol vernieuwd",
+      "reconfigure_successful": "De inloggegevens zijn succesvol bijgewerkt",
+      "already_in_progress": "De installatie van deze integratie is al bezig"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "De ventilatie-eenheid heeft geen leesbare status."
+    },
+    "device_not_controllable": {
+      "message": "Alleen zone-masterapparaten kunnen worden bediend."
+    },
+    "controls_locked_filter": {
+      "message": "De bediening van het apparaat is vergrendeld totdat de filterstatus is gereset."
+    },
+    "controls_locked_schedule": {
+      "message": "Schakel het weekschema uit voordat je handmatige instellingen wijzigt."
+    },
+    "unsupported_operating_mode": {
+      "message": "Bedrijfsmodus {mode} wordt niet ondersteund door dit apparaattype."
+    },
+    "setting_unavailable": {
+      "message": "{setting} kan niet worden gewijzigd in de modus {mode}."
+    },
+    "schedule_unsupported": {
+      "message": "Weekplanning wordt door dit apparaat niet ondersteund."
+    },
+    "incomplete_writable_state": {
+      "message": "Het apparaat heeft geen volledige beschrijfbare status gemeld."
+    },
+    "cloud_command_failed": {
+      "message": "De Ambientika-cloud heeft de opdracht niet geaccepteerd."
+    },
+    "filter_reset_failed": {
+      "message": "De filterstatus kon niet worden gereset via de Ambientika-cloud."
+    },
+    "unsupported_preset_mode": {
+      "message": "Ventilatorstand {preset} wordt niet ondersteund."
+    },
+    "invalid_fan_percentage": {
+      "message": "Het ventilatorpercentage moet tussen 1 en 100 liggen."
+    },
+    "unsupported_select_option": {
+      "message": "Optie {option} wordt niet ondersteund."
+    },
+    "device_offline": {
+      "message": "De ventilatie-eenheid heeft niet op de opdracht gereageerd. Controleer of deze online is in de Ambientika-app."
+    },
+    "auth_failed": {
+      "message": "De Ambientika-cloud heeft de opgeslagen inloggegevens geweigerd. Verifieer de integratie opnieuw."
+    },
+    "set_state_empty": {
+      "message": "Stel ten minste één waarde in."
+    },
+    "update_failed": {
+      "message": "Bijwerken vanuit de Ambientika-cloud is mislukt: {details}"
+    },
+    "schedule_read_only": {
+      "message": "Het weekschema van deze eenheid is alleen-lezen. Het account heeft de functie weekplanning nodig en de eenheid moet een schema rapporteren."
+    },
+    "schedule_write_failed": {
+      "message": "De Ambientika-cloud heeft de wijziging van het schema niet geaccepteerd."
+    },
+    "schedule_invalid_id": {
+      "message": "{value} is geen geldige id."
+    },
+    "schedule_invalid_day": {
+      "message": "{value} is geen geldige weekdag."
+    },
+    "schedule_invalid_time": {
+      "message": "De tijd voor {field} moet een tijdstip zijn met nul seconden, bijvoorbeeld 07:30."
+    },
+    "schedule_time_order": {
+      "message": "De begintijd moet voor de eindtijd liggen op dezelfde dag. Tijdvakken kunnen niet over middernacht heen lopen."
+    },
+    "schedule_invalid_value": {
+      "message": "{value} is niet toegestaan voor {field} in een tijdvak."
+    },
+    "time_slot_overlap": {
+      "message": "Het tijdvak overlapt met een ander tijdvak op dezelfde dag."
+    },
+    "time_slot_not_found": {
+      "message": "Dit tijdvak bestaat niet."
+    },
+    "time_slot_incomplete": {
+      "message": "Een nieuw tijdvak heeft een dag, een begintijd, een eindtijd en een bedrijfsmodus nodig."
+    },
+    "clear_schedule_not_confirmed": {
+      "message": "Schakel de bevestiging in om alle tijdvakken te verwijderen."
+    },
+    "calendar_event_not_weekly": {
+      "message": "Alleen gebeurtenissen die wekelijks op hun eigen weekdag worden herhaald, kunnen als tijdvak worden opgeslagen, zonder einddatum, aantal of interval."
+    },
+    "calendar_event_not_representable": {
+      "message": "Een tijdvak begint en eindigt op dezelfde dag op een hele minuut. Gebeurtenissen van een hele dag kunnen niet worden opgeslagen."
+    },
+    "calendar_event_mode_missing": {
+      "message": "Noem de bedrijfsmodus in de titel van de gebeurtenis (bijvoorbeeld Nacht) of schrijf mode: night in de beschrijving."
+    },
+    "calendar_recurrence_unsupported": {
+      "message": "Een enkel voorkomen kan niet worden gewijzigd. Bewerk of verwijder de hele wekelijkse gebeurtenis."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Schakel de bevestiging in om de tijdvakken van de doeldagen te vervangen."
+    },
+    "copy_day_no_target": {
+      "message": "Kies ten minste één doeldag."
+    },
+    "copy_day_same_day": {
+      "message": "De brondag kan niet ook een doeldag zijn."
+    },
+    "copy_day_no_slots": {
+      "message": "De brondag heeft geen tijdvakken om te kopiëren."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "Het kopiëren van de dag is mislukt en de vorige tijdvakken konden niet volledig worden hersteld. Controleer het schema in de Ambientika-app."
+    },
+    "rename_name_empty": {
+      "message": "De nieuwe naam mag niet leeg zijn."
+    },
+    "rename_name_too_long": {
+      "message": "De nieuwe naam mag maximaal 50 tekens lang zijn."
+    },
+    "rename_target_unknown": {
+      "message": "De cloud heeft geen id gemeld voor de {kind} van deze eenheid. Probeer het opnieuw na de volgende apparaatdetectie."
+    },
+    "rename_no_target": {
+      "message": "Kies een entiteit of apparaat van een Ambientika-eenheid."
+    },
+    "rename_one_target": {
+      "message": "Kies per aanroep entiteiten of apparaten van precies één apparaat, zone of woning."
+    },
+    "rename_rejected": {
+      "message": "De Ambientika-cloud heeft de nieuwe naam geweigerd."
+    },
+    "rename_failed": {
+      "message": "De Ambientika-cloud kon niet worden bereikt om de naam te wijzigen. Probeer het later opnieuw."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Ventilatie",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "night": "Nacht"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperatuur"
+      },
+      "humidity": {
+        "name": "Vochtigheid"
+      },
+      "signal_strength": {
+        "name": "Signaalsterkte"
+      },
+      "air_quality": {
+        "name": "Luchtkwaliteit",
+        "state": {
+          "very_good": "Zeer goed",
+          "good": "Goed",
+          "medium": "Gemiddeld",
+          "poor": "Matig",
+          "bad": "Slecht"
+        }
+      },
+      "filter_status": {
+        "name": "Filterstatus",
+        "state": {
+          "good": "OK",
+          "medium": "Vuil",
+          "bad": "Reiniging nodig"
+        }
+      },
+      "packet_type": {
+        "name": "Pakkettype"
+      },
+      "last_operating_mode": {
+        "name": "Laatste bedrijfsmodus",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatisch",
+          "heat_recovery": "Warmteterugwinning",
+          "night": "Nacht",
+          "away": "Afwezig",
+          "surveillance": "Bewaking",
+          "timed_extraction": "Afzuiging met timer",
+          "extraction": "Afzuiging",
+          "intake": "Toevoer",
+          "master_slave_flow": "Luchtstroom Master-Slave",
+          "slave_master_flow": "Luchtstroom Slave-Master",
+          "off": "Uit",
+          "turbo": "Turbo (verouderd)"
+        }
+      },
+      "device_type": {
+        "name": "Apparaattype"
+      },
+      "device_subtype": {
+        "name": "Apparaatsubtype"
+      },
+      "device_role": {
+        "name": "Apparaatrol",
+        "state": {
+          "master": "Master",
+          "slave_equal_master": "Slave gelijk aan Master",
+          "slave_opposite_master": "Slave tegengesteld aan Master",
+          "not_configured": "Niet geconfigureerd"
+        }
+      },
+      "installation": {
+        "name": "Installatie"
+      },
+      "micro_firmware": {
+        "name": "Firmware van de controller"
+      },
+      "radio_firmware": {
+        "name": "Radiofirmware"
+      },
+      "radio_at_firmware": {
+        "name": "Radio-AT-firmware"
+      },
+      "house": {
+        "name": "Woning"
+      },
+      "zone": {
+        "name": "Zone"
+      },
+      "room": {
+        "name": "Ruimte"
+      },
+      "device_id": {
+        "name": "Cloud-apparaat-id"
+      },
+      "house_id": {
+        "name": "Cloud-woning-id"
+      },
+      "room_id": {
+        "name": "Cloud-ruimte-id"
+      },
+      "zone_id": {
+        "name": "Cloud-zone-id"
+      },
+      "zone_index": {
+        "name": "Zone-index"
+      },
+      "schedule_entries": {
+        "name": "Schemavermeldingen"
+      },
+      "direction": {
+        "name": "Fysieke richting",
+        "state": {
+          "stopped": "Gestopt",
+          "exhaust": "Afvoer",
+          "intake": "Toevoer"
+        }
+      },
+      "physical_stage": {
+        "name": "Fysieke ventilatorstand",
+        "state": {
+          "night": "Nacht",
+          "low": "Laag",
+          "medium": "Gemiddeld",
+          "high": "Hoog"
+        }
+      },
+      "coupling": {
+        "name": "Zonekoppeling",
+        "state": {
+          "idle": "Inactief",
+          "opposite": "Tegengesteld",
+          "same": "Gelijk"
+        }
+      },
+      "data_source": {
+        "name": "Gegevensbron",
+        "state": {
+          "local_udp": "Lokaal (UDP)",
+          "cloud": "Cloud",
+          "degraded": "Gedegradeerd",
+          "offline": "Offline"
+        }
+      },
+      "heartbeat_age": {
+        "name": "Leeftijd van lokale heartbeat"
+      },
+      "last_seen": {
+        "name": "Laatst gezien"
+      },
+      "last_seen_cloud": {
+        "name": "Laatst gezien (cloud)"
+      },
+      "last_seen_local": {
+        "name": "Laatst gezien (lokaal)"
+      },
+      "cloud_consecutive_failures": {
+        "name": "Opeenvolgende cloudfouten"
+      },
+      "cloud_success_rate": {
+        "name": "Succespercentage cloud"
+      },
+      "cloud_last_latency": {
+        "name": "Laatste cloudlatentie"
+      },
+      "cloud_last_success": {
+        "name": "Laatste cloudsucces"
+      },
+      "cloud_last_failure_kind": {
+        "name": "Type laatste cloudfout"
+      },
+      "operating_hours": {
+        "name": "Bedrijfsuren"
+      },
+      "on_hours": {
+        "name": "Uren ingeschakeld"
+      },
+      "operating_hours_today": {
+        "name": "Bedrijfsuren vandaag"
+      },
+      "runtime_mode_smart": {
+        "name": "Looptijd Smart"
+      },
+      "runtime_mode_auto": {
+        "name": "Looptijd Automatisch"
+      },
+      "runtime_mode_heat_recovery": {
+        "name": "Looptijd Warmteterugwinning"
+      },
+      "runtime_mode_night": {
+        "name": "Looptijd Nacht"
+      },
+      "runtime_mode_away": {
+        "name": "Looptijd Afwezig"
+      },
+      "runtime_mode_surveillance": {
+        "name": "Looptijd Bewaking"
+      },
+      "runtime_mode_timed_extraction": {
+        "name": "Looptijd Afzuiging met timer"
+      },
+      "runtime_mode_extraction": {
+        "name": "Looptijd Afzuiging"
+      },
+      "runtime_mode_intake": {
+        "name": "Looptijd Toevoer"
+      },
+      "runtime_mode_master_slave_flow": {
+        "name": "Looptijd Luchtstroom Master-Slave"
+      },
+      "runtime_mode_slave_master_flow": {
+        "name": "Looptijd Luchtstroom Slave-Master"
+      },
+      "runtime_mode_off": {
+        "name": "Tijd uit"
+      },
+      "runtime_mode_turbo": {
+        "name": "Looptijd Turbo"
+      },
+      "runtime_stage_night": {
+        "name": "Looptijd stand Nacht"
+      },
+      "runtime_stage_low": {
+        "name": "Looptijd stand Laag"
+      },
+      "runtime_stage_medium": {
+        "name": "Looptijd stand Gemiddeld"
+      },
+      "runtime_stage_high": {
+        "name": "Looptijd stand Hoog"
+      },
+      "runtime_stage_turbo": {
+        "name": "Looptijd stand Turbo"
+      },
+      "runtime_direction_exhaust": {
+        "name": "Looptijd afvoer"
+      },
+      "runtime_direction_intake": {
+        "name": "Looptijd toevoer"
+      },
+      "runtime_direction_stopped": {
+        "name": "Looptijd gestopt of omkerend"
+      },
+      "reversals": {
+        "name": "Richtingswisselingen"
+      },
+      "heat_recovery_cycles": {
+        "name": "Warmteterugwinningscycli"
+      },
+      "half_cycle_duration": {
+        "name": "Duur van halve cyclus"
+      },
+      "airflow": {
+        "name": "Luchtstroom"
+      },
+      "fresh_air_flow": {
+        "name": "Verse luchtstroom"
+      },
+      "air_volume": {
+        "name": "Verplaatst luchtvolume"
+      },
+      "air_change_rate": {
+        "name": "Luchtverversingsvoud"
+      },
+      "power_estimate": {
+        "name": "Geschat vermogen"
+      },
+      "energy_estimate": {
+        "name": "Geschatte energie"
+      },
+      "heat_recovered_power": {
+        "name": "Teruggewonnen warmtevermogen"
+      },
+      "heat_recovered_energy": {
+        "name": "Teruggewonnen warmte-energie"
+      },
+      "ventilation_loss_power": {
+        "name": "Ventilatiewarmteverliesvermogen"
+      },
+      "ventilation_loss_energy": {
+        "name": "Ventilatiewarmteverliesenergie"
+      },
+      "moisture_recovered": {
+        "name": "Teruggewonnen vocht"
+      },
+      "dew_point": {
+        "name": "Dauwpunt"
+      },
+      "absolute_humidity": {
+        "name": "Absolute luchtvochtigheid"
+      },
+      "humidity_setpoint": {
+        "name": "Streefwaarde luchtvochtigheid"
+      },
+      "humidity_setpoint_distance": {
+        "name": "Afstand luchtvochtigheid tot streefwaarde"
+      },
+      "comfort": {
+        "name": "Vochtcomfort",
+        "state": {
+          "too_dry": "Te droog",
+          "dry": "Droog",
+          "comfortable": "Comfortabel",
+          "humid": "Vochtig",
+          "too_humid": "Te vochtig"
+        }
+      },
+      "room_temperature": {
+        "name": "Kamertemperatuur (laatste geldige)"
+      },
+      "room_humidity": {
+        "name": "Luchtvochtigheid kamer (laatste geldige)"
+      },
+      "measurement_context": {
+        "name": "Meetcontext",
+        "state": {
+          "stopped": "Gestopt",
+          "settling": "Stabiliseren",
+          "exhaust": "Afvoer",
+          "intake": "Toevoer",
+          "reversing": "Omkeren",
+          "running": "Actief",
+          "unknown": "Onbekend"
+        }
+      },
+      "measurement_last_valid": {
+        "name": "Laatste geldige meting"
+      },
+      "drying_potential": {
+        "name": "Droogpotentieel"
+      },
+      "air_quality_index": {
+        "name": "Luchtkwaliteitsindex"
+      },
+      "filter_hours": {
+        "name": "Bedrijfsuren filter"
+      },
+      "filter_remaining_hours": {
+        "name": "Resterende uren filter"
+      },
+      "filter_alarm_predicted": {
+        "name": "Filteralarm verwacht op"
+      },
+      "filter_clean_due": {
+        "name": "Filter reinigen vóór"
+      },
+      "filter_replace_due": {
+        "name": "Filter vervangen vóór"
+      },
+      "filter_last_reset": {
+        "name": "Filter laatst gereset"
+      },
+      "filter_medium_hours": {
+        "name": "Filteruren op Gemiddeld"
+      },
+      "filter_alarm_hours": {
+        "name": "Filteruren bij alarm"
+      },
+      "smart_behaviour": {
+        "name": "Smart-gedrag",
+        "state": {
+          "idle": "Inactief",
+          "heat_recovery": "Warmteterugwinning",
+          "night_heat_recovery": "Warmteterugwinning 's nachts",
+          "free_cooling": "Free cooling"
+        }
+      },
+      "timed_exhaust_ends": {
+        "name": "Afzuiging met timer eindigt"
+      },
+      "damper_state": {
+        "name": "Klepstatus",
+        "state": {
+          "closed": "Gesloten",
+          "opening": "Opent",
+          "open": "Open",
+          "closing": "Sluit"
+        }
+      },
+      "humidity_alarm_duration": {
+        "name": "Duur vochtalarm"
+      },
+      "humidity_alarm_today": {
+        "name": "Vochtalarm vandaag"
+      },
+      "humidity_alarm_current": {
+        "name": "Vochtalarm actueel"
+      },
+      "night_alarm_duration": {
+        "name": "Duur nachtalarm"
+      },
+      "night_alarm_today": {
+        "name": "Nachtalarm vandaag"
+      },
+      "night_alarm_current": {
+        "name": "Nachtalarm actueel"
+      },
+      "command_latency": {
+        "name": "Latentie laatste opdracht"
+      },
+      "command_latency_cloud": {
+        "name": "Opdrachtlatentie (cloud)"
+      },
+      "command_latency_local": {
+        "name": "Opdrachtlatentie (lokaal)"
+      },
+      "command_latency_average": {
+        "name": "Gemiddelde opdrachtlatentie"
+      },
+      "commands_sent": {
+        "name": "Verzonden opdrachten"
+      },
+      "commands_confirmed": {
+        "name": "Bevestigde opdrachten"
+      },
+      "commands_unconfirmed": {
+        "name": "Onbevestigde opdrachten"
+      },
+      "commands_rejected": {
+        "name": "Geweigerde opdrachten"
+      },
+      "zone_airflow": {
+        "name": "Luchtstroom zone"
+      },
+      "zone_power": {
+        "name": "Geschat vermogen zone"
+      },
+      "zone_energy": {
+        "name": "Geschatte energie zone"
+      },
+      "zone_air_volume": {
+        "name": "Verplaatst luchtvolume zone"
+      },
+      "zone_running_units": {
+        "name": "Actieve eenheden zone"
+      },
+      "zone_units": {
+        "name": "Eenheden zone"
+      },
+      "zone_heat_recovered_power": {
+        "name": "Teruggewonnen warmtevermogen zone"
+      },
+      "zone_heat_recovered_energy": {
+        "name": "Teruggewonnen warmte-energie zone"
+      },
+      "house_airflow": {
+        "name": "Luchtstroom woning"
+      },
+      "house_power": {
+        "name": "Geschat vermogen woning"
+      },
+      "house_energy": {
+        "name": "Geschatte energie woning"
+      },
+      "house_air_volume": {
+        "name": "Verplaatst luchtvolume woning"
+      },
+      "house_running_units": {
+        "name": "Actieve eenheden woning"
+      },
+      "house_units": {
+        "name": "Eenheden woning"
+      },
+      "house_heat_recovered_power": {
+        "name": "Teruggewonnen warmtevermogen woning"
+      },
+      "house_heat_recovered_energy": {
+        "name": "Teruggewonnen warmte-energie woning"
+      },
+      "outdoor_dew_point": {
+        "name": "Dauwpunt buiten"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Absolute luchtvochtigheid buiten"
+      },
+      "house_address": {
+        "name": "Adres van de woning"
+      },
+      "house_latitude": {
+        "name": "Breedtegraad van de woning"
+      },
+      "house_longitude": {
+        "name": "Lengtegraad van de woning"
+      },
+      "house_time_zone": {
+        "name": "Tijdzone van de woning"
+      },
+      "house_time": {
+        "name": "Tijd van de woning"
+      },
+      "filter_reset_status": {
+        "name": "Status filterreset",
+        "state": {
+          "idle": "Inactief",
+          "running": "Controleren",
+          "confirmed": "Bevestigd",
+          "unconfirmed": "Niet bevestigd"
+        }
+      },
+      "failed_readings": {
+        "name": "Mislukte metingen"
+      },
+      "humidity_raw": {
+        "name": "Luchtvochtigheid (ruw)"
+      },
+      "temperature_avg": {
+        "name": "Temperatuur (gemiddeld)"
+      },
+      "humidity_avg": {
+        "name": "Luchtvochtigheid (gemiddeld)"
+      },
+      "fan_speed": {
+        "name": "Ventilatorsnelheid",
+        "state": {
+          "low": "Laag",
+          "medium": "Gemiddeld",
+          "high": "Hoog",
+          "night": "Nacht",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Signaalsterkte (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Bedrijfsmodus (nummer)"
+      },
+      "fan_speed_num": {
+        "name": "Ventilatorsnelheid (nummer)"
+      },
+      "humidity_level_num": {
+        "name": "Vochtigheidsdoel (nummer)"
+      },
+      "filter_status_num": {
+        "name": "Filterstatus (nummer)"
+      },
+      "zone_operating_mode": {
+        "name": "Bedrijfsmodus zone-master",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatisch",
+          "heat_recovery": "Warmteterugwinning",
+          "night": "Nacht",
+          "away": "Afwezig",
+          "surveillance": "Bewaking",
+          "timed_extraction": "Afzuiging met timer",
+          "extraction": "Afzuiging",
+          "intake": "Toevoer",
+          "master_slave_flow": "Luchtstroom Master-Slave",
+          "slave_master_flow": "Luchtstroom Slave-Master",
+          "off": "Uit",
+          "turbo": "Turbo (verouderd)"
+        }
+      },
+      "radon_level": {
+        "name": "Radonniveau"
+      },
+      "dewpoint_indoor": {
+        "name": "Dauwpunt binnen"
+      },
+      "dewpoint_outdoor": {
+        "name": "Dauwpunt buiten"
+      },
+      "operating_mode_reported": {
+        "name": "Bedrijfsmodus (gemeld)",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatisch",
+          "heat_recovery": "Warmteterugwinning",
+          "night": "Nacht",
+          "away": "Afwezig",
+          "surveillance": "Bewaking",
+          "timed_extraction": "Afzuiging met timer",
+          "extraction": "Afzuiging",
+          "intake": "Toevoer",
+          "master_slave_flow": "Luchtstroom Master-Slave",
+          "slave_master_flow": "Luchtstroom Slave-Master",
+          "off": "Uit",
+          "turbo": "Turbo (verouderd)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Vochtigheidsdoel (gemeld)",
+        "state": {
+          "dry": "Laag (40 %)",
+          "normal": "Gemiddeld (60 %)",
+          "moist": "Hoog (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Schemersensor (gemeld)",
+        "state": {
+          "off": "Uit",
+          "low": "Lage gevoeligheid",
+          "medium": "Hoge gevoeligheid",
+          "not_available": "Niet beschikbaar"
+        }
+      }
+    },
+    "binary_sensor": {
+      "humidity_alarm": {
+        "name": "Vochtalarm"
+      },
+      "filter_problem": {
+        "name": "Filter vraagt aandacht"
+      },
+      "night": {
+        "name": "Nacht gedetecteerd"
+      },
+      "schedule": {
+        "name": "Schema"
+      },
+      "cloud_connection": {
+        "name": "Cloudverbinding"
+      },
+      "power": {
+        "name": "Voeding"
+      },
+      "power_cloud": {
+        "name": "Voeding (cloud)"
+      },
+      "power_local": {
+        "name": "Voeding (lokaal)"
+      },
+      "running": {
+        "name": "Actief"
+      },
+      "running_cloud": {
+        "name": "Actief (cloud)"
+      },
+      "running_local": {
+        "name": "Actief (lokaal)"
+      },
+      "cloud_reachable": {
+        "name": "Cloud bereikbaar"
+      },
+      "measurement_valid": {
+        "name": "Meting representatief"
+      },
+      "outdoor_humidifies": {
+        "name": "Buitenlucht zou bevochtigen"
+      },
+      "humidity_exhaust_active": {
+        "name": "Vochtafvoer actief"
+      },
+      "night_reduction_active": {
+        "name": "Nachtverlaging actief"
+      },
+      "timed_exhaust_active": {
+        "name": "Afzuiging met timer actief"
+      },
+      "free_cooling_active": {
+        "name": "Free cooling actief"
+      },
+      "radon_protection": {
+        "name": "Radonbescherming actief"
+      },
+      "radon_meter_connected": {
+        "name": "Radonmeter verbonden"
+      },
+      "dewpoint_block": {
+        "name": "Ventilatie geblokkeerd (dauwpunt)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Dauwpuntregelaar verbonden"
+      },
+      "dewpoint_fallback": {
+        "name": "Terugvalventilatie actief"
+      }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Bedrijfsmodus",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatisch",
+          "heat_recovery": "Warmteterugwinning",
+          "night": "Nacht",
+          "away": "Afwezig",
+          "surveillance": "Bewaking",
+          "timed_extraction": "Afzuiging met timer",
+          "extraction": "Afzuiging",
+          "intake": "Toevoer",
+          "master_slave_flow": "Luchtstroom Master-Slave",
+          "slave_master_flow": "Luchtstroom Slave-Master",
+          "off": "Uit"
+        }
+      },
+      "humidity_level": {
+        "name": "Vochtigheidsdoel",
+        "state": {
+          "dry": "Laag (40 %)",
+          "normal": "Gemiddeld (60 %)",
+          "moist": "Hoog (75 %)"
+        }
+      },
+      "light_sensor_level": {
+        "name": "Schemersensor",
+        "state": {
+          "off": "Uit",
+          "low": "Lage gevoeligheid",
+          "medium": "Hoge gevoeligheid"
+        }
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Schemabediening"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Filterstatus resetten"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Schema"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Smart",
+              "auto": "Automatisch",
+              "heat_recovery": "Warmteterugwinning",
+              "night": "Nacht",
+              "away": "Afwezig",
+              "surveillance": "Bewaking",
+              "timed_extraction": "Afzuiging met timer",
+              "extraction": "Afzuiging",
+              "intake": "Toevoer",
+              "master_slave_flow": "Luchtstroom Master-Slave",
+              "slave_master_flow": "Luchtstroom Slave-Master"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Laag",
+              "medium": "Gemiddeld",
+              "high": "Hoog",
+              "night": "Nacht",
+              "turbo": "Turbo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ambientika-opties",
+        "description": "Kies welke opties je wilt wijzigen. Elke pagina wordt afzonderlijk opgeslagen.",
+        "menu_options": {
+          "general": "Algemeen",
+          "averaging": "Middeling per eenheid",
+          "radon": "NeuraCell-X-radonbescherming",
+          "dewpoint": "NeuraCell-X-dauwpuntregeling"
+        }
+      },
+      "volumes": {
+        "title": "Ruimtevolumes",
+        "description": "Optioneel: voer het luchtvolume in m³ in van de ruimte die elke eenheid bedient. Het wordt gebruikt voor de luchtverversingsvoud. Laat een veld leeg om de eenheid over te slaan."
+      },
+      "general": {
+        "title": "Ambientika-opties",
+        "description": "Kies hoe vaak de Ambientika-cloud wordt bevraagd. De eenheid meldt ongeveer elke 30 seconden, dus kortere intervallen hebben geen zin. Na een opdracht bevraagt de integratie drie minuten lang elke 30 seconden en vertraagt automatisch zolang de cloud onbereikbaar is. Lokale UDP-ontvangst voegt livewaarden toe uit de broadcasts van de eenheden op je netwerk. De buitenbron en de filtergrondslag bepalen de afgeleide waarden; de volgende stap vraagt om de ruimtevolumes.",
+        "data": {
+          "scan_interval": "Pollinginterval",
+          "local_udp": "Lokale UDP-ontvangst",
+          "raw_variants": "Ruwe bronvarianten aanmaken",
+          "outdoor_weather": "Buitenweer-entiteit",
+          "outdoor_temperature": "Buitentemperatuursensor",
+          "outdoor_humidity": "Buitenluchtvochtigheidssensor",
+          "filter_basis": "Telling filteruren",
+          "availability_failure_threshold": "Mislukte polls voor niet beschikbaar",
+          "command_coalesce_ms": "Samenvoegvenster opdrachten",
+          "average_window_min": "Middelingsvenster",
+          "humidity_avg_hysteresis": "Hysterese gemiddelde luchtvochtigheid",
+          "temperature_avg_hysteresis": "Hysterese gemiddelde temperatuur"
+        },
+        "data_description": {
+          "scan_interval": "Seconden tussen cloudupdates (30 tot 600).",
+          "local_udp": "Automatisch luistert tot 60 seconden na elke start en blijft alleen luisteren als je eenheden worden gehoord. Aan luistert altijd en meldt een probleem als er niets binnenkomt. Uit luistert nooit.",
+          "raw_variants": "Schakel de extra cloud- en lokale varianten van voeding, actief en laatst gezien in. Ze worden standaard uitgeschakeld aangemaakt.",
+          "outdoor_weather": "Een weerentiteit voor de buitentemperatuur en luchtvochtigheid. Maakt warmteterugwinning, dauwpunt buiten en droogpotentieel mogelijk.",
+          "outdoor_temperature": "Optionele temperatuursensor; wordt gebruikt in plaats van de temperatuur van de weerentiteit.",
+          "outdoor_humidity": "Optionele luchtvochtigheidssensor; wordt gebruikt in plaats van de luchtvochtigheid van de weerentiteit.",
+          "filter_basis": "Bedrijfsuren tellen alleen mee zolang de ventilator lucht verplaatst; de ingeschakelde tijd telt mee zodra de eenheid aan staat.",
+          "availability_failure_threshold": "Aantal opeenvolgende mislukte cloudpolls (1 tot 10) waarna de entiteiten niet beschikbaar worden. Tot die tijd houden ze hun laatste waarden. Een eenheid die zichzelf offline meldt, wordt direct als niet beschikbaar getoond.",
+          "command_coalesce_ms": "Milliseconden (0 tot 10000) waarin meerdere opdrachten voor één eenheid tot één verzoek worden samengevoegd. Bij 0 wordt elke opdracht apart verzonden.",
+          "average_window_min": "Minuten aan geldige kamermetingen in de gemiddelde temperatuur en luchtvochtigheid (1 tot 240).",
+          "humidity_avg_hysteresis": "Houd de gemiddelde luchtvochtigheid vast totdat deze minstens zoveel procentpunten verandert (0 = uit, tot 10).",
+          "temperature_avg_hysteresis": "Houd de gemiddelde temperatuur vast totdat deze minstens zoveel kelvin verandert (0 = uit, tot 5)."
+        }
+      },
+      "radon": {
+        "title": "NeuraCell-X-radonbescherming",
+        "description": "Optioneel en uit totdat een bron is gekozen. Zolang radon hoog is, draait elke bedienbare eenheid in Toevoer op de gekozen ventilatorsnelheid; daarna krijgt elke eenheid zijn vorige modus, ventilatorsnelheid en vochtigheidsniveau terug. Niet getest op echte hardware: gebruik het alleen als gemak, nooit als je enige radonbeveiliging.",
+        "data": {
+          "radon_entities": "Radonsensoren",
+          "radon_alarm_entity": "Radonalarm-entiteit",
+          "radon_threshold": "Alarmdrempel",
+          "radon_hysteresis": "Hysterese",
+          "radon_protection_fan": "Ventilatorsnelheid tijdens bescherming",
+          "radon_meter_timeout": "Time-out van de meter"
+        },
+        "data_description": {
+          "radon_entities": "Een of meer sensoren in Bq/m³ (pCi/L wordt omgerekend). De hoogste waarde telt.",
+          "radon_alarm_entity": "Een binaire entiteit die aan is zolang een radonalarm actief is. Kan met de sensoren worden gecombineerd; elk van beide houdt de bescherming ingeschakeld.",
+          "radon_threshold": "De bescherming start bij deze waarde (50 tot 1000 Bq/m³, standaard 300).",
+          "radon_hysteresis": "De bescherming eindigt wanneer de waarde zoveel onder de drempel ligt (standaard 50).",
+          "radon_protection_fan": "Ventilatorsnelheid van de modus Toevoer.",
+          "radon_meter_timeout": "Minuten zonder bruikbare waarde totdat de meter als losgekoppeld geldt (0 = zodra hij niet beschikbaar is, standaard 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "NeuraCell-X-dauwpuntregeling",
+        "description": "Optioneel en uit totdat een bron is gekozen. Kies precies één bron: een blokkeerentiteit, een dauwpuntregelaar of de vier sensoren. Zolang ventileren vocht naar binnen zou brengen, worden de geselecteerde eenheden uitgeschakeld; daarna krijgen ze hun vorige status terug. Niet getest op echte hardware.",
+        "data": {
+          "dewpoint_block_entity": "Blokkeerentiteit",
+          "dewpoint_controller_entity": "Dauwpuntregelaar-entiteit",
+          "dewpoint_indoor_temp_entity": "Binnentemperatuursensor",
+          "dewpoint_indoor_humidity_entity": "Binnenluchtvochtigheidssensor",
+          "dewpoint_outdoor_temp_entity": "Buitentemperatuursensor",
+          "dewpoint_outdoor_humidity_entity": "Buitenluchtvochtigheidssensor",
+          "dewpoint_block_devices": "Uit te schakelen eenheden",
+          "dewpoint_margin": "Marge",
+          "dewpoint_hysteresis": "Hysterese",
+          "dewpoint_source_timeout": "Time-out van de bron",
+          "dewpoint_lost_action": "Wanneer de bron wegvalt",
+          "dewpoint_fallback_timeout": "Terugvalventilatie na",
+          "dewpoint_fallback_fan": "Ventilatorsnelheid bij terugval"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "Aan betekent: niet ventileren.",
+          "dewpoint_controller_entity": "Aan zolang de regelaar ventileert; uit betekent: niet ventileren.",
+          "dewpoint_indoor_temp_entity": "Met de vier sensoren wordt ventilatie geblokkeerd wanneer het dauwpunt buiten gelijk is aan of hoger dan het dauwpunt binnen min de marge. Alle vier zijn nodig.",
+          "dewpoint_indoor_humidity_entity": "Relatieve luchtvochtigheid in procent.",
+          "dewpoint_outdoor_temp_entity": "Buitentemperatuur.",
+          "dewpoint_outdoor_humidity_entity": "Relatieve luchtvochtigheid in procent.",
+          "dewpoint_block_devices": "Leeg laten voor alle eenheden. Radonbescherming geldt altijd voor elke eenheid.",
+          "dewpoint_margin": "Aantal graden onder het dauwpunt binnen waarbij de blokkade begint (0 tot 20, standaard 1,0).",
+          "dewpoint_hysteresis": "Extra graden voordat de blokkade eindigt (standaard 0,5).",
+          "dewpoint_source_timeout": "Minuten dat een niet-beschikbare bron stil mag blijven totdat deze als losgekoppeld geldt (0 = direct, standaard 30).",
+          "dewpoint_lost_action": "Wat de blokkade doet zolang de bron is losgekoppeld.",
+          "dewpoint_fallback_timeout": "Als de blokkade eenheden uit houdt en noch de dauwpuntbron noch een radonmeter gedurende zoveel minuten meldt, draaien de geblokkeerde eenheden warmteterugwinning op een lage stand (0 = nooit, standaard 30).",
+          "dewpoint_fallback_fan": "Ventilatorsnelheid van de terugvalventilatie."
+        }
+      },
+      "averaging": {
+        "title": "Middeling: {unit}",
+        "description": "Optionele overschrijvingen voor de eenheid {unit}. Laat een veld leeg om de globale waarde van de algemene pagina te gebruiken. De pagina wordt voor elke eenheid één keer getoond.",
+        "data": {
+          "window_min": "Middelingsvenster",
+          "humidity_hysteresis": "Luchtvochtigheidshysterese",
+          "temperature_hysteresis": "Temperatuurhysterese"
+        },
+        "data_description": {
+          "window_min": "Venster van de gemiddelde temperatuur en luchtvochtigheid, 1 tot 240 minuten.",
+          "humidity_hysteresis": "Kleinste verandering van de luchtvochtigheid die het gemiddelde verschuift, 0 tot 10 %.",
+          "temperature_hysteresis": "Kleinste verandering van de temperatuur die het gemiddelde verschuift, 0 tot 5 K."
+        }
+      }
+    },
+    "error": {
+      "dewpoint_one_source": "Kies slechts één bron: een blokkeerentiteit, een regelaar-entiteit of de vier sensoren.",
+      "dewpoint_four_sensors": "De vier sensoren (temperatuur en luchtvochtigheid binnen en buiten) zijn samen nodig."
+    },
+    "abort": {
+      "no_units": "Dit account heeft geen eenheden om te configureren"
+    }
+  },
+  "services": {
+    "set_state": {
+      "name": "Status instellen",
+      "description": "Stel de bedrijfsmodus, ventilatorsnelheid, vochtigheidsdoel en gevoeligheid van de lichtsensor in met één opdracht. Alleen de opgegeven waarden veranderen.",
+      "fields": {
+        "operating_mode": {
+          "name": "Bedrijfsmodus",
+          "description": "Nieuwe bedrijfsmodus."
+        },
+        "fan_speed": {
+          "name": "Ventilatorsnelheid",
+          "description": "Nieuwe ventilatorsnelheid; alleen voor modi met een kiesbare snelheid."
+        },
+        "humidity_level": {
+          "name": "Vochtigheidsdoel",
+          "description": "Nieuw vochtigheidsdoel; alleen in de modus Automatisch en Bewaking."
+        },
+        "light_sensor_level": {
+          "name": "Gevoeligheid lichtsensor",
+          "description": "Nieuwe gevoeligheid van de lichtsensor; alleen in de modus Smart en Automatisch."
+        }
+      }
+    },
+    "set_time_slot": {
+      "name": "Tijdvak instellen",
+      "description": "Maak een wekelijks tijdvak aan of wijzig een bestaand tijdvak als een tijdvak-id is opgegeven. Weggelaten waarden blijven ongewijzigd. Het tijdvak mag niet overlappen met een ander tijdvak op dezelfde dag.",
+      "fields": {
+        "slot_id": {
+          "name": "Tijdvak",
+          "description": "Id van een bestaand tijdvak dat moet worden gewijzigd. Laat leeg om een nieuw tijdvak aan te maken. Gebruik Schema ophalen om id's weer te geven."
+        },
+        "day": {
+          "name": "Dag",
+          "description": "Weekdag van het tijdvak."
+        },
+        "start": {
+          "name": "Begin",
+          "description": "Begintijd. Seconden moeten nul zijn."
+        },
+        "end": {
+          "name": "Einde",
+          "description": "Eindtijd op dezelfde dag, na het begin. Seconden moeten nul zijn."
+        },
+        "operating_mode": {
+          "name": "Bedrijfsmodus",
+          "description": "Bedrijfsmodus van het tijdvak."
+        },
+        "fan_speed": {
+          "name": "Ventilatorsnelheid",
+          "description": "Ventilatorsnelheid. Standaard laag voor een nieuw tijdvak. Turbo alleen als de eenheid dit toestaat."
+        },
+        "humidity_level": {
+          "name": "Vochtigheidsdoel",
+          "description": "Vochtigheidsdoel. Standaard normaal voor een nieuw tijdvak."
+        },
+        "light_sensor_level": {
+          "name": "Gevoeligheid lichtsensor",
+          "description": "Gevoeligheid van de lichtsensor. Standaard uit voor een nieuw tijdvak."
+        }
+      }
+    },
+    "delete_time_slot": {
+      "name": "Tijdvak verwijderen",
+      "description": "Verwijder één wekelijks tijdvak.",
+      "fields": {
+        "slot_id": {
+          "name": "Tijdvak",
+          "description": "Id van het tijdvak dat moet worden verwijderd."
+        }
+      }
+    },
+    "clear_schedule": {
+      "name": "Schema wissen",
+      "description": "Verwijder alle wekelijkse tijdvakken van de eenheid. Dit kan niet ongedaan worden gemaakt.",
+      "fields": {
+        "confirm": {
+          "name": "Bevestigen",
+          "description": "Moet zijn ingeschakeld om alle tijdvakken te verwijderen."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Schema ophalen",
+      "description": "Geef de wekelijkse tijdvakken van de eenheid terug, met hun id's."
+    },
+    "copy_schedule_day": {
+      "name": "Dag kopiëren",
+      "description": "Vervang de tijdvakken van een of meer dagen door een kopie van de tijdvakken van de brondag. Alles wordt eerst gecontroleerd; als een verzoek mislukt, worden de vorige tijdvakken hersteld.",
+      "fields": {
+        "source_day": {
+          "name": "Brondag",
+          "description": "Weekdag waarvan de tijdvakken worden gekopieerd."
+        },
+        "target_days": {
+          "name": "Doeldagen",
+          "description": "Weekdagen waarvan de tijdvakken worden verwijderd en vervangen door de kopieën."
+        },
+        "confirm": {
+          "name": "Bevestigen",
+          "description": "Moet zijn ingeschakeld: de tijdvakken van de doeldagen worden vervangen."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Apparaat hernoemen",
+      "description": "Hernoem de eenheid in de Ambientika-cloud, zoals in de officiële app (valideer op je eigen installatie). De naam wordt bijgesneden en bestaat uit 1 tot 50 tekens.",
+      "fields": {
+        "name": {
+          "name": "Nieuwe naam",
+          "description": "Nieuwe naam van het apparaat."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Zone hernoemen",
+      "description": "Hernoem de zone van de gekozen eenheid in de Ambientika-cloud, zoals in de officiële app (valideer op je eigen installatie).",
+      "fields": {
+        "name": {
+          "name": "Nieuwe naam",
+          "description": "Nieuwe naam van de zone."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Woning hernoemen",
+      "description": "Hernoem de woning van de gekozen eenheid in de Ambientika-cloud, zoals in de officiële app (valideer op je eigen installatie).",
+      "fields": {
+        "name": {
+          "name": "Nieuwe naam",
+          "description": "Nieuwe naam van de woning."
+        }
+      }
+    }
+  },
+  "selector": {
+    "local_udp": {
+      "options": {
+        "auto": "Automatisch (detecteren)",
+        "on": "Aan",
+        "off": "Uit"
+      }
+    },
+    "filter_basis": {
+      "options": {
+        "operating": "Bedrijfsuren (ventilator verplaatst lucht)",
+        "on_time": "Tijd ingeschakeld"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Laag",
+        "medium": "Gemiddeld",
+        "high": "Hoog"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Laatste beslissing behouden",
+        "release": "Blokkade opheffen",
+        "block": "Blokkeren"
+      }
+    }
+  },
+  "issues": {
+    "local_udp_bind_failed": {
+      "title": "Lokale UDP-ontvangst kan niet starten",
+      "description": "De integratie kon de lokale UDP-poort(en) {ports} niet openen. Mogelijk gebruikt een ander programma ze al. Lokale ontvangst vereist dat de broadcasts van de eenheden Home Assistant bereiken: Home Assistant OS en Supervised werken direct, een Docker-container heeft network_mode: host nodig, en eenheden in een ander VLAN hebben een interface van Home Assistant in dat VLAN nodig (op Home Assistant OS: ha network vlan) of een broadcast-relay; firewallregels sturen geen broadcasts door. Zet de optie op Uit of Automatisch als je geen lokale gegevens wilt. De cloudgegevens blijven werken."
+    },
+    "local_udp_no_frames": {
+      "title": "Geen lokale broadcasts ontvangen",
+      "description": "Lokale UDP-ontvangst is ingeschakeld en luistert op poort(en) {ports}, maar er is al enkele minuten geen broadcast van je eenheden binnengekomen. Lokale ontvangst vereist dat de broadcasts Home Assistant bereiken: Home Assistant OS en Supervised werken direct, een Docker-container heeft network_mode: host nodig, en eenheden in een ander VLAN hebben een interface van Home Assistant in dat VLAN nodig (op Home Assistant OS: ha network vlan) of een broadcast-relay; firewallregels sturen geen broadcasts door. Dit probleem verdwijnt vanzelf zodra er frames binnenkomen. De cloudgegevens blijven werken."
+    }
+  }
+}
