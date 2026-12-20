@@ -300,17 +300,21 @@ class AmbientikaCloudEntity(Entity):
 
     _last_written: object = None
 
+    def _signature(self) -> object:
+        """Return what this entity shows: its state and its attributes."""
+        return (self.state, self.extra_state_attributes)
+
     async def async_added_to_hass(self) -> None:
         """Follow reachability and counters of the cloud."""
-        self._last_written = self.state
+        self._last_written = self._signature()
         self.async_on_remove(self._hub.subscribe_hub(self._on_hub))
 
     @callback
     def _on_hub(self, _reachable: bool, _health: CloudHealth) -> None:
         # The hub notifies on every health change (counters move each poll);
-        # write only when this entity's own state changed.
-        state = self.state
-        if state == self._last_written:
+        # write only when this entity's own state or attributes changed.
+        signature = self._signature()
+        if signature == self._last_written:
             return
-        self._last_written = state
+        self._last_written = signature
         self.async_write_ha_state()
