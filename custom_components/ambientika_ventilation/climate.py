@@ -42,6 +42,12 @@ from .models import is_controllable_device, turbo_usable
 
 PARALLEL_UPDATES = 1
 
+# Home Assistant 2026.11 introduced ``native_current_temperature`` and
+# ``native_temperature_unit`` and deprecates the classic names (a warning is
+# logged at import for entities that still provide them). Older versions only
+# know the classic names, so the class body picks one set when it is created.
+NATIVE_TEMPERATURE_API = hasattr(ClimateEntity, "native_current_temperature")
+
 # Fan speeds the user can choose, in the order they are offered.
 _SETTABLE_SPEEDS = WRITABLE_FAN_SPEEDS[:3]
 
@@ -94,7 +100,10 @@ class AmbientikaClimate(AmbientikaEntity, ClimateEntity):
 
     _attr_name = None
     _attr_translation_key = "ventilation"
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    if NATIVE_TEMPERATURE_API:
+        _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+    else:
+        _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_min_humidity = CLIMATE_MIN_HUMIDITY
     _attr_max_humidity = CLIMATE_MAX_HUMIDITY
     _attr_target_humidity_step = CLIMATE_HUMIDITY_STEP
@@ -181,13 +190,26 @@ class AmbientikaClimate(AmbientikaEntity, ClimateEntity):
         speed = self.status.fan_speed if self.status else None
         return API_TO_HA.get(speed) if speed is not None else None
 
-    @property
-    def current_temperature(self) -> float | None:
+    def _room_temperature(self) -> float | None:
         """Return the last valid room temperature, else the unit's reading."""
         valid = self._analytics.values(self._serial).get("room_temperature")
         if valid is not None:
             return float(valid)
         return None if self.status is None else self.status.temperature
+
+    if NATIVE_TEMPERATURE_API:
+
+        @property
+        def native_current_temperature(self) -> float | None:
+            """Return the room temperature in the unit's native unit (Celsius)."""
+            return self._room_temperature()
+
+    else:
+
+        @property
+        def current_temperature(self) -> float | None:
+            """Return the room temperature (Home Assistant before 2026.11)."""
+            return self._room_temperature()
 
     @property
     def current_humidity(self) -> float | None:
