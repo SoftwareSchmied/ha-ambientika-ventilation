@@ -1,0 +1,41 @@
+"""Behaviour of the user controls: fan percentages, turn-on and error texts."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from typing import Any
+
+import pytest
+from custom_components.ambientika_ventilation.const import turn_on_mode
+from custom_components.ambientika_ventilation.fan import AmbientikaFan
+from homeassistant.exceptions import ServiceValidationError
+
+from .test_entities import SERIAL, coordinator_with_status
+from .test_offline_readback import MASTER, OFF_STATUS, packet
+from .test_resilience import write_coordinator
+
+
+def fan_with(**changes: Any) -> AmbientikaFan:
+    """Return a fan whose unit has the given status values."""
+    coordinator = coordinator_with_status()
+    device_data = coordinator.data.devices[SERIAL]
+    coordinator.data.devices[SERIAL] = replace(
+        device_data, status=replace(device_data.status, **changes)
+    )
+    return AmbientikaFan(coordinator, SERIAL)
+
+
+@pytest.mark.parametrize("turbo", [False, True])
+def test_every_reported_percentage_writes_the_same_speed_back(turbo: bool) -> None:
+    """The slider sends the percentage the entity reports for a step."""
+    fan = fan_with(turbo_available=turbo)
+    if not turbo:
+        fan.coordinator.data.feature_flags.clear()
+    for speed in fan._writable_speeds:
+        fan.coordinator.data.devices[SERIAL] = replace(
+            fan.coordinator.data.devices[SERIAL],
+            status=replace(
+                fan.coordinator.data.devices[SERIAL].status, fan_speed=speed
+            ),
+        )
+        assert fan._speed_for_percentage(fan.percentage) == speed
