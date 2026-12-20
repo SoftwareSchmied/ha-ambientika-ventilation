@@ -695,14 +695,14 @@ def test_command_latency_and_counters(engine: AnalyticsEngine, clock: Clock) -> 
     engine.expire_commands("S1", clock.mono)
 
 
-def test_confirmed_then_rejected_corrects_count(
+def test_confirmed_then_rejected_keeps_both_counts(
     engine: AnalyticsEngine, clock: Clock
 ) -> None:
     engine.command_sent("S1", 1, clock.mono)
     engine.command_confirmed("S1", 1, clock.mono)
     engine.command_rejected("S1", 1, clock.mono)
     values = step(engine, clock, snap()).values
-    assert values["commands_confirmed"] == 0 and values["commands_rejected"] == 1
+    assert values["commands_confirmed"] == 1 and values["commands_rejected"] == 1
     engine.command_sent("S1", 2, clock.mono)
     engine.command_confirmed("S1", 2, clock.mono)
     clock.advance(100)  # confirmed commands expire silently

@@ -103,6 +103,8 @@ tested on hardware, see "Known limitations".
   `<serial>_operating_mode_reported`, `<serial>_humidity_level_reported` and
   `<serial>_light_sensor_level_reported`, which show exactly what the cloud
   reports, for masters and slaves.
+- Zone and house airflow, power and recovered heat power add the units that have
+  a value and carry the attribute `partial` while a unit has none.
 
 ### Schedules
 
