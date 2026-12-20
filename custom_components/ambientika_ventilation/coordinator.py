@@ -113,6 +113,7 @@ from .schedule import (
     validate_slot,
 )
 from .stale import StaleDeviceTracker
+from .store_util import async_load_store
 from .unit_health import FailedReadingTracker
 
 LOGGER = logging.getLogger(__name__)
@@ -952,10 +953,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
 
     async def _async_load_feature_flags(self) -> None:
         """Use the stored feature flags when the server call failed."""
-        try:
-            stored = await self._flags_store.async_load()
-        except (OSError, ValueError):
-            return
+        stored = await async_load_store(self._flags_store)
         if isinstance(stored, dict):
             self._feature_flags = {
                 key: value for key, value in stored.items() if isinstance(value, bool)

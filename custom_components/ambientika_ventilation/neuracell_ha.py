@@ -98,6 +98,7 @@ from .neuracell import (
     NeuraCellController,
     UnitState,
 )
+from .store_util import async_load_store
 from .weather_input import parse_number, to_celsius
 
 LOGGER = logging.getLogger(__name__)
@@ -299,7 +300,7 @@ class NeuraCellManager:
 
     async def async_load(self) -> None:
         """Load the stored baselines."""
-        data = await self._store.async_load()
+        data = await async_load_store(self._store)
         loaded = self.controller.load(data, wall_clock())
         if loaded:
             LOGGER.info("NeuraCell-X: %d stored baseline(s) loaded", loaded)
