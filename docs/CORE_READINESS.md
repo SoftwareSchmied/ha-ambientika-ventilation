@@ -10,7 +10,7 @@ The project is structured around the Home Assistant Integration Quality Scale:
 - UI-only config flow with unique account identity and reauthentication
 - typed config-entry runtime data and unload support
 - stable entity/device identifiers, device grouping, dynamic discovery, and
-  manual stale-device removal
+  manual and automatic stale-device removal
 - coordinator-based cloud polling, per-device availability, bounded retries,
   and serialized writes
 - translated entities, config-flow errors, and action exceptions
@@ -47,6 +47,6 @@ After that extraction, a Core contribution also requires:
 6. submitting the icon to `home-assistant/brands` and removing local brand files;
 7. passing the full Core test, hassfest, typing, and review suite.
 
-The PyPI split is deliberately not claimed as complete in the 0.9.x series.
-Until it is published and reviewed, these releases are production-oriented
+The PyPI split is deliberately not claimed as complete in the 0.9.x and 1.0
+releases. Until it is published and reviewed, these releases are production-oriented
 HACS software, not Core submission artifacts.

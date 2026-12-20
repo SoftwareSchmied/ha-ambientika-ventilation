@@ -152,7 +152,7 @@ English and German are maintained by the project; the other languages have not y
 |---|---|
 | Climate | One card per unit: off / fan only, operating modes, fan speed, humidity target |
 | Fan, preset | Ventilation power and speed, Night |
-| Select | Operating mode, humidity target, light sensor sensitivity (when supported) |
+| Select | Operating mode, humidity target, twilight sensor (when supported) |
 | Sensor | Temperature, humidity, air quality, filter status, fan speed |
 | Binary sensor | Humidity alarm, filter attention, night detected, schedule active, cloud connection |
 | Switch, button, calendar | Schedule control, reset filter status, weekly schedule |
