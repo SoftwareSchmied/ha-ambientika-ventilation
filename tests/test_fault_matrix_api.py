@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import ssl
 from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
@@ -227,3 +228,88 @@ async def test_incomplete_login_answers_store_nothing(body) -> None:
     with pytest.raises(AmbientikaResponseError):
         await client.async_authenticate()
     assert client._token is None
+
+
+# --- authentication faults ----------------------------------------------------
+
+EXPIRED = "2020-01-01T00:00:00+00:00"
+
+
+def expiring_client(responses: list[FakeResponse], *, password: str | None):
+    """Return a client whose token has expired."""
+    client = make_client(responses)
+    client._expires_at = EXPIRED
+    client._password = password
+    return client
+
+
+async def test_token_only_mode_with_an_expired_token_asks_for_reauthentication() -> (
+    None
+):
+    """Without a password an expired, rejected token ends in an auth error."""
+    client = expiring_client([FakeResponse(401, {"title": "x"})], password=None)
+    with pytest.raises(AmbientikaAuthError):
+        await client.async_houses_info()
+    assert client._session.request.await_count == 1
+
+
+async def test_changed_password_fails_once_and_does_not_retry_in_a_loop() -> None:
+    """Refresh and login are both rejected: one error, three requests at most."""
+    client = expiring_client(
+        [FakeResponse(401, {"title": "x"}), FakeResponse(401, {"title": "x"})],
+        password="old",
+    )
+    with pytest.raises(AmbientikaAuthError):
+        await client.async_houses_info()
+    assert client._session.request.await_count == 2
+    assert client._token is None
+
+
+async def test_failed_refresh_with_a_server_error_does_not_drop_the_token() -> None:
+    """A cloud error during the renewal keeps the token for the next try."""
+    client = expiring_client([FakeResponse(500)] * 3, password="pw")
+    client._expires_at = (datetime.now(UTC) + timedelta(minutes=2)).isoformat()
+    with patch(SLEEP, new=AsyncMock()), pytest.raises(AmbientikaServerError):
+        await client.async_houses_info()
+    assert client._token == "token"
+
+
+async def test_token_expiring_in_the_middle_of_a_poll_is_renewed_once() -> None:
+    """Concurrent requests share one renewal and then all succeed."""
+    import asyncio
+
+    client = make_client(
+        [
+            FakeResponse(200, {"token": "new", "validTo": future_iso()}),
+            *[FakeResponse(200, {"a": True}) for _ in range(5)],
+        ]
+    )
+    client._expires_at = (datetime.now(UTC) + timedelta(minutes=1)).isoformat()
+    results = await asyncio.gather(*(client.async_feature_flags() for _ in range(5)))
+    assert results == [{"a": True}] * 5
+    assert client._session.request.await_count == 6
+    assert client._token == "new"
+
+
+async def test_concurrent_401s_with_a_dead_password_login_once() -> None:
+    """Five requests rejected at the same time try one login, then all fail."""
+    import asyncio
+
+    client = make_client(
+        [FakeResponse(401, {"title": "x"})] * 5 + [FakeResponse(401, {"title": "x"})]
+    )
+    results = await asyncio.gather(
+        *(client.async_feature_flags() for _ in range(5)), return_exceptions=True
+    )
+    assert all(isinstance(r, AmbientikaAuthError) for r in results)
+    logins = [
+        c
+        for c in client._session.request.await_args_list
+        if "authenticate" in str(c.args[1])
+    ]
+    assert len(logins) == 1
+
+
+def future_iso() -> str:
+    """Return a token expiry well in the future."""
+    return (datetime.now(UTC) + timedelta(days=100)).isoformat()

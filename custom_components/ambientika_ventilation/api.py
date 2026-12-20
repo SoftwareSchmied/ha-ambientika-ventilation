@@ -19,6 +19,7 @@ from .const import (
     CONNECT_TIMEOUT,
     HUMIDITY_LEVELS,
     LIGHT_SENSOR_LEVELS,
+    LOGIN_REJECTED_PAUSE,
     MAX_CONCURRENT_COMMANDS,
     MAX_CONCURRENT_REQUESTS,
     OPERATING_MODES,
@@ -255,6 +256,7 @@ class AmbientikaApiClient:
         self._expires_at = expires_at
         self._token_callback = token_callback
         self._auth_lock = asyncio.Lock()
+        self._login_rejected_at: float | None = None
         self._semaphore = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
         # Commands never queue behind a hanging poll.
         self._command_semaphore = asyncio.Semaphore(MAX_CONCURRENT_COMMANDS)
@@ -278,12 +280,24 @@ class AmbientikaApiClient:
         """
         if self._password is None:
             raise AmbientikaAuthError("No password is stored for this account")
-        payload = await self._request(
-            "POST",
-            "/Users/authenticate",
-            json_body={"username": self._username, "password": self._password},
-            authenticated=False,
-        )
+        if (
+            self._login_rejected_at is not None
+            and time.monotonic() - self._login_rejected_at < LOGIN_REJECTED_PAUSE
+        ):
+            # Requests that were rejected together must not repeat a login the
+            # cloud just refused; repeated bad logins can lock the account.
+            raise AmbientikaAuthError("Ambientika rejected the credentials", status=401)
+        try:
+            payload = await self._request(
+                "POST",
+                "/Users/authenticate",
+                json_body={"username": self._username, "password": self._password},
+                authenticated=False,
+            )
+        except AmbientikaAuthError:
+            self._login_rejected_at = time.monotonic()
+            raise
+        self._login_rejected_at = None
         if not isinstance(payload, dict):
             self.metrics.parser_errors += 1
             raise AmbientikaResponseError("Authentication response is not an object")

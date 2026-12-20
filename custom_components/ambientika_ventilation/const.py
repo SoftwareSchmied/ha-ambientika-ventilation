@@ -20,6 +20,8 @@ STALE_DEVICE_DISCOVERIES: Final = 4
 STALE_DEVICE_MIN_AGE: Final = timedelta(hours=24)
 REQUEST_TIMEOUT: Final = 10
 CONNECT_TIMEOUT: Final = 5
+LOGIN_REJECTED_PAUSE: Final = 30.0
+"""Seconds a refused login blocks further logins (requests rejected together)."""
 # Idle connections are kept slightly shorter than the cloud's ~130 s so that
 # the next poll reuses the TLS connection instead of opening a new one.
 KEEPALIVE_TIMEOUT: Final = 120
