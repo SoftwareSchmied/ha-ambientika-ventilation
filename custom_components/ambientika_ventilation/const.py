@@ -22,6 +22,8 @@ REQUEST_TIMEOUT: Final = 10
 CONNECT_TIMEOUT: Final = 5
 MAX_RESPONSE_BYTES: Final = 4 * 1024 * 1024
 """Largest cloud response body that is read (the real ones are a few kB)."""
+LOGIN_REJECTED_PAUSE: Final = 30.0
+"""Seconds a refused login blocks further logins (requests rejected together)."""
 # Idle connections are kept slightly shorter than the cloud's ~130 s so that
 # the next poll reuses the TLS connection instead of opening a new one.
 KEEPALIVE_TIMEOUT: Final = 120
