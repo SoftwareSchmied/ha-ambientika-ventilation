@@ -17,6 +17,7 @@ from custom_components.ambientika_ventilation.models import (
     AmbientikaDeviceData,
     AmbientikaStatus,
 )
+from custom_components.ambientika_ventilation.unit_health import FailedReadingTracker
 
 
 async def test_diagnostics_redact_credentials_and_identifiers(hass) -> None:
@@ -50,6 +51,11 @@ async def test_diagnostics_redact_credentials_and_identifiers(hass) -> None:
         cycle_durations_ms=deque([10, 12]),
         discarded_polls=0,
         device_changes=0,
+        availability_failure_threshold=3,
+        tolerated_failures=0,
+        command_coalesce_delay=0.4,
+        unconfirmed_modes=0,
+        failed_readings=FailedReadingTracker(),
     )
     entry = SimpleNamespace(
         runtime_data=SimpleNamespace(

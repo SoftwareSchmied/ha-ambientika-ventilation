@@ -136,6 +136,16 @@ async def async_get_config_entry_diagnostics(
             "cycle_durations_ms": list(coordinator.cycle_durations_ms),
             "discarded_polls": coordinator.discarded_polls,
             "device_changes": coordinator.device_changes,
+            "availability_failure_threshold": (
+                coordinator.availability_failure_threshold
+            ),
+            "tolerated_failures": coordinator.tolerated_failures,
+            "command_coalesce_ms": round(coordinator.command_coalesce_delay * 1000),
+            "unconfirmed_mode_commands": coordinator.unconfirmed_modes,
+            "failed_readings": {
+                _redact_identifier(serial): counters
+                for serial, counters in coordinator.failed_readings.export().items()
+            },
         },
         "token": {
             "expires_at": runtime.api.token_expires_at,

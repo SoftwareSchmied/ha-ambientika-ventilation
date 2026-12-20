@@ -34,17 +34,29 @@ from .api import (
     describe_error,
 )
 from .const import (
+    CONF_AVAILABILITY_FAILURE_THRESHOLD,
+    CONF_COMMAND_COALESCE_MS,
     CONF_SCAN_INTERVAL,
+    DEFAULT_AVAILABILITY_FAILURE_THRESHOLD,
+    DEFAULT_COMMAND_COALESCE_MS,
     DEFAULT_SCAN_INTERVAL,
     DISCOVERY_INTERVAL,
     DOMAIN,
     EVENT_DEVICE_CHANGED,
     FAST_POLL_DURATION,
+    FILTER_RESET_VERIFY_ATTEMPTS,
+    FILTER_RESET_VERIFY_DELAY,
     HUMIDITY_LEVELS,
     LIGHT_SENSOR_LEVELS,
+    MAX_AVAILABILITY_FAILURE_THRESHOLD,
+    MAX_BACKOFF_EXPONENT,
     MAX_BACKOFF_INTERVAL,
+    MAX_COMMAND_COALESCE_MS,
+    MIN_AVAILABILITY_FAILURE_THRESHOLD,
+    MIN_COMMAND_COALESCE_MS,
     MIN_SCAN_INTERVAL,
     OPERATING_MODES,
+    SCHEDULE_REFRESH_INTERVAL,
     WRITABLE_FAN_SPEEDS,
     mode_allows_setting,
     operating_modes_for_device,
@@ -82,6 +94,7 @@ from .schedule import (
     slot_interval,
 )
 from .stale import StaleDeviceTracker
+from .unit_health import FailedReadingTracker
 
 LOGGER = logging.getLogger(__name__)
 
@@ -103,8 +116,6 @@ UNSUPPORTED_AFTER_FAILURES = 4
 # an immediate read-back usually still returns the previous state.
 READBACK_DELAY = 3.0
 READBACK_ATTEMPTS = 2
-# Commands arriving within this window are merged into one request.
-WRITE_BATCH_DELAY = 0.4
 # A poll started this soon after a command may still carry the old state.
 STATUS_SETTLE_TIME = 3.0
 
@@ -141,6 +152,17 @@ CACHEABLE_CHOICES: dict[str, tuple[str, ...]] = {
     **WRITABLE_CHOICES,
     "fan_speed": WRITABLE_FAN_SPEEDS[:3],
 }
+
+
+def _int_option(
+    entry: ConfigEntry, key: str, default: int, minimum: int, maximum: int
+) -> int:
+    """Return an integer option limited to its range, else the default."""
+    try:
+        value = int(entry.options.get(key, default))
+    except (TypeError, ValueError):
+        return default
+    return max(minimum, min(maximum, value))
 
 
 def mask_serial(serial: str) -> str:
@@ -218,6 +240,23 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             always_update=False,
         )
         self.api = api
+        self.availability_failure_threshold = _int_option(
+            entry,
+            CONF_AVAILABILITY_FAILURE_THRESHOLD,
+            DEFAULT_AVAILABILITY_FAILURE_THRESHOLD,
+            MIN_AVAILABILITY_FAILURE_THRESHOLD,
+            MAX_AVAILABILITY_FAILURE_THRESHOLD,
+        )
+        self.command_coalesce_delay = (
+            _int_option(
+                entry,
+                CONF_COMMAND_COALESCE_MS,
+                DEFAULT_COMMAND_COALESCE_MS,
+                MIN_COMMAND_COALESCE_MS,
+                MAX_COMMAND_COALESCE_MS,
+            )
+            / 1000
+        )
         self._known_devices: dict[str, AmbientikaDevice] = {}
         self._unsupported_status: set[str] = set()
         self._status_errors: dict[str, int] = {}
@@ -226,12 +265,18 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         self._schedules: dict[str, AmbientikaSchedule] = {}
         self._schedule_due: set[str] = set()
         self._schedule_states: dict[str, str] = {}
+        self._schedule_read_at: dict[str, float] = {}
         self._last_discovery: datetime | None = None
         self._failed_devices: set[str] = set()
         self._last_writable: dict[str, dict[str, str]] = {}
         self._cycle_causes: list[str] = []
         self._cycle_offline: set[str] = set()
         self._cycle_metadata: dict[str, AmbientikaDeviceMetadata] = {}
+        self._cycle_failure_kinds: dict[str, str] = {}
+        self._cycle_recorded = False
+        self._readings_changed = False
+        self._health_listeners: dict[int, CALLBACK_TYPE] = {}
+        self._health_listener_id = 0
         self._cycle_outage = True
         self._unknown_batch_serials: set[str] = set()
         self._pending_writes: dict[str, _PendingWrite] = {}
@@ -266,6 +311,12 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         self.discarded_polls = 0
         self.last_partial_failures = 0
         self.last_failure_causes: tuple[str, ...] = ()
+        self.tolerated_failures = 0
+        self._poll_tolerated = False
+        self.failed_readings = FailedReadingTracker()
+        self.unconfirmed_modes = 0
+        self.unconfirmed_modes_by_serial: dict[str, int] = {}
+        self._filter_reset_status: dict[str, str] = {}
 
     # ------------------------------------------------------------------
     # Topology signal
@@ -310,7 +361,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
     @callback
     def _async_refresh_finished(self) -> None:
         """Notify the poll listeners; runs just before the regular listeners."""
-        if not self.last_update_success:
+        if not self.last_update_success or self._poll_tolerated:
             return
         for poll_callback in list(self._poll_listeners.values()):
             try:
@@ -359,20 +410,55 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
 
     async def _async_update_data(self) -> AmbientikaData:
         """Poll the cloud and adapt the interval to success or failure."""
+        try:
+            return await self._async_update_cycle()
+        finally:
+            self._notify_health()
+
+    async def _async_update_cycle(self) -> AmbientikaData:
+        """Run one poll cycle and decide whether its failure is tolerated."""
         self._cycle_outage = True
+        self._poll_tolerated = False
         try:
             data = await self._async_poll()
-        except UpdateFailed:
+        except UpdateFailed as err:
             if self._cycle_outage:
                 self.consecutive_failures += 1
             self._last_failure_mono = time.monotonic()
             self._apply_interval()
             self._publish_health()
+            if self._tolerated():
+                # The counters and the hub see the real failure; the entities
+                # keep their last values until the threshold is reached.
+                self.tolerated_failures += 1
+                self._poll_tolerated = True
+                LOGGER.debug(
+                    "Ambientika poll failed (%d of %d tolerated): %s",
+                    self.consecutive_failures,
+                    self.availability_failure_threshold,
+                    err,
+                )
+                assert self.data is not None
+                return self.data
             raise
         self.consecutive_failures = 0
         self._apply_interval()
         self._publish_poll(data)
         return data
+
+    def _tolerated(self) -> bool:
+        """Return whether a failed poll keeps the previous data available.
+
+        Only real cloud outages are tolerated, and only while fewer failed polls
+        than the threshold happened in a row. Units that report themselves
+        offline (all of them) are shown unavailable at once, and the first
+        refresh has no previous data to keep.
+        """
+        return (
+            self.data is not None
+            and self._cycle_outage
+            and self.consecutive_failures < self.availability_failure_threshold
+        )
 
     def cloud_health(self) -> CloudHealth:
         """Summarize the polling health for the hub (monotonic timestamps)."""
@@ -423,9 +509,10 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         """
         base = self.base_interval
         if self.consecutive_failures:
+            exponent = min(self.consecutive_failures, MAX_BACKOFF_EXPONENT)
             self.update_interval = max(
                 base,
-                min(base * 2**self.consecutive_failures, MAX_BACKOFF_INTERVAL),
+                min(base * 2**exponent, MAX_BACKOFF_INTERVAL),
             )
         elif time.monotonic() < self._fast_until:
             self.update_interval = min(base, timedelta(seconds=MIN_SCAN_INTERVAL))
@@ -445,6 +532,8 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         self._cycle_causes = []
         self._cycle_offline = set()
         self._cycle_metadata = {}
+        self._cycle_failure_kinds = {}
+        self._cycle_recorded = False
         try:
             if self._discovery_due:
                 try:
@@ -464,8 +553,13 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                     statuses, failed_devices = await self._async_fetch_statuses(
                         old_data
                     )
+                    self._record_readings(failed_devices)
                     await self._async_refresh_schedules(statuses)
             except TimeoutError as err:
+                if not self._cycle_recorded:
+                    self._record_readings(
+                        self._readable_serials(), kind="cycle_timeout"
+                    )
                 self._cycle_causes.append("cycle: timeout")
                 self.last_failure_causes = tuple(self._cycle_causes)
                 raise update_failed(
@@ -538,6 +632,56 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             failed_devices=frozenset(failed_devices),
             offline_devices=frozenset(self.offline_devices),
         )
+
+    def _readable_serials(self) -> set[str]:
+        """Return the devices whose status is read (configured units)."""
+        return {
+            serial
+            for serial, device in self._known_devices.items()
+            if device.role != "NotConfigured"
+        }
+
+    def _record_readings(self, failed: set[str], kind: str = "unknown") -> None:
+        """Count the status readings of this cycle per unit."""
+        self._cycle_recorded = True
+        now = datetime.now(UTC)
+        for serial in self._readable_serials():
+            if self.failed_readings.record(
+                serial,
+                failed=serial in failed,
+                kind=self._cycle_failure_kinds.get(serial, kind),
+                at=now,
+            ):
+                self._readings_changed = True
+
+    @callback
+    def async_add_health_listener(
+        self, health_callback: CALLBACK_TYPE
+    ) -> CALLBACK_TYPE:
+        """Call back after a poll that changed a unit's failed-reading counters."""
+        self._health_listener_id += 1
+        listener_id = self._health_listener_id
+        self._health_listeners[listener_id] = health_callback
+
+        @callback
+        def remove() -> None:
+            self._health_listeners.pop(listener_id, None)
+
+        return remove
+
+    @callback
+    def _notify_health(self) -> None:
+        if self._readings_changed:
+            self._readings_changed = False
+            self._notify_health_listeners()
+
+    @callback
+    def _notify_health_listeners(self) -> None:
+        for health_callback in list(self._health_listeners.values()):
+            try:
+                health_callback()
+            except Exception:
+                LOGGER.exception("Health listener failed")
 
     def _poll_superseded(
         self, serial: str, generations: dict[str, int], started: float
@@ -692,9 +836,11 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
     ) -> None:
         """Fetch weekly schedules only for devices that report one.
 
-        A schedule is requested after discovery and whenever a device starts
-        reporting a schedule state; devices that report ``NotAvailable`` have
-        none and are not asked.
+        A schedule is requested after discovery, whenever a device starts
+        reporting a schedule state and then every
+        :data:`SCHEDULE_REFRESH_INTERVAL`, so that changes made in the app show
+        up. Devices that report ``NotAvailable`` have none and are not asked. A
+        failed request is repeated with the next poll.
         """
         if self._feature_flags.get("weeklyScheduler") is False:
             self._schedules = {}
@@ -702,6 +848,8 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             return
 
         candidates: list[tuple[str, int]] = []
+        now = time.monotonic()
+        refresh_after = SCHEDULE_REFRESH_INTERVAL.total_seconds()
         for serial, device in self._known_devices.items():
             status = statuses.get(serial)
             state = status.schedule_state if status is not None else None
@@ -721,6 +869,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                         previous in (None, "NotAvailable")
                         and serial not in self._schedules
                     )
+                    or now - self._schedule_read_at.get(serial, 0.0) >= refresh_after
                 )
             ):
                 candidates.append((serial, device.device_id))
@@ -732,13 +881,24 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             return_exceptions=True,
         )
         for (serial, _device_id), result in zip(candidates, results, strict=True):
-            self._schedule_due.discard(serial)
             if isinstance(result, dict):
                 self._schedules[serial] = parse_schedule(result)
+                self._schedule_read_at[serial] = now
+                self._schedule_due.discard(serial)
             elif isinstance(result, AmbientikaAuthError):
                 raise result
             elif isinstance(result, AmbientikaNotFoundError):
                 self._schedules.pop(serial, None)
+                self._schedule_read_at[serial] = now
+                self._schedule_due.discard(serial)
+            else:
+                # Timeout, 5xx or 429: ask again with the next poll.
+                self._schedule_due.add(serial)
+                LOGGER.debug(
+                    "Ambientika schedule read for %s failed; retrying with the "
+                    "next poll",
+                    mask_serial(serial),
+                )
 
     @staticmethod
     def _firmware_entry(device: AmbientikaDevice) -> dict[str, Any]:
@@ -920,6 +1080,8 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 skipped.update(serials[1:])
 
         failed_devices = self._unsupported_status & readable_serials
+        for serial in failed_devices:
+            self._cycle_failure_kinds[serial] = "unsupported"
 
         def keep_last_status(serial: str) -> None:
             old_device_data = old_data.devices.get(serial)
@@ -947,9 +1109,11 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 if isinstance(device_result, AmbientikaDeviceNotFoundError):
                     self._rediscovery_requested = True
             failed_devices.add(serial)
+            self._cycle_failure_kinds[serial] = _failure_kind(device_result)
             keep_last_status(serial)
         for serial in backed_off:
             failed_devices.add(serial)
+            self._cycle_failure_kinds[serial] = "backoff"
             keep_last_status(serial)
         if skipped:
             LOGGER.debug(
@@ -1066,7 +1230,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
     async def _async_flush_write(self, serial: str, pending: _PendingWrite) -> None:
         """Send the collected commands and report the outcome to every caller."""
         try:
-            await asyncio.sleep(WRITE_BATCH_DELAY)
+            await asyncio.sleep(self.command_coalesce_delay)
             if self._pending_writes.get(serial) is pending:
                 del self._pending_writes[serial]
             await self._async_execute_write(serial, pending.fields)
@@ -1250,6 +1414,27 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         self._remember_writable(serial, refreshed)
         self._apply_status(serial, refreshed, confirmed=matched and latest is not None)
 
+    def note_unconfirmed_command(self, serial: str, key: str, value: object) -> None:
+        """Log and count a commanded mode that the cloud never confirmed.
+
+        The hub calls this once for every pending value that expired. Only the
+        operating mode is reported: it is the setting that decides whether a
+        command reached the unit at all.
+        """
+        if key != "operating_mode":
+            return
+        self.unconfirmed_modes += 1
+        self.unconfirmed_modes_by_serial[serial] = (
+            self.unconfirmed_modes_by_serial.get(serial, 0) + 1
+        )
+        LOGGER.warning(
+            "Ambientika device %s did not confirm the commanded operating mode "
+            "%s within %d s; the unit may not have received the command",
+            mask_serial(serial),
+            value,
+            int(EXPECTED_COMMAND_TTL),
+        )
+
     def _command_rejected(self, serial: str, token: int | None) -> None:
         """Tell the command statistics that a command failed."""
         if token is not None and self.command_observer is not None:
@@ -1261,12 +1446,17 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             self.hub.clear_expected(serial, expected)
 
     async def _async_read_back(
-        self, serial: str, matches: Callable[[AmbientikaStatus], bool]
+        self,
+        serial: str,
+        matches: Callable[[AmbientikaStatus], bool],
+        *,
+        attempts: int | None = None,
+        delay: float | None = None,
     ) -> tuple[AmbientikaStatus | None, bool]:
-        """Read a device back after a command, retrying once if not reflected."""
+        """Read a device back after a command, retrying if not reflected."""
         latest: AmbientikaStatus | None = None
-        for _attempt in range(READBACK_ATTEMPTS):
-            await asyncio.sleep(READBACK_DELAY)
+        for _attempt in range(READBACK_ATTEMPTS if attempts is None else attempts):
+            await asyncio.sleep(READBACK_DELAY if delay is None else delay)
             try:
                 latest = await self._async_fetch_one(serial)
             except AmbientikaAuthError:
@@ -1289,8 +1479,9 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         """Publish a status read back or written by an action.
 
         ``confirmed`` marks a status actually read from the cloud; only those
-        are passed to the hub as cloud data. Optimistic values stay with the
-        hub's expected source.
+        are passed to the hub as cloud data and only those clear a failed
+        reading. Optimistic values stay with the hub's expected source, so a
+        command accepted for an offline unit does not make it look available.
         """
         if self.data is None or serial not in self.data.devices:
             return
@@ -1302,7 +1493,11 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             replace(
                 self.data,
                 devices=devices,
-                failed_devices=self.data.failed_devices - {serial},
+                failed_devices=(
+                    self.data.failed_devices - {serial}
+                    if confirmed
+                    else self.data.failed_devices
+                ),
             )
         )
 
@@ -1313,6 +1508,12 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             device_data.device, device_data.status
         ):
             raise validation_error("device_not_controllable")
+        if self._filter_reset_status.get(serial) == "running":
+            LOGGER.debug(
+                "Ambientika filter reset for %s is already being verified",
+                mask_serial(serial),
+            )
+            return
         async with self._write_lock(serial):
             try:
                 await self.api.async_reset_filter(serial)
@@ -1329,20 +1530,39 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 )
                 raise action_error("filter_reset_failed") from err
             generation = self._mark_command(serial)
+            self._set_filter_reset_status(serial, "running")
             if self.command_observer is not None:
                 self.command_observer.filter_reset(serial)
 
         latest, matched = await self._async_read_back(
-            serial, lambda candidate: candidate.filter_status not in (None, "Bad")
+            serial,
+            lambda candidate: candidate.filter_status == "Good",
+            attempts=FILTER_RESET_VERIFY_ATTEMPTS,
+            delay=FILTER_RESET_VERIFY_DELAY,
         )
+        if matched and latest is not None:
+            self._set_filter_reset_status(serial, "confirmed")
+        else:
+            self._set_filter_reset_status(serial, "unconfirmed")
+            LOGGER.warning(
+                "Ambientika filter reset for %s was accepted but the unit still "
+                "reports the filter as %s; the reported status is kept",
+                mask_serial(serial),
+                latest.filter_status if latest is not None else "unknown",
+            )
         if self._generation.get(serial, 0) != generation:
             return
-        base = latest or device_data.status
-        if matched and latest is not None:
+        if latest is not None:
             self._apply_status(serial, latest, confirmed=True)
-        elif base is not None:
-            # The official app also shows the filter as good right after a reset.
-            self._apply_status(serial, replace(base, filter_status="Good"))
+
+    def filter_reset_status(self, serial: str) -> str:
+        """Return ``idle``, ``running``, ``confirmed`` or ``unconfirmed``."""
+        return self._filter_reset_status.get(serial, "idle")
+
+    def _set_filter_reset_status(self, serial: str, status: str) -> None:
+        """Store the outcome of the last filter reset and tell the listeners."""
+        self._filter_reset_status[serial] = status
+        self._notify_health_listeners()
 
     # ------------------------------------------------------------------
     # Schedule editing
@@ -1408,9 +1628,11 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         light sensor level (defaults apply otherwise).
         """
         device_data, device_id = self._schedule_target(serial)
-        schedule = device_data.schedule
         arguments = self._slot_arguments(device_data, fields)
         async with self._write_lock(serial):
+            schedule = await self._async_current_schedule(
+                serial, device_id, device_data.schedule
+            )
             try:
                 await self.api.async_create_time_slot(
                     device_id,
@@ -1423,6 +1645,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 # created; an identical new slot then means success.
                 if not await self._async_slot_exists(serial, device_id, arguments):
                     raise self._schedule_error(serial, err) from err
+                return
             except (AmbientikaApiError, ScheduleValidationError) as err:
                 raise self._schedule_error(serial, err) from err
             await self._async_reload_schedule(serial, device_id)
@@ -1432,36 +1655,40 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
     ) -> None:
         """Change a time slot; values that are not given are kept."""
         device_data, device_id = self._schedule_target(serial)
-        schedule = device_data.schedule
-        existing = next(
-            (
-                slot
-                for slot in (schedule.time_slots if schedule else ())
-                if slot.slot_id == slot_id
-            ),
-            None,
-        )
-        if existing is None:
-            raise validation_error("time_slot_not_found")
-        interval = slot_interval(existing)
-        allow_turbo = turbo_usable(device_data.status, self._feature_flags)
-        kept: dict[str, Any] = {
-            "day_of_week": interval[0] if interval else None,
-            "start_time": interval[1] if interval else None,
-            "end_time": interval[2] if interval else None,
-            "operating_mode": existing.operating_mode,
-            "fan_speed": _kept_fan_speed(existing.fan_speed, allow_turbo),
-            "humidity_level": existing.humidity_level,
-            "light_sensor_level": existing.light_sensor_level,
-        }
-        arguments = self._slot_arguments(
-            device_data,
-            {
-                **kept,
-                **{key: value for key, value in fields.items() if value is not None},
-            },
-        )
         async with self._write_lock(serial):
+            schedule = await self._async_current_schedule(
+                serial, device_id, device_data.schedule
+            )
+            existing = next(
+                (
+                    slot
+                    for slot in (schedule.time_slots if schedule else ())
+                    if slot.slot_id == slot_id
+                ),
+                None,
+            )
+            if existing is None:
+                raise validation_error("time_slot_not_found")
+            interval = slot_interval(existing)
+            allow_turbo = turbo_usable(device_data.status, self._feature_flags)
+            kept: dict[str, Any] = {
+                "day_of_week": interval[0] if interval else None,
+                "start_time": interval[1] if interval else None,
+                "end_time": interval[2] if interval else None,
+                "operating_mode": existing.operating_mode,
+                "fan_speed": _kept_fan_speed(existing.fan_speed, allow_turbo),
+                "humidity_level": existing.humidity_level,
+                "light_sensor_level": existing.light_sensor_level,
+            }
+            arguments = self._slot_arguments(
+                device_data,
+                {
+                    **kept,
+                    **{
+                        key: value for key, value in fields.items() if value is not None
+                    },
+                },
+            )
             try:
                 await self.api.async_update_time_slot(
                     device_id,
@@ -1470,6 +1697,10 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                     existing_slots=schedule.time_slots if schedule else (),
                     **arguments,
                 )
+            except AmbientikaScheduleOverlapError as err:
+                # The slots we know may be outdated: show what the cloud has.
+                await self._async_reload_schedule(serial, device_id)
+                raise self._schedule_error(serial, err) from err
             except (AmbientikaApiError, ScheduleValidationError) as err:
                 raise self._schedule_error(serial, err) from err
             await self._async_reload_schedule(serial, device_id)
@@ -1489,14 +1720,16 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
     async def async_clear_schedule(self, serial: str) -> int:
         """Delete every time slot and return how many were deleted."""
         device_data, device_id = self._schedule_target(serial)
-        schedule = device_data.schedule
-        slot_ids = [
-            slot.slot_id
-            for slot in (schedule.time_slots if schedule else ())
-            if slot.slot_id is not None
-        ]
         deleted = 0
         async with self._write_lock(serial):
+            schedule = await self._async_current_schedule(
+                serial, device_id, device_data.schedule
+            )
+            slot_ids = [
+                slot.slot_id
+                for slot in (schedule.time_slots if schedule else ())
+                if slot.slot_id is not None
+            ]
             try:
                 for slot_id in slot_ids:
                     try:
@@ -1545,15 +1778,31 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             self._schedule_due.add(serial)
             return None
 
-    async def _async_reload_schedule(self, serial: str, device_id: int) -> None:
-        """Re-read the schedule after a change and publish it."""
+    async def _async_reload_schedule(
+        self, serial: str, device_id: int
+    ) -> AmbientikaSchedule | None:
+        """Re-read the schedule, publish it and return it (None if unreadable)."""
         schedule = await self._async_fetch_schedule(serial, device_id)
-        if schedule is None or self.data is None or serial not in self.data.devices:
-            return
+        if schedule is None:
+            return None
         self._schedules[serial] = schedule
-        devices = dict(self.data.devices)
-        devices[serial] = replace(devices[serial], schedule=schedule)
-        self.async_set_updated_data(replace(self.data, devices=devices))
+        self._schedule_read_at[serial] = time.monotonic()
+        self._schedule_due.discard(serial)
+        if self.data is not None and serial in self.data.devices:
+            devices = dict(self.data.devices)
+            devices[serial] = replace(devices[serial], schedule=schedule)
+            self.async_set_updated_data(replace(self.data, devices=devices))
+        return schedule
+
+    async def _async_current_schedule(
+        self, serial: str, device_id: int, known: AmbientikaSchedule | None
+    ) -> AmbientikaSchedule | None:
+        """Read the schedule right before a write so its checks use fresh slots.
+
+        The slots known from an earlier poll may be outdated (edited in the app
+        meanwhile); if the cloud cannot be read the known ones are used.
+        """
+        return await self._async_reload_schedule(serial, device_id) or known
 
     async def _async_slot_exists(
         self, serial: str, device_id: int, fields: dict[str, Any]
@@ -1561,14 +1810,20 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         """Return whether the cloud now holds a new slot with these values."""
         known = self._schedules.get(serial)
         before = {slot.slot_id for slot in known.time_slots} if known else set()
-        schedule = await self._async_fetch_schedule(serial, device_id)
-        if schedule is None or not any(
+        schedule = await self._async_reload_schedule(serial, device_id)
+        return schedule is not None and any(
             slot.slot_id not in before and _slot_matches(slot, fields)
             for slot in schedule.time_slots
-        ):
-            return False
-        await self._async_reload_schedule(serial, device_id)
-        return True
+        )
+
+
+def _failure_kind(result: object) -> str:
+    """Return a short non-sensitive kind for a failed status read."""
+    if isinstance(result, AmbientikaApiError):
+        return result.kind
+    if isinstance(result, BaseException):
+        return type(result).__name__
+    return "house_status_outage"
 
 
 def _with_expected(

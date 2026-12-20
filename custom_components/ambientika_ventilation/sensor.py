@@ -57,6 +57,7 @@ from .hub import (
 )
 from .local.models import Coupling, Direction, LocalSpeed
 from .models import AmbientikaDevice, AmbientikaStatus
+from .unit_sensors import new_unit_health_sensors
 
 PARALLEL_UPDATES = 0
 
@@ -549,6 +550,7 @@ async def async_setup_entry(
     known_hub: set[str] = set()
     known_derived: set[str] = set()
     known_house: set[tuple[int, str]] = set()
+    known_health: set[str] = set()
     runtime = entry.runtime_data
     hub = runtime.hub
     local_off = runtime.local.mode == LOCAL_UDP_OFF
@@ -600,6 +602,7 @@ async def async_setup_entry(
             if (house_id, description.key) not in known_house
             and _house_value(coordinator, house_id, description) is not None
         )
+        entities.extend(new_unit_health_sensors(coordinator, known_health))
         derived = [
             target
             for target in runtime.analytics.targets("sensor")

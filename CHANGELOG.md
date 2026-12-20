@@ -6,6 +6,48 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Robustness (1.0.0-beta.2)
+
+- Fix an `OverflowError` in the poll backoff after about 44 failed polls in a
+  row; the exponent is capped.
+- A failed schedule read (timeout, 5xx, 429) is now retried with the next poll.
+  Schedules are also read again every 30 minutes, before every create, update
+  or clear (so the overlap check uses the cloud's slots) and after the cloud
+  answers a write with an overlap error.
+- An HTTP 400 with an empty body on deleting a time slot is no longer read as
+  an overlap; only creating and replacing a slot can overlap.
+- Hub entities of a unit that left the account become unavailable at once
+  instead of after up to 24 hours.
+- Switching "Create raw source variants" off disables the variant entities
+  that the integration enabled itself; entities you enabled or disabled stay
+  as you left them.
+- A second DHCP discovery shows a translated "already in progress" message.
+- Local sender pinning needs two consecutive frames from a host, so a single
+  spoofed frame can no longer lock out the real unit. The trust assumption is
+  documented in `docs/API_REFERENCE.md`.
+- New option **Failed polls before unavailable** (1 to 10, default 3): a failed
+  cloud poll keeps the previous values and the entities stay available until
+  this many polls failed in a row. The cloud health counters and "Cloud
+  reachable" still see every failure. A unit that reports itself offline is
+  unavailable at once.
+- A command accepted for an offline unit no longer makes it look available
+  again; only a status read back from the unit does.
+- The filter reset button is available at filter status Medium as well as Bad.
+  The reset is verified by reading the unit up to three times, about 12 s
+  apart. If the unit still reports the old status, that status is kept (no
+  more optimistic "Good") and one warning is logged. New diagnostic sensor
+  **Filter reset status** (idle, running, confirmed, not confirmed), disabled by
+  default.
+- A commanded operating mode that the cloud does not confirm within 60 s logs
+  one warning per command (serial masked) and is counted in the diagnostics.
+- New diagnostic sensor **Failed readings** per unit (disabled by default): the
+  number of failed status readings, with the current streak, the last failure
+  kind and time and the start and end of the last outage as attributes.
+- New option **Command merge window** (0 to 10000 ms, default 400): commands for
+  one unit within this window are sent as one request.
+- While a unit idles, the physical fan stage and the "Power (local)" variant now
+  show "unknown" instead of "unavailable" as long as the local reception is
+  fresh. Entities are unavailable only when no data source is usable.
 - Rename the integration to **Ambientika Integration** (formerly Ambientika
   Ventilation). The domain `ambientika_ventilation`, entity IDs and settings
   stay the same; an existing entry with the old default title is renamed at

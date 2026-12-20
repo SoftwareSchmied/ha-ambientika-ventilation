@@ -93,9 +93,26 @@ device type/subtype/role, installation time, controller/radio firmware, house,
 zone, room, cloud IDs, and zone index. Enable only the diagnostics needed for a
 specific dashboard or automation.
 
-Unknown or absent API values are represented as unknown. An entity is marked
-unavailable after a failed update for its device and recovers automatically on
-the next successful poll.
+Unknown or absent API values are represented as unknown. A failed cloud poll
+keeps the previous values: the entities become unavailable only after the
+configured number of failed polls in a row (option **Failed polls before
+unavailable**, default 3). A unit that reports itself offline, or whose status
+could not be read, is unavailable at once, and recovers automatically on the
+next successful poll. Entities that show a value from the hub (physical stage,
+power and running, last seen) are "unknown" while their data source is fresh
+but makes no statement (for example the fan stage of an idling unit), and
+"unavailable" only when no data source is usable.
+
+Per-unit diagnostics, disabled by default:
+
+| Entity | Meaning |
+| --- | --- |
+| `<serial>_failed_readings` | Failed status readings since start (total increasing). Attributes: current streak, last failure kind and time, start and end of the running and the last outage. |
+| `<serial>_filter_reset_status` | Outcome of the last filter reset: idle, running (being verified), confirmed, not confirmed. |
+
+The reset button (`<serial>_reset_filter`) is available when the filter status
+is Medium or Bad. After a reset the unit is read back up to three times, about
+12 s apart; the status is shown as reported, never assumed to be Good.
 
 ## House device
 

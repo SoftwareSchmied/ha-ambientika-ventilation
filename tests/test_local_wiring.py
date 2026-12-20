@@ -15,7 +15,7 @@ from custom_components.ambientika_ventilation.local.models import (
     Direction,
     LocalSpeed,
 )
-from homeassistant.const import EVENT_STATE_CHANGED, STATE_UNAVAILABLE
+from homeassistant.const import EVENT_STATE_CHANGED, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
@@ -325,9 +325,9 @@ async def test_idle_local_frame_keeps_the_cloud_power_and_hides_the_stage(
     assert power.state == "on"
     assert power.attributes["source"] == "cloud"
     assert state_of(hass, "binary_sensor", f"{MASTER}_running").state == "off"
-    assert state_of(hass, "sensor", f"{MASTER}_physical_stage").state == (
-        STATE_UNAVAILABLE
-    )
+    # The local source is fresh but claims no stage while idle: "unknown",
+    # not "unavailable".
+    assert state_of(hass, "sensor", f"{MASTER}_physical_stage").state == (STATE_UNKNOWN)
     assert state_of(hass, "sensor", f"{MASTER}_coupling").state == "idle"
 
 
@@ -520,6 +520,8 @@ async def test_options_flow_offers_local_options_with_defaults(hass) -> None:
         "local_udp": "auto",
         "raw_variants": False,
         "filter_basis": "operating",
+        "availability_failure_threshold": 3,
+        "command_coalesce_ms": 400,
     }
 
 
@@ -545,6 +547,8 @@ async def test_options_flow_saves_local_options(hass) -> None:
         "local_udp": "on",
         "raw_variants": True,
         "filter_basis": "operating",
+        "availability_failure_threshold": 3,
+        "command_coalesce_ms": 400,
     }
     reload.assert_called_once_with(entry.entry_id)
 

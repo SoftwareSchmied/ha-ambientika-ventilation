@@ -388,12 +388,18 @@ async def test_button_and_schedule_switch_actions() -> None:
     button = AmbientikaResetFilterButton(coordinator, SERIAL)
     switch = AmbientikaScheduleSwitch(coordinator, SERIAL)
 
-    assert button.available is False
+    assert button.available is True  # Medium: replacement is due soon
     coordinator.data.devices[SERIAL] = replace(
         coordinator.data.devices[SERIAL],
-        status=replace(coordinator.data.devices[SERIAL].status, filter_status="Bad"),
+        status=replace(coordinator.data.devices[SERIAL].status, filter_status="Good"),
     )
-    assert button.available is True
+    assert button.available is False
+    for due in ("Medium", "Bad"):
+        coordinator.data.devices[SERIAL] = replace(
+            coordinator.data.devices[SERIAL],
+            status=replace(coordinator.data.devices[SERIAL].status, filter_status=due),
+        )
+        assert button.available is True
     await button.async_press()
     coordinator.async_reset_filter.assert_awaited_once_with(SERIAL)
 
@@ -447,7 +453,7 @@ async def test_all_platform_setup_callbacks(hass) -> None:
         await setup(hass, entry, added.extend)
         counts.append(len(added))
 
-    assert counts == [12, 1, 1, 3, 22, 1]
+    assert counts == [12, 1, 1, 3, 24, 1]
     assert entry.async_on_unload.call_count == len(setup_functions)
 
 
