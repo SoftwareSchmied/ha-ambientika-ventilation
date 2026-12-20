@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "Die Betriebsart {mode} wird von diesem Gerätetyp nicht unterstützt."
     },
-    "setting_unavailable": {
-      "message": "{setting} kann in der Betriebsart {mode} nicht geändert werden."
+    "setting_unavailable_fan_speed": {
+      "message": "Die Lüfterstufe kann in der Betriebsart {mode} nicht geändert werden."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Das Feuchteziel kann in der Betriebsart {mode} nicht geändert werden."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Der Dämmerungssensor kann in der Betriebsart {mode} nicht geändert werden."
     },
     "schedule_unsupported": {
       "message": "Dieses Gerät unterstützt keine Wochenzeitplanung."

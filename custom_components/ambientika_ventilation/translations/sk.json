@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "Prevádzkový režim {mode} tento typ zariadenia nepodporuje."
     },
-    "setting_unavailable": {
-      "message": "Nastavenie {setting} nemožno zmeniť v režime {mode}."
+    "setting_unavailable_fan_speed": {
+      "message": "Nastavenie „Rýchlosť ventilátora“ nemožno zmeniť v režime {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Nastavenie „Cieľová vlhkosť“ nemožno zmeniť v režime {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Nastavenie „Senzor súmraku“ nemožno zmeniť v režime {mode}."
     },
     "schedule_unsupported": {
       "message": "Týždenné plánovanie toto zariadenie nepodporuje."

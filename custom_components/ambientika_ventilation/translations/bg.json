@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "Режимът на работа {mode} не се поддържа от този тип устройство."
     },
-    "setting_unavailable": {
-      "message": "{setting} не може да се променя в режим {mode}."
+    "setting_unavailable_fan_speed": {
+      "message": "Скоростта на вентилатора не може да се променя в режим {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Целевата влажност не може да се променя в режим {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Сензорът за здрач не може да се променя в режим {mode}."
     },
     "schedule_unsupported": {
       "message": "Седмичното планиране не се поддържа от това устройство."

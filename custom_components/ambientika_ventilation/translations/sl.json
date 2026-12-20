@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "Način delovanja {mode} ta vrsta naprave ne podpira."
     },
-    "setting_unavailable": {
-      "message": "Nastavitve {setting} ni mogoče spremeniti v načinu {mode}."
+    "setting_unavailable_fan_speed": {
+      "message": "Nastavitve „Hitrost ventilatorja“ ni mogoče spremeniti v načinu {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Nastavitve „Ciljna vlažnost“ ni mogoče spremeniti v načinu {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Nastavitve „Senzor mraka“ ni mogoče spremeniti v načinu {mode}."
     },
     "schedule_unsupported": {
       "message": "Ta naprava ne podpira tedenskega načrtovanja."

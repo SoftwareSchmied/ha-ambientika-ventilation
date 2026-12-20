@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "Режим роботи {mode} не підтримується цим типом пристрою."
     },
-    "setting_unavailable": {
-      "message": "Налаштування {setting} не можна змінити в режимі {mode}."
+    "setting_unavailable_fan_speed": {
+      "message": "Налаштування «Швидкість вентилятора» не можна змінити в режимі {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Налаштування «Задана вологість» не можна змінити в режимі {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Налаштування «Сутінковий датчик» не можна змінити в режимі {mode}."
     },
     "schedule_unsupported": {
       "message": "Цей пристрій не підтримує тижневе планування."

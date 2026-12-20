@@ -170,7 +170,7 @@ async def test_invalid_deferred_change_raises_the_normal_error(hass) -> None:
     protection.controller.holds[MASTER].mode = "Off"
     with pytest.raises(ServiceValidationError) as error:
         await coordinator.async_write_state(MASTER, fan_speed="High")
-    assert error.value.translation_key == "setting_unavailable"
+    assert error.value.translation_key == "setting_unavailable_fan_speed"
     assert protection.controller.holds[MASTER].fan_speed == "Medium"
     api.async_change_mode.assert_not_called()
 

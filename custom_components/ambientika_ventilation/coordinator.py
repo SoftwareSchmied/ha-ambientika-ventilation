@@ -19,6 +19,7 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.storage import Store
+from homeassistant.helpers.translation import async_get_cached_translations
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import (
@@ -1552,16 +1553,15 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         if operating_mode is not None and operating_mode not in allowed_modes:
             raise validation_error(
                 "unsupported_operating_mode",
-                placeholders={"mode": _readable(operating_mode)},
+                placeholders={"mode": _readable(self.hass, operating_mode)},
             )
         for field in explicitly_changed - {"operating_mode"}:
             if not force and not mode_allows_setting(target_mode, field):
+                # One key per setting: the setting name is part of the
+                # translated message, the mode is the translated option name.
                 raise validation_error(
-                    "setting_unavailable",
-                    placeholders={
-                        "setting": field.replace("_", " "),
-                        "mode": _readable(target_mode),
-                    },
+                    f"setting_unavailable_{field}",
+                    placeholders={"mode": _readable(self.hass, target_mode)},
                 )
 
         if schedule_mode is not None and status.schedule_state in (
@@ -2639,9 +2639,22 @@ def _failure_kind(result: object) -> str:
     return "house_status_outage"
 
 
-def _readable(mode: str | None) -> str:
-    """Return a mode as words, as the entity options name it (``heat recovery``)."""
-    return API_TO_HA.get(mode or "", "unknown").replace("_", " ")
+def _readable(hass: HomeAssistant, mode: str | None) -> str:
+    """Return a mode as the entity options name it, in the language of the system.
+
+    Falls back to English words (``heat recovery``) while the translations are
+    not loaded or for a mode without an option (the retired Turbo mode).
+    """
+    slug = API_TO_HA.get(mode or "", "unknown")
+    translations = async_get_cached_translations(
+        hass, hass.config.language, "entity", DOMAIN
+    )
+    name = translations.get(
+        f"component.{DOMAIN}.entity.select.operating_mode.state.{slug}",
+        slug.replace("_", " "),
+    )
+    # English reads "in heat recovery mode"; other languages keep their spelling.
+    return name.lower() if hass.config.language.split("-")[0] == "en" else name
 
 
 def _with_expected(

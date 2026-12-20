@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "Η λειτουργία {mode} δεν υποστηρίζεται από αυτόν τον τύπο συσκευής."
     },
-    "setting_unavailable": {
-      "message": "Η ρύθμιση {setting} δεν μπορεί να αλλάξει στη λειτουργία {mode}."
+    "setting_unavailable_fan_speed": {
+      "message": "Η ρύθμιση «Ταχύτητα ανεμιστήρα» δεν μπορεί να αλλάξει στη λειτουργία {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Η ρύθμιση «Στόχος υγρασίας» δεν μπορεί να αλλάξει στη λειτουργία {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Η ρύθμιση «Αισθητήρας λυκόφωτος» δεν μπορεί να αλλάξει στη λειτουργία {mode}."
     },
     "schedule_unsupported": {
       "message": "Ο εβδομαδιαίος προγραμματισμός δεν υποστηρίζεται από αυτή τη συσκευή."

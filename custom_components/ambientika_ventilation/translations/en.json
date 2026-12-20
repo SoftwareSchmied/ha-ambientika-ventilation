@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "Operating mode {mode} is not supported by this device type."
     },
-    "setting_unavailable": {
-      "message": "{setting} cannot be changed in {mode} mode."
+    "setting_unavailable_fan_speed": {
+      "message": "Fan speed cannot be changed in {mode} mode."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Humidity target cannot be changed in {mode} mode."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Twilight sensor cannot be changed in {mode} mode."
     },
     "schedule_unsupported": {
       "message": "Weekly scheduling is not supported by this device."

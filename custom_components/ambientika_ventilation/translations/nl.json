@@ -76,8 +76,14 @@
     "unsupported_operating_mode": {
       "message": "Bedrijfsmodus {mode} wordt niet ondersteund door dit apparaattype."
     },
-    "setting_unavailable": {
-      "message": "{setting} kan niet worden gewijzigd in de modus {mode}."
+    "setting_unavailable_fan_speed": {
+      "message": "De ventilatorsnelheid kan niet worden gewijzigd in de modus {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Het vochtigheidsdoel kan niet worden gewijzigd in de modus {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "De schemersensor kan niet worden gewijzigd in de modus {mode}."
     },
     "schedule_unsupported": {
       "message": "Weekplanning wordt door dit apparaat niet ondersteund."

@@ -121,6 +121,10 @@ tested on hardware, see "Known limitations".
 - `fan.set_percentage` now behaves like `fan.turn_on` with a percentage: in a mode
   without a speed (or while off) it switches to the last mode that takes a speed,
   else heat recovery, instead of failing. The fan always offers the speed control.
+- The error "setting cannot be changed in this mode" is now translated completely
+  in all 25 languages: the setting name is part of a message of its own for fan
+  speed, humidity target and twilight sensor, and the mode is named as the
+  operating-mode select names it in the system language.
 
 ### Schedules
 
