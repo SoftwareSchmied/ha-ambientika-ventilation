@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import voluptuous as vol
@@ -155,6 +156,10 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
         if preset_mode is not None:
             await self.async_set_preset_mode(preset_mode)
             return
+        if percentage == 0:
+            # Home Assistant treats a speed of 0 percent as off.
+            await self.async_turn_off()
+            return
         status = self.status
         if status is None:
             return
@@ -226,10 +231,13 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
         )
 
     def _speed_for_percentage(self, percentage: int) -> str:
-        """Map 1..100 to the closest supported ordered speed."""
+        """Map 1..100 to the closest supported ordered speed.
+
+        This is the inverse of ``percentage``: the value the entity reports for
+        a step (33, 67, 100 for three speeds) selects that same step again.
+        """
         if not 1 <= percentage <= 100:
             raise validation_error("invalid_fan_percentage")
         speeds = self._writable_speeds
-        # Nearest step: the reported percentage of a speed (rounded) maps back to it.
-        index = min(len(speeds) - 1, max(0, round(percentage * len(speeds) / 100) - 1))
-        return speeds[index]
+        index = math.floor(percentage * len(speeds) / 100 + 0.5) - 1
+        return speeds[min(len(speeds) - 1, max(0, index))]

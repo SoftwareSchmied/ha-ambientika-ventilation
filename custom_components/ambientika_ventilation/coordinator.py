@@ -39,6 +39,7 @@ from .api import (
     describe_error,
 )
 from .const import (
+    API_TO_HA,
     CONF_AVAILABILITY_FAILURE_THRESHOLD,
     CONF_COMMAND_COALESCE_MS,
     CONF_FILTER_ACK_TTL_DAYS,
@@ -68,6 +69,7 @@ from .const import (
     MIN_SCAN_INTERVAL,
     OPERATING_MODES,
     SCHEDULE_REFRESH_INTERVAL,
+    USER_OPERATING_MODES,
     WRITABLE_FAN_SPEEDS,
     mode_allows_setting,
     operating_modes_for_device,
@@ -332,6 +334,9 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         self._rename_locks: dict[tuple[str, int], asyncio.Lock] = {}
         self._schedule_generation: dict[str, int] = {}
         self._write_failed_at: dict[str, float] = {}
+        # The user mode a unit was in when it was last seen going to Off. The
+        # cloud updates its own "last operating mode" only after a delay.
+        self._mode_before_off: dict[str, str] = {}
         self._generation: dict[str, int] = {}
         self._command_time: dict[str, float] = {}
         self._fast_until = 0.0
@@ -693,6 +698,9 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 or (current_device.status if current_device is not None else None)
                 if device.role != "NotConfigured"
                 else None
+            )
+            status = self._track_mode_before_off(
+                serial, current_device.status if current_device else None, status
             )
             self._remember_writable(serial, status)
             if status is not None:
@@ -1544,15 +1552,15 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         if operating_mode is not None and operating_mode not in allowed_modes:
             raise validation_error(
                 "unsupported_operating_mode",
-                placeholders={"mode": operating_mode},
+                placeholders={"mode": _readable(operating_mode)},
             )
         for field in explicitly_changed - {"operating_mode"}:
             if not force and not mode_allows_setting(target_mode, field):
                 raise validation_error(
                     "setting_unavailable",
                     placeholders={
-                        "setting": field.replace("_", " ").title(),
-                        "mode": target_mode or "the current",
+                        "setting": field.replace("_", " "),
+                        "mode": _readable(target_mode),
                     },
                 )
 
@@ -1796,6 +1804,9 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             self.hub.update_cloud_status(serial, status, at=time.monotonic())
         if confirmed:
             self.filter_acks.observe(serial, status.filter_status)
+        status = self._track_mode_before_off(
+            serial, self.data.devices[serial].status, status
+        )
         devices = dict(self.data.devices)
         devices[serial] = replace(devices[serial], status=status)
         self.async_set_updated_data(
@@ -1809,6 +1820,27 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 ),
             )
         )
+
+    def _track_mode_before_off(
+        self,
+        serial: str,
+        previous: AmbientikaStatus | None,
+        status: AmbientikaStatus | None,
+    ) -> AmbientikaStatus | None:
+        """Show the mode a unit was in before it went off as its last mode.
+
+        The cloud updates ``lastOperatingMode`` late (live test), so a turn-on
+        right after a turn-off would restore an older mode. While the unit is
+        off, the mode seen before it went off replaces a different cloud value.
+        """
+        if status is None or status.operating_mode != "Off":
+            return status
+        if previous is not None and previous.operating_mode in USER_OPERATING_MODES:
+            self._mode_before_off[serial] = previous.operating_mode
+        remembered = self._mode_before_off.get(serial)
+        if remembered is None or remembered == status.last_operating_mode:
+            return status
+        return replace(status, last_operating_mode=remembered)
 
     def zone_master_serial(self, serial: str) -> str | None:
         """Return the serial of the master of the zone a unit belongs to."""
@@ -2602,6 +2634,11 @@ def _failure_kind(result: object) -> str:
     if isinstance(result, BaseException):
         return type(result).__name__
     return "house_status_outage"
+
+
+def _readable(mode: str | None) -> str:
+    """Return a mode as words, as the entity options name it (``heat recovery``)."""
+    return API_TO_HA.get(mode or "", "unknown").replace("_", " ")
 
 
 def _with_expected(

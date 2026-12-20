@@ -80,6 +80,7 @@ from .const import (
     CONF_UNIT_TEMPERATURE_HYSTERESIS,
     CONF_UNIT_WINDOW_MIN,
     CONF_USER_ID,
+    CONF_VARIANTS_ENABLED,
     DEFAULT_AVAILABILITY_FAILURE_THRESHOLD,
     DEFAULT_AVERAGE_WINDOW_MIN,
     DEFAULT_AVG_HYSTERESIS,
@@ -188,6 +189,13 @@ async def _async_try_validate(
     return None
 
 
+def _with_remembered(stored: Mapping[str, Any], data: dict[str, Any]) -> dict[str, Any]:
+    """Return new credentials plus the entity variants the integration enabled."""
+    if CONF_VARIANTS_ENABLED in stored:
+        return {**data, CONF_VARIANTS_ENABLED: stored[CONF_VARIANTS_ENABLED]}
+    return data
+
+
 def _credentials_schema(username: str, token_only: bool) -> vol.Schema:
     """Return the credential form prefilled with the stored settings."""
     return vol.Schema(
@@ -261,7 +269,7 @@ class AmbientikaConfigFlow(ConfigFlow, domain=DOMAIN):
                 else:
                     return self.async_update_reload_and_abort(
                         reauth_entry,
-                        data=data,
+                        data=_with_remembered(reauth_entry.data, data),
                     )
 
         return self.async_show_form(
@@ -285,7 +293,9 @@ class AmbientikaConfigFlow(ConfigFlow, domain=DOMAIN):
                 if data[CONF_USER_ID] != entry.data.get(CONF_USER_ID):
                     errors["base"] = "wrong_account"
                 else:
-                    return self.async_update_reload_and_abort(entry, data=data)
+                    return self.async_update_reload_and_abort(
+                        entry, data=_with_remembered(entry.data, data)
+                    )
 
         return self.async_show_form(
             step_id="reconfigure",

@@ -269,6 +269,16 @@ class AmbientikaScheduleCalendar(AmbientikaEntity, CalendarEntity):
             )
         except ScheduleValidationError as err:
             raise validation_error(err.code, placeholders=err.placeholders) from err
+        # The description lists every field of the slot. A value that is not
+        # changed is not sent again, so a speed the cloud never takes (Night)
+        # does not block an edit of the title.
+        stored = next((slot for slot in self._slots if slot.slot_id == slot_id), None)
+        if stored is not None:
+            fields = {
+                key: value
+                for key, value in fields.items()
+                if key not in FIELD_OPTIONS or getattr(stored, key) != value
+            }
         await self.coordinator.async_update_time_slot(self._serial, slot_id, **fields)
 
     async def async_delete_event(
