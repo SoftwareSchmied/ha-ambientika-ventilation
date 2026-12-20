@@ -175,6 +175,14 @@ class AmbientikaClimate(AmbientikaEntity, ClimateEntity):
         return API_TO_HA[mode]
 
     @property
+    def extra_state_attributes(self) -> dict[str, str] | None:
+        """Keep the raw mode when the cloud reports one that is not a preset."""
+        mode = self.status.operating_mode if self.status else None
+        if mode is not None and mode != "Off" and self.preset_mode is None:
+            return {"raw_value": str(mode)}
+        return None
+
+    @property
     def fan_modes(self) -> list[str]:
         """Return the settable speeds plus Night/Turbo while they are reported."""
         modes = [API_TO_HA[speed] for speed in self._settable_speeds]

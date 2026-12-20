@@ -147,6 +147,15 @@ class AmbientikaSelect(AmbientikaEntity, SelectEntity):
         option = API_TO_HA.get(value) if value is not None else None
         return option if option in self.options else None
 
+    @property
+    def extra_state_attributes(self) -> dict[str, str] | None:
+        """Keep the raw value when the cloud reports one that cannot be chosen."""
+        status = self.status
+        value = self.entity_description.value_fn(status) if status else None
+        if value is not None and self.current_option is None:
+            return {"raw_value": str(value)}
+        return None
+
     async def async_select_option(self, option: str) -> None:
         """Validate, write, and read back a selected option."""
         api_by_option = {API_TO_HA[value]: value for value in self._api_options}

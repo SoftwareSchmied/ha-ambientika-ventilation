@@ -110,6 +110,9 @@ tested on hardware, see "Known limitations".
 - The `schedule` binary sensor shows "off" for units without a schedule (slaves)
   instead of "unknown" forever. The entity is still created for every unit, as
   in 0.9.3, so no existing entity disappears.
+- The operating-mode select, the climate preset and the zone mode sensor of
+  slaves keep the cloud's text in a `raw_value` attribute when they show
+  "unknown" for a mode they do not know, as the status sensors already did.
 
 ### Schedules
 

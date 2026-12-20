@@ -843,3 +843,39 @@ def test_climate_uses_the_native_temperature_api_from_2026_11(
     finally:
         monkeypatch.undo()
         importlib.reload(module)
+
+
+# --- raw value of unknown modes -----------------------------------------------
+
+
+def test_unknown_modes_keep_their_raw_value_on_selects_climate_and_zone_mode() -> None:
+    """Every entity that shows "unknown" for a mode keeps the cloud's text."""
+    from custom_components.ambientika_ventilation.select import (
+        SELECTS,
+        AmbientikaSelect,
+    )
+
+    coordinator = zone_coordinator()
+    climate = make_climate(coordinator)
+    select = AmbientikaSelect(coordinator, SERIAL, SELECTS[0])
+    zone_mode = AmbientikaZoneModeSensor(coordinator, SLAVE)
+
+    def set_modes(mode: str | None) -> None:
+        for serial in (SERIAL, SLAVE):
+            item = coordinator.data.devices[serial]
+            coordinator.data.devices[serial] = replace(
+                item, status=replace(item.status, operating_mode=mode)
+            )
+
+    set_modes("Mystery")
+    assert climate.preset_mode is None
+    assert select.current_option is None
+    assert zone_mode.native_value is None
+    for entity in (climate, select, zone_mode):
+        assert entity.extra_state_attributes == {"raw_value": "Mystery"}
+
+    # Known modes, Off and a missing value carry no raw value.
+    for mode in ("Night", "Off", None):
+        set_modes(mode)
+        for entity in (climate, select, zone_mode):
+            assert not entity.extra_state_attributes
