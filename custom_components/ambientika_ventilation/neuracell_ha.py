@@ -485,6 +485,13 @@ class NeuraCellManager:
                 err,
             )
             return False, False
+        except Exception:
+            LOGGER.exception(
+                "NeuraCell-X: %s for %s failed unexpectedly",
+                command.kind,
+                mask_serial(command.serial),
+            )
+            return False, False
         return True, confirmed is True
 
     async def _housekeeping(self) -> None:
