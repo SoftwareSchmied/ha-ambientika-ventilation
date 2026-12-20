@@ -198,6 +198,11 @@ tested on hardware, see "Known limitations".
 - When a unit leaves the account, the last per-unit and per-zone leftovers are
   dropped as well (remembered mode before off, idle rename locks, local state
   and streak of the zone in the hub).
+- A token refresh that fails with a timeout or server error inside the five
+  minutes before the expiry no longer fails every request: the still valid
+  token keeps being used and the refresh is retried with a growing pause. A
+  login or reauthentication only follows when the token really expired or the
+  cloud rejected it.
 
 ### NeuraCell-X
 

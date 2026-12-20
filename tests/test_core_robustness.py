@@ -4,16 +4,25 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import UTC, datetime
-from unittest.mock import MagicMock
+from datetime import UTC, datetime, timedelta
+from typing import Any, cast
+from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+from aiohttp import ClientSession
 from custom_components.ambientika_ventilation import make_evaluate_hub
-
+from custom_components.ambientika_ventilation.api import (
+    AmbientikaApiClient,
+    AmbientikaServerError,
+)
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from .hub_helpers import HOUSE, MASTER, SLAVE, cloud, device, local, make_hub
+from .test_api import BASE_URL, FakeResponse, future_expiry
 from .test_coordinator_fixes import make
 from .test_coordinator_robustness import batch
+
+API = "custom_components.ambientika_ventilation.api"
 
 
 def unexpected_errors(caplog) -> list[logging.LogRecord]:
@@ -123,3 +132,96 @@ async def test_forgetting_units_prunes_the_remaining_per_unit_entries(
     )
     assert ("device", 999_999) in coordinator._rename_locks  # still in use
     assert ("house", still_used.house_id) in coordinator._rename_locks
+
+
+# --- token refresh inside the pre-expiry margin ----------------------------
+
+
+def routed_client(routes, *, expires_in: timedelta, password: str | None = "pw"):
+    """Return a client whose answers are chosen by path; routes map to lists."""
+    calls: list[str] = []
+
+    async def request(method: str, url: str, **kwargs: Any) -> FakeResponse:
+        path = url.removeprefix(BASE_URL)
+        calls.append(path)
+        answers = routes[path]
+        return answers.pop(0) if len(answers) > 1 else answers[0]
+
+    session = MagicMock(spec=ClientSession)
+    session.request = AsyncMock(side_effect=request)
+    client = AmbientikaApiClient(
+        cast(ClientSession, session),
+        BASE_URL,
+        "user@example.com",
+        password,
+        token="old",
+        user_id=1,
+        expires_at=(datetime.now(UTC) + expires_in).isoformat(),
+    )
+    return client, calls
+
+
+RENEWED = {"userId": 1, "token": "renewed", "validTo": future_expiry()}
+
+
+async def test_a_failing_refresh_keeps_the_still_valid_token() -> None:
+    client, calls = routed_client(
+        {
+            "/Users/refresh-token": [FakeResponse(503)],
+            "/House/houses-info": [FakeResponse(200, [])],
+        },
+        expires_in=timedelta(minutes=2),
+    )
+    with patch(f"{API}.asyncio.sleep", new=AsyncMock()):
+        assert await client.async_houses_info() == []
+        refreshes = calls.count("/Users/refresh-token")
+        assert refreshes >= 1
+        # Within the pause the refresh is not tried again, requests still work.
+        assert await client.async_houses_info() == []
+        assert calls.count("/Users/refresh-token") == refreshes
+        assert "/Users/authenticate" not in calls
+
+        # After the pause it is retried and succeeds.
+        client._refresh_retry_at = 0.0
+        client._session.request.side_effect = None
+        answers = {
+            "/Users/refresh-token": FakeResponse(200, RENEWED),
+            "/House/houses-info": FakeResponse(200, []),
+        }
+
+        async def request(method: str, url: str, **kwargs: Any) -> FakeResponse:
+            return answers[url.removeprefix(BASE_URL)]
+
+        client._session.request.side_effect = request
+        assert await client.async_houses_info() == []
+    assert client._token == "renewed"
+    assert client._refresh_failures == 0
+
+
+async def test_a_failing_refresh_of_an_expired_token_fails_the_request() -> None:
+    client, _calls = routed_client(
+        {"/Users/refresh-token": [FakeResponse(503)]},
+        expires_in=timedelta(minutes=-1),
+    )
+    with (
+        patch(f"{API}.asyncio.sleep", new=AsyncMock()),
+        pytest.raises(AmbientikaServerError),
+    ):
+        await client.async_houses_info()
+
+
+async def test_a_rejected_refresh_still_falls_back_to_the_login() -> None:
+    client, calls = routed_client(
+        {
+            "/Users/refresh-token": [FakeResponse(401)],
+            "/Users/authenticate": [
+                FakeResponse(
+                    200, {"id": 1, "jwtToken": "new", "expiresAt": future_expiry()}
+                )
+            ],
+            "/House/houses-info": [FakeResponse(200, [])],
+        },
+        expires_in=timedelta(minutes=2),
+    )
+    assert await client.async_houses_info() == []
+    assert "/Users/authenticate" in calls
