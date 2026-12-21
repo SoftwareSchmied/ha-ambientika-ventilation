@@ -107,6 +107,29 @@ async def test_setup_restores_the_counters_and_unload_saves_them(
     assert saved["devices"][MASTER]["operating_s"] >= 7200.0
 
 
+async def test_unload_writes_the_held_back_values_before_the_entities_leave(
+    hass: HomeAssistant, cloud, hass_storage
+) -> None:
+    """The final exact write reaches the entities, so the recorder gets it."""
+    entry = await setup_entry(hass)
+    analytics = entry.runtime_data.analytics
+    listeners_at_forced_flush: list[int] = []
+    real_flush = analytics._flush
+
+    def spy(now: float, *, force: bool = False) -> None:
+        if force:
+            listeners_at_forced_flush.append(
+                sum(len(item) for item in analytics._listeners.values())
+            )
+        real_flush(now, force=force)
+
+    with patch.object(analytics, "_flush", spy):
+        assert await hass.config_entries.async_unload(entry.entry_id)
+
+    assert listeners_at_forced_flush
+    assert listeners_at_forced_flush[0] > 0
+
+
 async def test_counters_are_saved_every_five_minutes_not_rescheduled(
     hass: HomeAssistant, cloud, hass_storage
 ) -> None:

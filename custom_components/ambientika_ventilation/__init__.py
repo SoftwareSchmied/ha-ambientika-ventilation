@@ -417,6 +417,11 @@ def track_new_variant_entities(
 
 async def async_unload_entry(hass: HomeAssistant, entry: AmbientikaConfigEntry) -> bool:
     """Unload an Ambientika config entry."""
+    # The final exact write goes out while the entities still listen; the
+    # unload callbacks run only after the platforms are gone.
+    runtime = getattr(entry, "runtime_data", None)
+    if runtime is not None:
+        await runtime.analytics.async_stop()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
