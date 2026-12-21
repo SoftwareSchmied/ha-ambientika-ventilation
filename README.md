@@ -34,8 +34,8 @@
 
 <!-- Gallery: add real dashboard screenshots here once they exist (docs/images/gallery-light.png and gallery-dark.png, with a picture element like the banner above). -->
 
-> [!IMPORTANT]
-> **Beta.** Version 1.0.0-beta.2 is the current beta; the stable release is 0.9.3. The beta adds local data, about 100 derived values, schedules as a calendar, a climate entity, NeuraCell-X protection, 25 languages and a robustness overhaul of the cloud connection. Existing entity IDs, history and automations are kept. I tested it on Home Assistant 2026.12 with two Ghost masters. Feedback is very welcome.
+> [!NOTE]
+> **Version 1.0** adds local data, about 100 derived values, schedules as a calendar, a climate entity, NeuraCell-X protection, 25 languages and a robustness overhaul of the cloud connection. An update from 0.9.x keeps existing entity IDs, history and automations; see [Updating](docs/INSTALL.md#updating) and the [changelog](CHANGELOG.md). I tested it on Home Assistant 2026.12 with two Ghost masters. Feedback is very welcome.
 
 > [!NOTE]
 > Ambientika Integration was named Ambientika Ventilation up to version 1.0.0-beta.1. The domain `ambientika_ventilation`, entity IDs and settings are unchanged.

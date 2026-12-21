@@ -6,7 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Documentation (stable)
+## [1.0.0] - 2026-12-22
+
+First stable release of 1.0. It contains everything from 1.0.0-beta.1 and
+1.0.0-beta.2 and the changes below: no entity writes a database row only
+because time passes, values derived from the readings are written at most every
+five minutes, the averages are held while a unit is off, and the move from the
+vendor integration is documented. Coming from 0.9.3, read the sections of both
+betas as well; existing entity IDs, history and automations are kept. Coming
+from a beta, note the one breaking change: the "last seen" sensors are retired
+(see "Changed"). Tested on Home Assistant 2026.12 with two Ghost masters.
+
+### Documentation
 
 - Moving from the vendor integration: mapping of the vendor entity keys to the
   keys here, a note that history does not carry over, and how to move
@@ -81,7 +92,7 @@ All notable changes to this project are documented here. The format follows
   pass (polls, heartbeats, freshness and analytics ticks) and assert that no
   entity writes a recorder row without a real change.
 
-### Derived data (stable)
+### Derived data
 
 - `humidity_average` and `temperature_average` no longer stay unknown for hours
   while a unit is off. When the live mean ends (about ten minutes after the
@@ -107,7 +118,7 @@ All notable changes to this project are documented here. The format follows
   `outdoor_humidifies`) are not delayed. A guard test covers ten minutes of
   readings that change every minute.
 
-### Entities and actions (stable)
+### Entities and actions
 
 - Fixed: the house name sensor now follows `rename_house` at once. The same
   holds for `rename_zone` and `rename_device`: a name the cloud accepted is
@@ -721,7 +732,8 @@ Ghost masters in separate zones. The minimum Home Assistant version is now
 - Add reproducible release archives, HACS/hassfest validation, security checks,
   repository templates, and complete release documentation.
 
-[Unreleased]: https://github.com/SoftwareSchmied/ha-ambientika-ventilation/compare/v1.0.0-beta.2...HEAD
+[Unreleased]: https://github.com/SoftwareSchmied/ha-ambientika-ventilation/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/SoftwareSchmied/ha-ambientika-ventilation/compare/v1.0.0-beta.2...v1.0.0
 [1.0.0-beta.2]: https://github.com/SoftwareSchmied/ha-ambientika-ventilation/compare/v1.0.0-beta.1...v1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/SoftwareSchmied/ha-ambientika-ventilation/compare/v0.9.3...v1.0.0-beta.1
 [0.9.3]: https://github.com/SoftwareSchmied/ha-ambientika-ventilation/compare/v0.9.2...v0.9.3

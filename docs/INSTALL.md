@@ -56,7 +56,12 @@ start disabled. Entities that development builds had created and that no
 version provides any more are deleted from the registry at the next start. The
 entry title "Ambientika Ventilation" is renamed to "Ambientika Integration";
 a title you chose yourself is kept. HACS offers a beta only after you enable
-beta versions for the repository; the update then needs a restart.
+beta versions for the repository; every update needs a restart.
+
+An update from a beta removes the retired "last seen" sensors (`last_seen`,
+`last_seen_cloud`, `last_seen_local`, `heartbeat_age`, `cloud_last_success`
+and `measurement_last_valid`). Change automations, dashboards and templates
+that use them to the connection sensors, see [When did a unit last answer?](RELIABILITY.md#when-did-a-unit-last-answer).
 
 One limitation applies to an update from beta.1: raw source variants (the
 `_cloud` and `_local` entities) that you enabled under beta.1 are not disabled

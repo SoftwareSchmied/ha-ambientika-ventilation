@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ha-ambientika-ventilation"
-version = "1.0.0-beta.2"
+version = "1.0.0"
 description = "Home Assistant integration for Ambientika ventilation systems"
 readme = "README.md"
 requires-python = ">=3.14.2"
 license = "MIT"
 authors = [{ name = "SoftwareSchmied" }]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Programming Language :: Python :: 3.14",
 ]
 dependencies = []
