@@ -82,3 +82,37 @@ them (about 8 000 rows per day and unit). A rewrite with an unchanged state
 only moves `last_reported`, which the recorder stores in the existing row.
 The retired sensors' values are part of the diagnostics download
 (`local_last_seen`, `cloud_last_seen`, ages and the cloud health times).
+
+## Database load
+
+The integration itself writes no ticking timestamps or ages: nothing changes
+without a real input change, and a test checks that ten minutes of unchanged
+data produce no state change (see "Recorder budget" in
+[ENTITIES.md](ENTITIES.md)). The remaining changes are real measurements:
+
+- **Direction** (`direction`, `running`): changes at every reversal of a running
+  unit, that is every time the fan stops and restarts in the other direction.
+  It needs local reception and exists only for units whose zone sends frames.
+- **Signal strength** (`signal_strength`, `signal_strength_dbm`): follows the
+  radio level of the unit. Disabled by default.
+- **Raw humidity** (`humidity_raw`) and the temperature and humidity readings:
+  follow the room. `humidity_raw` is disabled by default.
+- Counters of derived data (runtime, volume, energy) change while a unit runs,
+  at most every five minutes each.
+
+If you want to keep single entities out of the database, exclude them in the
+recorder with explicit entity IDs. Use the exact IDs from your entity list;
+broad patterns such as `sensor.*` or `*_ambientika_*` also remove entities you
+want to keep:
+
+```yaml
+recorder:
+  exclude:
+    entities:
+      - sensor.living_room_direction
+      - sensor.living_room_signal_strength
+```
+
+An excluded entity still shows its current state and works in automations; it
+only has no history and no long-term statistics. Entities that are not enabled
+write nothing at all.

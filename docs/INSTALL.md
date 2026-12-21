@@ -114,6 +114,120 @@ old climate entity must be pointed at the new entity once.
 Back up the Home Assistant configuration before replacing an installed custom
 integration. Existing automations must be updated to reference the new entities.
 
+### What does not carry over
+
+The two integrations have different domains (`ambientika` and
+`ambientika_ventilation`), so every entity of this integration is a new entity
+with a new unique ID. Home Assistant cannot move history between them:
+
+- **History and statistics stay with the old entities.** The new entities start
+  empty. Graphs, long-term statistics and logbook entries of the old entities
+  are not merged into the new ones; they stay readable as long as the old
+  entities (or their statistics) are kept.
+- **Entity IDs are not taken over.** A new entity gets a free entity ID. If you
+  want the old ID on the new entity, rename the old entity first, then rename
+  the new one.
+- **Customisations are not taken over:** names, icons, areas, labels and
+  aliases of the old entities have to be set again.
+
+### Mapping of the vendor entities
+
+Unique IDs have the form `<serial>_<key>` in both integrations; only the key
+differs for some entities. Entity IDs follow the entity names and therefore
+differ too. To find an entity quickly, open **Settings → Devices & services →
+Entities** and search for the key (for example `reset_filter`).
+
+| Vendor key | Entity here (key) | Note |
+| --- | --- | --- |
+| `climate` | `climate` | Different semantics, see above. |
+| `operating_mode_select` | `operating_mode` (select) | Masters and Gemini units only. |
+| `fan_speed_select` | `ventilation` (fan: percentage, presets) and the `set_state` action | Night cannot be written, see "Deliberate differences". The fan speed reported by the cloud is the sensor `fan_speed`. |
+| `humidity_level_select` | `humidity_level` (select) | |
+| `light_sensor_level_select` | `light_sensor_level` (select) | |
+| `temperature`, `humidity` | `temperature`, `humidity` | Same keys. A saturated sensor reading above 100 % is shown as 100 here; the value as reported is `humidity_raw`. |
+| `temperature_avg`, `humidity_avg` | `temperature_avg`, `humidity_avg` | Built from valid room readings only. |
+| `air_quality` | `air_quality` | |
+| `filter_status` | `filter_status` | |
+| `filter_status_raw` | `filter_status_raw` | Diagnostic, disabled by default. |
+| `operating_mode` (sensor), `humidity_level` (sensor), `light_sensor_level` (sensor) | the states of the selects `operating_mode`, `humidity_level`, `light_sensor_level` | The selects carry the state. |
+| `operating_mode_raw` | `operating_mode_reported` | Diagnostic. Also `humidity_level_reported`, `light_sensor_level_reported`. |
+| `fan_speed` | `fan_speed` | |
+| `humidity_raw` | `humidity_raw` | Diagnostic, disabled by default. |
+| `device_role`, `last_operating_mode`, `zone_index` | `device_role`, `last_operating_mode`, `zone_index` | Diagnostics, disabled by default. |
+| `operating_mode_num`, `fan_speed_num`, `humidity_level_num`, `filter_status_num` | same keys | Diagnostic, disabled; they let long-term statistics follow the enum. |
+| `air_quality_num` | `air_quality_index` | Derived sensor, see [DERIVED_DATA.md](DERIVED_DATA.md). |
+| `light_sensor_level_num`, `last_operating_mode_num`, `filter_status_raw_num`, `operating_mode_raw_num` | none | |
+| `humidity_alarm` | `humidity_alarm` | |
+| `night_alarm` | `night` | Binary sensor "Night detected". |
+| `filter_reset` | `reset_filter` | Button; offered at filter status Medium and Bad. |
+| `reset_state` | `filter_reset_status` | Diagnostic, disabled by default. |
+| `poll_failures` | `failed_readings` | Diagnostic, disabled by default. |
+| `last_status` | none | Replaced by the connection sensors (`cloud_connection`, `local_connection`): their `last_reported` is the time of the last contact. See [RELIABILITY.md](RELIABILITY.md). |
+| Filter acknowledged since / valid until | none | |
+| NeuraCell-X device | NeuraCell-X device | See [NEURACELL_X.md](NEURACELL_X.md); the options differ (no cloud meter as a source). |
+
+The vendor creates all entity types for slave units too; here a slave gets
+sensors and binary sensors only (optionally the filter reset button).
+
+### Moving automations, scripts and dashboards
+
+1. Install and set up this integration next to the old one (see above), and
+   check that the entities show the same values.
+2. Look up each old entity in the table and note its new entity ID.
+3. Replace the entity IDs in automations, scripts, scenes, templates and
+   dashboard cards. **Search related** in the settings of an old entity lists
+   the automations, scripts and scenes that use it; dashboards and templates
+   are easiest to find with a text search over the YAML files.
+4. Services: the entity services (`select.select_option`, `climate.*`,
+   `fan.*`, `button.press`) work the same way on the new entities; the options
+   of the selects use the translated names of this integration. The actions
+   `ambientika_ventilation.*` are new, see the README.
+5. Use the new entities for a few days, then remove the vendor integration.
+
+Triggers and conditions on the state of the select entities use the option
+names of this integration; check them in the entity's dialog. A trigger on the
+vendor binary sensor `night_alarm` becomes the binary sensor `night`.
+
+## Deliberate differences from the vendor integration and the app
+
+These differences are intentional; the reasons are given where they matter.
+
+- **Temperature unit.** The app can show the temperature in Kelvin. The cloud
+  delivers degrees Celsius, so the sensors and the climate entity use °C as
+  their native unit, and Home Assistant converts to the unit system you have
+  chosen (for example °F) and to Kelvin where you pick it for a sensor.
+- **Time slot modes per device type.** The app offers the same list of modes
+  for every slot. Here, a slot accepts only the operating modes the device type
+  supports (Gemini units have no Away, master/slave flow modes), and Turbo only
+  where the unit reports it as available. A slot with another mode is refused
+  with an explanation instead of being sent. See [SCHEDULES.md](SCHEDULES.md).
+- **Names on the wire.** Operating mode, fan speed, humidity level and twilight
+  level are sent as their names (for example `ManualHeatRecovery`), not as the
+  numbers the app uses. The cloud accepts the names for all writable fields, and
+  they stay independent of the numeric order of the values. The schedule on/off
+  field is `isScheduleMode`.
+- **Sign-in.** The app has a "remember me" checkbox (`rememberMeLogin`). Here the
+  token is always kept, renewed automatically before it expires and, if
+  renewal fails, replaced through a reauthentication request. Optionally the
+  password is not stored at all (see above).
+- **Dew-point source timeout.** One timeout (default 30 minutes) applies to
+  every dew-point source. The vendor integration waits 30 minutes for a
+  controller source but by default never for a signal (state or sensor) source.
+  Set the timeout to the value you want under **Configure → NeuraCell-X dew-point control**.
+- **Outdoor weather.** The app takes the weather from a weather service. Here
+  you choose a Home Assistant weather or sensor entity as the input (option
+  "Outdoor weather"), so any provider you already use works. There is no
+  weather icon and no outdoor air quality. See
+  [DERIVED_DATA.md](DERIVED_DATA.md).
+- **Account and house management is not part of the integration.** Registering,
+  password reset or change, changing the name or email address, deleting the
+  account, creating or deleting houses and zones, assigning units and managing
+  roles are done in the Ambientika app. They are administrative or destructive
+  and not needed for automation. Renaming houses, zones and units is supported.
+- **Night is not writable.** The cloud rejects `Night` as a fan speed; Night is
+  an operating mode. The vendor's fan speed select maps Night silently to Low,
+  which is not done here.
+
 ### Deleting and setting up this integration again
 
 If you delete the integration's entry and add it again, Home Assistant restores
