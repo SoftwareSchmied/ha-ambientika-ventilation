@@ -152,6 +152,11 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
 - The trace identifier of a failed cloud request is reduced to plain
   identifier characters and limited in length before it reaches the log and the
   diagnostics.
+- A zone index outside the range of valid zones (broken topology data) is
+  reported as a port that cannot be bound instead of aborting the start of the
+  local reception or leaving the automatic detection unfinished.
+- The diagnostic conflict counter gives a unit that is switched on again after
+  an idle period the same two cloud cycles of grace as the first time.
 
 ## [1.0.0-beta.2] - 2026-12-20
 

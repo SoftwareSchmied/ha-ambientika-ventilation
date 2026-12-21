@@ -54,6 +54,9 @@ class _ZoneProtocol(asyncio.DatagramProtocol):
         _LOGGER.debug("UDP error on port %s: %s", self._port, exc)
 
 
+MAX_PORT = 65535
+
+
 def _bind_socket(host: str, port: int) -> socket.socket:
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
@@ -63,7 +66,7 @@ def _bind_socket(host: str, port: int) -> socket.socket:
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         sock.setblocking(False)
         sock.bind((host, port))
-    except OSError:
+    except (OSError, OverflowError, ValueError):
         sock.close()
         raise
     return sock
@@ -166,6 +169,11 @@ class AmbientikaUdpListener:
             port = self._base_port + zone
             if port in self._transports:
                 continue
+            if not 0 < port <= MAX_PORT:
+                # A zone index outside 0..15 (broken topology data): no such port.
+                failed[port] = None
+                _LOGGER.warning("Local UDP: zone %s has no valid port", zone)
+                continue
             try:
                 sock = _bind_socket(self._bind_host, port)
                 try:
@@ -175,8 +183,8 @@ class AmbientikaUdpListener:
                 except BaseException:
                     sock.close()
                     raise
-            except OSError as err:
-                failed[port] = err.errno
+            except (OSError, OverflowError, ValueError) as err:
+                failed[port] = getattr(err, "errno", None)
                 _LOGGER.warning("Local UDP: cannot bind port %s (%s)", port, err)
                 continue
             self._transports[port] = transport

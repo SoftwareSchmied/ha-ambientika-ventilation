@@ -192,11 +192,6 @@ async def test_events_only_carry_states_of_the_listened_zones() -> None:
         sender.close()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-LOCAL-01: bind() of a port above 65535 raises OverflowError, "
-    "which _bind_missing does not catch (only OSError)",
-)
 async def test_zone_index_beyond_the_port_range_must_not_crash_the_start() -> None:
     """A zone index from the topology cache or the cloud can be any integer.
 

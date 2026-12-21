@@ -310,11 +310,6 @@ async def test_manager_chaos_keeps_listeners_issues_and_json_consistent(
 
 
 @pytest.mark.usefixtures("socket_enabled")
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-LOCAL-01: a zone index whose port is above 65535 raises "
-    "OverflowError out of AmbientikaLocal.async_start (setup failure)",
-)
 async def test_a_wild_zone_index_in_the_topology_does_not_break_the_start(hass) -> None:
     manager, *_ = build(
         hass, {"local_udp": "on"}, devices=(device(MASTER), device(SLAVE, zone=99999))
@@ -329,11 +324,6 @@ async def test_a_wild_zone_index_in_the_topology_does_not_break_the_start(hass) 
 
 
 @pytest.mark.usefixtures("socket_enabled")
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-LOCAL-01: the automatic probe raises OverflowError for a zone port "
-    "above 65535 and leaves probe_state at 'probing'",
-)
 async def test_a_wild_zone_index_does_not_strand_the_automatic_probe(hass) -> None:
     manager, *_ = build(
         hass, {"local_udp": "auto"}, devices=(device(MASTER, zone=99999),)
