@@ -28,6 +28,13 @@ def test_icons_only_reference_translated_entities() -> None:
             assert definition["default"].startswith("mdi:")
 
 
+def test_the_filter_maintenance_sensors_have_icons() -> None:
+    """The maintenance timestamps do not fall back to the default icon."""
+    icons = _json("icons.json")["entity"]["sensor"]
+    for key in ("filter_maintenance_since", "filter_maintenance_until"):
+        assert key in icons, key
+
+
 def test_every_action_has_a_description_and_an_icon() -> None:
     """services.yaml, strings.json and icons.json list the same actions."""
     actions = set(yaml.safe_load((COMPONENT / "services.yaml").read_text("utf-8")))

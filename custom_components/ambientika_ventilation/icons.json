@@ -248,6 +248,12 @@
       "filter_last_reset": {
         "default": "mdi:history"
       },
+      "filter_maintenance_since": {
+        "default": "mdi:history"
+      },
+      "filter_maintenance_until": {
+        "default": "mdi:calendar-alert"
+      },
       "filter_medium_hours": {
         "default": "mdi:air-filter"
       },
