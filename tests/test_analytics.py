@@ -1055,6 +1055,33 @@ def test_a_running_alarm_keeps_its_start_over_a_short_restart(
     assert val(out, "night_alarm_today") >= 19
 
 
+def test_a_restored_alarm_the_unit_never_reports_ends_after_the_window(
+    engine: AnalyticsEngine, clock: Clock
+) -> None:
+    state = _alarm_state(engine, clock)
+    # Neither alarm is reported after the restart: the start is kept for the
+    # restore window only.
+    e, later, out = _restarted(state, clock, 120, night_alarm=None, humidity_alarm=None)
+    assert val(out, "night_alarm_current") is not None
+    out = run(e, later, snap(night_alarm=None, humidity_alarm=None), 600, every=60)
+    assert val(out, "night_alarm_current") is not None
+    out = run(e, later, snap(night_alarm=None, humidity_alarm=None), 600, every=60)
+    assert val(out, "night_alarm_current") is None
+    assert val(out, "humidity_alarm_current") is None
+
+
+def test_a_restored_alarm_the_unit_confirms_is_not_ended_by_the_window(
+    engine: AnalyticsEngine, clock: Clock
+) -> None:
+    state = _alarm_state(engine, clock)
+    e, later, out = _restarted(state, clock, 120, night_alarm=None, humidity_alarm=None)
+    started = val(out, "night_alarm_current")
+    out = step(e, later, snap(night_alarm=True, humidity_alarm=None))
+    out = run(e, later, snap(night_alarm=None, humidity_alarm=None), 1800, every=60)
+    assert val(out, "night_alarm_current") == started
+    assert val(out, "humidity_alarm_current") is None
+
+
 def test_a_long_gap_or_a_finished_alarm_starts_fresh(
     engine: AnalyticsEngine, clock: Clock
 ) -> None:

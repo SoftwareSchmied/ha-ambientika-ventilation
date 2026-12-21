@@ -416,6 +416,8 @@ class _Device:
         None
     )
     """Stored (humidity start, night start, saved at), applied by the first update."""
+    alarm_unconfirmed: dict[str, float] = field(default_factory=dict)
+    """Restored alarm starts the unit has not confirmed yet, with their deadline."""
     dir_since: float | None = None
     last_dir: str | None = None
     last_moving_dir: str | None = None
@@ -1127,6 +1129,7 @@ class AnalyticsEngine:
         dev.night_alarm_since = self._episode(
             dev.night_alarm_since, snap.night_alarm, now
         )
+        self._drop_unconfirmed_alarms(dev, snap, now)
         dev.hum_alarm_wall = self._started(dev.hum_alarm_since, now, wall)
         dev.night_alarm_wall = self._started(dev.night_alarm_since, now, wall)
         if snap.operating_mode == "TimedExpulsion" and snap.power is not False:
@@ -1165,6 +1168,24 @@ class AnalyticsEngine:
         ):
             if start is not None and active is not False:
                 setattr(dev, since, now - max((wall - start).total_seconds(), 0.0))
+                if active is None:
+                    dev.alarm_unconfirmed[since] = now + ALARM_RESTORE_GAP_S
+
+    @staticmethod
+    def _drop_unconfirmed_alarms(dev: _Device, snap: Snapshot, now: float) -> None:
+        """End a restored alarm the unit never reports within the restore window."""
+        for since, active in (
+            ("hum_alarm_since", snap.humidity_alarm),
+            ("night_alarm_since", snap.night_alarm),
+        ):
+            deadline = dev.alarm_unconfirmed.get(since)
+            if deadline is None:
+                continue
+            if active is not None:
+                del dev.alarm_unconfirmed[since]
+            elif now >= deadline:
+                del dev.alarm_unconfirmed[since]
+                setattr(dev, since, None)
 
     @staticmethod
     def _episode(since: float | None, active: bool | None, now: float) -> float | None:
