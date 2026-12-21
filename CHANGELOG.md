@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation (stable)
+
+- Moving from the vendor integration: mapping of the vendor entity keys to the
+  keys here, a note that history does not carry over, and how to move
+  automations and dashboards.
+- Reasons for the deliberate differences (temperature unit, time slot modes,
+  names on the wire, sign-in, dew-point timeout, outdoor weather, account and
+  house management).
+- `power_local` never reports `off` on idle frames; a note on database load
+  and how to exclude single entities from the recorder.
+
 ### Changed
 
 - **Breaking: the entities that ticked every minute are retired.** The sensors

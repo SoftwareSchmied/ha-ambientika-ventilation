@@ -30,6 +30,13 @@ What the local data adds:
   it is off the attribute `last_contact` holds that time. This replaces the
   former "last seen" and "heartbeat age" sensors, which wrote a recorder row
   every minute.
+- `power_local` never reports `off`. A frame with idle air and idle coupling
+  says nothing about the setting (a unit in Away mode idles for long periods
+  while it is on), so the value is then unknown and the effective power falls
+  back to the pending command or the cloud. `power_local` claims only "on"
+  (moving air or a coupled zone). `running_local`, in contrast, reports `off`
+  on an idle frame, because it describes whether the fan moves air right now.
+  This is by design.
 - The fan, its presets and the selects always follow the setting reported by
   the cloud and your last command, never the broadcast. An idle unit in Away
   mode therefore stays "on".
