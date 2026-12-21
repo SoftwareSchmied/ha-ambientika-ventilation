@@ -609,10 +609,16 @@ class AmbientikaAnalytics:
         for unit in units.values():
             snapshot = self._snapshot(unit)
             running = bool(snapshot.power or snapshot.running)
-            stopped = stopped or (
-                self._unit_running.get(unit.serial, False) and not running
-            )
-            self._unit_running[unit.serial] = running
+            if snapshot.power is None and snapshot.running is None:
+                # No statement at all (status lost): the unit has not been
+                # seen stopping, so this is no reason to write the held back
+                # values around the 5 minute throttle.
+                self._unit_running.setdefault(unit.serial, False)
+            else:
+                stopped = stopped or (
+                    self._unit_running.get(unit.serial, False) and not running
+                )
+                self._unit_running[unit.serial] = running
             self._active = self._active or running
             derived = self.engine.update(unit.serial, snapshot, now, wall, outdoor)
             self._publish(unit.serial, derived.values, derived.changed)

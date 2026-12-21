@@ -130,6 +130,33 @@ async def test_unload_writes_the_held_back_values_before_the_entities_leave(
     assert listeners_at_forced_flush[0] > 0
 
 
+async def test_only_a_real_stop_forces_the_held_back_values_out(
+    hass: HomeAssistant, cloud, hass_storage
+) -> None:
+    """A lost status does not bypass the five-minute throttle; a stop does."""
+    from custom_components.ambientika_ventilation.analytics import Snapshot
+
+    entry = await setup_entry(hass)
+    analytics = entry.runtime_data.analytics
+    forced: list[bool] = []
+    real_flush = analytics.engine.flush
+
+    def spy(now: float, *, force: bool = False) -> Any:
+        forced.append(force)
+        return real_flush(now, force=force)
+
+    analytics.engine.flush = spy
+    analytics._unit_running[MASTER] = True
+    with patch.object(analytics, "_snapshot", return_value=Snapshot()):
+        analytics.refresh([MASTER])
+    assert True not in forced
+    assert analytics._unit_running[MASTER] is True  # still not seen stopping
+    with patch.object(analytics, "_snapshot", return_value=Snapshot(power=False)):
+        analytics.refresh([MASTER])
+    assert True in forced
+    assert analytics._unit_running[MASTER] is False
+
+
 async def test_counters_are_saved_every_five_minutes_not_rescheduled(
     hass: HomeAssistant, cloud, hass_storage
 ) -> None:
