@@ -322,6 +322,13 @@ def remove_retired_entities(hass: HomeAssistant, entry: AmbientikaConfigEntry) -
     ]
     for entity_id in retired:
         registry.async_remove(entity_id)
+    remembered = list(entry.data.get(CONF_VARIANTS_ENABLED, ()))
+    alive = [u for u in remembered if not u.endswith(RETIRED_UNIQUE_ID_SUFFIXES)]
+    if len(alive) != len(remembered):
+        data = {**entry.data, CONF_VARIANTS_ENABLED: alive}
+        if not alive:
+            data.pop(CONF_VARIANTS_ENABLED)
+        hass.config_entries.async_update_entry(entry, data=data)
     return len(retired)
 
 

@@ -458,6 +458,23 @@ async def test_retired_ticking_entities_are_removed(hass, cloud) -> None:
     assert registry.async_get(kept.entity_id) is not None
 
 
+async def test_retired_variant_ids_leave_the_remembered_variants(hass, cloud) -> None:
+    """The ids of the removed last seen variants do not stay in the entry data."""
+    entry = old_entry(hass)
+    hass.config_entries.async_update_entry(
+        entry,
+        data={
+            **entry.data,
+            "variants_enabled_by_integration": [
+                f"{MASTER}_last_seen_cloud",
+                f"{MASTER}_last_seen_local",
+            ],
+        },
+    )
+    await start(hass, entry)
+    assert "variants_enabled_by_integration" not in entry.data
+
+
 # --- coexistence with the vendor integration ------------------------------------
 
 

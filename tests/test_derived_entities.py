@@ -576,3 +576,27 @@ async def test_derived_entities_follow_the_availability_of_their_unit(
         STATE_UNAVAILABLE
     )
     assert state_of(hass, "sensor", f"10_1_{zone_key}").state != STATE_UNAVAILABLE
+
+
+def test_a_time_attribute_is_shown_as_iso_text() -> None:
+    """held_since is text like last_contact, not a datetime object."""
+    from datetime import UTC, datetime
+    from types import SimpleNamespace
+
+    from custom_components.ambientika_ventilation.derived_entity import (
+        AmbientikaDerivedEntity,
+    )
+
+    since = datetime(2026, 12, 20, 10, 0, tzinfo=UTC)
+    description = BY_KEY["humidity_avg"]
+    values = {"humidity_avg": 50.0, "humidity_avg_held": True}
+    values["humidity_avg_held_since"] = since
+    analytics = SimpleNamespace(values=lambda _scope: values)
+    target = SimpleNamespace(
+        description=description, scope_id="S", unique_id="S_x", device_info=None
+    )
+    entity = AmbientikaDerivedEntity(analytics, target)  # type: ignore[arg-type]
+    attributes = entity.extra_state_attributes
+    assert attributes is not None
+    assert attributes["held_since"] == "2026-12-20T10:00:00+00:00"
+    assert attributes["held"] is True

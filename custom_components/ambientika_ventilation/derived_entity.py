@@ -9,6 +9,7 @@ recorder budget), so heartbeats and unchanged values never write state.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from datetime import datetime
 from typing import Any
 
 from homeassistant.core import callback
@@ -59,7 +60,10 @@ class AmbientikaDerivedEntity(Entity):
         for key in self._derived.attributes:
             if (value := values.get(key)) is not None:
                 # ``<key>_held`` of the key ``<key>`` is the attribute ``held``.
-                attributes[key.removeprefix(f"{self._derived.key}_")] = value
+                # Times are shown as ISO text, like ``last_contact``.
+                attributes[key.removeprefix(f"{self._derived.key}_")] = (
+                    value.isoformat() if isinstance(value, datetime) else value
+                )
         if self._derived.partial and values.get(f"{self._derived.key}_partial"):
             attributes["partial"] = True
         return attributes or None
