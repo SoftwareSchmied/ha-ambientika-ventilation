@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "État du filtre (numéro)"
       },
-      "operating_mode_raw_num": {
-        "name": "Mode de fonctionnement (signalé, numéro)"
-      },
       "last_operating_mode_num": {
         "name": "Dernier mode de fonctionnement (numéro)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Secondes entre les mises à jour du cloud (30 à 600).",
           "local_udp": "Automatique écoute jusqu'à 60 secondes après chaque démarrage et continue seulement si vos unités sont détectées. Activé écoute en permanence et signale un problème si rien n'arrive. Désactivé n'écoute jamais.",
-          "raw_variants": "Active les variantes cloud et locale supplémentaires de l'alimentation, du fonctionnement et de la dernière activité. Elles sont créées désactivées par défaut.",
+          "raw_variants": "Active les variantes cloud et locale supplémentaires de l'alimentation et du fonctionnement. Elles sont créées désactivées par défaut.",
           "outdoor_weather": "Une entité météo pour la température et l'humidité extérieures. Active la récupération de chaleur, le point de rosée extérieur et le potentiel de séchage.",
           "outdoor_temperature": "Capteur de température facultatif ; utilisé à la place de la température de l'entité météo.",
           "outdoor_humidity": "Capteur d'humidité facultatif ; utilisé à la place de l'humidité de l'entité météo.",

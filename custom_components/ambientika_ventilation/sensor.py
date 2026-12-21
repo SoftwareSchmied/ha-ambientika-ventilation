@@ -137,7 +137,6 @@ NUMERIC_TWINS: tuple[tuple[str, str, dict[str, int]], ...] = (
     ("fan_speed", "fan_speed", FAN_SPEED_INDEX),
     ("humidity_level", "humidity_level", HUMIDITY_LEVEL_INDEX),
     ("filter_status", "filter_status", FILTER_STATUS_INDEX),
-    ("operating_mode_raw", "operating_mode", OPERATING_MODE_INDEX),
     ("last_operating_mode", "last_operating_mode", OPERATING_MODE_INDEX),
     ("light_sensor_level", "light_sensor_level", LIGHT_SENSOR_LEVEL_INDEX),
 )

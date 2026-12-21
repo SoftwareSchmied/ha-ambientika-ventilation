@@ -135,9 +135,9 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
 - The climate entity offers `fan_mode` for an automatic Night or Turbo speed
   reported in Auto or Smart. It is read-only; writing stays limited to the
   settable speeds.
-- New numeric twins (disabled by default): `operating_mode_raw_num`,
-  `last_operating_mode_num` and `light_sensor_level_num`. The twin of the raw
-  filter status already exists as `filter_status_num`.
+- New numeric twins (disabled by default): `last_operating_mode_num` and
+  `light_sensor_level_num`. The twin of the raw filter status already exists as
+  `filter_status_num`.
 - New timestamp sensors (disabled by default, diagnostic, only for slave units
   with the option "Record the filter maintenance of slaves"): the time the
   maintenance was recorded and the time it is valid until.
@@ -145,6 +145,12 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
   confirmed, unconfirmed, acknowledged).
 - The zone topology (zone count and devices per zone, no identifiers) is written
   to the debug log when it changes.
+
+### Fixed
+
+- The trace identifier of a failed cloud request is reduced to plain
+  identifier characters and limited in length before it reaches the log and the
+  diagnostics.
 
 ## [1.0.0-beta.2] - 2026-12-20
 

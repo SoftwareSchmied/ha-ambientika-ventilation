@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Estat del filtre (número)"
       },
-      "operating_mode_raw_num": {
-        "name": "Mode de funcionament (notificat, número)"
-      },
       "last_operating_mode_num": {
         "name": "Darrer mode de funcionament (número)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Segons entre actualitzacions del núvol (de 30 a 600).",
           "local_udp": "Automàtic escolta fins a 60 segons després de cada inici i només continua escoltant si es detecten les teves unitats. Activat escolta sempre i informa d'un problema si no arriba res. Desactivat no escolta mai.",
-          "raw_variants": "Activa les variants addicionals de núvol i local d'alimentació, funcionament i darrera activitat. Es creen desactivades per defecte.",
+          "raw_variants": "Activa les variants addicionals de núvol i local d'alimentació i funcionament. Es creen desactivades per defecte.",
           "outdoor_weather": "Una entitat meteorològica per a la temperatura i la humitat exteriors. Activa la recuperació de calor, el punt de rosada exterior i el potencial d'assecat.",
           "outdoor_temperature": "Sensor de temperatura opcional; s'utilitza en lloc de la temperatura de l'entitat meteorològica.",
           "outdoor_humidity": "Sensor d'humitat opcional; s'utilitza en lloc de la humitat de l'entitat meteorològica.",

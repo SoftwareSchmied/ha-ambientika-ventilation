@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Filtra statuss (skaitlis)"
       },
-      "operating_mode_raw_num": {
-        "name": "Darbības režīms (ziņotais, skaitlis)"
-      },
       "last_operating_mode_num": {
         "name": "Pēdējais darbības režīms (skaitlis)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Sekundes starp mākoņa atjauninājumiem (no 30 līdz 600).",
           "local_udp": "Automātiskais režīms klausās līdz 60 sekundēm pēc katras palaišanas un turpina klausīties tikai tad, ja jūsu iekārtas tiek sadzirdētas. Ieslēgts klausās vienmēr un ziņo par problēmu, ja nekas nesaņem. Izslēgts nekad neklausās.",
-          "raw_variants": "Iespējot papildu mākoņa un lokālos variantus parametriem barošana, darbojas un pēdējo reizi redzēts. Tie pēc noklusējuma tiek izveidoti atspējoti.",
+          "raw_variants": "Iespējot papildu mākoņa un lokālos variantus parametriem barošana un darbojas. Tie pēc noklusējuma tiek izveidoti atspējoti.",
           "outdoor_weather": "Laika apstākļu entītija āra temperatūrai un mitrumam. Iespējo siltuma atgūšanu, āra rasas punktu un žūšanas potenciālu.",
           "outdoor_temperature": "Neobligāts temperatūras sensors; izmanto laika apstākļu entītijas temperatūras vietā.",
           "outdoor_humidity": "Neobligāts mitruma sensors; izmanto laika apstākļu entītijas mitruma vietā.",

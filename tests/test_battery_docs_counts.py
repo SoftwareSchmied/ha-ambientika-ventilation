@@ -95,13 +95,6 @@ async def test_documented_entity_counts(
     assert counts["house"] == _pair(doc[2])
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "DOC-01: ENTITIES.md counts the air change rate in the unit total, but "
-        "it exists only with a room volume (and is then enabled)"
-    ),
-)
 @pytest.mark.parametrize("case", list(CASES))
 async def test_documented_unit_totals(
     hass: HomeAssistant, houses_payload: list[dict[str, Any]], status_payload, case

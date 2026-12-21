@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Filterstatus (nummer)"
       },
-      "operating_mode_raw_num": {
-        "name": "Bedrijfsmodus (gemeld, nummer)"
-      },
       "last_operating_mode_num": {
         "name": "Laatste bedrijfsmodus (nummer)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Seconden tussen cloudupdates (30 tot 600).",
           "local_udp": "Automatisch luistert tot 60 seconden na elke start en blijft alleen luisteren als je eenheden worden gehoord. Aan luistert altijd en meldt een probleem als er niets binnenkomt. Uit luistert nooit.",
-          "raw_variants": "Schakel de extra cloud- en lokale varianten van voeding, actief en laatst gezien in. Ze worden standaard uitgeschakeld aangemaakt.",
+          "raw_variants": "Schakel de extra cloud- en lokale varianten van voeding en actief in. Ze worden standaard uitgeschakeld aangemaakt.",
           "outdoor_weather": "Een weerentiteit voor de buitentemperatuur en luchtvochtigheid. Maakt warmteterugwinning, dauwpunt buiten en droogpotentieel mogelijk.",
           "outdoor_temperature": "Optionele temperatuursensor; wordt gebruikt in plaats van de temperatuur van de weerentiteit.",
           "outdoor_humidity": "Optionele luchtvochtigheidssensor; wordt gebruikt in plaats van de luchtvochtigheid van de weerentiteit.",

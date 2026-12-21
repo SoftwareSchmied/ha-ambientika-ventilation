@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Stav filtru (číslo)"
       },
-      "operating_mode_raw_num": {
-        "name": "Provozní režim (hlášený, číslo)"
-      },
       "last_operating_mode_num": {
         "name": "Poslední provozní režim (číslo)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Sekundy mezi aktualizacemi z cloudu (30 až 600).",
           "local_udp": "Automaticky naslouchá až 60 sekund po každém spuštění a pokračuje, jen pokud jsou vaše jednotky slyšet. Zapnuto naslouchá vždy a hlásí problém, pokud nic nedorazí. Vypnuto nenaslouchá nikdy.",
-          "raw_variants": "Povolí další varianty napájení, běhu a posledního spatření z cloudu a místně. Ve výchozím stavu se vytvářejí jako zakázané.",
+          "raw_variants": "Povolí další varianty napájení a běhu z cloudu a místně. Ve výchozím stavu se vytvářejí jako zakázané.",
           "outdoor_weather": "Entita počasí pro venkovní teplotu a vlhkost. Umožňuje rekuperaci tepla, venkovní rosný bod a potenciál sušení.",
           "outdoor_temperature": "Volitelný teplotní senzor; použije se místo teploty z entity počasí.",
           "outdoor_humidity": "Volitelný vlhkostní senzor; použije se místo vlhkosti z entity počasí.",

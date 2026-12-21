@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Estado do filtro (número)"
       },
-      "operating_mode_raw_num": {
-        "name": "Modo de funcionamento (comunicado, número)"
-      },
       "last_operating_mode_num": {
         "name": "Último modo de funcionamento (número)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Segundos entre atualizações da nuvem (30 a 600).",
           "local_udp": "Automático escuta até 60 segundos após cada arranque e continua a escutar apenas se as suas unidades forem detetadas. Ligado escuta sempre e comunica um problema se nada chegar. Desligado nunca escuta.",
-          "raw_variants": "Ativa as variantes adicionais da nuvem e locais de alimentação, funcionamento e visto pela última vez. São criadas desativadas por predefinição.",
+          "raw_variants": "Ativa as variantes adicionais da nuvem e locais de alimentação e funcionamento. São criadas desativadas por predefinição.",
           "outdoor_weather": "Uma entidade meteorológica para a temperatura e a humidade exteriores. Ativa a recuperação de calor, o ponto de orvalho exterior e o potencial de secagem.",
           "outdoor_temperature": "Sensor de temperatura opcional; utilizado em vez da temperatura da entidade meteorológica.",
           "outdoor_humidity": "Sensor de humidade opcional; utilizado em vez da humidade da entidade meteorológica.",

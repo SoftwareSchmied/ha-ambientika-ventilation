@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Filterstatus (nummer)"
       },
-      "operating_mode_raw_num": {
-        "name": "Driftläge (rapporterat, nummer)"
-      },
       "last_operating_mode_num": {
         "name": "Senaste driftläge (nummer)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Sekunder mellan molnuppdateringar (30 till 600).",
           "local_udp": "Automatisk lyssnar i upp till 60 sekunder efter varje start och fortsätter bara lyssna om dina enheter hörs. På lyssnar alltid och rapporterar ett problem om inget kommer in. Av lyssnar aldrig.",
-          "raw_variants": "Aktivera de extra moln- och lokalvarianterna av ström, körs och senast sedd. De skapas inaktiverade som standard.",
+          "raw_variants": "Aktivera de extra moln- och lokalvarianterna av ström och körs. De skapas inaktiverade som standard.",
           "outdoor_weather": "En väderentitet för utomhustemperatur och luftfuktighet. Aktiverar värmeåtervinning, daggpunkt ute och torkpotential.",
           "outdoor_temperature": "Valfri temperatursensor. Används i stället för väderentitetens temperatur.",
           "outdoor_humidity": "Valfri luftfuktighetssensor. Används i stället för väderentitetens luftfuktighet.",

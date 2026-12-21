@@ -89,25 +89,11 @@ def test_workflows_pin_actions_by_commit() -> None:
             assert re.search(r"@[0-9a-f]{40}$", ref), f"{name}.yml: {ref}"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-DOCS-01: the option help text of the raw source variants still "
-        "mentions the retired 'last seen' variants"
-    ),
-)
 def test_raw_variants_help_does_not_mention_retired_entities() -> None:
     text = EN["options"]["step"]["general"]["data_description"]["raw_variants"]
     assert "last seen" not in text.lower()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-DOCS-02: the cloud trace id is copied unchanged (control characters "
-        "included) into log lines, failure causes and update errors"
-    ),
-)
 def test_trace_id_is_sanitised_before_it_reaches_logs() -> None:
     error = _http_error(
         500,
@@ -121,13 +107,6 @@ def test_trace_id_is_sanitised_before_it_reaches_logs() -> None:
     assert "\n" not in text and "\r" not in text and "\x00" not in text
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "DOC-02: ENTITIES.md and INSTALL.md list four numeric twins and say the "
-        "others do not exist; the code creates seven"
-    ),
-)
 def test_numeric_twins_are_documented() -> None:
     entities = _read("docs/ENTITIES.md")
     install = _read("docs/INSTALL.md")
@@ -137,13 +116,6 @@ def test_numeric_twins_are_documented() -> None:
         assert not re.search(rf"`{key}`[^\n]*\|\s*none\s*\|", install)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "DOC-03: the documentation names two options differently from the "
-        "labels of the options dialog"
-    ),
-)
 def test_documented_option_names_exist_in_the_dialog() -> None:
     labels = set(EN["options"]["step"]["general"]["data"].values())
     quoted = re.findall(r'option\s+"([^"]+)"', _read("docs/INSTALL.md"))

@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Filtri olek (number)"
       },
-      "operating_mode_raw_num": {
-        "name": "Töörežiim (teatatud, number)"
-      },
       "last_operating_mode_num": {
         "name": "Viimane töörežiim (number)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Sekundeid pilve uuenduste vahel (30 kuni 600).",
           "local_udp": "Automaatne kuulab kuni 60 sekundit pärast iga käivitust ja jätkab kuulamist ainult siis, kui sinu seadmeid kuuldakse. Sees kuulab alati ja teatab probleemist, kui midagi ei saabu. Väljas ei kuula kunagi.",
-          "raw_variants": "Luba toite, töötamise ja viimati nähtud täiendavad pilve- ja kohalikud variandid. Need luuakse vaikimisi keelatuna.",
+          "raw_variants": "Luba toite ja töötamise täiendavad pilve- ja kohalikud variandid. Need luuakse vaikimisi keelatuna.",
           "outdoor_weather": "Välistemperatuuri ja -niiskuse ilmaolem. Võimaldab soojustagastuse, välisõhu kastepunkti ja kuivatuspotentsiaali.",
           "outdoor_temperature": "Valikuline temperatuuriandur; kasutatakse ilmaolemi temperatuuri asemel.",
           "outdoor_humidity": "Valikuline niiskusandur; kasutatakse ilmaolemi niiskuse asemel.",

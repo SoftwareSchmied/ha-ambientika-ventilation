@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Filtro būsena (skaičius)"
       },
-      "operating_mode_raw_num": {
-        "name": "Veikos režimas (pranešamas, skaičius)"
-      },
       "last_operating_mode_num": {
         "name": "Paskutinis veikos režimas (skaičius)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Sekundės tarp debesies atnaujinimų (nuo 30 iki 600).",
           "local_udp": "Automatinis režimas klauso iki 60 sekundžių po kiekvieno paleidimo ir toliau klauso tik jei girdimi jūsų įrenginiai. Įjungta klauso visada ir praneša apie problemą, jei nieko negaunama. Išjungta niekada neklauso.",
-          "raw_variants": "Įjungti papildomus debesies ir vietinius maitinimo, veikimo ir paskutinio matymo variantus. Pagal numatytuosius nustatymus jie sukuriami išjungti.",
+          "raw_variants": "Įjungti papildomus debesies ir vietinius maitinimo ir veikimo variantus. Pagal numatytuosius nustatymus jie sukuriami išjungti.",
           "outdoor_weather": "Orų esybė lauko temperatūrai ir drėgmei. Įgalina šilumos atgavimą, lauko rasos tašką ir džiovinimo potencialą.",
           "outdoor_temperature": "Neprivalomas temperatūros jutiklis; naudojamas vietoje orų esybės temperatūros.",
           "outdoor_humidity": "Neprivalomas drėgmės jutiklis; naudojamas vietoje orų esybės drėgmės.",

@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Estado del filtro (número)"
       },
-      "operating_mode_raw_num": {
-        "name": "Modo de funcionamiento (notificado, número)"
-      },
       "last_operating_mode_num": {
         "name": "Último modo de funcionamiento (número)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Segundos entre actualizaciones de la nube (de 30 a 600).",
           "local_udp": "Automático escucha hasta 60 segundos tras cada inicio y sigue escuchando solo si se detectan sus unidades. Activado escucha siempre e informa de un problema si no llega nada. Desactivado nunca escucha.",
-          "raw_variants": "Activa las variantes adicionales de nube y local de alimentación, funcionamiento y última vez visto. Se crean desactivadas de forma predeterminada.",
+          "raw_variants": "Activa las variantes adicionales de nube y local de alimentación y funcionamiento. Se crean desactivadas de forma predeterminada.",
           "outdoor_weather": "Una entidad meteorológica para la temperatura y la humedad exteriores. Activa la recuperación de calor, el punto de rocío exterior y el potencial de secado.",
           "outdoor_temperature": "Sensor de temperatura opcional; se utiliza en lugar de la temperatura de la entidad meteorológica.",
           "outdoor_humidity": "Sensor de humedad opcional; se utiliza en lugar de la humedad de la entidad meteorológica.",

@@ -280,8 +280,11 @@ RETIRED_UNIQUE_ID_SUFFIXES: Final = (
     "_heartbeat_age",
     "_cloud_last_success",
     "_measurement_last_valid",
+    "_operating_mode_raw_num",
 )
 """Entities that no later version provides any more.
+
+``operating_mode_raw_num`` repeated ``operating_mode_num`` and was removed again.
 
 The "last seen" timestamps, the heartbeat age and the last cloud success wrote a
 new recorder row every minute; the connection sensors replace them (their

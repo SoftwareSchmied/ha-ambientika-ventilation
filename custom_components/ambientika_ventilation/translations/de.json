@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Filterstatus (Zahl)"
       },
-      "operating_mode_raw_num": {
-        "name": "Betriebsart (gemeldet, Zahl)"
-      },
       "last_operating_mode_num": {
         "name": "Letzte Betriebsart (Zahl)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Sekunden zwischen den Cloud-Abfragen (30 bis 600).",
           "local_udp": "Automatisch lauscht nach jedem Start bis zu 60 Sekunden und lauscht nur weiter, wenn deine Geräte gehört werden. Ein lauscht immer und meldet ein Problem, wenn nichts ankommt. Aus lauscht nie.",
-          "raw_variants": "Aktiviert die zusätzlichen Cloud- und lokalen Varianten von Eingeschaltet, Läuft und Zuletzt gesehen. Sie werden standardmäßig deaktiviert angelegt.",
+          "raw_variants": "Aktiviert die zusätzlichen Cloud- und lokalen Varianten von Eingeschaltet und Läuft. Sie werden standardmäßig deaktiviert angelegt.",
           "outdoor_weather": "Eine Wetter-Entität für Außentemperatur und -feuchte. Aktiviert Wärmerückgewinnung, Außentaupunkt und Trocknungspotenzial.",
           "outdoor_temperature": "Optionaler Temperatursensor; ersetzt die Temperatur der Wetter-Entität.",
           "outdoor_humidity": "Optionaler Feuchtesensor; ersetzt die Feuchte der Wetter-Entität.",

@@ -158,9 +158,14 @@ maintenance record (time and the unit's value at that time, stored per entry)
 is written instead, the status is "maintenance recorded", and `filter_status`,
 `filter_problem` and the derived filter values read Good for that slave.
 `filter_status_raw` and `filter_status_num` keep the unit's own value. The
-record ends after "Validity of the maintenance record" days (1 to 3650,
+record ends after "Maintenance record validity" days (1 to 3650,
 default 90) or when the unit's own value changes. The filter lock of the
 controls applies to masters only. Untested on hardware.
+
+The disabled diagnostic timestamp sensors `<serial>_filter_maintenance_since`
+(the time the maintenance was recorded) and `<serial>_filter_maintenance_until`
+(the time the record ends) exist for slave units only, and only while the
+option is on. They are unknown while there is no record.
 
 ### Reported values
 
@@ -183,16 +188,19 @@ value as a signed byte: dBm = raw - 256 (raw 204 is -52 dBm), shown only for raw
 ### Numeric twins
 
 Enum sensors have no long-term statistics. The disabled diagnostic sensors
-`operating_mode_num`, `fan_speed_num`, `humidity_level_num` and
-`filter_status_num` (state class measurement) carry the same values as numbers.
+`operating_mode_num`, `fan_speed_num`, `humidity_level_num`,
+`filter_status_num`, `last_operating_mode_num` and `light_sensor_level_num`
+(state class measurement) carry the same values as numbers.
 The index of each value is fixed and never reordered:
 
 | Twin | Index |
 | --- | --- |
 | `operating_mode_num` | Smart 0, Auto 1, Heat recovery 2, Night 3, Away 4, Surveillance 5, Timed extraction 6, Extraction 7, Intake 8, Master to slave flow 9, Slave to master flow 10, Off 11, Turbo (retired) 12 |
+| `last_operating_mode_num` | The same index as `operating_mode_num` |
 | `fan_speed_num` | Low 0, Medium 1, High 2, Night 3, Turbo 4 |
 | `humidity_level_num` | Dry 0, Normal 1, Moist 2 |
 | `filter_status_num` | Good 0, Medium 1, Bad 2 |
+| `light_sensor_level_num` | Not available 0, Off 1, Low 2, Medium 3 |
 
 There is no `air_quality_num`: the derived `air_quality_index` already is the
 numeric air quality.
@@ -270,11 +278,12 @@ Numbers for an account with one house, two zones and two masters:
 
 | Configuration | Unit entities (enabled / total) | Zone entities | House entities | Total |
 | --- | --- | --- | --- | --- |
-| Local reception on, no outdoor source | 48 / 148 | 10 / 12 | 5 / 6 | 63 / 166 |
-| Local reception on, with outdoor source | 60 / 162 | 10 / 16 | 7 / 10 | 77 / 188 |
-| Local reception off, no outdoor source | 42 / 130 | 10 / 12 | 5 / 6 | 57 / 148 |
+| Local reception on, no outdoor source | 48 / 146 | 10 / 12 | 5 / 6 | 63 / 164 |
+| Local reception on, with outdoor source | 60 / 160 | 10 / 16 | 7 / 10 | 77 / 186 |
+| Local reception off, no outdoor source | 42 / 128 | 10 / 12 | 5 / 6 | 57 / 146 |
 
-A room volume adds one enabled air change rate per unit that has one.
+A room volume adds one enabled air change rate per unit that has one (one more
+enabled and one more in total; the totals above are without a room volume).
 
 | Platform | Unique ID | Name | Unit | Default | Recorded | Needs |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -406,8 +415,9 @@ Each controllable zone master or Gemini unit receives the entities below. Config
 | Button | Reset filter status | Available when the filter status is Medium or Bad |
 | Calendar | Weekly schedule (editable when supported) | Enabled when a schedule exists |
 | Sensor | Signal strength, raw and in dBm | Disabled |
-| Sensors | Numeric twins of operating mode, fan speed, humidity target and filter status (long-term statistics) | Disabled |
+| Sensors | Numeric twins of operating mode, last operating mode, fan speed, humidity target, twilight sensor and filter status (long-term statistics) | Disabled |
 | Sensor | Last operating mode | Disabled |
+| Sensors | Filter maintenance recorded and valid until (slaves, with the maintenance option) | Disabled |
 | Sensors | Reported operating mode, humidity target and twilight sensor (exactly as the cloud reports them) | Disabled |
 | Sensor | Weekly schedule entries and details | Disabled when available |
 | Sensors | Device role, type, subtype, and cloud IDs | Disabled |

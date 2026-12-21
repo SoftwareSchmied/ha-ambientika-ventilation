@@ -207,7 +207,6 @@ def test_the_remaining_numeric_twins() -> None:
     coordinator = coordinator_with_status()
     set_status(coordinator, last_operating_mode="Off")
     values = {
-        "operating_mode_raw_num": 2,
         "last_operating_mode_num": 11,
         "light_sensor_level_num": LIGHT_SENSOR_LEVEL_INDEX["Low"],
     }

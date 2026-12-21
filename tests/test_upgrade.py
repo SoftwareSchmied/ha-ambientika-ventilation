@@ -441,6 +441,7 @@ async def test_retired_ticking_entities_are_removed(hass, cloud) -> None:
                 f"{MASTER}_last_seen_local",
                 f"{MASTER}_heartbeat_age",
                 f"{entry.entry_id}_cloud_last_success",
+                f"{MASTER}_operating_mode_raw_num",
             )
         )
     ]

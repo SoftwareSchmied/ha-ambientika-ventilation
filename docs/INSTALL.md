@@ -60,7 +60,8 @@ beta versions for the repository; every update needs a restart.
 
 An update from a beta removes the retired "last seen" sensors (`last_seen`,
 `last_seen_cloud`, `last_seen_local`, `heartbeat_age`, `cloud_last_success`
-and `measurement_last_valid`). Change automations, dashboards and templates
+and `measurement_last_valid`) and the duplicate twin `operating_mode_raw_num`
+(use `operating_mode_num`). Change automations, dashboards and templates
 that use them to the connection sensors, see [When did a unit last answer?](RELIABILITY.md#when-did-a-unit-last-answer).
 
 One limitation applies to an update from beta.1: raw source variants (the
@@ -159,16 +160,16 @@ Entities** and search for the key (for example `reset_filter`).
 | `fan_speed` | `fan_speed` | |
 | `humidity_raw` | `humidity_raw` | Diagnostic, disabled by default. |
 | `device_role`, `last_operating_mode`, `zone_index` | `device_role`, `last_operating_mode`, `zone_index` | Diagnostics, disabled by default. |
-| `operating_mode_num`, `fan_speed_num`, `humidity_level_num`, `filter_status_num` | same keys | Diagnostic, disabled; they let long-term statistics follow the enum. |
+| `operating_mode_num`, `fan_speed_num`, `humidity_level_num`, `filter_status_num`, `last_operating_mode_num`, `light_sensor_level_num` | same keys | Diagnostic, disabled; they let long-term statistics follow the enum. |
 | `air_quality_num` | `air_quality_index` | Derived sensor, see [DERIVED_DATA.md](DERIVED_DATA.md). |
-| `light_sensor_level_num`, `last_operating_mode_num`, `filter_status_raw_num`, `operating_mode_raw_num` | none | |
+| `operating_mode_raw_num`, `filter_status_raw_num` | `operating_mode_num`, `filter_status_num` | The numeric twins carry the unit's own value already. |
 | `humidity_alarm` | `humidity_alarm` | |
 | `night_alarm` | `night` | Binary sensor "Night detected". |
 | `filter_reset` | `reset_filter` | Button; offered at filter status Medium and Bad. |
 | `reset_state` | `filter_reset_status` | Diagnostic, disabled by default. |
 | `poll_failures` | `failed_readings` | Diagnostic, disabled by default. |
 | `last_status` | none | Replaced by the connection sensors (`cloud_connection`, `local_connection`): their `last_reported` is the time of the last contact. See [RELIABILITY.md](RELIABILITY.md). |
-| Filter acknowledged since / valid until | none | |
+| Filter acknowledged since / valid until | `filter_maintenance_since`, `filter_maintenance_until` | Timestamp diagnostics for slaves, disabled by default, only with the option "Record the filter maintenance of slaves". |
 | NeuraCell-X device | NeuraCell-X device | See [NEURACELL_X.md](NEURACELL_X.md); the options differ (no cloud meter as a source). |
 
 The vendor creates all entity types for slave units too; here a slave gets
@@ -221,7 +222,7 @@ These differences are intentional; the reasons are given where they matter.
   Set the timeout to the value you want under **Configure → NeuraCell-X dew-point control**.
 - **Outdoor weather.** The app takes the weather from a weather service. Here
   you choose a Home Assistant weather or sensor entity as the input (option
-  "Outdoor weather"), so any provider you already use works. There is no
+  "Outdoor weather entity"), so any provider you already use works. There is no
   weather icon and no outdoor air quality. See
   [DERIVED_DATA.md](DERIVED_DATA.md).
 - **Account and house management is not part of the integration.** Registering,

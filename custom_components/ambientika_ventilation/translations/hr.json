@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Stanje filtra (broj)"
       },
-      "operating_mode_raw_num": {
-        "name": "Način rada (prijavljeno, broj)"
-      },
       "last_operating_mode_num": {
         "name": "Zadnji način rada (broj)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Sekunde između ažuriranja iz oblaka (30 do 600).",
           "local_udp": "Automatski sluša do 60 sekundi nakon svakog pokretanja i nastavlja slušati samo ako se vaše jedinice čuju. Uključeno uvijek sluša i prijavljuje problem ako ništa ne stigne. Isključeno nikad ne sluša.",
-          "raw_variants": "Omogućuje dodatne varijante napajanja, rada i zadnjeg viđenja iz oblaka i lokalno. Prema zadanim postavkama stvaraju se onemogućene.",
+          "raw_variants": "Omogućuje dodatne varijante napajanja i rada iz oblaka i lokalno. Prema zadanim postavkama stvaraju se onemogućene.",
           "outdoor_weather": "Entitet vremena za vanjsku temperaturu i vlažnost. Omogućuje rekuperaciju topline, vanjsku točku rosišta i potencijal sušenja.",
           "outdoor_temperature": "Neobavezni senzor temperature; koristi se umjesto temperature entiteta vremena.",
           "outdoor_humidity": "Neobavezni senzor vlažnosti; koristi se umjesto vlažnosti entiteta vremena.",

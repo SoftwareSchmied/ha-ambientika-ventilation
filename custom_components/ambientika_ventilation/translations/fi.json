@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Suodattimen tila (numero)"
       },
-      "operating_mode_raw_num": {
-        "name": "Käyttötila (ilmoitettu, numero)"
-      },
       "last_operating_mode_num": {
         "name": "Viimeisin käyttötila (numero)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Sekuntia pilvipäivitysten välillä (30–600).",
           "local_udp": "Automaattinen kuuntelee enintään 60 sekuntia jokaisen käynnistyksen jälkeen ja jatkaa kuuntelua vain, jos laitteesi kuuluvat. Päällä kuuntelee aina ja ilmoittaa ongelmasta, jos mitään ei saapu. Pois ei kuuntele koskaan.",
-          "raw_variants": "Ota käyttöön virran, käynnissä-tilan ja viimeksi nähdyn lisäpilvi- ja paikallisvariantit. Ne luodaan oletuksena pois käytöstä.",
+          "raw_variants": "Ota käyttöön virran ja käynnissä-tilan lisäpilvi- ja paikallisvariantit. Ne luodaan oletuksena pois käytöstä.",
           "outdoor_weather": "Sääentiteetti ulkolämpötilalle ja -kosteudelle. Mahdollistaa lämmöntalteenoton, ulkoilman kastepisteen ja kuivumispotentiaalin.",
           "outdoor_temperature": "Valinnainen lämpötila-anturi; sitä käytetään sääentiteetin lämpötilan sijaan.",
           "outdoor_humidity": "Valinnainen kosteusanturi; sitä käytetään sääentiteetin kosteuden sijaan.",

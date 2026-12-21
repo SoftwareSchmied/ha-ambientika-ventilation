@@ -464,7 +464,7 @@ Options in the same dialog as above (**Configure**):
 | Outdoor temperature sensor, outdoor humidity sensor | Any temperature or humidity sensor | Optional. Replace the temperature or the humidity of the weather entity, or work without one. |
 | Filter hours count | Operating hours (default), Powered-on time | Whether the filter hours count only while the fan moves air or whenever the unit is on. |
 | Record the filter maintenance of slaves | Off (default), on | Shows the filter reset button on slaves; its press records the maintenance instead of expecting the unit's own counter to clear. The zone master is never reset implicitly. Untested on hardware. See "Filter reset of slaves". |
-| Validity of the maintenance record | 1 to 3650 days (default 90) | How long a recorded maintenance counts. It also ends when the unit's own filter status changes. |
+| Maintenance record validity | 1 to 3650 days (default 90) | How long a recorded maintenance counts. It also ends when the unit's own filter status changes. |
 | Failed polls before unavailable | 1 to 10 (default 3) | Failed cloud polls in a row after which the entities become unavailable; until then they keep their last values. A unit that reports itself offline is unavailable at once. |
 | Command merge window | 0 to 10000 ms (default 400) | Commands for one unit within this window are sent as one request; 0 sends each command alone. |
 | Create raw source variants | On, off | Enables the additional cloud and local variants. Switching it off disables again the variants the integration enabled; your own choices stay. |

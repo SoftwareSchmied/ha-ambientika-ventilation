@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Filterstatus (nummer)"
       },
-      "operating_mode_raw_num": {
-        "name": "Driftsmodus (rapportert, nummer)"
-      },
       "last_operating_mode_num": {
         "name": "Siste driftsmodus (nummer)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Sekunder mellom skyoppdateringer (30 til 600).",
           "local_udp": "Automatisk lytter i opptil 60 sekunder etter hver start og fortsetter bare å lytte hvis enhetene dine høres. På lytter alltid og melder et problem hvis ingenting kommer inn. Av lytter aldri.",
-          "raw_variants": "Aktiver de ekstra sky- og lokalvariantene av strøm, går og sist sett. De opprettes deaktivert som standard.",
+          "raw_variants": "Aktiver de ekstra sky- og lokalvariantene av strøm og går. De opprettes deaktivert som standard.",
           "outdoor_weather": "En værentitet for utendørstemperatur og luftfuktighet. Aktiverer varmegjenvinning, duggpunkt ute og tørkepotensial.",
           "outdoor_temperature": "Valgfri temperatursensor. Brukes i stedet for værentitetens temperatur.",
           "outdoor_humidity": "Valgfri luftfuktighetssensor. Brukes i stedet for værentitetens luftfuktighet.",

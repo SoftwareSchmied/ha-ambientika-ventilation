@@ -428,9 +428,6 @@
       "filter_status_num": {
         "default": "mdi:numeric"
       },
-      "operating_mode_raw_num": {
-        "default": "mdi:numeric"
-      },
       "last_operating_mode_num": {
         "default": "mdi:numeric"
       },

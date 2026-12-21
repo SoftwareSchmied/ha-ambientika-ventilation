@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 import random
+import re
 import time
 from collections import Counter
 from collections.abc import Callable, Iterable
@@ -850,12 +851,19 @@ def _payload_text(payload: object) -> str:
     return json.dumps(payload, ensure_ascii=False).casefold()
 
 
+_UNSAFE_TRACE_CHARACTERS = re.compile(r"[^A-Za-z0-9._:-]")
+
+
 def _trace_id(payload: object) -> str | None:
-    """Return the RFC 9110 problem trace identifier, if present."""
+    """Return the problem trace identifier, if present.
+
+    It ends up in log lines and the diagnostics, so only plain identifier
+    characters are kept and the length is limited.
+    """
     if isinstance(payload, dict):
         value = payload.get("traceId")
-        if isinstance(value, str) and value:
-            return value[:80]
+        if isinstance(value, str):
+            return _UNSAFE_TRACE_CHARACTERS.sub("", value[:200])[:80] or None
     return None
 
 

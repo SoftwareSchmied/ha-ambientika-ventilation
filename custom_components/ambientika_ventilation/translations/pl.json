@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Stan filtra (liczba)"
       },
-      "operating_mode_raw_num": {
-        "name": "Tryb pracy (zgłoszony, liczba)"
-      },
       "last_operating_mode_num": {
         "name": "Ostatni tryb pracy (liczba)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Sekundy między aktualizacjami z chmury (od 30 do 600).",
           "local_udp": "Automatycznie nasłuchuje do 60 sekund po każdym uruchomieniu i nasłuchuje dalej tylko wtedy, gdy słychać Twoje urządzenia. Włączone nasłuchuje zawsze i zgłasza problem, jeśli nic nie dociera. Wyłączone nigdy nie nasłuchuje.",
-          "raw_variants": "Włącz dodatkowe warianty chmurowe i lokalne zasilania, pracy i ostatniej aktywności. Domyślnie są tworzone jako wyłączone.",
+          "raw_variants": "Włącz dodatkowe warianty chmurowe i lokalne zasilania i pracy. Domyślnie są tworzone jako wyłączone.",
           "outdoor_weather": "Encja pogody dla temperatury i wilgotności na zewnątrz. Umożliwia odzysk ciepła, punkt rosy na zewnątrz i potencjał osuszania.",
           "outdoor_temperature": "Opcjonalny czujnik temperatury; używany zamiast temperatury z encji pogody.",
           "outdoor_humidity": "Opcjonalny czujnik wilgotności; używany zamiast wilgotności z encji pogody.",

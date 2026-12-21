@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Filter status (number)"
       },
-      "operating_mode_raw_num": {
-        "name": "Operating mode (reported, number)"
-      },
       "last_operating_mode_num": {
         "name": "Last operating mode (number)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Seconds between cloud updates (30 to 600).",
           "local_udp": "Automatic listens for up to 60 seconds after each start and keeps listening only if your units are heard. On always listens and reports a problem if nothing arrives. Off never listens.",
-          "raw_variants": "Enable the additional Cloud and local variants of power, running and last seen. They are created disabled by default.",
+          "raw_variants": "Enable the additional Cloud and local variants of power and running. They are created disabled by default.",
           "outdoor_weather": "A weather entity for the outdoor temperature and humidity. Enables heat recovery, outdoor dew point and drying potential.",
           "outdoor_temperature": "Optional temperature sensor; used instead of the weather entity's temperature.",
           "outdoor_humidity": "Optional humidity sensor; used instead of the weather entity's humidity.",

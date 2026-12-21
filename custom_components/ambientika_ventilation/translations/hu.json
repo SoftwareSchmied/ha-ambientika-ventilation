@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Szűrő állapota (szám)"
       },
-      "operating_mode_raw_num": {
-        "name": "Üzemmód (jelentett, szám)"
-      },
       "last_operating_mode_num": {
         "name": "Utolsó üzemmód (szám)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Másodpercek a felhőfrissítések között (30–600).",
           "local_udp": "Az Automatikus minden indítás után legfeljebb 60 másodpercig figyel, és csak akkor figyel tovább, ha az egységei hallhatók. A Be mindig figyel, és hibát jelez, ha semmi sem érkezik. A Ki soha nem figyel.",
-          "raw_variants": "A teljesítmény, a működés és az utolsó látás további felhős és helyi változatainak engedélyezése. Alapértelmezés szerint letiltva jönnek létre.",
+          "raw_variants": "A teljesítmény és a működés további felhős és helyi változatainak engedélyezése. Alapértelmezés szerint letiltva jönnek létre.",
           "outdoor_weather": "Időjárás-entitás a kültéri hőmérséklethez és páratartalomhoz. Lehetővé teszi a hővisszanyerést, a kültéri harmatpontot és a szárítási potenciált.",
           "outdoor_temperature": "Nem kötelező hőmérséklet-érzékelő; az időjárás-entitás hőmérséklete helyett használatos.",
           "outdoor_humidity": "Nem kötelező páratartalom-érzékelő; az időjárás-entitás páratartalma helyett használatos.",

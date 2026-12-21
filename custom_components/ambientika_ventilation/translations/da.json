@@ -751,9 +751,6 @@
       "filter_status_num": {
         "name": "Filterstatus (nummer)"
       },
-      "operating_mode_raw_num": {
-        "name": "Driftstilstand (rapporteret, nummer)"
-      },
       "last_operating_mode_num": {
         "name": "Seneste driftstilstand (nummer)"
       },
@@ -1016,7 +1013,7 @@
         "data_description": {
           "scan_interval": "Sekunder mellem skyopdateringer (30 til 600).",
           "local_udp": "Automatisk lytter i op til 60 sekunder efter hver start og fortsætter kun med at lytte, hvis dine enheder høres. Til lytter altid og melder et problem, hvis intet kommer ind. Fra lytter aldrig.",
-          "raw_variants": "Aktivér de ekstra sky- og lokalvarianter af strøm, kører og sidst set. De oprettes som standard deaktiveret.",
+          "raw_variants": "Aktivér de ekstra sky- og lokalvarianter af strøm og kører. De oprettes som standard deaktiveret.",
           "outdoor_weather": "En vejrentitet for udendørstemperatur og luftfugtighed. Aktiverer varmegenvinding, dugpunkt udenfor og tørrepotentiale.",
           "outdoor_temperature": "Valgfri temperatursensor. Bruges i stedet for vejrentitetens temperatur.",
           "outdoor_humidity": "Valgfri luftfugtighedssensor. Bruges i stedet for vejrentitetens luftfugtighed.",
