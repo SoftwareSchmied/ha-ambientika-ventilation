@@ -812,7 +812,9 @@ class AmbientikaHub:
         power = self._resolve(DATAPOINTS["power"], context, now).variants
         local = power.get(Source.LOCAL_UDP)
         cloud = power.get(Source.CLOUD)
-        if local is not None and local != record.last_power:
+        if local != record.last_power:
+            # A new claim, also after a pause without one (idle frames make no
+            # power claim), starts the grace of CONFLICT_CYCLES cloud cycles.
             record.last_power = local
             record.cycles = 0
         disagree = (

@@ -13,12 +13,6 @@ from custom_components.ambientika_ventilation.local.models import (
 from .hub_helpers import MASTER, SLAVE, cloud, device, local, make_hub
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-LOCAL-02: the cloud-cycle counter of the power conflict is only "
-    "reset when the local claim changes between non-None values; since local "
-    "power is only ever True or None it is reset once per device lifetime",
-)
 def test_a_new_local_power_on_gets_the_two_cycle_grace_before_a_conflict_counts() -> (
     None
 ):
