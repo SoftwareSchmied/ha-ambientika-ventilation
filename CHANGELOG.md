@@ -70,6 +70,34 @@ All notable changes to this project are documented here. The format follows
   pass (polls, heartbeats, freshness and analytics ticks) and assert that no
   entity writes a recorder row without a real change.
 
+### Entities and actions (stable)
+
+- Fixed: the house name sensor now follows `rename_house` at once. The same
+  holds for `rename_zone` and `rename_device`: a name the cloud accepted is
+  shown immediately and kept until the cloud reports it (at most ten minutes).
+- `set_state` with an unknown option now answers with a translated message that
+  names the option, instead of "400: Bad Request". The percentage of
+  `fan.set_percentage` is checked by Home Assistant itself (0 to 100); its
+  message cannot be changed by the integration.
+- During a short disagreement of local reception and cloud (data source
+  `degraded`, local frames stale for less than five minutes) the local-only
+  entities (physical fan stage, direction, coupling, `running_local`,
+  `power_local`) show `unknown` instead of `unavailable`. They are unavailable
+  when no data source is usable, or when the local link is lost.
+- The climate entity offers `fan_mode` for an automatic Night or Turbo speed
+  reported in Auto or Smart. It is read-only; writing stays limited to the
+  settable speeds.
+- New numeric twins (disabled by default): `operating_mode_raw_num`,
+  `last_operating_mode_num` and `light_sensor_level_num`. The twin of the raw
+  filter status already exists as `filter_status_num`.
+- New timestamp sensors (disabled by default, diagnostic, only for slave units
+  with the option "Record the filter maintenance of slaves"): the time the
+  maintenance was recorded and the time it is valid until.
+- The filter reset button has the attribute `reset_status` (idle, running,
+  confirmed, unconfirmed, acknowledged).
+- The zone topology (zone count and devices per zone, no identifiers) is written
+  to the debug log when it changes.
+
 ## [1.0.0-beta.2] - 2026-12-20
 
 Second beta of 1.0. It builds on beta.1 with closer parity to the official

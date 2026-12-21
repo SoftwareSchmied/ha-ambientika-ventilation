@@ -700,6 +700,12 @@
           "acknowledged": "Hooldus salvestatud"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Filtri hooldus registreeritud"
+      },
+      "filter_maintenance_until": {
+        "name": "Filtri hooldus kehtib kuni"
+      },
       "failed_readings": {
         "name": "Ebaõnnestunud näidud"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Filtri olek (number)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Töörežiim (teatatud, number)"
+      },
+      "last_operating_mode_num": {
+        "name": "Viimane töörežiim (number)"
+      },
+      "light_sensor_level_num": {
+        "name": "Hämaraandur (number)"
       },
       "zone_operating_mode": {
         "name": "Tsooni masteri töörežiim",

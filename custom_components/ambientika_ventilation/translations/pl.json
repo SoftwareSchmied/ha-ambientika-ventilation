@@ -700,6 +700,12 @@
           "acknowledged": "Konserwacja zapisana"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Konserwacja filtra zapisana"
+      },
+      "filter_maintenance_until": {
+        "name": "Konserwacja filtra ważna do"
+      },
       "failed_readings": {
         "name": "Nieudane odczyty"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Stan filtra (liczba)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Tryb pracy (zgłoszony, liczba)"
+      },
+      "last_operating_mode_num": {
+        "name": "Ostatni tryb pracy (liczba)"
+      },
+      "light_sensor_level_num": {
+        "name": "Czujnik zmierzchowy (liczba)"
       },
       "zone_operating_mode": {
         "name": "Tryb pracy master strefy",

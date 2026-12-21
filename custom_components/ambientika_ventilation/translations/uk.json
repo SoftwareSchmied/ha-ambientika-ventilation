@@ -700,6 +700,12 @@
           "acknowledged": "Обслуговування записано"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Обслуговування фільтра записано"
+      },
+      "filter_maintenance_until": {
+        "name": "Обслуговування фільтра діє до"
+      },
       "failed_readings": {
         "name": "Невдалі зчитування"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Стан фільтра (число)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Режим роботи (повідомлений, число)"
+      },
+      "last_operating_mode_num": {
+        "name": "Останній режим роботи (число)"
+      },
+      "light_sensor_level_num": {
+        "name": "Сутінковий датчик (число)"
       },
       "zone_operating_mode": {
         "name": "Режим роботи Master зони",

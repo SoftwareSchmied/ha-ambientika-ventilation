@@ -700,6 +700,12 @@
           "acknowledged": "Huolto tallennettu"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Suodattimen huolto kirjattu"
+      },
+      "filter_maintenance_until": {
+        "name": "Suodattimen huolto voimassa asti"
+      },
       "failed_readings": {
         "name": "Epäonnistuneet lukemat"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Suodattimen tila (numero)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Käyttötila (ilmoitettu, numero)"
+      },
+      "last_operating_mode_num": {
+        "name": "Viimeisin käyttötila (numero)"
+      },
+      "light_sensor_level_num": {
+        "name": "Hämäräanturi (numero)"
       },
       "zone_operating_mode": {
         "name": "Vyöhykkeen masterin käyttötila",

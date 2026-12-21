@@ -700,6 +700,12 @@
           "acknowledged": "Údržba zaznamenaná"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Údržba filtra zaznamenaná"
+      },
+      "filter_maintenance_until": {
+        "name": "Údržba filtra platí do"
+      },
       "failed_readings": {
         "name": "Neúspešné čítania"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Stav filtra (číslo)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Prevádzkový režim (hlásený, číslo)"
+      },
+      "last_operating_mode_num": {
+        "name": "Posledný prevádzkový režim (číslo)"
+      },
+      "light_sensor_level_num": {
+        "name": "Senzor súmraku (číslo)"
       },
       "zone_operating_mode": {
         "name": "Prevádzkový režim Master zóny",

@@ -81,6 +81,23 @@ class AmbientikaResetFilterButton(AmbientikaEntity, ButtonEntity):
             and status.filter_status in ("Medium", "Bad")
         )
 
+    @property
+    def extra_state_attributes(self) -> dict[str, str]:
+        """Show the outcome of the last reset (the same states as the sensor)."""
+        return {"reset_status": self.coordinator.filter_reset_status(self._serial)}
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the outcome of a reset, which changes without new data."""
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            self.coordinator.async_add_health_listener(self._on_reset_status)
+        )
+
+    @callback
+    def _on_reset_status(self) -> None:
+        # An unchanged rewrite only moves ``last_reported``; no recorder row.
+        self.async_write_ha_state()
+
     async def async_press(self) -> None:
         """Send the reset command; the read-back verification runs in the background."""
         await self.coordinator.async_reset_filter(self._serial)

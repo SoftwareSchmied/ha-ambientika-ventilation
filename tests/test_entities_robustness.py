@@ -250,8 +250,10 @@ async def test_set_state_action_is_registered_with_a_schema(hass, fan_platform) 
     schema = vol.Schema(fields)
     assert schema({"fan_speed": "high"}) == {"fan_speed": "high"}
     assert SET_STATE_SCHEMA({}) == {}
-    with pytest.raises(vol.Invalid):
+    with pytest.raises(ServiceValidationError) as error:
         schema({"fan_speed": "extreme"})
+    assert error.value.translation_key == "unsupported_select_option"
+    assert error.value.translation_placeholders == {"option": "extreme"}
     with pytest.raises(vol.Invalid):
         schema({"unknown_field": "x"})
 

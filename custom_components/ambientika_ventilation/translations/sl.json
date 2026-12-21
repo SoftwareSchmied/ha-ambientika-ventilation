@@ -700,6 +700,12 @@
           "acknowledged": "Vzdrževanje zabeleženo"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Vzdrževanje filtra zabeleženo"
+      },
+      "filter_maintenance_until": {
+        "name": "Vzdrževanje filtra velja do"
+      },
       "failed_readings": {
         "name": "Neuspela branja"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Stanje filtra (število)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Način delovanja (sporočen, število)"
+      },
+      "last_operating_mode_num": {
+        "name": "Zadnji način delovanja (število)"
+      },
+      "light_sensor_level_num": {
+        "name": "Senzor mraka (število)"
       },
       "zone_operating_mode": {
         "name": "Način delovanja Masterja cone",

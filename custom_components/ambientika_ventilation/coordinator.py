@@ -170,6 +170,11 @@ SLOT_CREATE_RETRY_DELAY = 1.0
 
 MAX_CYCLE_HISTORY = 20
 MAX_FIRMWARE_HISTORY = 10
+# How long a name that was just sent stays in place while the cloud still
+# reports the old one.
+PENDING_NAME_SECONDS = 600.0
+_RENAME_ID_FIELD = {"device": "device_id", "zone": "zone_id", "house": "house_id"}
+
 DEVICE_METADATA_FIELDS = (
     "name",
     "role",
@@ -377,6 +382,8 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         self.discovery_failures = 0
         self.next_discovery_attempt: datetime | None = None
         self._rediscovery_requested = False
+        # Names just sent by a rename, kept until the cloud reports them.
+        self._pending_names: dict[tuple[str, int], tuple[str, float]] = {}
         self.stale_devices = StaleDeviceTracker(hass, entry)
         self.reading_filter = ReadingFilter()
         """Plausibility filter of temperature and humidity."""
@@ -957,7 +964,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             raise
         except AmbientikaApiError:
             LOGGER.debug("Optional Ambientika house metadata is unavailable")
-        devices = parse_houses(houses, house_metadata)
+        devices = self._with_pending_names(parse_houses(houses, house_metadata))
         if not devices and self._known_devices:
             # An empty answer for an account that had devices is a cloud
             # problem, not a reason to remove every device.
@@ -2589,10 +2596,65 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             except AmbientikaApiError as err:
                 raise action_error("rename_failed") from err
             self._rename_registry_device(kind, serial, device.house_id, name)
+            self._apply_local_name(kind, target, name)
         self._rediscovery_requested = True
         self.next_discovery_attempt = None
         await self.async_request_refresh()
         return name
+
+    def _apply_local_name(self, kind: str, target: int, name: str) -> None:
+        """Show a name the cloud just accepted at once, before it is read back.
+
+        The name also survives discoveries until the cloud reports it (or
+        ``PENDING_NAME_SECONDS`` have passed), so a slow cloud read does not
+        bring the old name back for a moment.
+        """
+        self._pending_names[(kind, target)] = (
+            name,
+            time.monotonic() + PENDING_NAME_SECONDS,
+        )
+        self._known_devices = self._with_pending_names(self._known_devices, prune=False)
+        if self.data is None:
+            return
+        shown = {serial: item.device for serial, item in self.data.devices.items()}
+        updated = self._with_pending_names(shown, prune=False)
+        if updated == shown:
+            return
+        devices = {
+            serial: replace(item, device=updated[serial])
+            for serial, item in self.data.devices.items()
+        }
+        self.async_set_updated_data(replace(self.data, devices=devices))
+
+    def _with_pending_names(
+        self, devices: dict[str, AmbientikaDevice], *, prune: bool = True
+    ) -> dict[str, AmbientikaDevice]:
+        """Return the devices with the names of recent renames applied.
+
+        A rename ends (``prune``) once the devices carry its name or it is old.
+        """
+        if not self._pending_names:
+            return devices
+        now = time.monotonic()
+        fields = {"device": "name", "zone": "zone_name", "house": "house_name"}
+        result = dict(devices)
+        for (kind, target), (name, expires) in list(self._pending_names.items()):
+            field = fields[kind]
+            matching = [
+                serial
+                for serial, item in devices.items()
+                if getattr(item, _RENAME_ID_FIELD[kind]) == target
+            ]
+            if prune and (
+                now >= expires
+                or all(getattr(devices[serial], field) == name for serial in matching)
+            ):
+                del self._pending_names[(kind, target)]
+                continue
+            for serial in matching:
+                values: dict[str, Any] = {field: name}
+                result[serial] = replace(result[serial], **values)
+        return result
 
     def _rename_registry_device(
         self, kind: str, serial: str, house_id: int | None, name: str

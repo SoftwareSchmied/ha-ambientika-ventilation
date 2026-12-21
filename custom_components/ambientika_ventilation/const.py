@@ -336,6 +336,9 @@ HUMIDITY_LEVEL_INDEX: Final = {
 FILTER_STATUS_INDEX: Final = {
     status: index for index, status in enumerate(FILTER_STATUSES)
 }
+LIGHT_SENSOR_LEVEL_INDEX: Final = {
+    level: index for index, level in enumerate(LIGHT_SENSOR_LEVELS)
+}
 
 SLAVE_ROLES: Final = ("SlaveEqualMaster", "SlaveOppositeMaster")
 

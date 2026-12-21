@@ -700,6 +700,12 @@
           "acknowledged": "Apkope reģistrēta"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Filtra apkope reģistrēta"
+      },
+      "filter_maintenance_until": {
+        "name": "Filtra apkope derīga līdz"
+      },
       "failed_readings": {
         "name": "Neizdevušies nolasījumi"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Filtra statuss (skaitlis)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Darbības režīms (ziņotais, skaitlis)"
+      },
+      "last_operating_mode_num": {
+        "name": "Pēdējais darbības režīms (skaitlis)"
+      },
+      "light_sensor_level_num": {
+        "name": "Krēslas sensors (skaitlis)"
       },
       "zone_operating_mode": {
         "name": "Zonas galvenās ierīces darbības režīms",

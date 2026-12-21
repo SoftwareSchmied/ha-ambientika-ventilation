@@ -700,6 +700,12 @@
           "acknowledged": "Поддръжката е записана"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Поддръжка на филтъра записана"
+      },
+      "filter_maintenance_until": {
+        "name": "Поддръжката на филтъра важи до"
+      },
       "failed_readings": {
         "name": "Неуспешни отчитания"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Състояние на филтъра (число)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Режим на работа (отчетен, число)"
+      },
+      "last_operating_mode_num": {
+        "name": "Последен режим на работа (число)"
+      },
+      "light_sensor_level_num": {
+        "name": "Сензор за здрач (число)"
       },
       "zone_operating_mode": {
         "name": "Режим на работа на главното устройство в зоната",

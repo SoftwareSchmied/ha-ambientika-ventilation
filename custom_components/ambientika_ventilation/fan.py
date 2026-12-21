@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from typing import Any
 
 import voluptuous as vol
@@ -37,11 +38,28 @@ STATE_FIELDS: dict[str, tuple[str, ...]] = {
     "humidity_level": HUMIDITY_LEVELS,
     "light_sensor_level": LIGHT_SENSOR_LEVELS[1:],
 }
+
+
+def _option(values: tuple[str, ...]) -> Callable[[Any], str]:
+    """Return a check that names an unknown option in the user's language.
+
+    A plain ``vol.In`` only gives Home Assistant's "400: Bad Request" over the
+    REST API; this raises a translated validation error instead.
+    """
+    options = [API_TO_HA[value] for value in values]
+
+    def check(option: Any) -> str:
+        if option not in options:
+            raise validation_error(
+                "unsupported_select_option", placeholders={"option": str(option)}
+            )
+        return str(option)
+
+    return check
+
+
 SET_STATE_SCHEMA = vol.Schema(
-    {
-        vol.Optional(field): vol.In([API_TO_HA[value] for value in values])
-        for field, values in STATE_FIELDS.items()
-    }
+    {vol.Optional(field): _option(values) for field, values in STATE_FIELDS.items()}
 )
 
 

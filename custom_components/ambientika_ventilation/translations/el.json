@@ -700,6 +700,12 @@
           "acknowledged": "Η συντήρηση καταγράφηκε"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Συντήρηση φίλτρου καταγράφηκε"
+      },
+      "filter_maintenance_until": {
+        "name": "Συντήρηση φίλτρου ισχύει έως"
+      },
       "failed_readings": {
         "name": "Αποτυχημένες αναγνώσεις"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Κατάσταση φίλτρου (αριθμός)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Λειτουργία (αναφερόμενη, αριθμός)"
+      },
+      "last_operating_mode_num": {
+        "name": "Τελευταία λειτουργία (αριθμός)"
+      },
+      "light_sensor_level_num": {
+        "name": "Αισθητήρας λυκόφωτος (αριθμός)"
       },
       "zone_operating_mode": {
         "name": "Λειτουργία κύριας συσκευής ζώνης",

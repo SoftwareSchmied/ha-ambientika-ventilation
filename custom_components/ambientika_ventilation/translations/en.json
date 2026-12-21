@@ -700,6 +700,12 @@
           "acknowledged": "Maintenance recorded"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Filter maintenance recorded"
+      },
+      "filter_maintenance_until": {
+        "name": "Filter maintenance valid until"
+      },
       "failed_readings": {
         "name": "Failed readings"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Filter status (number)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Operating mode (reported, number)"
+      },
+      "last_operating_mode_num": {
+        "name": "Last operating mode (number)"
+      },
+      "light_sensor_level_num": {
+        "name": "Twilight sensor (number)"
       },
       "zone_operating_mode": {
         "name": "Zone master operating mode",
