@@ -224,9 +224,9 @@ These differences are intentional; the reasons are given where they matter.
   account, creating or deleting houses and zones, assigning units and managing
   roles are done in the Ambientika app. They are administrative or destructive
   and not needed for automation. Renaming houses, zones and units is supported.
-- **Night is not writable.** The cloud rejects `Night` as a fan speed; Night is
-  an operating mode. The vendor's fan speed select maps Night silently to Low,
-  which is not done here.
+- **Night is not a writable fan speed.** Night is an operating mode. When a
+  unit reports Night as its speed (for example in Auto or Smart), it is shown
+  read-only here instead of being shown as Low.
 
 ### Deleting and setting up this integration again
 
