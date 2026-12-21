@@ -700,6 +700,12 @@
           "acknowledged": "Održavanje zabilježeno"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Održavanje filtra zabilježeno"
+      },
+      "filter_maintenance_until": {
+        "name": "Održavanje filtra vrijedi do"
+      },
       "failed_readings": {
         "name": "Neuspjela očitanja"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Stanje filtra (broj)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Način rada (prijavljeno, broj)"
+      },
+      "last_operating_mode_num": {
+        "name": "Zadnji način rada (broj)"
+      },
+      "light_sensor_level_num": {
+        "name": "Senzor sumraka (broj)"
       },
       "zone_operating_mode": {
         "name": "Način rada Mastera zone",

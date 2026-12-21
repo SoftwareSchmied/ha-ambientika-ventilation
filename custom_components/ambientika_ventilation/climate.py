@@ -146,7 +146,11 @@ class AmbientikaClimate(AmbientikaEntity, ClimateEntity):
             | ClimateEntityFeature.TURN_OFF
             | ClimateEntityFeature.PRESET_MODE
         )
-        if mode_allows_setting(status.operating_mode, "fan_speed"):
+        # An automatic Night or Turbo speed (reported in Auto and Smart) is shown
+        # read-only; writing stays limited to the settable speeds.
+        if mode_allows_setting(
+            status.operating_mode, "fan_speed"
+        ) or status.fan_speed in ("Night", "Turbo"):
             features |= ClimateEntityFeature.FAN_MODE
         if mode_allows_setting(status.operating_mode, "humidity_level"):
             features |= ClimateEntityFeature.TARGET_HUMIDITY

@@ -78,6 +78,12 @@ class ResolvedValue:
     """Raw value per source (None when the source has nothing usable)."""
     fresh: frozenset[Source] = frozenset()
     """Sources that are usable now, whether or not they make a claim."""
+    holding: bool = False
+    """The local link is briefly out of step with a fresh cloud (``degraded``).
+
+    Entities that only show local values stay "unknown" instead of
+    "unavailable" while this holds.
+    """
 
     @property
     def available(self) -> bool:
@@ -608,6 +614,13 @@ class AmbientikaHub:
             self._local.pop(zone, None)
             self._streak.pop(zone, None)
         if changed:
+            sizes = sorted(len(serials) for serials in self._zones.values())
+            _LOGGER.debug(
+                "Zone topology: %d zones with %s devices, %d devices without a zone",
+                len(sizes),
+                sizes,
+                sum(1 for entry in topology.values() if entry.zone_key is None),
+            )
             for callback in list(self._topology_subs.values()):
                 self._call(callback, frozenset(topology))
 
@@ -757,9 +770,13 @@ class AmbientikaHub:
             chosen = local[0]
         else:
             chosen = rest[0] if rest else None
+        holding = (
+            context.liveness.data_source == DATA_SOURCE_DEGRADED
+            and context.liveness.local_freshness in (Freshness.FRESH, Freshness.STALE)
+        )
         if chosen is None:
             return ResolvedValue(
-                key, description.stale_value, None, None, variants, fresh
+                key, description.stale_value, None, None, variants, fresh, holding
             )
         if chosen in LOCAL_SOURCES:
             age = inputs.local.age_s if inputs.local is not None else None
@@ -767,7 +784,9 @@ class AmbientikaHub:
             age = context.expected_age_s
         else:
             age = inputs.cloud_age_s
-        return ResolvedValue(key, variants[chosen], chosen, age, variants, fresh)
+        return ResolvedValue(
+            key, variants[chosen], chosen, age, variants, fresh, holding
+        )
 
     @staticmethod
     def _signature(
@@ -778,6 +797,7 @@ class AmbientikaHub:
             resolved.source,
             tuple(resolved.variants.items()),
             resolved.fresh,
+            resolved.holding,
         )
 
     def _confirm_expected(self, serial: str, record: _Record, now: float) -> None:

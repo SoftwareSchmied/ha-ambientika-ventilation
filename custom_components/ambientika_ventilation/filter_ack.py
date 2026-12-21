@@ -54,6 +54,11 @@ class FilterAcknowledgements:
         self._records: dict[str, dict[str, Any]] = {}
         self._timers: dict[str, CALLBACK_TYPE] = {}
 
+    @property
+    def ttl_seconds(self) -> float:
+        """Return how long a record stays valid."""
+        return self._ttl_s
+
     async def async_load(self) -> None:
         """Read the stored records; without the option nothing is kept."""
         stored = await async_load_store(self._store)

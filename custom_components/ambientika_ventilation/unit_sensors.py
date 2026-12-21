@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -16,6 +17,7 @@ from homeassistant.core import callback
 from .const import FILTER_RESET_STATES
 from .coordinator import AmbientikaCoordinator
 from .entity import AmbientikaEntity
+from .models import is_slave_device
 
 FILTER_RESET_STATUS = SensorEntityDescription(
     key="filter_reset_status",
@@ -29,6 +31,20 @@ FAILED_READINGS = SensorEntityDescription(
     key="failed_readings",
     translation_key="failed_readings",
     state_class=SensorStateClass.TOTAL_INCREASING,
+    entity_category=EntityCategory.DIAGNOSTIC,
+    entity_registry_enabled_default=False,
+)
+FILTER_MAINTENANCE_SINCE = SensorEntityDescription(
+    key="filter_maintenance_since",
+    translation_key="filter_maintenance_since",
+    device_class=SensorDeviceClass.TIMESTAMP,
+    entity_category=EntityCategory.DIAGNOSTIC,
+    entity_registry_enabled_default=False,
+)
+FILTER_MAINTENANCE_UNTIL = SensorEntityDescription(
+    key="filter_maintenance_until",
+    translation_key="filter_maintenance_until",
+    device_class=SensorDeviceClass.TIMESTAMP,
     entity_category=EntityCategory.DIAGNOSTIC,
     entity_registry_enabled_default=False,
 )
@@ -77,6 +93,35 @@ class AmbientikaFilterResetStatusSensor(_UnitHealthSensor):
         return self.coordinator.filter_reset_status(self._serial)
 
 
+class AmbientikaFilterMaintenanceSensor(_UnitHealthSensor):
+    """Start or end of the recorded filter maintenance of a slave unit.
+
+    Both times only change when a maintenance is recorded or ends, so the
+    sensors cost no recorder rows in a steady state.
+    """
+
+    def __init__(
+        self,
+        coordinator: AmbientikaCoordinator,
+        serial: str,
+        description: SensorEntityDescription,
+    ) -> None:
+        """Initialize the sensor."""
+        super().__init__(coordinator, serial, description)
+        self._until = description is FILTER_MAINTENANCE_UNTIL
+
+    @property
+    def native_value(self) -> datetime | None:
+        """Return the time of the record, None while there is no record."""
+        record = self.coordinator.filter_acks.record(self._serial)
+        if record is None:
+            return None
+        seconds = float(record["acked_at"])
+        if self._until:
+            seconds += self.coordinator.filter_acks.ttl_seconds
+        return datetime.fromtimestamp(seconds, UTC).replace(microsecond=0)
+
+
 class AmbientikaFailedReadingsSensor(_UnitHealthSensor):
     """Number of failed status readings; the attributes describe the last outage."""
 
@@ -110,4 +155,18 @@ def new_unit_health_sensors(
         known.add(serial)
         entities.append(AmbientikaFilterResetStatusSensor(coordinator, serial))
         entities.append(AmbientikaFailedReadingsSensor(coordinator, serial))
+    # Slaves can be recorded as maintained only with the option; a unit that
+    # becomes a slave later gets the sensors then.
+    if coordinator.filter_acks.enabled:
+        for serial, device_data in coordinator.data.devices.items():
+            marker = f"{serial}#maintenance"
+            if marker in known or not is_slave_device(
+                device_data.device, device_data.status
+            ):
+                continue
+            known.add(marker)
+            entities.extend(
+                AmbientikaFilterMaintenanceSensor(coordinator, serial, description)
+                for description in (FILTER_MAINTENANCE_SINCE, FILTER_MAINTENANCE_UNTIL)
+            )
     return entities

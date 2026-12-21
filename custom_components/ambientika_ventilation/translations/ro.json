@@ -700,6 +700,12 @@
           "acknowledged": "Întreținere înregistrată"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Întreținerea filtrului înregistrată"
+      },
+      "filter_maintenance_until": {
+        "name": "Întreținerea filtrului valabilă până la"
+      },
       "failed_readings": {
         "name": "Citiri eșuate"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Starea filtrului (număr)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Mod de funcționare (raportat, număr)"
+      },
+      "last_operating_mode_num": {
+        "name": "Ultimul mod de funcționare (număr)"
+      },
+      "light_sensor_level_num": {
+        "name": "Senzor crepuscular (număr)"
       },
       "zone_operating_mode": {
         "name": "Modul de funcționare al master-ului zonei",

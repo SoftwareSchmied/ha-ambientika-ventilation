@@ -700,6 +700,12 @@
           "acknowledged": "Manutenzione registrata"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Manutenzione del filtro registrata"
+      },
+      "filter_maintenance_until": {
+        "name": "Manutenzione del filtro valida fino al"
+      },
       "failed_readings": {
         "name": "Letture non riuscite"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Stato del filtro (numero)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Modalità di funzionamento (comunicata, numero)"
+      },
+      "last_operating_mode_num": {
+        "name": "Ultima modalità di funzionamento (numero)"
+      },
+      "light_sensor_level_num": {
+        "name": "Crepuscolare (numero)"
       },
       "zone_operating_mode": {
         "name": "Modalità di funzionamento del master della zona",

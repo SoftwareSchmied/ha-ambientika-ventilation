@@ -700,6 +700,12 @@
           "acknowledged": "Priežiūra užfiksuota"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Filtro priežiūra užregistruota"
+      },
+      "filter_maintenance_until": {
+        "name": "Filtro priežiūra galioja iki"
+      },
       "failed_readings": {
         "name": "Nepavykę nuskaitymai"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Filtro būsena (skaičius)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Veikos režimas (pranešamas, skaičius)"
+      },
+      "last_operating_mode_num": {
+        "name": "Paskutinis veikos režimas (skaičius)"
+      },
+      "light_sensor_level_num": {
+        "name": "Prieblandos jutiklis (skaičius)"
       },
       "zone_operating_mode": {
         "name": "Zonos pagrindinio įrenginio veikos režimas",

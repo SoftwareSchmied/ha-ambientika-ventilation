@@ -700,6 +700,12 @@
           "acknowledged": "Wartung aufgezeichnet"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Filterwartung erfasst"
+      },
+      "filter_maintenance_until": {
+        "name": "Filterwartung gültig bis"
+      },
       "failed_readings": {
         "name": "Fehlgeschlagene Abfragen des Geräts"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Filterstatus (Zahl)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Betriebsart (gemeldet, Zahl)"
+      },
+      "last_operating_mode_num": {
+        "name": "Letzte Betriebsart (Zahl)"
+      },
+      "light_sensor_level_num": {
+        "name": "Dämmerungssensor (Zahl)"
       },
       "zone_operating_mode": {
         "name": "Betriebsart des Zonen-Masters",

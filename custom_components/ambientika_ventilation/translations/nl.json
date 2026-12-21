@@ -700,6 +700,12 @@
           "acknowledged": "Onderhoud vastgelegd"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Filteronderhoud vastgelegd"
+      },
+      "filter_maintenance_until": {
+        "name": "Filteronderhoud geldig tot"
+      },
       "failed_readings": {
         "name": "Mislukte metingen"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Filterstatus (nummer)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Bedrijfsmodus (gemeld, nummer)"
+      },
+      "last_operating_mode_num": {
+        "name": "Laatste bedrijfsmodus (nummer)"
+      },
+      "light_sensor_level_num": {
+        "name": "Schemersensor (nummer)"
       },
       "zone_operating_mode": {
         "name": "Bedrijfsmodus zone-master",

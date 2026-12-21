@@ -700,6 +700,12 @@
           "acknowledged": "Manteniment registrat"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Manteniment del filtre registrat"
+      },
+      "filter_maintenance_until": {
+        "name": "Manteniment del filtre vàlid fins a"
+      },
       "failed_readings": {
         "name": "Lectures fallides"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Estat del filtre (número)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Mode de funcionament (notificat, número)"
+      },
+      "last_operating_mode_num": {
+        "name": "Darrer mode de funcionament (número)"
+      },
+      "light_sensor_level_num": {
+        "name": "Sensor crepuscular (número)"
       },
       "zone_operating_mode": {
         "name": "Mode de funcionament del master de la zona",

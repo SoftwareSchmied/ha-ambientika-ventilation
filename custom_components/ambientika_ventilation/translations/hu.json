@@ -700,6 +700,12 @@
           "acknowledged": "Karbantartás rögzítve"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Szűrőkarbantartás rögzítve"
+      },
+      "filter_maintenance_until": {
+        "name": "Szűrőkarbantartás érvényes eddig"
+      },
       "failed_readings": {
         "name": "Sikertelen leolvasások"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Szűrő állapota (szám)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Üzemmód (jelentett, szám)"
+      },
+      "last_operating_mode_num": {
+        "name": "Utolsó üzemmód (szám)"
+      },
+      "light_sensor_level_num": {
+        "name": "Alkonyatérzékelő (szám)"
       },
       "zone_operating_mode": {
         "name": "Zóna főegységének üzemmódja",

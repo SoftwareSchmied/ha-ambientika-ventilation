@@ -700,6 +700,12 @@
           "acknowledged": "Vedligeholdelse registreret"
         }
       },
+      "filter_maintenance_since": {
+        "name": "Filtervedligeholdelse registreret"
+      },
+      "filter_maintenance_until": {
+        "name": "Filtervedligeholdelse gælder til"
+      },
       "failed_readings": {
         "name": "Mislykkede aflæsninger"
       },
@@ -744,6 +750,15 @@
       },
       "filter_status_num": {
         "name": "Filterstatus (nummer)"
+      },
+      "operating_mode_raw_num": {
+        "name": "Driftstilstand (rapporteret, nummer)"
+      },
+      "last_operating_mode_num": {
+        "name": "Seneste driftstilstand (nummer)"
+      },
+      "light_sensor_level_num": {
+        "name": "Skumringssensor (nummer)"
       },
       "zone_operating_mode": {
         "name": "Zone-masterens driftstilstand",

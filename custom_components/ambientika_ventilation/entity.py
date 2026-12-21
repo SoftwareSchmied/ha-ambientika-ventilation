@@ -16,7 +16,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CLOUD_DEVICE_PREFIX, DOMAIN, HOUSE_DEVICE_PREFIX
 from .coordinator import AmbientikaCoordinator, firmware_text
-from .datapoints import Source, variant_keys
+from .datapoints import DATAPOINTS, LOCAL_SOURCES, Source, variant_keys
 from .hub import AmbientikaHub, CloudHealth, ResolvedValue
 from .models import AmbientikaDevice, AmbientikaDeviceData, AmbientikaStatus
 
@@ -235,15 +235,27 @@ class AmbientikaHubEntity(AmbientikaEntity):
 
         A fresh source that makes no claim (the idle fan stage, a power value
         the local frame cannot give) shows "unknown"; only when no source is
-        usable at all the entity is unavailable.
+        usable at all the entity is unavailable (except for local-only entities
+        during a short local/cloud conflict, see ``ResolvedValue.holding``).
         """
         if self._serial not in self.coordinator.data.devices:
             return False
         if self.hub_value is not None:
             return True
         variant = self._hub_fields.variant
-        return self._resolved.reachable(
+        if self._resolved.reachable(
             None if variant is None else VARIANT_SOURCES[variant]
+        ):
+            return True
+        # A short disagreement of local and cloud (data source "degraded"): an
+        # entity that only shows local values stays "unknown", not unavailable.
+        sources = (
+            DATAPOINTS[self._hub_fields.datapoint].sources
+            if variant is None
+            else VARIANT_SOURCES[variant]
+        )
+        return self._resolved.holding and all(
+            source in LOCAL_SOURCES for source in sources
         )
 
     @property
