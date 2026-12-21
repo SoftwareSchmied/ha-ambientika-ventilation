@@ -70,6 +70,32 @@ All notable changes to this project are documented here. The format follows
   pass (polls, heartbeats, freshness and analytics ticks) and assert that no
   entity writes a recorder row without a real change.
 
+### Derived data (stable)
+
+- `humidity_average` and `temperature_average` no longer stay unknown for hours
+  while a unit is off. When the live mean ends (about ten minutes after the
+  ventilation stopped) the last mean is held for up to the hold time (12 hours,
+  like `room_humidity`). While it is held the entity has the attributes `held`
+  (true) and `held_since` (when the mean was last live); both change only when a
+  unit stops or starts again. The held mean also survives a restart.
+- `humidity_comfort` is derived from the held humidity, consistent with
+  `room_humidity`: it is no longer unknown while the unit is off. Whether the
+  reading is current is in the attribute `measurement_context`.
+- The command latencies (`command_latency`, the cloud and local latency and the
+  average) are kept over a restart (an optional field of the store; older stores
+  load as before).
+- `smart_behaviour` is `idle` while the unit is switched off (it was unknown).
+  In every other mode that is not Smart it stays unknown.
+- Fewer recorder rows: the values derived from the room and outdoor readings
+  (absolute humidity, dew point, distance to the setpoint, comfort, room
+  temperature and humidity, the averages, drying potential, outdoor dew point and
+  absolute humidity) are written at most every 5 minutes. A change after a quiet
+  window is written at once, the exact value at the end of every window. The raw
+  cloud sensors, the physical states (running, direction, stage, measurement
+  context), the alarms and the threshold states (`measurement_valid`,
+  `outdoor_humidifies`) are not delayed. A guard test covers ten minutes of
+  readings that change every minute.
+
 ## [1.0.0-beta.2] - 2026-12-20
 
 Second beta of 1.0. It builds on beta.1 with closer parity to the official

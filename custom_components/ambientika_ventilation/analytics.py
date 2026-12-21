@@ -392,6 +392,8 @@ class _Device:
     held_at: datetime | None = None
     avg_temperature: WindowMean = field(default_factory=WindowMean)
     avg_humidity: WindowMean = field(default_factory=WindowMean)
+    avg_last: dict[str, tuple[float, datetime]] = field(default_factory=dict)
+    """Last live mean per quantity and when it was computed (held afterwards)."""
     timed_started: datetime | None = None
     # command statistics
     cmd_sent: int = 0
@@ -811,7 +813,18 @@ class AnalyticsEngine:
                     "humidity": dev.held_humidity,
                     "at": _iso(dev.held_at),
                 },
+                "average": {
+                    name: {"value": value, "at": _iso(at)}
+                    for name, (value, at) in dev.avg_last.items()
+                },
                 "timed_started": _iso(dev.timed_started),
+                "latency": {
+                    "last": dev.latency_last,
+                    "cloud": dev.latency_cloud,
+                    "local": dev.latency_local,
+                    "sum": sum(dev.latencies),
+                    "count": len(dev.latencies),
+                },
                 "commands": {
                     "sent": dev.cmd_sent,
                     "confirmed": dev.cmd_confirmed,
@@ -918,7 +931,29 @@ class AnalyticsEngine:
             dev.held_temperature = _number(held.get("temperature"))
             dev.held_humidity = _number(held.get("humidity"))
             dev.held_at = _dt(held.get("at"))
+        average = stored.get("average")
+        if isinstance(average, Mapping):
+            # Absent in stores written before: the means start unknown.
+            for name in ("temperature", "humidity"):
+                item = average.get(name)
+                if not isinstance(item, Mapping):
+                    continue
+                value, at = _number(item.get("value")), _dt(item.get("at"))
+                if value is not None and at is not None:
+                    dev.avg_last[name] = (value, at)
         dev.timed_started = _dt(stored.get("timed_started"))
+        latency = stored.get("latency")
+        if isinstance(latency, Mapping):
+            # Absent in stores written before: the latencies start unknown.
+            dev.latency_last = _opt_fl(latency.get("last"))
+            dev.latency_cloud = _opt_fl(latency.get("cloud"))
+            dev.latency_local = _opt_fl(latency.get("local"))
+            count = min(_int(latency.get("count")), LATENCY_WINDOW)
+            total = _fl(latency.get("sum"))
+            if count > 0:
+                # The window is rebuilt from its mean: the average is exact and
+                # the new latencies push the restored ones out as before.
+                dev.latencies.extend([total / count] * count)
         commands = stored.get("commands")
         if isinstance(commands, Mapping):
             dev.cmd_sent = _int(commands.get("sent"))
@@ -1322,12 +1357,14 @@ class AnalyticsEngine:
         out["humidity_setpoint_distance"] = (
             held_h - setpoint if held_h is not None and setpoint is not None else None
         )
-        out["comfort"] = comfort_class(held_h) if valid and held_h is not None else None
+        # Like room_humidity: the last valid reading counts up to the hold time;
+        # measurement_context tells whether it is current.
+        out["comfort"] = comfort_class(held_h) if held_h is not None else None
         out["room_temperature"] = held_t
         out["room_humidity"] = held_h
         out["measurement_valid"] = valid
         out["measurement_context"] = context
-        out.update(self._averages(dev, snap, valid, now, serial))
+        out.update(self._averages(dev, snap, valid, now, wall, serial))
         potential = drying_potential(indoor_ah, outdoor)
         out["drying_potential"] = potential
         out["outdoor_humidifies"] = would_humidify(potential, cfg.humidify_margin)
@@ -1351,9 +1388,14 @@ class AnalyticsEngine:
         snap: Snapshot,
         valid: bool,
         now: float,
+        wall: datetime,
         serial: str,
-    ) -> dict[str, float | None]:
-        """Feed valid room readings to the sliding means; idle ones never enter."""
+    ) -> dict[str, Any]:
+        """Feed valid room readings to the sliding means; idle ones never enter.
+
+        When the live mean ends (the unit stopped), the last one is held up to
+        ``hold_max_age_s``, flagged ``<key>_held`` with ``<key>_held_since``.
+        """
         cfg = self.config
         unit = cfg.averaging.get(serial) or UnitAveraging()
         feed = valid and not snap.readings_held
@@ -1376,24 +1418,40 @@ class AnalyticsEngine:
             snap.temperature if feed and psy.plausible(snap.temperature, 0.0) else None
         )
         humidity = snap.humidity if feed and psy.plausible(0.0, snap.humidity) else None
-        return {
-            "temperature_avg": dev.avg_temperature.update(
+        out: dict[str, Any] = {}
+        for name, window_mean, reading, hysteresis in (
+            ("temperature", dev.avg_temperature, temperature, temperature_hysteresis),
+            ("humidity", dev.avg_humidity, humidity, humidity_hysteresis),
+        ):
+            live = window_mean.update(
                 now,
-                temperature,
+                reading,
                 window_s=window,
                 max_gap_s=gap,
-                hysteresis=temperature_hysteresis,
+                hysteresis=hysteresis,
                 max_age_s=max_age,
-            ),
-            "humidity_avg": dev.avg_humidity.update(
-                now,
-                humidity,
-                window_s=window,
-                max_gap_s=gap,
-                hysteresis=humidity_hysteresis,
-                max_age_s=max_age,
-            ),
-        }
+            )
+            value, since = self._hold_mean(dev, name, live, wall)
+            key = f"{name}_avg"
+            out[key] = value
+            out[f"{key}_held"] = None if value is None else since is not None
+            out[f"{key}_held_since"] = since
+        return out
+
+    def _hold_mean(
+        self, dev: _Device, name: str, live: float | None, wall: datetime
+    ) -> tuple[float | None, datetime | None]:
+        """Return the mean to show and, when it is held, the time it was last live."""
+        if live is not None:
+            dev.avg_last[name] = (live, wall)
+            return live, None
+        last = dev.avg_last.get(name)
+        if last is None:
+            return None, None
+        value, at = last
+        if (wall - at).total_seconds() > self.config.hold_max_age_s:
+            return None, None
+        return value, at
 
     def _setpoint(self, snap: Snapshot) -> float | None:
         if snap.operating_mode == "AwayHome":
@@ -1518,6 +1576,9 @@ class AnalyticsEngine:
     def _smart(
         self, dev: _Device, snap: Snapshot, moment: _Moment, now: float
     ) -> str | None:
+        if snap.operating_mode == "Off":
+            # The unit is off: the Smart automation has nothing to do.
+            return "idle"
         if snap.operating_mode != "Smart" or moment.ventilating is None:
             return None
         if not moment.ventilating:
@@ -1691,10 +1752,11 @@ class AnalyticsEngine:
                 values[key] = value
         changed = self._gate.filter(scope_id, values, now)
         # A change of the "partial" mark is shown at once with the value.
+        # Likewise the "held" mark of a mean that is held after the unit stopped.
         partial = frozenset(
-            key.removesuffix("_partial")
+            key.removesuffix("_partial").removesuffix("_held")
             for key, value in raw.items()
-            if key.endswith("_partial") and value
+            if key.endswith(("_partial", "_held")) and value
         )
         for key in partial ^ self._partial.get(scope_id, frozenset()):
             if key in values and key not in changed:

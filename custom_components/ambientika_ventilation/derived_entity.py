@@ -58,7 +58,8 @@ class AmbientikaDerivedEntity(Entity):
         values = self._analytics.values(self._scope_id)
         for key in self._derived.attributes:
             if (value := values.get(key)) is not None:
-                attributes[key] = value
+                # ``<key>_held`` of the key ``<key>`` is the attribute ``held``.
+                attributes[key.removeprefix(f"{self._derived.key}_")] = value
         if self._derived.partial and values.get(f"{self._derived.key}_partial"):
             attributes["partial"] = True
         return attributes or None

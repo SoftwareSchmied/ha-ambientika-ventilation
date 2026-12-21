@@ -29,6 +29,14 @@ DIAGNOSTIC: Final = "diagnostic"
 ACCUMULATOR_INTERVAL_S: Final = 300.0
 """Minimum time between two writes of a counter that grows while a unit runs."""
 
+DERIVED_INTERVAL_S: Final = 300.0
+"""Minimum time between two writes of a value derived from a room or outdoor
+reading. The first change after a quiet window is written at once and the exact
+value at the end of every window, so a reading that arrives every minute causes
+at most one row per five minutes and value. Physical states (running,
+direction, stage, measurement context), alarms and threshold states are not
+throttled this way."""
+
 MEASUREMENT: Final = "measurement"
 TOTAL_INCREASING: Final = "total_increasing"
 
@@ -460,7 +468,7 @@ def _build() -> tuple[DerivedDescription, ...]:
             state_class=MEASUREMENT,
             precision=1,
             min_change=0.1,
-            min_interval_s=60.0,
+            min_interval_s=DERIVED_INTERVAL_S,
         )
     )
     d.append(
@@ -473,7 +481,7 @@ def _build() -> tuple[DerivedDescription, ...]:
             state_class=MEASUREMENT,
             precision=1,
             min_change=0.1,
-            min_interval_s=60.0,
+            min_interval_s=DERIVED_INTERVAL_S,
         )
     )
     d.append(
@@ -497,7 +505,7 @@ def _build() -> tuple[DerivedDescription, ...]:
             state_class=MEASUREMENT,
             precision=0,
             min_change=1.0,
-            min_interval_s=60.0,
+            min_interval_s=DERIVED_INTERVAL_S,
         )
     )
     d.append(
@@ -507,7 +515,8 @@ def _build() -> tuple[DerivedDescription, ...]:
             "Feuchtekomfort",
             device_class="enum",
             options=COMFORT_OPTIONS,
-            min_interval_s=60.0,
+            min_interval_s=DERIVED_INTERVAL_S,
+            attributes=("measurement_context",),
         )
     )
     d.append(
@@ -520,7 +529,7 @@ def _build() -> tuple[DerivedDescription, ...]:
             state_class=MEASUREMENT,
             precision=0,
             min_change=1.0,
-            min_interval_s=60.0,
+            min_interval_s=DERIVED_INTERVAL_S,
             attributes=("measurement_context",),
         )
     )
@@ -534,7 +543,7 @@ def _build() -> tuple[DerivedDescription, ...]:
             state_class=MEASUREMENT,
             precision=0,
             min_change=1.0,
-            min_interval_s=60.0,
+            min_interval_s=DERIVED_INTERVAL_S,
             attributes=("measurement_context",),
         )
     )
@@ -548,7 +557,8 @@ def _build() -> tuple[DerivedDescription, ...]:
             state_class=MEASUREMENT,
             precision=1,
             min_change=0.1,
-            min_interval_s=60.0,
+            min_interval_s=DERIVED_INTERVAL_S,
+            attributes=("temperature_avg_held", "temperature_avg_held_since"),
         )
     )
     d.append(
@@ -561,7 +571,8 @@ def _build() -> tuple[DerivedDescription, ...]:
             state_class=MEASUREMENT,
             precision=1,
             min_change=0.1,
-            min_interval_s=60.0,
+            min_interval_s=DERIVED_INTERVAL_S,
+            attributes=("humidity_avg_held", "humidity_avg_held_since"),
         )
     )
     d.append(
@@ -593,7 +604,7 @@ def _build() -> tuple[DerivedDescription, ...]:
             state_class=MEASUREMENT,
             precision=1,
             min_change=0.1,
-            min_interval_s=60.0,
+            min_interval_s=DERIVED_INTERVAL_S,
             requires=(REQ_OUTDOOR,),
         )
     )
@@ -1008,7 +1019,7 @@ def _build() -> tuple[DerivedDescription, ...]:
                 state_class=MEASUREMENT,
                 precision=1,
                 min_change=0.1,
-                min_interval_s=60.0,
+                min_interval_s=DERIVED_INTERVAL_S,
                 requires=(REQ_OUTDOOR,),
             )
         )

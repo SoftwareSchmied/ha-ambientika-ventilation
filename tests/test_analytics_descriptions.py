@@ -46,7 +46,11 @@ def test_enum_options_and_attributes() -> None:
     for desc in DESCRIPTIONS:
         assert (desc.device_class == "enum") == bool(desc.options), desc.key
         for attribute in desc.attributes:
-            assert attribute in BY_KEY or attribute == "air_quality_raw"
+            assert (
+                attribute in BY_KEY
+                or attribute == "air_quality_raw"
+                or attribute.startswith(f"{desc.key}_held")
+            )
 
 
 def test_power_energy_estimates_are_marked() -> None:
