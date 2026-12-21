@@ -311,7 +311,7 @@ def test_validity_settling_and_hold(engine: AnalyticsEngine, clock: Clock) -> No
     assert val(out, "measurement_valid") is False
     assert val(out, "room_temperature") == 21
     assert val(out, "dew_point") == 10.2
-    assert val(out, "comfort") is None
+    assert val(out, "comfort") == "comfortable"  # held, like the humidity
     # held values expire
     clock.advance(13 * 3600)
     out = step(engine, clock, off)
@@ -603,6 +603,10 @@ def test_smart_behaviour(engine: AnalyticsEngine, clock: Clock) -> None:
     assert val(nomode, "free_cooling_active") is None
     blind = step(engine, clock, Snapshot(operating_mode="Smart"))
     assert val(blind, "smart_behaviour") is None
+    # A unit that is switched off does nothing: idle, not unknown.
+    off = step(engine, clock, snap(operating_mode="Off", **STOPPED))
+    assert val(off, "smart_behaviour") == "idle"
+    assert val(off, "free_cooling_active") is False
 
 
 def test_free_cooling_from_constant_direction(
@@ -768,7 +772,7 @@ def test_recorder_gate(engine: AnalyticsEngine, clock: Clock) -> None:
 def test_recorder_threshold_and_datetime(clock: Clock) -> None:
     engine = settled_engine()
     step(engine, clock, snap(humidity=50))
-    clock.advance(120)
+    clock.advance(300)
     # rounded to precision 0 -> 50 again, below the threshold
     out = step(engine, clock, snap(humidity=50.4))
     assert "room_humidity" not in out.changed
@@ -781,10 +785,15 @@ def test_recorder_threshold_and_datetime(clock: Clock) -> None:
 def test_values_cover_all_descriptions(engine: AnalyticsEngine, clock: Clock) -> None:
     out = step(engine, clock, snap())
     assert set(SCOPE_KEYS["device"]) <= set(out.values)
-    assert set(out.values) - set(SCOPE_KEYS["device"]) == {"air_quality_raw"}
+    helpers = {"air_quality_raw"} | {
+        f"{key}_held{suffix}"
+        for key in ("temperature_avg", "humidity_avg")
+        for suffix in ("", "_since")
+    }
+    assert set(out.values) - set(SCOPE_KEYS["device"]) == helpers
     produced = set(engine._devices["S1"].raw)
     assert set(SCOPE_KEYS["device"]) <= produced
-    assert produced <= set(BY_KEY) | {"air_quality_raw"}
+    assert produced <= set(BY_KEY) | helpers
 
 
 # ------------------------------------------------------------------ persistence
@@ -1071,3 +1080,50 @@ def test_a_store_without_alarm_starts_still_loads(
     _e, later, out = _restarted(state, clock, 60, night_alarm=True)
     assert val(out, "night_alarm_current") == later.wall.replace(second=0)
     assert val(out, "night_alarm_today") >= 19  # the sums are kept
+
+
+def test_command_latencies_survive_a_restart(
+    engine: AnalyticsEngine, clock: Clock
+) -> None:
+    engine.command_sent("S1", "a", clock.mono)
+    clock.advance(2.5)
+    engine.command_confirmed("S1", "a", clock.mono, "local")
+    clock.advance(1.5)
+    engine.command_confirmed("S1", "a", clock.mono)
+    engine.command_sent("S1", "b", clock.mono)
+    clock.advance(1.5)
+    engine.command_confirmed("S1", "b", clock.mono)
+    step(engine, clock, snap())
+    stored = json.loads(json.dumps(engine.export_state()))
+    assert stored["devices"]["S1"]["latency"]["count"] == 2
+    assert stored["version"] == 2  # additive: the version stays
+
+    restored = AnalyticsEngine(AnalyticsConfig(settle_s=0.0))
+    restored.import_state(stored)
+    values = step(restored, clock, snap()).values
+    assert values["command_latency"] == 1.5
+    assert values["command_latency_local"] == 2.5
+    assert values["command_latency_cloud"] == 1.5
+    assert values["command_latency_average"] == pytest.approx(2.0)
+    # New latencies join the restored window.
+    restored.command_sent("S1", "c", clock.mono)
+    clock.advance(5.0)
+    restored.command_confirmed("S1", "c", clock.mono)
+    values = step(restored, clock, snap()).values
+    assert values["command_latency_average"] == pytest.approx(3.0)
+
+
+def test_a_store_without_latencies_still_loads(
+    engine: AnalyticsEngine, clock: Clock
+) -> None:
+    step(engine, clock, snap())
+    stored = json.loads(json.dumps(engine.export_state()))
+    del stored["devices"]["S1"]["latency"]
+    restored = AnalyticsEngine(AnalyticsConfig(settle_s=0.0))
+    restored.import_state(stored)
+    values = step(restored, clock, snap()).values
+    assert values["command_latency"] is None
+    assert values["command_latency_average"] is None
+    stored["devices"]["S1"]["latency"] = {"last": "x", "count": -3, "sum": "y"}
+    restored.import_state(stored)
+    assert step(restored, clock, snap()).values["command_latency_average"] is None

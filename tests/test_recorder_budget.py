@@ -268,6 +268,72 @@ async def test_a_running_unit_in_steady_state_writes_no_row_for_time_alone(
         assert "last_contact" not in state.attributes
 
 
+def _set_readings(cloud, temperature: float, humidity: float) -> None:
+    """Make the cloud report these room readings for every unit."""
+    base = cloud.async_device_status.side_effect(MASTER)
+    packet = {**base, "temperature": temperature, "humidity": humidity}
+    cloud.async_device_status.side_effect = lambda serial: {
+        **packet,
+        "deviceSerialNumber": serial,
+    }
+    cloud.async_house_devices_status.return_value["zoneDevicesInfo"][0][
+        "statusPacket"
+    ] = packet
+
+
+# The raw cloud readings write on every change. Everything derived from them is
+# throttled: the first change after a quiet window, then at most every 5 minutes
+# plus the exact value at the end of the window.
+RAW_READINGS = ("_humidity", "_temperature", "_humidity_raw")
+DERIVED_READINGS = (
+    "absolute_humidity",
+    "dew_point",
+    "humidity_setpoint_distance",
+    "room_humidity",
+    "room_temperature",
+    "humidity_avg",
+    "temperature_avg",
+    "comfort",
+    "drying_potential",
+)
+
+
+async def test_readings_that_change_every_minute_write_each_derived_value_rarely(
+    hass: HomeAssistant, cloud, everything_enabled, freezer
+) -> None:
+    """Ten minutes of new readings every minute: at most three rows per value."""
+    entry = await setup_all(hass)
+    frames = Frames(entry)
+    frames.send(first=True)
+    await hass.async_block_till_done()
+    registry = registry_of(hass, entry)
+    await minutes(hass, freezer, entry, frames, WARM_UP_MINUTES)
+    derived = {
+        eid: item.unique_id
+        for eid, item in registry.items()
+        if item.unique_id.startswith(f"{MASTER}_")
+        and item.unique_id.removeprefix(f"{MASTER}_") in DERIVED_READINGS
+    }
+    assert len(derived) == len(DERIVED_READINGS)
+
+    recorder = Recorder(hass, set(derived))
+    for minute in range(MINUTES):
+        _set_readings(cloud, 21.0 + 0.6 * minute, 45.0 + 1.5 * minute)
+        await minutes(hass, freezer, entry, frames, 1)
+    # The window of the last change ends: its exact value is written.
+    await minutes(hass, freezer, entry, frames, 5)
+    recorder.stop()
+
+    rows = {unique: recorder.changed[eid] for eid, unique in derived.items()}
+    assert max(rows.values()) <= 3, rows
+    # The exact end value is there: the humidity follows the last reading.
+    humidity = next(
+        eid for eid, unique in derived.items() if unique.endswith("_room_humidity")
+    )
+    final = hass.states.get(humidity)
+    assert final is not None and float(final.state) == pytest.approx(59.0, abs=1.0)
+
+
 async def test_a_stopped_unit_in_steady_state_changes_nothing_at_all(
     hass: HomeAssistant, houses_payload, status_payload, everything_enabled, freezer
 ) -> None:

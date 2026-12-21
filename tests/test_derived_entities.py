@@ -308,7 +308,7 @@ async def test_outdoor_values_follow_a_weather_entity(
         state_of(hass, "sensor", "10_outdoor_absolute_humidity").state
     ) == pytest.approx(absolute_humidity(10.0, 80), abs=0.1)
 
-    clock.now += 120
+    clock.now += 301
     hass.states.async_set("weather.home", "rainy", weather_attributes(temperature=14.0))
     await hass.async_block_till_done()
     assert float(
@@ -355,7 +355,7 @@ async def test_outdoor_values_follow_separate_sensors(
         state_of(hass, "sensor", "10_outdoor_dew_point").state
     ) == pytest.approx(dew_point(10.0, 70), abs=0.1)
 
-    clock.now += 120
+    clock.now += 301
     hass.states.async_set("sensor.out_h", "90", {"unit_of_measurement": "%"})
     await hass.async_block_till_done()
     assert float(
@@ -391,7 +391,7 @@ async def test_unavailable_outdoor_sources_clear_the_values(
     clock = use_clock(entry.runtime_data)
     assert state_of(hass, "sensor", "10_outdoor_dew_point").state != STATE_UNKNOWN
 
-    clock.now += 120
+    clock.now += 301
     hass.states.async_set("weather.home", state, weather_attributes())
     await hass.async_block_till_done()
     assert state_of(hass, "sensor", "10_outdoor_dew_point").state == STATE_UNKNOWN

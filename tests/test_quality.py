@@ -187,7 +187,7 @@ def test_duct_readings_while_idle_never_enter_the_average() -> None:
     assert out.values["humidity_avg"] in (None, 50.0)
 
 
-def test_average_goes_unknown_after_the_hold_time() -> None:
+def test_the_average_is_held_after_the_ventilation_stops() -> None:
     clock, eng = Clock(), engine()
     for _ in range(5):
         step(eng, clock, snap(temperature=21, humidity=50))
@@ -197,8 +197,75 @@ def test_average_goes_unknown_after_the_hold_time() -> None:
     for _ in range(14):
         out = step(eng, clock, idle)
         clock.advance(60)
+    # The live mean ended after its ten minutes: the last one is held.
+    assert out.values["temperature_avg"] == 21.0
+    assert out.values["humidity_avg"] == 50.0
+    assert out.values["temperature_avg_held"] is True
+    assert out.values["humidity_avg_held"] is True
+    since = out.values["humidity_avg_held_since"]
+    assert since is not None
+    # The mark does not move while the value is held.
+    clock.advance(3600)
+    out = step(eng, clock, idle)
+    assert out.values["humidity_avg_held_since"] == since
+    assert out.values["humidity_avg"] == 50.0
+    # Running again: live values replace the held ones, without a mark.
+    for _ in range(4):
+        out = step(eng, clock, snap(temperature=19, humidity=40))
+        clock.advance(60)
+    assert out.values["humidity_avg_held"] is False
+    assert out.values["humidity_avg_held_since"] is None
+    assert out.values["humidity_avg"] != 50.0
+
+
+def test_the_held_average_goes_unknown_after_the_hold_time() -> None:
+    clock = Clock()
+    eng = engine(hold_max_age_s=3600.0)
+    for _ in range(5):
+        step(eng, clock, snap(temperature=21, humidity=50))
+        clock.advance(60)
+    idle = snap(power=False, running=False, direction=None, coupling=None)
+    out = step(eng, clock, idle)
+    clock.advance(3000)
+    out = step(eng, clock, idle)
+    assert out.values["temperature_avg"] == 21.0
+    clock.advance(1200)
+    out = step(eng, clock, idle)
     assert out.values["temperature_avg"] is None
     assert out.values["humidity_avg"] is None
+    assert out.values["humidity_avg_held"] is None
+    assert out.values["humidity_avg_held_since"] is None
+
+
+def test_the_held_average_survives_a_restart() -> None:
+    clock, eng = Clock(), engine()
+    for _ in range(5):
+        step(eng, clock, snap(temperature=21, humidity=50))
+        clock.advance(60)
+    state = eng.export_state()
+    restored = engine()
+    restored.import_state(state)
+    idle = snap(power=False, running=False, direction=None, coupling=None)
+    out = step(restored, clock, idle)
+    assert out.values["temperature_avg"] == 21.0
+    assert out.values["temperature_avg_held"] is True
+    # Garbage in the store is ignored.
+    state["devices"]["S1"]["average"] = {"temperature": {"value": "x"}, "humidity": 3}
+    fresh = engine()
+    fresh.import_state(state)
+    assert step(fresh, clock, idle).values["temperature_avg"] is None
+
+
+def test_the_comfort_follows_the_held_humidity() -> None:
+    clock, eng = Clock(), engine()
+    for _ in range(5):
+        out = step(eng, clock, snap(temperature=21, humidity=50))
+        clock.advance(60)
+    assert out.values["comfort"] == "comfortable"
+    idle = snap(power=False, running=False, direction=None, coupling=None)
+    out = step(eng, clock, idle)
+    assert out.values["measurement_valid"] is False
+    assert out.values["comfort"] == "comfortable"  # like room_humidity
 
 
 def test_held_back_readings_are_not_averaged() -> None:
