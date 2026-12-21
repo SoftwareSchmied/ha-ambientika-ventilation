@@ -122,6 +122,7 @@ Please report unexpected behaviour with the diagnostics download.
   <tr><td><a href="docs/NEURACELL_X.md">NeuraCell-X</a> – radon and dew point</td><td><a href="docs/RELIABILITY.md">Reliability</a> – cloud usage, retries</td></tr>
   <tr><td><a href="docs/CONTROLS.md">Controls</a> – locks, filter reset</td><td><a href="docs/TROUBLESHOOTING.md">Troubleshooting</a> – diagnostics, privacy</td></tr>
   <tr><td><a href="docs/ENTITIES.md">All entities</a></td><td><a href="docs/API_REFERENCE.md">API resources</a> and <a href="docs/ARCHITECTURE.md">architecture</a></td></tr>
+  <tr><td><a href="docs/PROVENANCE.md">Provenance</a> – protocol and assets</td><td><a href="docs/CORE_READINESS.md">Core readiness</a> and <a href="docs/RELEASE.md">release process</a></td></tr>
 </table>
 
 <details>

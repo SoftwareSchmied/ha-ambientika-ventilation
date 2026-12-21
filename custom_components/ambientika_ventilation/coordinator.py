@@ -145,10 +145,10 @@ DISCOVERY_RETRY_DELAYS = (
 )
 MAX_FAILURE_CAUSES = 10
 
-# A device whose status endpoint answers 403/404 is probed again after 1, 2, 5
-# and 15 minutes and only reported as unsupported after this many consecutive
+# A device whose status endpoint answers 403/404 is probed again after 1, 2 and
+# 5 minutes and only reported as unsupported after this many consecutive
 # failures, so that a short outage does not disable it until the next discovery.
-DEVICE_RETRY_DELAYS = (60.0, 120.0, 300.0, 900.0)
+DEVICE_RETRY_DELAYS = (60.0, 120.0, 300.0)
 UNSUPPORTED_AFTER_FAILURES = 4
 
 # The cloud reflects an accepted command after about 0.2-3.1 s (median 2.1 s);

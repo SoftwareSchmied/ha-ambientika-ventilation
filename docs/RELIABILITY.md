@@ -28,7 +28,7 @@ expires.
 
 For each configured slave missing from the house batch, polling adds one
 individual status request per cycle. A unit whose status request is rejected
-with HTTP 403 or 404 is asked again after 1, 2, 5, and 15 minutes and is only
+with HTTP 403 or 404 is asked again after 1, 2 and 5 minutes and is only
 skipped until the next discovery (normally every six hours) after four
 consecutive rejections, so a short outage does not disable it. Empty status
 packets and packets identifying another device are not used as that device's
@@ -78,7 +78,7 @@ contact. It is set when the sensor turns off and removed when it turns on.
 
 Why no "last seen" sensor: a time that moves with every poll or heartbeat is a
 new state every minute, and Home Assistant writes a recorder row for each of
-them (about 8 000 rows per day and unit). A rewrite with an unchanged state
+them (together about 8 000 rows per day and unit). A rewrite with an unchanged state
 only moves `last_reported`, which the recorder stores in the existing row.
 The retired sensors' values are part of the diagnostics download
 (`local_last_seen`, `cloud_last_seen`, ages and the cloud health times).

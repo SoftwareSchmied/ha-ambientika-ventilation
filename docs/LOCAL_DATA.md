@@ -50,7 +50,7 @@ Options (**Settings → Devices & services → Ambientika → Configure**):
 
 | Option | Values | Effect |
 | --- | --- | --- |
-| Local UDP reception | Automatic (default), On, Off | Automatic listens for up to 60 seconds after each start and only keeps listening if broadcasts of your own units arrive (the result is remembered, an unsuccessful probe is repeated at the next restart). On always listens and creates a repair issue if a port cannot be opened or nothing arrives for five minutes; the issue disappears when frames arrive. Off never listens. |
+| Local UDP reception | Automatic (default), On, Off | Automatic listens for up to 60 seconds after each start and only keeps listening if broadcasts of your own units arrive (the result is remembered, an unsuccessful probe is repeated at the next restart). On always listens and creates a repair issue if a port cannot be opened or nothing arrives for five minutes; the issue disappears when frames arrive. A port that could not be opened is tried again when the zones of your units change or after a restart or reload, not periodically. Off never listens. |
 | Create raw source variants | Off (default) | Enables the `... (Cloud)` and `... (local)` entities. |
 
 With reception **Off** the local-only entities (direction, fan stage, coupling,

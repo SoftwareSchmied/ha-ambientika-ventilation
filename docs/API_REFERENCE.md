@@ -44,11 +44,11 @@ The client classifies unsuccessful responses as follows:
 | 401 | Token or credentials rejected | One reauthentication, then reauth flow |
 | 400 `"Device not found"` on device status | Serial unknown to the cloud | Skipped until early rediscovery |
 | other 400 | Validation error (also during login) | Generic response error, never "invalid credentials" |
-| 403 | Capability unavailable | Skipped until rediscovery |
+| 403 | Capability unavailable | Retried after 1, 2 and 5 min; the fourth rejection in a row skips it until rediscovery |
 | 404 `"Status packet not found!"` on device status | Unit offline (no current packet) | Device unavailable, still polled every cycle |
 | 404 `"House not found"` | House deleted or foreign | Early rediscovery |
 | 404 problem+json on `/Schedule/{id}` | No schedule configured | No schedule entities |
-| other 404 | Endpoint not supported | Skipped until rediscovery |
+| other 404 | Endpoint not supported | Retried after 1, 2 and 5 min; the fourth rejection in a row skips it until rediscovery |
 | 406 on `change-mode` / `reset-filter` | Device did not acknowledge | Translated "device offline" error, no retry |
 | 406 on house status | House has no configured master | Individual device reads |
 | 429 / 5xx / timeout / transport error | Temporary | Bounded retries with backoff |
@@ -57,7 +57,7 @@ The failure kind, HTTP status, and cloud `traceId` are counted and logged
 without identifiers. When a house status request fails temporarily, one device
 per house probes whether individual reads still work before the remaining
 devices are requested. Failed discovery is retried after 5, 10, and 30 minutes,
-up to six hours. Unsupported per-device status endpoints are not
+up to six hours. Per-device status endpoints that answer 403/404 are not
 retried during every polling cycle. They are probed again after successful
 device discovery (normally every six hours), and can recover earlier through
 a usable house-batch status packet.

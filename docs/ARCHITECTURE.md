@@ -19,7 +19,8 @@ responses identifying a different device are rejected. A packet must contain
 at least one parsed dynamic value; metadata alone is insufficient. Missing
 measurement fields remain unknown, and false/zero values remain valid.
 
-HTTP 403/404 status failures are cached until the next successful discovery,
+HTTP 403/404 status failures are retried after 1, 2 and 5 minutes; the fourth
+rejection in a row blocks the device until the next successful discovery,
 normally six hours later. A usable batch packet can recover the device sooner.
 Transient errors remain eligible for the next regular poll. A failed device's
 previous readings are retained but its entities are unavailable. Discovery
@@ -53,7 +54,8 @@ both signal-strength spellings.
 
 ## Security boundaries
 
-The integration sends credentials only to the fixed HTTPS Ambientika API host.
+The integration sends credentials only to one HTTPS host: the Ambientika API host that the setup
+stores (an entry that was edited by hand may name another HTTPS host).
 It logs neither credentials nor bodies. Diagnostics use redacted identifier
 suffixes and omit user-created names and full cloud payloads. The vendor API
 does not currently offer OAuth/PKCE; this limitation is documented rather than
