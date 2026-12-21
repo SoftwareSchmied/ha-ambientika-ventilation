@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 
+from homeassistant.const import STATE_ON
 from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity import Entity, EntityDescription
@@ -299,7 +300,8 @@ class LastContact(RestoreEntity):
     time of the last contact; it is set at the transition to off and removed at
     the transition to on, so no attribute changes while the state stays. The
     time survives a restart: a sensor that is off after the start gets the
-    ``last_contact`` it had before.
+    ``last_contact`` it had before, or, when it was on, the time its state was
+    last reported (every contact rewrites the state).
     """
 
     _contact_at: datetime | None = None
@@ -308,9 +310,16 @@ class LastContact(RestoreEntity):
         """Restore the last contact stored with the previous state."""
         await super().async_added_to_hass()
         previous = await self.async_get_last_state()
-        raw = None if previous is None else previous.attributes.get("last_contact")
+        if previous is None:
+            return
+        raw = previous.attributes.get("last_contact")
         if isinstance(raw, str):
             self._contact_at = dt_util.parse_datetime(raw)
+        elif previous.state == STATE_ON:
+            # Connected when it stopped: the last report is the last contact.
+            reported = getattr(previous, "last_reported", None)
+            if isinstance(reported, datetime):
+                self._contact_at = reported.astimezone(UTC).replace(microsecond=0)
 
     def _note_contact(self, connected: bool) -> None:
         """Remember now as the last contact while the connection is up."""

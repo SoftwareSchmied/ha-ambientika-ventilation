@@ -640,3 +640,36 @@ async def test_the_last_contact_is_restored_after_a_restart(
     ):
         await fresh.async_added_to_hass()
         assert fresh.extra_state_attributes is None  # nothing to restore
+
+
+async def test_the_last_contact_of_a_sensor_that_was_on_is_its_last_report(
+    hass: HomeAssistant,
+) -> None:
+    """A sensor that was on at the stop and is off after the start keeps a time."""
+    from datetime import UTC
+    from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
+
+    from custom_components.ambientika_ventilation.binary_sensor import (
+        AmbientikaCloudConnection,
+    )
+    from homeassistant.core import State
+
+    from .test_entities import SERIAL, coordinator_with_status
+
+    reported = datetime(2026, 12, 20, 10, 0, 7, 500000, tzinfo=UTC)
+    previous = State("binary_sensor.x", "on", {}, last_reported=reported)
+    coordinator = coordinator_with_status()
+    coordinator.async_add_poll_listener = MagicMock(return_value=lambda: None)
+    entity = AmbientikaCloudConnection(coordinator, SERIAL)
+    entity.hass = hass
+    entity.async_get_last_state = AsyncMock(return_value=previous)
+    with patch.object(
+        AmbientikaCloudConnection,
+        "is_on",
+        new_callable=PropertyMock,
+        return_value=False,
+    ):
+        await entity.async_added_to_hass()
+        assert entity.extra_state_attributes == {
+            "last_contact": "2026-12-20T10:00:07+00:00"
+        }

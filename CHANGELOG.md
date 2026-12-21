@@ -83,8 +83,9 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
   version 2, so older stores still load). It is kept only when the restart took
   at most 15 minutes and the unit does not report the alarm as over; otherwise
   the alarm starts fresh with the first update.
-- The connection sensors restore `last_contact` after a restart of Home
-  Assistant while they are off.
+- The connection sensors keep `last_contact` over a restart of Home Assistant:
+  a sensor that is off after the start shows the last contact from before it
+  (the stored `last_contact`, or the last report of a sensor that was on).
 
 ### Added
 
