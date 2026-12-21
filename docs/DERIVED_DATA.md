@@ -293,7 +293,7 @@ diagnostics. It stays diagnostics-only (no entity, no recorder load); see
 Every description carries `precision` (decimals), `min_change` and
 `min_interval_s`. A value is reported only when it differs from the last reported
 value by at least `min_change` and at least `min_interval_s` have passed
-(measurements: 60 s; every counter that grows while a unit runs, such as air volume, energy and the hour counters: 5 min or more; filter dates: 1 h and 6 h).
+(measurements: 60 s; values derived from the room and outdoor readings, such as dew point, absolute humidity, comfort and the averages: 5 min; every counter that grows while a unit runs, such as air volume, energy and the hour counters: 5 min or more; filter dates: 1 h and 6 h).
 A change between available and unavailable is reported immediately. Values with
 `recorded = no` carry no state class (no long-term statistics) and are disabled
 by default. Heartbeats never create a state write: the engine only reports
@@ -387,18 +387,18 @@ configured), `room_volume`, `udp` (meaningful only with the local source).
 | `ventilation_loss_power` | device | W | power | measurement | yes | yes | 0 | 1.0 | 60 s | Ventilation heat loss power (estimate) | Lüftungswärmeverlust Leistung | outdoor |
 | `ventilation_loss_energy` | device | kWh | energy | total_increasing | yes | yes | 3 | 0.001 | 300 s | Ventilation heat loss energy (estimate) | Lüftungswärmeverlust Energie | outdoor |
 | `moisture_recovered` | device | g/h |  |  | no | no | 0 | 5.0 | 300 s | Recovered moisture (estimate) | Zurückgewonnene Feuchte | outdoor |
-| `dew_point` | device | °C | temperature | measurement | yes | yes | 1 | 0.1 | 60 s | Dew point | Taupunkt |  |
-| `absolute_humidity` | device | g/m³ | absolute_humidity | measurement | yes | yes | 1 | 0.1 | 60 s | Absolute humidity | Absolute Feuchte |  |
+| `dew_point` | device | °C | temperature | measurement | yes | yes | 1 | 0.1 | 300 s | Dew point | Taupunkt |  |
+| `absolute_humidity` | device | g/m³ | absolute_humidity | measurement | yes | yes | 1 | 0.1 | 300 s | Absolute humidity | Absolute Feuchte |  |
 | `humidity_setpoint` | device | % | humidity |  | yes | no | 0 | 1.0 | 0 s | Humidity setpoint | Feuchte-Sollwert |  |
-| `humidity_setpoint_distance` | device | % |  | measurement | yes | yes | 0 | 1.0 | 60 s | Humidity distance to setpoint | Feuchte-Abstand zum Sollwert |  |
-| `comfort` | device |  | enum |  | yes | yes |  |  | 60 s | Humidity comfort | Feuchtekomfort |  |
-| `room_temperature` | device | °C | temperature | measurement | yes | yes | 0 | 1.0 | 60 s | Room temperature (last valid) | Raumtemperatur (zuletzt gültig) |  |
-| `room_humidity` | device | % | humidity | measurement | yes | yes | 0 | 1.0 | 60 s | Room humidity (last valid) | Raumfeuchte (zuletzt gültig) |  |
-| `temperature_avg` | device | °C | temperature | measurement | yes | yes | 1 | 0.1 | 60 s | Temperature (average) | Temperatur (Mittelwert) |  |
-| `humidity_avg` | device | % | humidity | measurement | yes | yes | 1 | 0.1 | 60 s | Humidity (average) | Feuchte (Mittelwert) |  |
+| `humidity_setpoint_distance` | device | % |  | measurement | yes | yes | 0 | 1.0 | 300 s | Humidity distance to setpoint | Feuchte-Abstand zum Sollwert |  |
+| `comfort` | device |  | enum |  | yes | yes |  |  | 300 s | Humidity comfort | Feuchtekomfort |  |
+| `room_temperature` | device | °C | temperature | measurement | yes | yes | 0 | 1.0 | 300 s | Room temperature (last valid) | Raumtemperatur (zuletzt gültig) |  |
+| `room_humidity` | device | % | humidity | measurement | yes | yes | 0 | 1.0 | 300 s | Room humidity (last valid) | Raumfeuchte (zuletzt gültig) |  |
+| `temperature_avg` | device | °C | temperature | measurement | yes | yes | 1 | 0.1 | 300 s | Temperature (average) | Temperatur (Mittelwert) |  |
+| `humidity_avg` | device | % | humidity | measurement | yes | yes | 1 | 0.1 | 300 s | Humidity (average) | Feuchte (Mittelwert) |  |
 | `measurement_valid` | device |  |  |  | yes | yes |  |  | 0 s | Measurement representative | Messung repräsentativ |  |
 | `measurement_context` | device |  | enum |  | no | no |  |  | 0 s | Measurement context | Messkontext |  |
-| `drying_potential` | device | g/m³ |  | measurement | yes | yes | 1 | 0.1 | 60 s | Drying potential | Trocknungspotenzial | outdoor |
+| `drying_potential` | device | g/m³ |  | measurement | yes | yes | 1 | 0.1 | 300 s | Drying potential | Trocknungspotenzial | outdoor |
 | `outdoor_humidifies` | device |  | problem |  | yes | yes |  |  | 60 s | Outdoor air would humidify | Außenluft würde befeuchten | outdoor |
 | `air_quality_index` | device |  |  | measurement | yes | yes | 0 | 1.0 | 60 s | Air quality index | Luftqualitätsindex |  |
 | `filter_hours` | device | h | duration | total_increasing | yes | yes | 1 | 0.1 | 600 s | Filter operating hours | Filter-Betriebsstunden |  |
@@ -446,8 +446,8 @@ configured), `room_volume`, `udp` (meaningful only with the local source).
 | `house_units` | house |  |  |  | no | no | 0 | 1.0 | 0 s | House units | Haus Geräte |  |
 | `house_heat_recovered_power` | house | W | power | measurement | no | yes | 0 | 1.0 | 60 s | House recovered heat power (estimate) | Haus zurückgewonnene Wärme Leistung | outdoor |
 | `house_heat_recovered_energy` | house | kWh | energy | total_increasing | no | yes | 3 | 0.001 | 300 s | House recovered heat energy (estimate) | Haus zurückgewonnene Wärme Energie | outdoor |
-| `outdoor_dew_point` | house | °C | temperature | measurement | yes | yes | 1 | 0.1 | 60 s | Outdoor dew point | Außentaupunkt | outdoor |
-| `outdoor_absolute_humidity` | house | g/m³ | absolute_humidity | measurement | yes | yes | 1 | 0.1 | 60 s | Outdoor absolute humidity | Absolute Außenfeuchte | outdoor |
+| `outdoor_dew_point` | house | °C | temperature | measurement | yes | yes | 1 | 0.1 | 300 s | Outdoor dew point | Außentaupunkt | outdoor |
+| `outdoor_absolute_humidity` | house | g/m³ | absolute_humidity | measurement | yes | yes | 1 | 0.1 | 300 s | Outdoor absolute humidity | Absolute Außenfeuchte | outdoor |
 
 ## Options and counter persistence
 

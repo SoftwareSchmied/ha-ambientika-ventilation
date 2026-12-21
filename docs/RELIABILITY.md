@@ -97,6 +97,9 @@ data produce no state change (see "Recorder budget" in
   radio level of the unit. Disabled by default.
 - **Raw humidity** (`humidity_raw`) and the temperature and humidity readings:
   follow the room. `humidity_raw` is disabled by default.
+- Values derived from the readings (dew point, absolute humidity, comfort, the
+  averages and the outdoor values) are written at most every five minutes each.
+  The raw readings themselves are not delayed.
 - Counters of derived data (runtime, volume, energy) change while a unit runs,
   at most every five minutes each.
 
