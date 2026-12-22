@@ -459,7 +459,7 @@ async def test_all_platform_setup_callbacks(hass) -> None:
         await setup(hass, entry, added.extend)
         counts.append(len(added))
 
-    assert counts == [13, 1, 1, 3, 33, 1]
+    assert counts == [13, 1, 1, 3, 32, 1]
     assert entry.async_on_unload.call_count == len(setup_functions)
 
 

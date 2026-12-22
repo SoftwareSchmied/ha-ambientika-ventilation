@@ -174,7 +174,7 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
 - The averages page of the options reports an entry that is not loaded as such,
   and the number fields of the options refuse NaN.
 - A hand-edited scan interval that is not a usable number no longer fails the
-  setup; it is limited to the allowed range.
+  setup; it is limited to one day at most.
 - An automatic detection of local reception that finishes while the entry
   unloads can no longer start the listeners again.
 - The predicted filter alarm no longer fails for a unit that ran only a few

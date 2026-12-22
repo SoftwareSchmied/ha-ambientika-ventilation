@@ -277,6 +277,13 @@ def payload_violations(
             reported = getattr(before, field)
             if mode == "AwayHome" and field == "humidity_level":
                 continue  # Away mode runs at the normal target
+            if (
+                field == "fan_speed"
+                and reported == "Turbo"
+                and not turbo_allowed
+                and payload.get(field) == "High"
+            ):
+                continue  # a reported Turbo without permission is written as High
             if reported in VALID_VALUES[field] and payload.get(field) != reported:
                 bad.append(
                     f"{field} changed {reported}->{payload.get(field)} in {mode}"

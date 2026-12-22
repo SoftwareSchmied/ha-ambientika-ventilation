@@ -76,7 +76,6 @@ from .const import (
     MAX_BACKOFF_INTERVAL,
     MAX_COMMAND_COALESCE_MS,
     MAX_FILTER_ACK_TTL_DAYS,
-    MAX_SCAN_INTERVAL,
     MIN_AVAILABILITY_FAILURE_THRESHOLD,
     MIN_COMMAND_COALESCE_MS,
     MIN_FILTER_ACK_TTL_DAYS,
@@ -145,6 +144,8 @@ DISCOVERY_RETRY_DELAYS = (
     timedelta(minutes=30),
 )
 MAX_FAILURE_CAUSES = 10
+MAX_POLL_INTERVAL_S = 86400
+"""Longest polling interval a hand-edited option can set (the dialog stops at 600 s)."""
 
 # A device whose status endpoint answers 403/404 is probed again after 1, 2 and
 # 5 minutes and only reported as unsupported after this many consecutive
@@ -296,7 +297,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL.total_seconds()
         )
         try:
-            seconds = min(MAX_SCAN_INTERVAL, max(MIN_SCAN_INTERVAL, int(configured)))
+            seconds = min(MAX_POLL_INTERVAL_S, max(MIN_SCAN_INTERVAL, int(configured)))
         except (TypeError, ValueError, OverflowError):
             seconds = int(DEFAULT_SCAN_INTERVAL.total_seconds())
         self.base_interval = timedelta(seconds=seconds)
