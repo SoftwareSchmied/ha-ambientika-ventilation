@@ -17,17 +17,6 @@ betas as well; existing entity IDs, history and automations are kept. Coming
 from a beta, note the one breaking change: the "last seen" sensors are retired
 (see "Changed"). Tested on Home Assistant 2026.12 with two Ghost masters.
 
-### Documentation
-
-- Moving from the vendor integration: mapping of the vendor entity keys to the
-  keys here, a note that history does not carry over, and how to move
-  automations and dashboards.
-- Reasons for the deliberate differences (temperature unit, time slot modes,
-  names on the wire, sign-in, dew-point timeout, outdoor weather, account and
-  house management).
-- `power_local` never reports `off` on idle frames; a note on database load
-  and how to exclude single entities from the recorder.
-
 ### Changed
 
 - **Breaking: the entities that ticked every minute are retired.** The sensors
@@ -67,7 +56,6 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
 - The 60 s write throttle of the volatile diagnostics is removed together with
   the entities that needed it. `cloud_success_rate` (disabled by default) is
   rounded to 0.1 % so that it no longer changes with every poll after a failure.
-
 - `night_alarm_current` and `humidity_alarm_current` (disabled by default) are
   now timestamps: the start of the running alarm, unknown while no alarm
   runs. Before, they were the minutes of the running alarm and wrote a row every
@@ -101,9 +89,10 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
 - `humidity_avg` and `temperature_avg` (the average humidity and temperature) no
   longer stay unknown for hours while a unit is off. When the live mean ends
   (about ten minutes after the ventilation stopped) the last mean is held for up
-  to the hold time (12 hours, like `room_humidity`). While it is held the entity has the attributes `held`
-  (true) and `held_since` (when the mean was last live, ISO 8601); both change only when a
-  unit stops or starts again. The held mean also survives a restart.
+  to the hold time (12 hours, like `room_humidity`). While it is held the entity
+  has the attributes `held` (true) and `held_since` (when the mean was last
+  live, ISO 8601); both change only when a unit stops or starts again. The held
+  mean also survives a restart.
 - `comfort` (humidity comfort) is derived from the held humidity, consistent with
   `room_humidity`: it is no longer unknown while the unit is off. Whether the
   reading is current is in the attribute `measurement_context`.
@@ -217,6 +206,17 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
 - A reversal of the airflow seen by local reception no longer asks the cloud for
   an extra read; only another coupling or fan stage does. This halves the cloud
   requests of a unit in heat recovery.
+
+### Documentation
+
+- Moving from the vendor integration: mapping of the vendor entity keys to the
+  keys here, a note that history does not carry over, and how to move
+  automations and dashboards.
+- Reasons for the deliberate differences (temperature unit, time slot modes,
+  names on the wire, sign-in, dew-point timeout, outdoor weather, account and
+  house management).
+- `power_local` never reports `off` on idle frames; a note on database load
+  and how to exclude single entities from the recorder.
 
 ### Known limitations
 

@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/SoftwareSchmied/ha-ambientika-ventilation/releases"><img src="https://img.shields.io/github/v/release/SoftwareSchmied/ha-ambientika-ventilation?include_prereleases&label=version" alt="Latest version"></a>
+  <a href="https://github.com/SoftwareSchmied/ha-ambientika-ventilation/releases"><img src="https://img.shields.io/github/v/release/SoftwareSchmied/ha-ambientika-ventilation?label=version" alt="Latest version"></a>
   <a href="https://github.com/hacs/default/pull/10223"><img src="https://img.shields.io/badge/HACS-default-41BDF5" alt="Available in the default HACS catalog"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2026.9%2B-18BCF2" alt="Home Assistant 2026.9 or newer">
   <img src="https://img.shields.io/badge/languages-25-success" alt="25 languages">
