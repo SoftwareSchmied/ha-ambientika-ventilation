@@ -85,6 +85,7 @@ jobs:
           python -m pip install -e . \
             homeassistant==2026.9.4 \
             pytest-homeassistant-custom-component==0.13.367 \
+            habluetooth==9.0.0 \
             pytest-cov==7.1.0 ruff==0.17.4 mypy==2.4.1
       - name: Report the tested version
         run: python -c "import homeassistant.const as c; print(c.__version__)"

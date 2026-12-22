@@ -23,6 +23,8 @@ security = [
 test = [
   "homeassistant==2026.12.3",
   "pytest-homeassistant==2026.12.3",
+  # habluetooth 10 removed a function the Home Assistant test plugin patches.
+  "habluetooth==9.0.0",
   "pytest==9.2.0",
   "pytest-asyncio==1.5.0",
   "pytest-cov==7.1.0",
