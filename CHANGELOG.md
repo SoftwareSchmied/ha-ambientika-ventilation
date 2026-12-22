@@ -92,6 +92,9 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
 - Regression tests that set up every entity, let ten minutes of unchanged data
   pass (polls, heartbeats, freshness and analytics ticks) and assert that no
   entity writes a recorder row without a real change.
+- An extended test suite with fuzz, chaos and property tests over the cloud,
+  local reception, commands, derived values, NeuraCell-X, the lifecycle and the
+  recorder.
 
 ### Derived data
 
@@ -206,6 +209,25 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
   no longer becomes infinite. The radon options page requires the hysteresis to
   be smaller than the threshold. Dew-point humidity outside 0 to 100 % counts as
   an unusable source, so the timeout and fallback apply.
+- The stored counters of a unit are no longer lost when one discovery answer
+  leaves the unit out or is empty at startup. They are dropped only after the
+  unit has been missing for 24 hours.
+- The derived filter counters restart only after the unit confirms a filter
+  reset, not when the cloud merely accepts the request.
+
+### Known limitations
+
+- Not tested on hardware: the schedule write endpoints (create, update, clear,
+  copy a day), NeuraCell-X (radon protection and dew-point control), slave units
+  including the filter maintenance record, and writes at Turbo speed. They
+  follow the official app; validate them on your installation and report what
+  you see.
+- The cloud cannot clear the filter counter of a slave; only a factory reset of
+  the unit does. Without the maintenance record, a slave keeps reporting its own
+  value.
+- Setup still needs one successful cloud poll.
+- Temperature, humidity, air quality and filter state come only from the cloud,
+  because the UDP broadcast does not carry them.
 
 ## [1.0.0-beta.2] - 2026-12-20
 
