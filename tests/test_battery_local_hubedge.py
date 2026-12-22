@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
 from custom_components.ambientika_ventilation.datapoints import Source
 from custom_components.ambientika_ventilation.local.models import (
     Coupling,

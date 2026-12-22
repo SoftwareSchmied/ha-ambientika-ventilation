@@ -7,7 +7,6 @@ import re
 import tomllib
 from pathlib import Path
 
-import pytest
 from custom_components.ambientika_ventilation.api import (
     AmbientikaApiError,
     _http_error,
