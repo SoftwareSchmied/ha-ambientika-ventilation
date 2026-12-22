@@ -480,13 +480,6 @@ async def test_scan_interval_option_is_clamped(hass, sim, value) -> None:
 # --- the cloud answers although every unit is off -------------------------------------
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-CLOUD-03: the cloud reachable sensor turns off after 150 s when every "
-        "unit is offline although the cloud answers every request"
-    ),
-)
 async def test_cloud_reachable_while_every_unit_is_offline(hass, sim, clock) -> None:
     """The cloud answers every request; only the units are off (power cut)."""
     coordinator = build(hass, sim)
@@ -563,13 +556,6 @@ def hide_in_discovery(sim: CloudSim, hidden: set[str]) -> None:
     sim._serve = serve  # type: ignore[method-assign]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-CLOUD-06: a unit that disappeared from discovery a second time is not "
-        "rediscovered early, because its serial stays in _unknown_batch_serials"
-    ),
-)
 async def test_unit_missing_from_discovery_twice_is_found_again_early(
     hass, sim, clock
 ) -> None:

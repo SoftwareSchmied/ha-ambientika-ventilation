@@ -215,6 +215,10 @@ def _reading(value: object) -> float | None:
         except ValueError:
             return None
     if isinstance(value, int):
+        try:
+            float(value)
+        except OverflowError:
+            return None
         return value
     if isinstance(value, float) and math.isfinite(value):
         return value
@@ -224,7 +228,11 @@ def _reading(value: object) -> float | None:
 def _number(value: object) -> float | None:
     """Return a floating-point number without accepting booleans."""
     if isinstance(value, int | float) and not isinstance(value, bool):
-        return float(value)
+        try:
+            number = float(value)
+        except OverflowError:
+            return None
+        return number if math.isfinite(number) else None
     return None
 
 
@@ -564,7 +572,7 @@ def parse_house_statuses(payload: object) -> dict[str, AmbientikaStatus]:
     statuses: dict[str, AmbientikaStatus] = {}
     for packet in packets:
         packet_mapping = _mapping(packet)
-        serial = _text(packet_mapping.get("deviceSerialNumber"))
+        serial = _text(_casefolded(packet_mapping).get("deviceserialnumber"))
         if serial is not None:
             statuses[serial] = parse_status(packet_mapping, serial)
     return statuses

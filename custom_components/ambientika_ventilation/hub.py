@@ -220,6 +220,7 @@ class AmbientikaHub:
         self._streak: dict[ZoneKey, int] = {}
         self._cloud_received = False
         self._last_cloud_at: float | None = None
+        self._cloud_hold_until: float | None = None
         self._health = CloudHealth()
         self._subs: dict[str, dict[str, dict[int, Callback]]] = {}
         self._cache: dict[tuple[str, str], object] = {}
@@ -378,6 +379,25 @@ class AmbientikaHub:
             record.expected.pop(key, None)
         self._refresh_device(serial, self._now(at))
 
+    def hold_cloud(self, until: float | None, at: float | None = None) -> None:
+        """Keep cloud values usable until ``until`` (monotonic seconds).
+
+        The coordinator calls this for a tolerated failed poll, so that values
+        which come from the hub stay as long as the coordinator's own entities.
+        ``None`` ends the hold.
+        """
+        self._cloud_hold_until = until
+        self._refresh_hub(self._now(at))
+
+    def cloud_answered(self, at: float | None = None) -> None:
+        """Note that the cloud answered although no unit delivered a status."""
+        now = self._now(at)
+        self._last_cloud_at = now
+        self._refresh_hub(now)
+
+    def _cloud_held(self, now: float) -> bool:
+        return self._cloud_hold_until is not None and now < self._cloud_hold_until
+
     def update_cloud_health(self, health: CloudHealth, at: float | None = None) -> None:
         """Store cloud polling counters from the coordinator."""
         self._health = health
@@ -437,7 +457,10 @@ class AmbientikaHub:
         current = self._now(now)
         return (
             self._last_cloud_at is not None
-            and current - self._last_cloud_at < self._ttl[Source.CLOUD]
+            and (
+                current - self._last_cloud_at < self._ttl[Source.CLOUD]
+                or self._cloud_held(current)
+            )
             and self._health.consecutive_failures < CLOUD_FAILURE_LIMIT
         )
 
@@ -680,7 +703,7 @@ class AmbientikaHub:
         cloud_fresh = (
             status is not None
             and cloud_age is not None
-            and cloud_age < self._ttl[Source.CLOUD]
+            and (cloud_age < self._ttl[Source.CLOUD] or self._cloud_held(now))
         )
         local_fresh = local is not None and local.fresh
         if local_fresh and cloud_fresh:
@@ -722,7 +745,11 @@ class AmbientikaHub:
         return _Context(inputs, engaged, expected_age, liveness)
 
     def _usable(
-        self, source: Source, description: DatapointDescription, context: _Context
+        self,
+        source: Source,
+        description: DatapointDescription,
+        context: _Context,
+        now: float,
     ) -> bool:
         ttl = description.ttl.get(source, self._ttl[source])
         inputs = context.inputs
@@ -739,7 +766,7 @@ class AmbientikaHub:
         return (
             inputs.status is not None
             and inputs.cloud_age_s is not None
-            and inputs.cloud_age_s < ttl
+            and (inputs.cloud_age_s < ttl or self._cloud_held(now))
         )
 
     def _resolve(
@@ -755,10 +782,10 @@ class AmbientikaHub:
             source
             for source in description.sources
             if source is not Source.EXPECTED
-            and self._usable(source, description, context)
+            and self._usable(source, description, context, now)
         )
         for source in description.sources:
-            if self._usable(source, description, context):
+            if self._usable(source, description, context, now):
                 variants[source] = description.extractors[source](inputs)
             else:
                 variants[source] = None

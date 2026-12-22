@@ -146,6 +146,21 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
 - The zone topology (zone count and devices per zone, no identifiers) is written
   to the debug log when it changes.
 
+### Fixed
+
+- A tolerated cloud outage no longer turns the physical stage, power and running
+  entities unavailable before the other entities: they keep their values until
+  the configured number of failed polls is reached.
+- The cloud reachable sensor stays on while the cloud answers, also when every
+  unit is offline.
+- Implausible numbers in cloud answers (integers beyond the float range, NaN and
+  infinity as coordinates or readings) are dropped instead of breaking discovery
+  or the sensor states.
+- Batch status packets with capitalised field names are read like all other
+  status payloads.
+- The length of the last outage of a unit is never negative after a clock change.
+- A unit that goes missing from discovery a second time is found again early.
+
 ## [1.0.0-beta.2] - 2026-12-20
 
 Second beta of 1.0. It builds on beta.1 with closer parity to the official

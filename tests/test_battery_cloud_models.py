@@ -134,22 +134,11 @@ def test_parsers_accept_any_top_level_shape(payload) -> None:
     assert parse_status(payload, MASTER).serial_number == MASTER
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-CLOUD-02: parse_houses raises OverflowError for a coordinate that "
-        "is an integer beyond the float range"
-    ),
-)
 def test_a_huge_coordinate_does_not_break_discovery() -> None:
     houses, _, _ = world()
     parse_houses(houses, [{"id": 10, "latitude": 10**400, "longitude": 1}])
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-CLOUD-02: NaN and infinite coordinates are kept as house location",
-)
 @pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
 def test_a_non_finite_coordinate_is_not_a_location(value) -> None:
     houses, _, _ = world()
@@ -159,13 +148,6 @@ def test_a_non_finite_coordinate_is_not_a_location(value) -> None:
         assert device.house_longitude is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-CLOUD-02: an integer reading beyond the float range reaches the "
-        "sensor, whose state calculation raises OverflowError"
-    ),
-)
 def test_a_huge_humidity_reading_is_not_kept_as_a_number() -> None:
     parsed = parse_status({"humidity": 10**400, "operatingMode": "Auto"}, MASTER)
     for name in ("temperature", "humidity", "humidity_raw"):
@@ -187,13 +169,6 @@ def test_the_status_serial_wins_over_a_mismatched_house_key() -> None:
     assert MASTER not in parse_house_statuses(batch)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-CLOUD-04: parse_house_statuses reads the serial of a batch packet "
-        "case-sensitively while parse_status reads every field regardless of case"
-    ),
-)
 def test_batch_packets_are_read_regardless_of_capitalization() -> None:
     """Docs (RELIABILITY): field names are read regardless of capitalization."""
     _, batch, _ = world()
@@ -277,13 +252,6 @@ def test_failed_reading_tracker_matches_a_reference_model(seed) -> None:
     assert set(exported) <= set(serials)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-CLOUD-05: last_outage_seconds is negative when the wall clock was "
-        "set back during the outage"
-    ),
-)
 def test_outage_length_is_never_negative_after_a_clock_step_back() -> None:
     tracker = FailedReadingTracker()
     start = datetime(2026, 6, 1, 12, 0, tzinfo=UTC)

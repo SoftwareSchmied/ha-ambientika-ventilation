@@ -169,13 +169,6 @@ def is_health_entity(entity_id: str) -> bool:
     return any(word in entity_id for word in HEALTH_WORDS)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-CLOUD-01: the hub-backed power and running entities turn unavailable "
-        "150 s after the last good poll although the failures are still tolerated"
-    ),
-)
 @pytest.mark.parametrize("threshold", [3, 10])
 async def test_tolerated_failures_keep_every_unit_entity_unchanged(
     hass, clock, everything_enabled, threshold
