@@ -487,6 +487,8 @@ Options in the same dialog as above (**Configure**):
 | Failed polls before unavailable | 1 to 10 (default 3) | Failed cloud polls in a row after which the entities become unavailable; until then they keep their last values. A unit that reports itself offline is unavailable at once. |
 | Command merge window | 0 to 10000 ms (default 400) | Commands for one unit within this window are sent as one request; 0 sends each command alone. |
 | Create raw source variants | On, off | Enables the additional cloud and local variants. Switching it off disables again the variants the integration enabled; your own choices stay. |
+| Polling interval | 30 to 600 s (default 60) | How often the cloud status is polled; see [RELIABILITY.md](RELIABILITY.md). A hand-edited value that is not a usable number does not fail the setup; it is limited to one day at most. |
+| Average window, humidity average hysteresis, temperature average hysteresis | 1 to 240 min (default 30), 0 to 10 %, 0 to 5 K (default 0) | Global values of the averages; see "Averaged temperature and humidity". |
 | Averaging per unit (own menu entry) | Window 1 to 240 min, humidity hysteresis 0 to 10 %, temperature hysteresis 0 to 5 K, one page per unit | Overrides the global averaging values for that unit. An empty field uses the global value. |
 | Room volumes (second step) | m³ per unit, listed by unit name | Enables the air change rate of that unit. Leave a unit empty to skip it. |
 
