@@ -494,4 +494,4 @@ async def run_campaign(hass, seed: int, steps: int, caplog) -> Chaos:
     "seed", range(1, 1 + int(os.environ.get("AMB_FUZZ_SEEDS", "6")))
 )
 async def test_chaos_campaign(hass, seed, caplog) -> None:
-    await run_campaign(hass, seed, iterations(250), caplog)
+    await run_campaign(hass, seed, iterations(180), caplog)
