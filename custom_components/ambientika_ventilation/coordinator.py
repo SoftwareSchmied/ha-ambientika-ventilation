@@ -1685,6 +1685,14 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 serial, "light_sensor_level", status.light_sensor_level
             ),
         }
+        if (
+            fan_speed is None
+            and values["fan_speed"] == "Turbo"
+            and not turbo_usable(status, self._feature_flags)
+        ):
+            # A reported Turbo is only written back with the unit's permission;
+            # without it High is written, as in the schedule path.
+            values["fan_speed"] = "High"
         if not all(isinstance(value, str) for value in values.values()) or (
             target_mode not in OPERATING_MODES
         ):

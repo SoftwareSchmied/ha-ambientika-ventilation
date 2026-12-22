@@ -282,11 +282,6 @@ async def test_fuzzed_status_and_request_space(hass) -> None:
     assert sent_count and rejected
 
 
-@pytest.mark.xfail(
-    strict=False,
-    reason="DOUBT-WRITE-01: an automatic Turbo speed is written back unchanged "
-    "even when Turbo is not permitted (the schedule path writes High)",
-)
 async def test_unchanged_turbo_is_not_written_back_without_permission(hass) -> None:
     """A reported automatic Turbo speed must not be written when Turbo is off."""
     status = make_status(
