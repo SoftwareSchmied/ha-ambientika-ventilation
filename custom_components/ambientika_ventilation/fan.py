@@ -3,25 +3,64 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from typing import Any
 
+import voluptuous as vol
 from homeassistant.components.fan import FanEntity, FanEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_platform
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import AmbientikaRuntimeData
 from .const import (
-    USER_OPERATING_MODES,
+    API_TO_HA,
+    HUMIDITY_LEVELS,
+    LIGHT_SENSOR_LEVELS,
+    OPERATING_MODES,
     WRITABLE_FAN_SPEEDS,
     mode_allows_setting,
-    operating_modes_for_device,
+    turn_on_mode,
 )
+from .coordinator import AmbientikaCoordinator
 from .entity import AmbientikaEntity
 from .errors import validation_error
-from .models import is_controllable_device
+from .models import is_controllable_device, turbo_usable
 
 PARALLEL_UPDATES = 1
+
+SERVICE_SET_STATE = "set_state"
+# Fields of the set_state action: Home Assistant option names and API values.
+STATE_FIELDS: dict[str, tuple[str, ...]] = {
+    "operating_mode": OPERATING_MODES,
+    "fan_speed": WRITABLE_FAN_SPEEDS,
+    "humidity_level": HUMIDITY_LEVELS,
+    "light_sensor_level": LIGHT_SENSOR_LEVELS[1:],
+}
+
+
+def _option(values: tuple[str, ...]) -> Callable[[Any], str]:
+    """Return a check that names an unknown option in the user's language.
+
+    A plain ``vol.In`` only gives Home Assistant's "400: Bad Request" over the
+    REST API; this raises a translated validation error instead.
+    """
+    options = [API_TO_HA[value] for value in values]
+
+    def check(option: Any) -> str:
+        if option not in options:
+            raise validation_error(
+                "unsupported_select_option", placeholders={"option": str(option)}
+            )
+        return str(option)
+
+    return check
+
+
+SET_STATE_SCHEMA = vol.Schema(
+    {vol.Optional(field): _option(values) for field, values in STATE_FIELDS.items()}
+)
 
 
 async def async_setup_entry(
@@ -45,8 +84,13 @@ async def async_setup_entry(
             async_add_entities(AmbientikaFan(coordinator, serial) for serial in serials)
             known.update(serials)
 
+    platform = entity_platform.async_get_current_platform()
+    platform.async_register_entity_service(
+        SERVICE_SET_STATE, SET_STATE_SCHEMA.schema, "async_set_state"
+    )
+
     add_new_entities()
-    entry.async_on_unload(coordinator.async_add_listener(add_new_entities))
+    entry.async_on_unload(coordinator.async_add_topology_listener(add_new_entities))
 
 
 class AmbientikaFan(AmbientikaEntity, FanEntity):
@@ -54,7 +98,7 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
 
     _attr_translation_key = "ventilation"
 
-    def __init__(self, coordinator: Any, serial: str) -> None:
+    def __init__(self, coordinator: AmbientikaCoordinator, serial: str) -> None:
         """Initialize an Ambientika fan entity."""
         super().__init__(coordinator, serial, "ventilation")
         self._attr_preset_modes = ["night"]
@@ -73,22 +117,29 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
 
     @property
     def supported_features(self) -> FanEntityFeature:
-        """Expose only controls currently enabled by the official app."""
+        """Expose the controls the unit's mode offers.
+
+        A filter or schedule lock does not remove them: the write path then
+        refuses with a translated error that names the lock, instead of Home
+        Assistant's generic "does not support action".
+        """
         status = self.status
-        if (
-            status is None
-            or status.filter_status == "Bad"
-            or status.schedule_state == "On"
-        ):
+        if status is None:
             return FanEntityFeature(0)
-        features = (
+        # A speed can always be requested: in a mode without a speed it
+        # switches to one that takes it, like turn_on with a percentage.
+        return (
             FanEntityFeature.TURN_ON
             | FanEntityFeature.TURN_OFF
             | FanEntityFeature.PRESET_MODE
+            | FanEntityFeature.SET_SPEED
         )
-        if mode_allows_setting(status.operating_mode, "fan_speed"):
-            features |= FanEntityFeature.SET_SPEED
-        return features
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str] | None:
+        """Name the lock (filter or schedule) that currently refuses writes."""
+        lock = self.controls_lock
+        return None if lock is None else {"controls_locked_by": lock}
 
     @property
     def percentage(self) -> int | None:
@@ -107,7 +158,7 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
     def _writable_speeds(self) -> tuple[str, ...]:
         """Return speeds supported by this status packet."""
         speeds: tuple[str, ...] = WRITABLE_FAN_SPEEDS[:3]
-        if self.status is not None and self.status.turbo_available:
+        if turbo_usable(self.status, self.coordinator.data.feature_flags):
             speeds += ("Turbo",)
         return speeds
 
@@ -130,21 +181,20 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
         if preset_mode is not None:
             await self.async_set_preset_mode(preset_mode)
             return
+        if percentage == 0:
+            # Home Assistant treats a speed of 0 percent as off.
+            await self.async_turn_off()
+            return
         status = self.status
         if status is None:
             return
-        mode = status.operating_mode
         device_type = self.device_data.device.device_type or status.device_type
-        allowed_modes = operating_modes_for_device(device_type)
-        if percentage is not None and not mode_allows_setting(mode, "fan_speed"):
-            mode = "ManualHeatRecovery"
-        elif mode == "Off":
-            mode = (
-                status.last_operating_mode
-                if status.last_operating_mode in USER_OPERATING_MODES
-                and status.last_operating_mode in allowed_modes
-                else "ManualHeatRecovery"
-            )
+        mode = turn_on_mode(
+            status.operating_mode,
+            status.last_operating_mode,
+            device_type,
+            with_speed=percentage is not None,
+        )
         speed = self._speed_for_percentage(percentage) if percentage else None
         await self.coordinator.async_write_state(
             self._serial,
@@ -152,19 +202,64 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
             fan_speed=speed,
         )
 
+    async def async_set_state(self, **fields: str) -> None:
+        """Set mode, fan speed, humidity target and light sensor in one command."""
+        if not fields:
+            raise validation_error("set_state_empty")
+        api_values: dict[str, str] = {}
+        for field, option in fields.items():
+            by_option = {API_TO_HA[value]: value for value in STATE_FIELDS[field]}
+            if option not in by_option:
+                raise validation_error(
+                    "unsupported_select_option", placeholders={"option": option}
+                )
+            api_values[field] = by_option[option]
+        if (
+            api_values.get("fan_speed") == "Turbo"
+            and "Turbo" not in self._writable_speeds
+        ):
+            raise validation_error(
+                "unsupported_select_option", placeholders={"option": "turbo"}
+            )
+        await self.coordinator.async_write_state(
+            self._serial,
+            operating_mode=api_values.get("operating_mode"),
+            fan_speed=api_values.get("fan_speed"),
+            humidity_level=api_values.get("humidity_level"),
+            light_sensor_level=api_values.get("light_sensor_level"),
+        )
+
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the ventilation unit off."""
         await self.coordinator.async_write_state(self._serial, operating_mode="Off")
 
     async def async_set_percentage(self, percentage: int) -> None:
-        """Set a validated fan speed or turn off at zero percent."""
+        """Set a validated fan speed, or turn off at zero percent.
+
+        In a mode that takes no speed (Auto, Night, ...) and while off, the unit
+        switches to a mode that does, exactly like ``turn_on`` with a percentage:
+        the last user mode if it takes a speed, else heat recovery.
+        """
         if percentage == 0:
             await self.async_turn_off()
             return
-        await self.coordinator.async_write_state(
-            self._serial,
-            fan_speed=self._speed_for_percentage(percentage),
-        )
+        speed = self._speed_for_percentage(percentage)
+        status = self.status
+        if status is not None and not mode_allows_setting(
+            status.operating_mode, "fan_speed"
+        ):
+            await self.coordinator.async_write_state(
+                self._serial,
+                fan_speed=speed,
+                operating_mode=turn_on_mode(
+                    status.operating_mode,
+                    status.last_operating_mode,
+                    self.device_data.device.device_type or status.device_type,
+                    with_speed=True,
+                ),
+            )
+            return
+        await self.coordinator.async_write_state(self._serial, fan_speed=speed)
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         """Set the special low-noise Night operating state."""
@@ -179,9 +274,13 @@ class AmbientikaFan(AmbientikaEntity, FanEntity):
         )
 
     def _speed_for_percentage(self, percentage: int) -> str:
-        """Map 1..100 to the closest supported ordered speed."""
+        """Map 1..100 to the closest supported ordered speed.
+
+        This is the inverse of ``percentage``: the value the entity reports for
+        a step (33, 67, 100 for three speeds) selects that same step again.
+        """
         if not 1 <= percentage <= 100:
             raise validation_error("invalid_fan_percentage")
         speeds = self._writable_speeds
-        index = min(len(speeds) - 1, math.ceil(percentage * len(speeds) / 100) - 1)
-        return speeds[index]
+        index = math.floor(percentage * len(speeds) / 100 + 0.5) - 1
+        return speeds[min(len(speeds) - 1, max(0, index))]

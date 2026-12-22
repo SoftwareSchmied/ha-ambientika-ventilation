@@ -34,7 +34,7 @@ def test_release_metadata_is_consistent() -> None:
     hacs = json.loads((ROOT / "hacs.json").read_text("utf-8"))
 
     assert manifest["version"] == project["project"]["version"]
-    assert manifest["version"] == INTEGRATION_VERSION == "0.9.3"
+    assert manifest["version"] == INTEGRATION_VERSION == "1.0.0"
     assert manifest["domain"] == "ambientika_ventilation"
     assert manifest["config_flow"] is True
     assert manifest["iot_class"] == "cloud_polling"
@@ -59,13 +59,33 @@ def test_local_brand_assets(filename: str, size: tuple[int, int]) -> None:
         assert image.size == size
 
 
+@pytest.mark.parametrize(
+    ("filename", "height"),
+    [
+        ("logo.png", 128),
+        ("logo@2x.png", 256),
+        ("dark_logo.png", 128),
+        ("dark_logo@2x.png", 256),
+    ],
+)
+def test_local_brand_logos(filename: str, height: int) -> None:
+    """The wordmark logos are wide, transparent PNG images."""
+    with Image.open(COMPONENT / "brand" / filename) as image:
+        assert image.format == "PNG"
+        assert image.mode == "RGBA"
+        assert image.height == height
+        assert image.width > 3 * image.height
+        assert image.getpixel((0, 0))[3] == 0
+        assert any(pixel[3] == 255 for pixel in image.getdata())
+
+
 def test_release_archive_is_deterministic_and_component_rooted(tmp_path) -> None:
     """The HACS ZIP is reproducible and contains only integration files."""
     release = _release_module()
     first, first_checksum = release.build_release(
-        tmp_path / "first", expected_version="0.9.3"
+        tmp_path / "first", expected_version="1.0.0"
     )
-    second, _ = release.build_release(tmp_path / "second", expected_version="0.9.3")
+    second, _ = release.build_release(tmp_path / "second", expected_version="1.0.0")
 
     assert first.read_bytes() == second.read_bytes()
     digest = hashlib.sha256(first.read_bytes()).hexdigest()

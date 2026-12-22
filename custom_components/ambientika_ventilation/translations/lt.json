@@ -1,0 +1,1320 @@
+{
+  "title": "Ambientika Integration",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Prisijungimas prie Ambientika",
+        "description": "Įveskite Ambientika programėlėje naudojamus prisijungimo duomenis.",
+        "data": {
+          "username": "El. pašto adresas",
+          "password": "Slaptažodis",
+          "token_only": "Nesaugoti slaptažodžio"
+        },
+        "data_description": {
+          "username": "Ambientika programėlėje užregistruotas el. pašto adresas.",
+          "password": "Ambientika debesies paskyros slaptažodis.",
+          "token_only": "Saugoti tik atnaujinamą prieigos raktą. Slaptažodis nebus saugomas Home Assistant saugykloje; jei raktas nebus laiku atnaujintas, jūsų bus paprašyta prisijungti iš naujo. Home Assistant turi veikti bent kartą per kelis mėnesius."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Iš naujo prisijungti prie Ambientika",
+        "description": "Įveskite galiojančius Ambientika prisijungimo duomenis, kad atkurtumėte prieigą.",
+        "data": {
+          "username": "El. pašto adresas",
+          "password": "Slaptažodis",
+          "token_only": "Nesaugoti slaptažodžio"
+        },
+        "data_description": {
+          "username": "Ambientika programėlėje užregistruotas el. pašto adresas.",
+          "password": "Dabartinis Ambientika debesies paskyros slaptažodis.",
+          "token_only": "Saugoti tik atnaujinamą prieigos raktą. Slaptažodis nebus saugomas Home Assistant saugykloje; jei raktas nebus laiku atnaujintas, jūsų bus paprašyta prisijungti iš naujo. Home Assistant turi veikti bent kartą per kelis mėnesius."
+        }
+      },
+      "reconfigure": {
+        "title": "Atnaujinti Ambientika prisijungimo duomenis",
+        "description": "Įveskite dabartinius tos pačios Ambientika paskyros prisijungimo duomenis.",
+        "data": {
+          "username": "El. pašto adresas",
+          "password": "Slaptažodis",
+          "token_only": "Nesaugoti slaptažodžio"
+        },
+        "data_description": {
+          "username": "Ambientika programėlėje užregistruotas el. pašto adresas.",
+          "password": "Dabartinis Ambientika debesies paskyros slaptažodis.",
+          "token_only": "Saugoti tik atnaujinamą prieigos raktą. Slaptažodis nebus saugomas Home Assistant saugykloje; jei raktas nebus laiku atnaujintas, jūsų bus paprašyta prisijungti iš naujo. Home Assistant turi veikti bent kartą per kelis mėnesius."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nepavyko prisijungti prie Ambientika debesies",
+      "invalid_auth": "Prisijungimo duomenys neteisingi",
+      "invalid_response": "Ambientika debesis grąžino netinkamą atsakymą",
+      "no_devices": "Šioje paskyroje nerasta palaikomų įrenginių",
+      "wrong_account": "Šie prisijungimo duomenys priklauso kitai paskyrai",
+      "unknown": "Netikėta klaida"
+    },
+    "abort": {
+      "already_configured": "Ši Ambientika paskyra jau sukonfigūruota",
+      "reauth_successful": "Autentifikavimas sėkmingai atnaujintas",
+      "reconfigure_successful": "Prisijungimo duomenys sėkmingai atnaujinti",
+      "already_in_progress": "Šios integracijos sąranka jau vykdoma"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Vėdinimo įrenginys neturi nuskaitomos būsenos."
+    },
+    "device_not_controllable": {
+      "message": "Valdyti galima tik zonos pagrindinius (master) įrenginius."
+    },
+    "controls_locked_filter": {
+      "message": "Įrenginio valdikliai užrakinti, kol nebus atstatyta filtro būsena."
+    },
+    "controls_locked_schedule": {
+      "message": "Prieš keisdami rankinius nustatymus išjunkite savaitinį tvarkaraštį."
+    },
+    "unsupported_operating_mode": {
+      "message": "Veikos režimas {mode} šio tipo įrenginyje nepalaikomas."
+    },
+    "setting_unavailable_fan_speed": {
+      "message": "Ventiliatoriaus greičio negalima keisti režimu {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Drėgmės tikslo negalima keisti režimu {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Prieblandos jutiklio negalima keisti režimu {mode}."
+    },
+    "schedule_unsupported": {
+      "message": "Šis įrenginys nepalaiko savaitinio tvarkaraščio."
+    },
+    "incomplete_writable_state": {
+      "message": "Įrenginys nepateikė pilnos keičiamos būsenos."
+    },
+    "cloud_command_failed": {
+      "message": "Ambientika debesis nepriėmė komandos."
+    },
+    "filter_reset_failed": {
+      "message": "Nepavyko atstatyti filtro būsenos per Ambientika debesį."
+    },
+    "unsupported_preset_mode": {
+      "message": "Ventiliatoriaus išankstinis nustatymas {preset} nepalaikomas."
+    },
+    "invalid_fan_percentage": {
+      "message": "Ventiliatoriaus procentinė vertė turi būti nuo 1 iki 100."
+    },
+    "unsupported_select_option": {
+      "message": "Parinktis {option} nepalaikoma."
+    },
+    "device_offline": {
+      "message": "Vėdinimo įrenginys neatsakė į komandą. Patikrinkite, ar jis prisijungęs Ambientika programėlėje."
+    },
+    "auth_failed": {
+      "message": "Ambientika debesis atmetė išsaugotus prisijungimo duomenis. Iš naujo autentifikuokite integraciją."
+    },
+    "set_state_empty": {
+      "message": "Nustatykite bent vieną reikšmę."
+    },
+    "update_failed": {
+      "message": "Nepavyko atnaujinti iš Ambientika debesies: {details}"
+    },
+    "schedule_read_only": {
+      "message": "Šio įrenginio savaitinis tvarkaraštis tik skaitomas. Paskyrai reikalinga savaitinio tvarkaraščio funkcija, o įrenginys turi pranešti tvarkaraštį."
+    },
+    "schedule_write_failed": {
+      "message": "Ambientika debesis nepriėmė tvarkaraščio pakeitimo."
+    },
+    "schedule_invalid_id": {
+      "message": "{value} nėra tinkamas identifikatorius."
+    },
+    "schedule_invalid_day": {
+      "message": "{value} nėra tinkama savaitės diena."
+    },
+    "schedule_invalid_time": {
+      "message": "Laikas „{field}“ turi būti paros laikas be sekundžių, pavyzdžiui, 07:30."
+    },
+    "schedule_time_order": {
+      "message": "Pradžios laikas turi būti ankstesnis už pabaigos laiką tą pačią dieną. Laiko intervalai negali kirsti vidurnakčio."
+    },
+    "schedule_invalid_value": {
+      "message": "{value} neleidžiama laukui {field} laiko intervale."
+    },
+    "time_slot_overlap": {
+      "message": "Laiko intervalas kertasi su kitu tos pačios dienos laiko intervalu."
+    },
+    "time_slot_not_found": {
+      "message": "Šis laiko intervalas neegzistuoja."
+    },
+    "time_slot_incomplete": {
+      "message": "Naujam laiko intervalui reikia dienos, pradžios laiko, pabaigos laiko ir veikos režimo."
+    },
+    "clear_schedule_not_confirmed": {
+      "message": "Įjunkite patvirtinimą, kad ištrintumėte visus laiko intervalus."
+    },
+    "calendar_event_not_weekly": {
+      "message": "Kaip laiko intervalas gali būti saugomi tik kas savaitę savo savaitės dieną kartojami įvykiai be pabaigos datos, skaičiaus ar intervalo."
+    },
+    "calendar_event_not_representable": {
+      "message": "Laiko intervalas prasideda ir baigiasi tą pačią dieną pilną minutę. Visos dienos įvykių saugoti negalima."
+    },
+    "calendar_event_mode_missing": {
+      "message": "Nurodykite veikos režimą įvykio pavadinime (pavyzdžiui, Night) arba aprašyme parašykite mode: night."
+    },
+    "calendar_recurrence_unsupported": {
+      "message": "Atskiro pasikartojimo keisti negalima. Redaguokite arba ištrinkite visą savaitinį įvykį."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Įjunkite patvirtinimą, kad pakeistumėte tikslinių dienų laiko intervalus."
+    },
+    "copy_day_no_target": {
+      "message": "Pasirinkite bent vieną tikslinę dieną."
+    },
+    "copy_day_same_day": {
+      "message": "Šaltinio diena negali būti ir tikslinė diena."
+    },
+    "copy_day_no_slots": {
+      "message": "Šaltinio diena neturi laiko intervalų, kuriuos būtų galima kopijuoti."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "Dienos kopijavimas nepavyko, o ankstesnių laiko intervalų nepavyko visiškai atkurti. Patikrinkite tvarkaraštį Ambientika programėlėje."
+    },
+    "rename_name_empty": {
+      "message": "Naujas pavadinimas negali būti tuščias."
+    },
+    "rename_name_too_long": {
+      "message": "Naują pavadinimą gali sudaryti daugiausia 50 simbolių."
+    },
+    "rename_target_unknown": {
+      "message": "Debesis nepateikė šio įrenginio objekto „{kind}“ identifikatoriaus. Bandykite dar kartą po kito įrenginių aptikimo."
+    },
+    "rename_no_target": {
+      "message": "Pasirinkite Ambientika įrenginio esybę, įrenginį arba sritį."
+    },
+    "rename_one_target": {
+      "message": "Pasirinkite paskirtį, kuri per vieną iškvietimą veda tiksliai prie vieno įrenginio, zonos arba namo. Srities su keliais įrenginiais negalima naudoti įrenginiui pervadinti."
+    },
+    "rename_rejected": {
+      "message": "Ambientika debesis atmetė naują pavadinimą."
+    },
+    "cloud_unreachable": {
+      "message": "Nepavyko susisiekti su Ambientika debesimi. Bandykite vėliau."
+    },
+    "write_cancelled": {
+      "message": "Integracija buvo iš naujo įkelta siunčiant komandą. Patikrinkite įrenginio būseną ir bandykite dar kartą."
+    },
+    "duplicate_account": {
+      "message": "Ši Ambientika paskyra jau nustatyta kitame įraše. Pašalinkite šį įrašą."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Nepavyko susisiekti su Ambientika debesimi. Tvarkaraštis galėjo pasikeisti; patikrinkite jį prieš bandydami dar kartą."
+    },
+    "rename_failed": {
+      "message": "Nepavyko susisiekti su Ambientika debesimi, kad būtų pakeistas pavadinimas. Bandykite vėliau."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Vėdinimas",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "night": "Naktis"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperatūra"
+      },
+      "humidity": {
+        "name": "Drėgmė"
+      },
+      "signal_strength": {
+        "name": "Signalo stiprumas"
+      },
+      "air_quality": {
+        "name": "Oro kokybė",
+        "state": {
+          "very_good": "Labai gera",
+          "good": "Gera",
+          "medium": "Vidutinė",
+          "poor": "Prasta",
+          "bad": "Bloga"
+        }
+      },
+      "filter_status": {
+        "name": "Filtro būsena",
+        "state": {
+          "good": "Gerai",
+          "medium": "Nešvarus",
+          "bad": "Reikia valyti"
+        }
+      },
+      "packet_type": {
+        "name": "Paketo tipas"
+      },
+      "last_operating_mode": {
+        "name": "Paskutinis veikos režimas",
+        "state": {
+          "smart": "Išmanusis",
+          "auto": "Automatinis",
+          "heat_recovery": "Šilumos atgavimas",
+          "night": "Naktis",
+          "away": "Nebuvimas",
+          "surveillance": "Stebėjimas",
+          "timed_extraction": "Laikinas šalinimas",
+          "extraction": "Šalinimas",
+          "intake": "Pritekėjimas",
+          "master_slave_flow": "Iš pagrindinio į pavaldųjį srautas",
+          "slave_master_flow": "Iš pavaldžiojo į pagrindinį srautas",
+          "off": "Išjungta",
+          "turbo": "Turbo (senas)"
+        }
+      },
+      "device_type": {
+        "name": "Įrenginio tipas"
+      },
+      "device_subtype": {
+        "name": "Įrenginio potipis"
+      },
+      "device_role": {
+        "name": "Įrenginio vaidmuo",
+        "state": {
+          "master": "Pagrindinis (master)",
+          "slave_equal_master": "Pavaldusis, sinchronizuotas",
+          "slave_opposite_master": "Pavaldusis, kintamas",
+          "not_configured": "Nesukonfigūruota"
+        }
+      },
+      "installation": {
+        "name": "Įrengimas"
+      },
+      "micro_firmware": {
+        "name": "Valdiklio programinė įranga"
+      },
+      "radio_firmware": {
+        "name": "Radijo modulio programinė įranga"
+      },
+      "radio_at_firmware": {
+        "name": "Radijo AT programinė įranga"
+      },
+      "house": {
+        "name": "Namas"
+      },
+      "zone": {
+        "name": "Zona"
+      },
+      "room": {
+        "name": "Kambarys"
+      },
+      "device_id": {
+        "name": "Debesies įrenginio ID"
+      },
+      "house_id": {
+        "name": "Debesies namo ID"
+      },
+      "room_id": {
+        "name": "Debesies kambario ID"
+      },
+      "zone_id": {
+        "name": "Debesies zonos ID"
+      },
+      "zone_index": {
+        "name": "Zonos indeksas"
+      },
+      "schedule_entries": {
+        "name": "Tvarkaraščio įrašai"
+      },
+      "direction": {
+        "name": "Fizinė kryptis",
+        "state": {
+          "stopped": "Sustabdyta",
+          "exhaust": "Šalinimas",
+          "intake": "Pritekėjimas"
+        }
+      },
+      "physical_stage": {
+        "name": "Fizinė ventiliatoriaus pakopa",
+        "state": {
+          "night": "Naktis",
+          "low": "Žema",
+          "medium": "Vidutinė",
+          "high": "Aukšta"
+        }
+      },
+      "coupling": {
+        "name": "Zonos sąsaja",
+        "state": {
+          "idle": "Neveikia",
+          "opposite": "Priešinga",
+          "same": "Ta pati"
+        }
+      },
+      "data_source": {
+        "name": "Duomenų šaltinis",
+        "state": {
+          "local_udp": "Vietinis (UDP)",
+          "cloud": "Debesis",
+          "degraded": "Pablogėjęs",
+          "offline": "Neprisijungęs"
+        }
+      },
+      "cloud_consecutive_failures": {
+        "name": "Iš eilės nepavykusių debesies užklausų"
+      },
+      "cloud_success_rate": {
+        "name": "Debesies sėkmės rodiklis"
+      },
+      "cloud_last_latency": {
+        "name": "Paskutinė debesies delsa"
+      },
+      "cloud_last_failure_kind": {
+        "name": "Paskutinės debesies klaidos tipas"
+      },
+      "operating_hours": {
+        "name": "Veikimo valandos"
+      },
+      "on_hours": {
+        "name": "Įjungimo valandos"
+      },
+      "operating_hours_today": {
+        "name": "Šiandienos veikimo valandos"
+      },
+      "runtime_mode_smart": {
+        "name": "Veikimo trukmė: išmanusis"
+      },
+      "runtime_mode_auto": {
+        "name": "Veikimo trukmė: automatinis"
+      },
+      "runtime_mode_heat_recovery": {
+        "name": "Veikimo trukmė: šilumos atgavimas"
+      },
+      "runtime_mode_night": {
+        "name": "Veikimo trukmė: naktis"
+      },
+      "runtime_mode_away": {
+        "name": "Veikimo trukmė: nebuvimas"
+      },
+      "runtime_mode_surveillance": {
+        "name": "Veikimo trukmė: stebėjimas"
+      },
+      "runtime_mode_timed_extraction": {
+        "name": "Veikimo trukmė: laikinas šalinimas"
+      },
+      "runtime_mode_extraction": {
+        "name": "Veikimo trukmė: šalinimas"
+      },
+      "runtime_mode_intake": {
+        "name": "Veikimo trukmė: pritekėjimas"
+      },
+      "runtime_mode_master_slave_flow": {
+        "name": "Veikimo trukmė: iš pagrindinio į pavaldųjį srautas"
+      },
+      "runtime_mode_slave_master_flow": {
+        "name": "Veikimo trukmė: iš pavaldžiojo į pagrindinį srautas"
+      },
+      "runtime_mode_off": {
+        "name": "Išjungimo laikas"
+      },
+      "runtime_mode_turbo": {
+        "name": "Veikimo trukmė: turbo"
+      },
+      "runtime_stage_night": {
+        "name": "Veikimo trukmė, pakopa: naktis"
+      },
+      "runtime_stage_low": {
+        "name": "Veikimo trukmė, pakopa: žema"
+      },
+      "runtime_stage_medium": {
+        "name": "Veikimo trukmė, pakopa: vidutinė"
+      },
+      "runtime_stage_high": {
+        "name": "Veikimo trukmė, pakopa: aukšta"
+      },
+      "runtime_stage_turbo": {
+        "name": "Veikimo trukmė, pakopa: turbo"
+      },
+      "runtime_direction_exhaust": {
+        "name": "Šalinimo veikimo trukmė"
+      },
+      "runtime_direction_intake": {
+        "name": "Pritekėjimo veikimo trukmė"
+      },
+      "runtime_direction_stopped": {
+        "name": "Veikimo trukmė sustojus arba keičiant kryptį"
+      },
+      "reversals": {
+        "name": "Krypties pakeitimai"
+      },
+      "heat_recovery_cycles": {
+        "name": "Šilumos atgavimo ciklai"
+      },
+      "half_cycle_duration": {
+        "name": "Pusciklio trukmė"
+      },
+      "airflow": {
+        "name": "Oro srautas"
+      },
+      "fresh_air_flow": {
+        "name": "Gryno oro srautas"
+      },
+      "air_volume": {
+        "name": "Perkelto oro tūris"
+      },
+      "air_change_rate": {
+        "name": "Oro apykaita"
+      },
+      "power_estimate": {
+        "name": "Apskaičiuota galia"
+      },
+      "energy_estimate": {
+        "name": "Apskaičiuota energija"
+      },
+      "heat_recovered_power": {
+        "name": "Atgautos šilumos galia"
+      },
+      "heat_recovered_energy": {
+        "name": "Atgautos šilumos energija"
+      },
+      "ventilation_loss_power": {
+        "name": "Vėdinimo šilumos nuostolių galia"
+      },
+      "ventilation_loss_energy": {
+        "name": "Vėdinimo šilumos nuostolių energija"
+      },
+      "moisture_recovered": {
+        "name": "Atgauta drėgmė"
+      },
+      "dew_point": {
+        "name": "Rasos taškas"
+      },
+      "absolute_humidity": {
+        "name": "Absoliuti drėgmė"
+      },
+      "humidity_setpoint": {
+        "name": "Drėgmės nustatytoji vertė"
+      },
+      "humidity_setpoint_distance": {
+        "name": "Drėgmės nuokrypis nuo nustatytosios vertės"
+      },
+      "comfort": {
+        "name": "Drėgmės komfortas",
+        "state": {
+          "too_dry": "Per sausa",
+          "dry": "Sausa",
+          "comfortable": "Komfortiška",
+          "humid": "Drėgna",
+          "too_humid": "Per drėgna"
+        }
+      },
+      "room_temperature": {
+        "name": "Kambario temperatūra (paskutinė tinkama)"
+      },
+      "room_humidity": {
+        "name": "Kambario drėgmė (paskutinė tinkama)"
+      },
+      "measurement_context": {
+        "name": "Matavimo kontekstas",
+        "state": {
+          "stopped": "Sustabdyta",
+          "settling": "Stabilizuojasi",
+          "exhaust": "Šalinimas",
+          "intake": "Pritekėjimas",
+          "reversing": "Keičiama kryptis",
+          "running": "Veikia",
+          "unknown": "Nežinoma"
+        }
+      },
+      "drying_potential": {
+        "name": "Džiovinimo potencialas"
+      },
+      "air_quality_index": {
+        "name": "Oro kokybės indeksas"
+      },
+      "filter_hours": {
+        "name": "Filtro veikimo valandos"
+      },
+      "filter_remaining_hours": {
+        "name": "Filtro likusios valandos"
+      },
+      "filter_alarm_predicted": {
+        "name": "Tikėtinas filtro signalas"
+      },
+      "filter_clean_due": {
+        "name": "Artėja filtro valymas"
+      },
+      "filter_replace_due": {
+        "name": "Artėja filtro keitimas"
+      },
+      "filter_last_reset": {
+        "name": "Paskutinis filtro atstatymas"
+      },
+      "filter_medium_hours": {
+        "name": "Filtro valandos vidutiniu lygiu"
+      },
+      "filter_alarm_hours": {
+        "name": "Filtro valandos signalo lygiu"
+      },
+      "smart_behaviour": {
+        "name": "Išmanusis elgesys",
+        "state": {
+          "idle": "Neveikia",
+          "heat_recovery": "Šilumos atgavimas",
+          "night_heat_recovery": "Naktinis šilumos atgavimas",
+          "free_cooling": "Laisvasis vėsinimas"
+        }
+      },
+      "timed_exhaust_ends": {
+        "name": "Laikino šalinimo pabaiga"
+      },
+      "damper_state": {
+        "name": "Sklendės būsena",
+        "state": {
+          "closed": "Uždaryta",
+          "opening": "Atsidaro",
+          "open": "Atidaryta",
+          "closing": "Užsidaro"
+        }
+      },
+      "humidity_alarm_duration": {
+        "name": "Drėgmės signalo trukmė"
+      },
+      "humidity_alarm_today": {
+        "name": "Drėgmės signalas šiandien"
+      },
+      "humidity_alarm_current": {
+        "name": "Drėgmės signalas nuo"
+      },
+      "night_alarm_duration": {
+        "name": "Nakties signalo trukmė"
+      },
+      "night_alarm_today": {
+        "name": "Nakties signalas šiandien"
+      },
+      "night_alarm_current": {
+        "name": "Nakties signalas nuo"
+      },
+      "command_latency": {
+        "name": "Paskutinės komandos delsa"
+      },
+      "command_latency_cloud": {
+        "name": "Komandos delsa (debesis)"
+      },
+      "command_latency_local": {
+        "name": "Komandos delsa (vietinė)"
+      },
+      "command_latency_average": {
+        "name": "Vidutinė komandos delsa"
+      },
+      "commands_sent": {
+        "name": "Išsiųstos komandos"
+      },
+      "commands_confirmed": {
+        "name": "Patvirtintos komandos"
+      },
+      "commands_unconfirmed": {
+        "name": "Nepatvirtintos komandos"
+      },
+      "commands_rejected": {
+        "name": "Atmestos komandos"
+      },
+      "zone_airflow": {
+        "name": "Zonos oro srautas"
+      },
+      "zone_power": {
+        "name": "Zonos apskaičiuota galia"
+      },
+      "zone_energy": {
+        "name": "Zonos apskaičiuota energija"
+      },
+      "zone_air_volume": {
+        "name": "Zonos perkelto oro tūris"
+      },
+      "zone_running_units": {
+        "name": "Zonos veikiantys įrenginiai"
+      },
+      "zone_units": {
+        "name": "Zonos įrenginiai"
+      },
+      "zone_heat_recovered_power": {
+        "name": "Zonos atgautos šilumos galia"
+      },
+      "zone_heat_recovered_energy": {
+        "name": "Zonos atgautos šilumos energija"
+      },
+      "house_airflow": {
+        "name": "Namo oro srautas"
+      },
+      "house_power": {
+        "name": "Namo apskaičiuota galia"
+      },
+      "house_energy": {
+        "name": "Namo apskaičiuota energija"
+      },
+      "house_air_volume": {
+        "name": "Namo perkelto oro tūris"
+      },
+      "house_running_units": {
+        "name": "Namo veikiantys įrenginiai"
+      },
+      "house_units": {
+        "name": "Namo įrenginiai"
+      },
+      "house_heat_recovered_power": {
+        "name": "Namo atgautos šilumos galia"
+      },
+      "house_heat_recovered_energy": {
+        "name": "Namo atgautos šilumos energija"
+      },
+      "outdoor_dew_point": {
+        "name": "Lauko rasos taškas"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Lauko absoliuti drėgmė"
+      },
+      "house_address": {
+        "name": "Namo adresas"
+      },
+      "house_latitude": {
+        "name": "Namo platuma"
+      },
+      "house_longitude": {
+        "name": "Namo ilguma"
+      },
+      "house_time_zone": {
+        "name": "Namo laiko juosta"
+      },
+      "house_time": {
+        "name": "Namo laikas"
+      },
+      "filter_reset_status": {
+        "name": "Filtro atstatymo būsena",
+        "state": {
+          "idle": "Neveikia",
+          "running": "Tikrinama",
+          "confirmed": "Patvirtinta",
+          "unconfirmed": "Nepatvirtinta",
+          "acknowledged": "Priežiūra užfiksuota"
+        }
+      },
+      "filter_maintenance_since": {
+        "name": "Filtro priežiūra užregistruota"
+      },
+      "filter_maintenance_until": {
+        "name": "Filtro priežiūra galioja iki"
+      },
+      "failed_readings": {
+        "name": "Nepavykę nuskaitymai"
+      },
+      "humidity_raw": {
+        "name": "Drėgmė (neapdorota)"
+      },
+      "temperature_avg": {
+        "name": "Temperatūra (vidurkis)"
+      },
+      "humidity_avg": {
+        "name": "Drėgmė (vidurkis)"
+      },
+      "fan_speed": {
+        "name": "Ventiliatoriaus greitis",
+        "state": {
+          "low": "Žemas",
+          "medium": "Vidutinis",
+          "high": "Aukštas",
+          "night": "Naktis",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Signalo stiprumas (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Veikos režimas (skaičius)"
+      },
+      "fan_speed_num": {
+        "name": "Ventiliatoriaus greitis (skaičius)"
+      },
+      "humidity_level_num": {
+        "name": "Drėgmės tikslas (skaičius)"
+      },
+      "filter_status_raw": {
+        "name": "Filtro būsena (neapdorota)",
+        "state": {
+          "good": "Gerai",
+          "medium": "Nešvarus",
+          "bad": "Reikia valyti"
+        }
+      },
+      "filter_status_num": {
+        "name": "Filtro būsena (skaičius)"
+      },
+      "last_operating_mode_num": {
+        "name": "Paskutinis veikos režimas (skaičius)"
+      },
+      "light_sensor_level_num": {
+        "name": "Prieblandos jutiklis (skaičius)"
+      },
+      "zone_operating_mode": {
+        "name": "Zonos pagrindinio įrenginio veikos režimas",
+        "state": {
+          "smart": "Išmanusis",
+          "auto": "Automatinis",
+          "heat_recovery": "Šilumos atgavimas",
+          "night": "Naktis",
+          "away": "Nebuvimas",
+          "surveillance": "Stebėjimas",
+          "timed_extraction": "Laikinas šalinimas",
+          "extraction": "Šalinimas",
+          "intake": "Pritekėjimas",
+          "master_slave_flow": "Iš pagrindinio į pavaldųjį srautas",
+          "slave_master_flow": "Iš pavaldžiojo į pagrindinį srautas",
+          "off": "Išjungta",
+          "turbo": "Turbo (senas)"
+        }
+      },
+      "radon_level": {
+        "name": "Radono lygis"
+      },
+      "dewpoint_indoor": {
+        "name": "Vidaus rasos taškas"
+      },
+      "dewpoint_outdoor": {
+        "name": "Lauko rasos taškas"
+      },
+      "operating_mode_reported": {
+        "name": "Veikos režimas (pranešamas)",
+        "state": {
+          "smart": "Išmanusis",
+          "auto": "Automatinis",
+          "heat_recovery": "Šilumos atgavimas",
+          "night": "Naktis",
+          "away": "Nebuvimas",
+          "surveillance": "Stebėjimas",
+          "timed_extraction": "Laikinas šalinimas",
+          "extraction": "Šalinimas",
+          "intake": "Pritekėjimas",
+          "master_slave_flow": "Iš pagrindinio į pavaldųjį srautas",
+          "slave_master_flow": "Iš pavaldžiojo į pagrindinį srautas",
+          "off": "Išjungta",
+          "turbo": "Turbo (senas)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Drėgmės tikslas (pranešamas)",
+        "state": {
+          "dry": "Žema (40 %)",
+          "normal": "Vidutinė (60 %)",
+          "moist": "Aukšta (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Prieblandos jutiklis (pranešamas)",
+        "state": {
+          "off": "Išjungtas",
+          "low": "Žemas jautrumas",
+          "medium": "Aukštas jautrumas",
+          "not_available": "Nepasiekiamas"
+        }
+      }
+    },
+    "binary_sensor": {
+      "humidity_alarm": {
+        "name": "Drėgmės signalas"
+      },
+      "filter_problem": {
+        "name": "Filtro dėmesys"
+      },
+      "night": {
+        "name": "Aptikta naktis"
+      },
+      "schedule": {
+        "name": "Tvarkaraštis"
+      },
+      "cloud_connection": {
+        "name": "Ryšys su debesimi"
+      },
+      "local_connection": {
+        "name": "Vietinis ryšys"
+      },
+      "power": {
+        "name": "Maitinimas"
+      },
+      "power_cloud": {
+        "name": "Maitinimas (debesis)"
+      },
+      "power_local": {
+        "name": "Maitinimas (vietinis)"
+      },
+      "running": {
+        "name": "Veikia"
+      },
+      "running_cloud": {
+        "name": "Veikia (debesis)"
+      },
+      "running_local": {
+        "name": "Veikia (vietinis)"
+      },
+      "cloud_reachable": {
+        "name": "Debesis pasiekiamas"
+      },
+      "measurement_valid": {
+        "name": "Matavimas reprezentatyvus"
+      },
+      "outdoor_humidifies": {
+        "name": "Lauko oras sudrėkintų"
+      },
+      "humidity_exhaust_active": {
+        "name": "Drėgmės šalinimas aktyvus"
+      },
+      "night_reduction_active": {
+        "name": "Nakties sumažinimas aktyvus"
+      },
+      "timed_exhaust_active": {
+        "name": "Laikinas šalinimas aktyvus"
+      },
+      "free_cooling_active": {
+        "name": "Laisvasis vėsinimas aktyvus"
+      },
+      "radon_protection": {
+        "name": "Radono apsauga aktyvi"
+      },
+      "radon_meter_connected": {
+        "name": "Radono matuoklis prijungtas"
+      },
+      "dewpoint_block": {
+        "name": "Vėdinimas užblokuotas (rasos taškas)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Rasos taško valdiklis prijungtas"
+      },
+      "dewpoint_fallback": {
+        "name": "Atsarginis vėdinimas aktyvus"
+      }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Veikos režimas",
+        "state": {
+          "smart": "Išmanusis",
+          "auto": "Automatinis",
+          "heat_recovery": "Šilumos atgavimas",
+          "night": "Naktis",
+          "away": "Nebuvimas",
+          "surveillance": "Stebėjimas",
+          "timed_extraction": "Laikinas šalinimas",
+          "extraction": "Šalinimas",
+          "intake": "Pritekėjimas",
+          "master_slave_flow": "Iš pagrindinio į pavaldųjį srautas",
+          "slave_master_flow": "Iš pavaldžiojo į pagrindinį srautas",
+          "off": "Išjungta"
+        }
+      },
+      "humidity_level": {
+        "name": "Drėgmės tikslas",
+        "state": {
+          "dry": "Žema (40 %)",
+          "normal": "Vidutinė (60 %)",
+          "moist": "Aukšta (75 %)"
+        }
+      },
+      "light_sensor_level": {
+        "name": "Prieblandos jutiklis",
+        "state": {
+          "off": "Išjungtas",
+          "low": "Žemas jautrumas",
+          "medium": "Aukštas jautrumas"
+        }
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Tvarkaraščio valdymas"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Atstatyti filtro būseną"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Tvarkaraštis"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Išmanusis",
+              "auto": "Automatinis",
+              "heat_recovery": "Šilumos atgavimas",
+              "night": "Naktis",
+              "away": "Nebuvimas",
+              "surveillance": "Stebėjimas",
+              "timed_extraction": "Laikinas šalinimas",
+              "extraction": "Šalinimas",
+              "intake": "Pritekėjimas",
+              "master_slave_flow": "Iš pagrindinio į pavaldųjį srautas",
+              "slave_master_flow": "Iš pavaldžiojo į pagrindinį srautas"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Žemas",
+              "medium": "Vidutinis",
+              "high": "Aukštas",
+              "night": "Naktis",
+              "turbo": "Turbo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ambientika parinktys",
+        "description": "Pasirinkite, kurias parinktis keisti. Kiekvienas puslapis išsaugomas atskirai.",
+        "menu_options": {
+          "general": "Bendra",
+          "averaging": "Vidurkinimas pagal įrenginį",
+          "radon": "NeuraCell-X radono apsauga",
+          "dewpoint": "NeuraCell-X rasos taško valdymas"
+        }
+      },
+      "volumes": {
+        "title": "Kambarių tūriai",
+        "description": "Neprivaloma: įveskite kambario, kurį aptarnauja kiekvienas įrenginys, oro tūrį m³. Jis naudojamas oro apykaitai skaičiuoti. Palikite lauką tuščią, jei įrenginio praleisti."
+      },
+      "general": {
+        "title": "Ambientika parinktys",
+        "description": "Pasirinkite, kaip dažnai apklausiama Ambientika debesis. Įrenginys praneša maždaug kas 30 sekundžių, todėl trumpesni intervalai nieko nepakeičia. Po komandos integracija tris minutes apklausia kas 30 sekundžių, o debesiui esant nepasiekiamam automatiškai lėtėja. Vietinis UDP priėmimas prideda tiesiogines reikšmes iš įrenginių transliacijų jūsų tinkle. Lauko šaltinis ir filtro skaičiavimo pagrindas lemia išvestines reikšmes; kitame žingsnyje bus paprašyta kambarių tūrių.",
+        "data": {
+          "scan_interval": "Apklausos intervalas",
+          "local_udp": "Vietinis UDP priėmimas",
+          "raw_variants": "Kurti neapdorotų šaltinių variantus",
+          "outdoor_weather": "Lauko orų esybė",
+          "outdoor_temperature": "Lauko temperatūros jutiklis",
+          "outdoor_humidity": "Lauko drėgmės jutiklis",
+          "filter_basis": "Filtro valandų skaičiavimas",
+          "slave_filter_soft_reset": "Fiksuoti pavaldžiųjų įrenginių filtro priežiūrą",
+          "filter_ack_ttl_days": "Priežiūros įrašo galiojimas",
+          "availability_failure_threshold": "Nepavykusios apklausos prieš tampant nepasiekiamam",
+          "command_coalesce_ms": "Komandų sujungimo langas",
+          "average_window_min": "Vidurkio langas",
+          "humidity_avg_hysteresis": "Drėgmės vidurkio histerezė",
+          "temperature_avg_hysteresis": "Temperatūros vidurkio histerezė"
+        },
+        "data_description": {
+          "scan_interval": "Sekundės tarp debesies atnaujinimų (nuo 30 iki 600).",
+          "local_udp": "Automatinis režimas klauso iki 60 sekundžių po kiekvieno paleidimo ir toliau klauso tik jei girdimi jūsų įrenginiai. Įjungta klauso visada ir praneša apie problemą, jei nieko negaunama. Išjungta niekada neklauso.",
+          "raw_variants": "Įjungti papildomus debesies ir vietinius maitinimo ir veikimo variantus. Pagal numatytuosius nustatymus jie sukuriami išjungti.",
+          "outdoor_weather": "Orų esybė lauko temperatūrai ir drėgmei. Įgalina šilumos atgavimą, lauko rasos tašką ir džiovinimo potencialą.",
+          "outdoor_temperature": "Neprivalomas temperatūros jutiklis; naudojamas vietoje orų esybės temperatūros.",
+          "outdoor_humidity": "Neprivalomas drėgmės jutiklis; naudojamas vietoje orų esybės drėgmės.",
+          "filter_basis": "Veikimo valandos skaičiuojamos tik tada, kai ventiliatorius juda orą; įjungimo laikas skaičiuojamas visada, kai įrenginys įjungtas.",
+          "slave_filter_soft_reset": "Pavaldusis įrenginys turi savo filtro skaitiklį, kurio debesis negali išvalyti. Jei įjungta, pavaldieji įrenginiai gauna filtro nustatymo iš naujo mygtuką, o jį paspaudus užfiksuojama priežiūra: filtro būsena tada yra Gerai. Zonos pagrindinis įrenginys kartu nenustatomas iš naujo; jis turi savo mygtuką. Paties įrenginio reikšmė lieka matoma išjungtame jutiklyje Filtro būsena (neapdorota). Neišbandyta su aparatine įranga.",
+          "filter_ack_ttl_days": "Dienos (nuo 1 iki 3650), kurias galioja užfiksuota priežiūra. Ji baigiasi ir tada, kai pasikeičia paties įrenginio filtro būsena.",
+          "availability_failure_threshold": "Iš eilės nepavykusių debesies apklausų skaičius (nuo 1 iki 10), po kurio esybės tampa nepasiekiamos. Iki tol jos išlaiko paskutines reikšmes. Įrenginys, pranešantis, kad yra neprisijungęs, iškart rodomas kaip nepasiekiamas.",
+          "command_coalesce_ms": "Milisekundės (nuo 0 iki 10000), per kurias kelios vieno įrenginio komandos sujungiamos į vieną užklausą. 0 siunčia kiekvieną komandą atskirai.",
+          "average_window_min": "Tinkamų kambario rodmenų minutės vidutinėje temperatūroje ir drėgmėje (nuo 1 iki 240).",
+          "humidity_avg_hysteresis": "Išlaikyti vidutinę drėgmę, kol ji pasikeis bent tiek procentinių punktų (0 = išjungta, iki 10).",
+          "temperature_avg_hysteresis": "Išlaikyti vidutinę temperatūrą, kol ji pasikeis bent tiek kelvinų (0 = išjungta, iki 5)."
+        }
+      },
+      "radon": {
+        "title": "NeuraCell-X radono apsauga",
+        "description": "Neprivaloma ir išjungta, kol nepasirinktas šaltinis. Kol radono lygis aukštas, kiekvienas valdomas įrenginys veikia pritekėjimo režimu pasirinktu ventiliatoriaus greičiu; vėliau kiekvienam įrenginiui grąžinamas ankstesnis režimas, ventiliatoriaus greitis ir drėgmės lygis. Neišbandyta su tikra įranga: naudokite tik kaip patogumą, niekada ne kaip vienintelę apsaugą nuo radono.",
+        "data": {
+          "radon_entities": "Radono jutikliai",
+          "radon_alarm_entity": "Radono signalo esybė",
+          "radon_threshold": "Signalo riba",
+          "radon_hysteresis": "Histerezė",
+          "radon_protection_fan": "Ventiliatoriaus greitis apsaugos metu",
+          "radon_meter_timeout": "Matuoklio skirtasis laikas"
+        },
+        "data_description": {
+          "radon_entities": "Vienas ar keli jutikliai Bq/m³ (pCi/L konvertuojama). Skaičiuojama didžiausia reikšmė.",
+          "radon_alarm_entity": "Dvejetainė esybė, kuri yra įjungta, kol aktyvus radono signalas. Ją galima derinti su jutikliais; bet kuris iš jų palaiko apsaugą įjungtą.",
+          "radon_threshold": "Apsauga prasideda nuo šios vertės (nuo 50 iki 1000 Bq/m³, numatyta 300).",
+          "radon_hysteresis": "Apsauga baigiasi, kai vertė yra tiek žemiau ribos (numatyta 50).",
+          "radon_protection_fan": "Pritekėjimo režimo ventiliatoriaus greitis.",
+          "radon_meter_timeout": "Minutės be tinkamos reikšmės, kol matuoklis laikomas atjungtu (0 = vos tik tampa nepasiekiamas, numatyta 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "NeuraCell-X rasos taško valdymas",
+        "description": "Neprivaloma ir išjungta, kol nepasirinktas šaltinis. Pasirinkite tiksliai vieną šaltinį: blokavimo esybę, rasos taško valdiklį arba keturis jutiklius. Kol vėdinimas įneštų drėgmės, pasirinkti įrenginiai išjungiami; vėliau jiems grąžinama ankstesnė būsena. Neišbandyta su tikra įranga.",
+        "data": {
+          "dewpoint_block_entity": "Blokavimo esybė",
+          "dewpoint_controller_entity": "Rasos taško valdiklio esybė",
+          "dewpoint_indoor_temp_entity": "Vidaus temperatūros jutiklis",
+          "dewpoint_indoor_humidity_entity": "Vidaus drėgmės jutiklis",
+          "dewpoint_outdoor_temp_entity": "Lauko temperatūros jutiklis",
+          "dewpoint_outdoor_humidity_entity": "Lauko drėgmės jutiklis",
+          "dewpoint_block_devices": "Išjungtini įrenginiai",
+          "dewpoint_margin": "Atsarga",
+          "dewpoint_hysteresis": "Histerezė",
+          "dewpoint_source_timeout": "Šaltinio skirtasis laikas",
+          "dewpoint_lost_action": "Kai šaltinis prarastas",
+          "dewpoint_fallback_timeout": "Atsarginis vėdinimas po",
+          "dewpoint_fallback_fan": "Atsarginis ventiliatoriaus greitis"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "Įjungta reiškia: nevėdinti.",
+          "dewpoint_controller_entity": "Įjungta, kol valdiklis vėdina; išjungta reiškia: nevėdinti.",
+          "dewpoint_indoor_temp_entity": "Naudojant keturis jutiklius, vėdinimas blokuojamas, kai lauko rasos taškas yra lygus vidaus rasos taškui atėmus atsargą arba aukštesnis. Reikalingi visi keturi.",
+          "dewpoint_indoor_humidity_entity": "Santykinė drėgmė procentais.",
+          "dewpoint_outdoor_temp_entity": "Lauko temperatūra.",
+          "dewpoint_outdoor_humidity_entity": "Santykinė drėgmė procentais.",
+          "dewpoint_block_devices": "Palikite tuščią visiems įrenginiams. Radono apsauga visada taikoma kiekvienam įrenginiui.",
+          "dewpoint_margin": "Laipsniai žemiau vidaus rasos taško, kuriuos pasiekus prasideda blokavimas (nuo 0 iki 20, numatyta 1,0).",
+          "dewpoint_hysteresis": "Papildomi laipsniai, kol blokavimas baigiasi (numatyta 0,5).",
+          "dewpoint_source_timeout": "Minutės, kiek nepasiekiamas šaltinis gali tylėti, kol laikomas atjungtu (0 = iškart, numatyta 30).",
+          "dewpoint_lost_action": "Ką blokavimas daro, kol šaltinis atjungtas.",
+          "dewpoint_fallback_timeout": "Jei blokavimas laiko įrenginius išjungtus ir tiek minučių nepraneša nei rasos taško šaltinis, nei radono matuoklis, blokuoti įrenginiai veikia šilumos atgavimo režimu žema pakopa (0 = niekada, numatyta 30).",
+          "dewpoint_fallback_fan": "Atsarginio vėdinimo ventiliatoriaus greitis."
+        }
+      },
+      "averaging": {
+        "title": "Vidurkinimas: {unit}",
+        "description": "Neprivalomi įrenginio {unit} nustatymai. Palikite lauką tuščią, kad būtų naudojama bendra reikšmė iš bendrojo puslapio. Puslapis rodomas vieną kartą kiekvienam įrenginiui.",
+        "data": {
+          "window_min": "Vidurkinimo langas",
+          "humidity_hysteresis": "Drėgmės histerezė",
+          "temperature_hysteresis": "Temperatūros histerezė"
+        },
+        "data_description": {
+          "window_min": "Vidutinės temperatūros ir drėgmės langas, nuo 1 iki 240 minučių.",
+          "humidity_hysteresis": "Mažiausias drėgmės pokytis, perkeliantis vidurkį, nuo 0 iki 10 %.",
+          "temperature_hysteresis": "Mažiausias temperatūros pokytis, perkeliantis vidurkį, nuo 0 iki 5 K."
+        }
+      }
+    },
+    "error": {
+      "dewpoint_one_source": "Pasirinkite tik vieną šaltinį: blokavimo esybę, valdiklio esybę arba keturis jutiklius.",
+      "dewpoint_four_sensors": "Keturių jutiklių (vidaus ir lauko temperatūros bei drėgmės) reikia kartu.",
+      "radon_hysteresis_too_high": "Histerezė turi būti mažesnė už aliarmo slenkstį."
+    },
+    "abort": {
+      "no_units": "Ši paskyra neturi konfigūruotinų įrenginių",
+      "entry_not_loaded": "Integracija neįkelta. Palaukite, kol ji bus paleista, tada vėl atidarykite parinktis"
+    }
+  },
+  "services": {
+    "set_state": {
+      "name": "Nustatyti būseną",
+      "description": "Vienu veiksmu nustatykite veikos režimą, ventiliatoriaus greitį, drėgmės tikslą ir prieblandos jutiklio nustatymą. Pasikeičia tik nurodytos reikšmės.",
+      "fields": {
+        "operating_mode": {
+          "name": "Veikos režimas",
+          "description": "Naujas veikos režimas."
+        },
+        "fan_speed": {
+          "name": "Ventiliatoriaus greitis",
+          "description": "Naujas ventiliatoriaus greitis; tik režimams su pasirenkamu greičiu."
+        },
+        "humidity_level": {
+          "name": "Drėgmės tikslas",
+          "description": "Naujas drėgmės tikslas; tik automatiniu ir stebėjimo režimais."
+        },
+        "light_sensor_level": {
+          "name": "Prieblandos jutiklis",
+          "description": "Naujas prieblandos jutiklio nustatymas; tik išmaniuoju ir automatiniu režimais."
+        }
+      }
+    },
+    "set_time_slot": {
+      "name": "Nustatyti laiko intervalą",
+      "description": "Sukurkite savaitinį laiko intervalą arba pakeiskite esamą, jei nurodytas laiko intervalo identifikatorius. Praleistos reikšmės lieka nepakeistos. Intervalas negali kirstis su kitu tos pačios dienos intervalu.",
+      "fields": {
+        "slot_id": {
+          "name": "Laiko intervalas",
+          "description": "Esamo keičiamo laiko intervalo identifikatorius. Palikite tuščią, kad sukurtumėte naują. Identifikatoriams išvardyti naudokite Gauti tvarkaraštį."
+        },
+        "day": {
+          "name": "Diena",
+          "description": "Laiko intervalo savaitės diena."
+        },
+        "start": {
+          "name": "Pradžia",
+          "description": "Pradžios laikas. Sekundės turi būti lygios nuliui."
+        },
+        "end": {
+          "name": "Pabaiga",
+          "description": "Pabaigos laikas tą pačią dieną, vėlesnis už pradžią. Sekundės turi būti lygios nuliui."
+        },
+        "operating_mode": {
+          "name": "Veikos režimas",
+          "description": "Laiko intervalo veikos režimas."
+        },
+        "fan_speed": {
+          "name": "Ventiliatoriaus greitis",
+          "description": "Ventiliatoriaus greitis. Naujam laiko intervalui numatyta žemas. Turbo tik jei įrenginys leidžia."
+        },
+        "humidity_level": {
+          "name": "Drėgmės tikslas",
+          "description": "Drėgmės tikslas. Naujam laiko intervalui numatytas normalus."
+        },
+        "light_sensor_level": {
+          "name": "Prieblandos jutiklis",
+          "description": "Prieblandos jutiklio nustatymas. Naujam laiko intervalui numatyta išjungta."
+        }
+      }
+    },
+    "delete_time_slot": {
+      "name": "Ištrinti laiko intervalą",
+      "description": "Ištrinti vieną savaitinį laiko intervalą.",
+      "fields": {
+        "slot_id": {
+          "name": "Laiko intervalas",
+          "description": "Ištrinamo laiko intervalo identifikatorius."
+        }
+      }
+    },
+    "clear_schedule": {
+      "name": "Išvalyti tvarkaraštį",
+      "description": "Ištrinti visus įrenginio savaitinius laiko intervalus. Šio veiksmo atšaukti negalima.",
+      "fields": {
+        "confirm": {
+          "name": "Patvirtinti",
+          "description": "Turi būti įjungta, kad būtų ištrinti visi laiko intervalai."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Gauti tvarkaraštį",
+      "description": "Grąžinti įrenginio savaitinius laiko intervalus su jų identifikatoriais."
+    },
+    "copy_schedule_day": {
+      "name": "Kopijuoti tvarkaraščio dieną",
+      "description": "Pakeisti vienos ar kelių dienų laiko intervalus šaltinio dienos intervalų kopija. Pirmiausia viskas patikrinama; jei užklausa nepavyksta, ankstesni intervalai atkuriami.",
+      "fields": {
+        "source_day": {
+          "name": "Šaltinio diena",
+          "description": "Savaitės diena, kurios laiko intervalai kopijuojami."
+        },
+        "target_days": {
+          "name": "Tikslinės dienos",
+          "description": "Savaitės dienos, kurių laiko intervalai ištrinami ir pakeičiami kopijomis."
+        },
+        "confirm": {
+          "name": "Patvirtinti",
+          "description": "Turi būti įjungta: tikslinių dienų laiko intervalai bus pakeisti."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Pervadinti įrenginį",
+      "description": "Pervadinkite įrenginį Ambientika debesyje, kaip oficialioje programėlėje. Pavadinimas apkarpomas, jį sudaro nuo 1 iki 50 simbolių.",
+      "fields": {
+        "name": {
+          "name": "Naujas pavadinimas",
+          "description": "Naujas įrenginio pavadinimas."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Pervadinti zoną",
+      "description": "Pervadinkite pasirinkto įrenginio zoną Ambientika debesyje, kaip oficialioje programėlėje.",
+      "fields": {
+        "name": {
+          "name": "Naujas pavadinimas",
+          "description": "Naujas zonos pavadinimas."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Pervadinti namą",
+      "description": "Pervadinkite pasirinkto įrenginio namą Ambientika debesyje, kaip oficialioje programėlėje.",
+      "fields": {
+        "name": {
+          "name": "Naujas pavadinimas",
+          "description": "Naujas namo pavadinimas."
+        }
+      }
+    }
+  },
+  "selector": {
+    "local_udp": {
+      "options": {
+        "auto": "Automatinis (aptikti)",
+        "on": "Įjungta",
+        "off": "Išjungta"
+      }
+    },
+    "filter_basis": {
+      "options": {
+        "operating": "Veikimo valandos (ventiliatorius juda orą)",
+        "on_time": "Įjungimo laikas"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Žemas",
+        "medium": "Vidutinis",
+        "high": "Aukštas"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Išlaikyti paskutinį sprendimą",
+        "release": "Atleisti blokavimą",
+        "block": "Blokuoti"
+      }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Išmanusis",
+        "auto": "Automatinis",
+        "heat_recovery": "Šilumos atgavimas",
+        "night": "Naktis",
+        "away": "Nebuvimas",
+        "surveillance": "Stebėjimas",
+        "timed_extraction": "Laikinas šalinimas",
+        "extraction": "Šalinimas",
+        "intake": "Pritekėjimas",
+        "master_slave_flow": "Iš pagrindinio į pavaldųjį srautas",
+        "slave_master_flow": "Iš pavaldžiojo į pagrindinį srautas",
+        "off": "Išjungta"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Žemas",
+        "medium": "Vidutinis",
+        "high": "Aukštas",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Žema (40 %)",
+        "normal": "Vidutinė (60 %)",
+        "moist": "Aukšta (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Išjungtas",
+        "low": "Žemas jautrumas",
+        "medium": "Aukštas jautrumas"
+      }
+    }
+  },
+  "issues": {
+    "local_udp_bind_failed": {
+      "title": "Vietinio UDP priėmimo paleisti nepavyksta",
+      "description": "Integracijai nepavyko atidaryti vietinio UDP prievado (-ų) {ports}. Galbūt jį jau naudoja kita programa. Vietiniam priėmimui reikia, kad įrenginių transliacijos pasiektų Home Assistant: Home Assistant OS ir Supervised veikia iš karto, Docker konteineriui reikia network_mode: host, o kitame VLAN esantiems įrenginiams reikia Home Assistant sąsajos tame VLAN (Home Assistant OS: ha network vlan) arba transliacijų perdavimo; ugniasienės taisyklės transliacijų nepersiunčia. Jei vietinių duomenų nenorite, nustatykite parinktį Išjungta arba Automatinis. Debesies duomenys toliau veikia."
+    },
+    "local_udp_no_frames": {
+      "title": "Negauta vietinių transliacijų",
+      "description": "Vietinis UDP priėmimas įjungtas ir klauso prievado (-ų) {ports}, tačiau kelias minutes neatėjo jokia jūsų įrenginių transliacija. Vietiniam priėmimui reikia, kad transliacijos pasiektų Home Assistant: Home Assistant OS ir Supervised veikia iš karto, Docker konteineriui reikia network_mode: host, o kitame VLAN esantiems įrenginiams reikia Home Assistant sąsajos tame VLAN (Home Assistant OS: ha network vlan) arba transliacijų perdavimo; ugniasienės taisyklės transliacijų nepersiunčia. Ši problema išnyks pati, kai tik pradės ateiti kadrai. Debesies duomenys toliau veikia."
+    }
+  }
+}

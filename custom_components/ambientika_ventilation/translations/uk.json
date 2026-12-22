@@ -1,0 +1,1320 @@
+{
+  "title": "Інтеграція Ambientika",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Підключення до Ambientika",
+        "description": "Введіть облікові дані, які ви використовуєте в застосунку Ambientika.",
+        "data": {
+          "username": "Адреса електронної пошти",
+          "password": "Пароль",
+          "token_only": "Не зберігати пароль"
+        },
+        "data_description": {
+          "username": "Адреса електронної пошти, зареєстрована в застосунку Ambientika.",
+          "password": "Пароль до хмарного облікового запису Ambientika.",
+          "token_only": "Зберігається лише оновлюваний токен доступу. Пароль не потрапляє до сховища Home Assistant; якщо токен не вдасться вчасно оновити, вам буде запропоновано увійти знову. Home Assistant має запускатися принаймні раз на кілька місяців."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Повторне підключення до Ambientika",
+        "description": "Введіть дійсні облікові дані Ambientika, щоб відновити доступ.",
+        "data": {
+          "username": "Адреса електронної пошти",
+          "password": "Пароль",
+          "token_only": "Не зберігати пароль"
+        },
+        "data_description": {
+          "username": "Адреса електронної пошти, зареєстрована в застосунку Ambientika.",
+          "password": "Поточний пароль до хмарного облікового запису Ambientika.",
+          "token_only": "Зберігається лише оновлюваний токен доступу. Пароль не потрапляє до сховища Home Assistant; якщо токен не вдасться вчасно оновити, вам буде запропоновано увійти знову. Home Assistant має запускатися принаймні раз на кілька місяців."
+        }
+      },
+      "reconfigure": {
+        "title": "Оновлення облікових даних Ambientika",
+        "description": "Введіть поточні облікові дані того самого облікового запису Ambientika.",
+        "data": {
+          "username": "Адреса електронної пошти",
+          "password": "Пароль",
+          "token_only": "Не зберігати пароль"
+        },
+        "data_description": {
+          "username": "Адреса електронної пошти, зареєстрована в застосунку Ambientika.",
+          "password": "Поточний пароль до хмарного облікового запису Ambientika.",
+          "token_only": "Зберігається лише оновлюваний токен доступу. Пароль не потрапляє до сховища Home Assistant; якщо токен не вдасться вчасно оновити, вам буде запропоновано увійти знову. Home Assistant має запускатися принаймні раз на кілька місяців."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Не вдається підключитися до хмари Ambientika",
+      "invalid_auth": "Облікові дані недійсні",
+      "invalid_response": "Хмара Ambientika повернула недійсну відповідь",
+      "no_devices": "У цьому обліковому записі не знайдено підтримуваних пристроїв",
+      "wrong_account": "Ці облікові дані належать іншому обліковому запису",
+      "unknown": "Неочікувана помилка"
+    },
+    "abort": {
+      "already_configured": "Цей обліковий запис Ambientika вже налаштовано",
+      "reauth_successful": "Автентифікацію успішно оновлено",
+      "reconfigure_successful": "Облікові дані успішно оновлено",
+      "already_in_progress": "Налаштування цієї інтеграції вже виконується"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Вентиляційний блок не має придатного для читання стану."
+    },
+    "device_not_controllable": {
+      "message": "Керувати можна лише пристроями Master зони."
+    },
+    "controls_locked_filter": {
+      "message": "Керування пристроєм заблоковано, доки не буде скинуто стан фільтра."
+    },
+    "controls_locked_schedule": {
+      "message": "Вимкніть тижневий розклад перед зміною ручних налаштувань."
+    },
+    "unsupported_operating_mode": {
+      "message": "Режим роботи {mode} не підтримується цим типом пристрою."
+    },
+    "setting_unavailable_fan_speed": {
+      "message": "Налаштування «Швидкість вентилятора» не можна змінити в режимі {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Налаштування «Задана вологість» не можна змінити в режимі {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Налаштування «Сутінковий датчик» не можна змінити в режимі {mode}."
+    },
+    "schedule_unsupported": {
+      "message": "Цей пристрій не підтримує тижневе планування."
+    },
+    "incomplete_writable_state": {
+      "message": "Пристрій не повідомив повного стану, придатного для запису."
+    },
+    "cloud_command_failed": {
+      "message": "Хмара Ambientika не прийняла команду."
+    },
+    "filter_reset_failed": {
+      "message": "Не вдалося скинути стан фільтра через хмару Ambientika."
+    },
+    "unsupported_preset_mode": {
+      "message": "Режим вентилятора {preset} не підтримується."
+    },
+    "invalid_fan_percentage": {
+      "message": "Відсоток швидкості вентилятора має бути від 1 до 100."
+    },
+    "unsupported_select_option": {
+      "message": "Параметр {option} не підтримується."
+    },
+    "device_offline": {
+      "message": "Вентиляційний блок не відповів на команду. Перевірте, чи він у мережі в застосунку Ambientika."
+    },
+    "auth_failed": {
+      "message": "Хмара Ambientika відхилила збережені облікові дані. Повторно автентифікуйте інтеграцію."
+    },
+    "set_state_empty": {
+      "message": "Задайте принаймні одне значення."
+    },
+    "update_failed": {
+      "message": "Не вдалося отримати оновлення з хмари Ambientika: {details}"
+    },
+    "schedule_read_only": {
+      "message": "Тижневий розклад цього блоку доступний лише для читання. Обліковому запису потрібна функція тижневого планувальника, а блок має повідомляти розклад."
+    },
+    "schedule_write_failed": {
+      "message": "Хмара Ambientika не прийняла зміну розкладу."
+    },
+    "schedule_invalid_id": {
+      "message": "{value} не є дійсним ідентифікатором."
+    },
+    "schedule_invalid_day": {
+      "message": "{value} не є дійсним днем тижня."
+    },
+    "schedule_invalid_time": {
+      "message": "Час {field} має бути часом доби з нульовими секундами, наприклад 07:30."
+    },
+    "schedule_time_order": {
+      "message": "Час початку має бути раніше за час завершення того самого дня. Часові інтервали не можуть перетинати північ."
+    },
+    "schedule_invalid_value": {
+      "message": "Значення {value} не дозволене для поля {field} у часовому інтервалі."
+    },
+    "time_slot_overlap": {
+      "message": "Часовий інтервал перекривається з іншим часовим інтервалом того самого дня."
+    },
+    "time_slot_not_found": {
+      "message": "Цього часового інтервалу не існує."
+    },
+    "time_slot_incomplete": {
+      "message": "Новий часовий інтервал потребує дня, часу початку, часу завершення та режиму роботи."
+    },
+    "clear_schedule_not_confirmed": {
+      "message": "Увімкніть підтвердження, щоб видалити всі часові інтервали."
+    },
+    "calendar_event_not_weekly": {
+      "message": "Як часовий інтервал можна зберегти лише події, що повторюються щотижня у свій день тижня, без дати завершення, кількості та інтервалу."
+    },
+    "calendar_event_not_representable": {
+      "message": "Часовий інтервал починається й закінчується того самого дня в повну хвилину. Події на весь день зберегти не можна."
+    },
+    "calendar_event_mode_missing": {
+      "message": "Вкажіть режим роботи в назві події (наприклад Night) або напишіть в описі mode: night."
+    },
+    "calendar_recurrence_unsupported": {
+      "message": "Окреме повторення змінити не можна. Змініть або видаліть усю тижневу подію."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Увімкніть підтвердження, щоб замінити часові інтервали цільових днів."
+    },
+    "copy_day_no_target": {
+      "message": "Виберіть принаймні один цільовий день."
+    },
+    "copy_day_same_day": {
+      "message": "Вихідний день не може бути одночасно цільовим днем."
+    },
+    "copy_day_no_slots": {
+      "message": "У вихідного дня немає часових інтервалів для копіювання."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "Не вдалося скопіювати день, і попередні часові інтервали не вдалося повністю відновити. Перевірте розклад у застосунку Ambientika."
+    },
+    "rename_name_empty": {
+      "message": "Нова назва не може бути порожньою."
+    },
+    "rename_name_too_long": {
+      "message": "Нова назва може містити щонайбільше 50 символів."
+    },
+    "rename_target_unknown": {
+      "message": "Хмара не повідомила ідентифікатор для «{kind}» цього блоку. Повторіть спробу після наступного виявлення пристроїв."
+    },
+    "rename_no_target": {
+      "message": "Виберіть сутність, пристрій або область блоку Ambientika."
+    },
+    "rename_one_target": {
+      "message": "Виберіть ціль, яка веде рівно до одного пристрою, однієї зони або одного будинку на виклик. Область з кількома блоками не можна використовувати для перейменування пристрою."
+    },
+    "rename_rejected": {
+      "message": "Хмара Ambientika відхилила нову назву."
+    },
+    "cloud_unreachable": {
+      "message": "Не вдалося зв'язатися з хмарою Ambientika. Повторіть спробу пізніше."
+    },
+    "write_cancelled": {
+      "message": "Інтеграцію було перезавантажено під час надсилання команди. Перевірте стан блока та повторіть спробу."
+    },
+    "duplicate_account": {
+      "message": "Цей обліковий запис Ambientika уже налаштовано в іншому записі. Видаліть цей запис."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Не вдалося зв'язатися з хмарою Ambientika. Розклад міг змінитися; перевірте його, перш ніж повторити спробу."
+    },
+    "rename_failed": {
+      "message": "Не вдалося зв'язатися з хмарою Ambientika для перейменування. Повторіть спробу пізніше."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Вентиляція",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "night": "Ніч"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Температура"
+      },
+      "humidity": {
+        "name": "Вологість"
+      },
+      "signal_strength": {
+        "name": "Сила сигналу"
+      },
+      "air_quality": {
+        "name": "Якість повітря",
+        "state": {
+          "very_good": "Дуже добра",
+          "good": "Добра",
+          "medium": "Середня",
+          "poor": "Погана",
+          "bad": "Дуже погана"
+        }
+      },
+      "filter_status": {
+        "name": "Стан фільтра",
+        "state": {
+          "good": "Гаразд",
+          "medium": "Забруднений",
+          "bad": "Потрібне очищення"
+        }
+      },
+      "packet_type": {
+        "name": "Тип пакета"
+      },
+      "last_operating_mode": {
+        "name": "Останній режим роботи",
+        "state": {
+          "smart": "Smart",
+          "auto": "Авто",
+          "heat_recovery": "Рекуперація тепла",
+          "night": "Ніч",
+          "away": "Відсутність",
+          "surveillance": "Нагляд",
+          "timed_extraction": "Витяжка за таймером",
+          "extraction": "Витяжка",
+          "intake": "Приплив",
+          "master_slave_flow": "Потік Master–Slave",
+          "slave_master_flow": "Потік Slave–Master",
+          "off": "Вимк.",
+          "turbo": "Turbo (застарілий)"
+        }
+      },
+      "device_type": {
+        "name": "Тип пристрою"
+      },
+      "device_subtype": {
+        "name": "Підтип пристрою"
+      },
+      "device_role": {
+        "name": "Роль пристрою",
+        "state": {
+          "master": "Master",
+          "slave_equal_master": "Slave, однаковий з Master",
+          "slave_opposite_master": "Slave, протилежний до Master",
+          "not_configured": "Не налаштовано"
+        }
+      },
+      "installation": {
+        "name": "Встановлення"
+      },
+      "micro_firmware": {
+        "name": "Прошивка контролера"
+      },
+      "radio_firmware": {
+        "name": "Прошивка радіомодуля"
+      },
+      "radio_at_firmware": {
+        "name": "Прошивка AT радіомодуля"
+      },
+      "house": {
+        "name": "Будинок"
+      },
+      "zone": {
+        "name": "Зона"
+      },
+      "room": {
+        "name": "Кімната"
+      },
+      "device_id": {
+        "name": "ID пристрою в хмарі"
+      },
+      "house_id": {
+        "name": "ID будинку в хмарі"
+      },
+      "room_id": {
+        "name": "ID кімнати в хмарі"
+      },
+      "zone_id": {
+        "name": "ID зони в хмарі"
+      },
+      "zone_index": {
+        "name": "Індекс зони"
+      },
+      "schedule_entries": {
+        "name": "Записи розкладу"
+      },
+      "direction": {
+        "name": "Фізичний напрямок",
+        "state": {
+          "stopped": "Зупинено",
+          "exhaust": "Витяг",
+          "intake": "Приплив"
+        }
+      },
+      "physical_stage": {
+        "name": "Фізичний ступінь вентилятора",
+        "state": {
+          "night": "Ніч",
+          "low": "Низька",
+          "medium": "Середня",
+          "high": "Висока"
+        }
+      },
+      "coupling": {
+        "name": "Зв'язок зон",
+        "state": {
+          "idle": "Очікування",
+          "opposite": "Протилежно",
+          "same": "Однаково"
+        }
+      },
+      "data_source": {
+        "name": "Джерело даних",
+        "state": {
+          "local_udp": "Локально (UDP)",
+          "cloud": "Хмара",
+          "degraded": "Обмежено",
+          "offline": "Офлайн"
+        }
+      },
+      "cloud_consecutive_failures": {
+        "name": "Послідовні збої хмари"
+      },
+      "cloud_success_rate": {
+        "name": "Успішність хмари"
+      },
+      "cloud_last_latency": {
+        "name": "Остання затримка хмари"
+      },
+      "cloud_last_failure_kind": {
+        "name": "Тип останнього збою хмари"
+      },
+      "operating_hours": {
+        "name": "Години роботи"
+      },
+      "on_hours": {
+        "name": "Години ввімкнення"
+      },
+      "operating_hours_today": {
+        "name": "Години роботи сьогодні"
+      },
+      "runtime_mode_smart": {
+        "name": "Час роботи Smart"
+      },
+      "runtime_mode_auto": {
+        "name": "Час роботи Авто"
+      },
+      "runtime_mode_heat_recovery": {
+        "name": "Час роботи Рекуперація тепла"
+      },
+      "runtime_mode_night": {
+        "name": "Час роботи Ніч"
+      },
+      "runtime_mode_away": {
+        "name": "Час роботи Відсутність"
+      },
+      "runtime_mode_surveillance": {
+        "name": "Час роботи Нагляд"
+      },
+      "runtime_mode_timed_extraction": {
+        "name": "Час роботи Витяжка за таймером"
+      },
+      "runtime_mode_extraction": {
+        "name": "Час роботи Витяжка"
+      },
+      "runtime_mode_intake": {
+        "name": "Час роботи Приплив"
+      },
+      "runtime_mode_master_slave_flow": {
+        "name": "Час роботи Потік Master–Slave"
+      },
+      "runtime_mode_slave_master_flow": {
+        "name": "Час роботи Потік Slave–Master"
+      },
+      "runtime_mode_off": {
+        "name": "Час вимкнення"
+      },
+      "runtime_mode_turbo": {
+        "name": "Час роботи Turbo"
+      },
+      "runtime_stage_night": {
+        "name": "Час роботи на ступені Ніч"
+      },
+      "runtime_stage_low": {
+        "name": "Час роботи на ступені Низька"
+      },
+      "runtime_stage_medium": {
+        "name": "Час роботи на ступені Середня"
+      },
+      "runtime_stage_high": {
+        "name": "Час роботи на ступені Висока"
+      },
+      "runtime_stage_turbo": {
+        "name": "Час роботи на ступені Turbo"
+      },
+      "runtime_direction_exhaust": {
+        "name": "Час роботи витягу"
+      },
+      "runtime_direction_intake": {
+        "name": "Час роботи припливу"
+      },
+      "runtime_direction_stopped": {
+        "name": "Час зупинки або реверсу"
+      },
+      "reversals": {
+        "name": "Зміни напрямку"
+      },
+      "heat_recovery_cycles": {
+        "name": "Цикли рекуперації тепла"
+      },
+      "half_cycle_duration": {
+        "name": "Тривалість півциклу"
+      },
+      "airflow": {
+        "name": "Витрата повітря"
+      },
+      "fresh_air_flow": {
+        "name": "Витрата свіжого повітря"
+      },
+      "air_volume": {
+        "name": "Переміщений об'єм повітря"
+      },
+      "air_change_rate": {
+        "name": "Кратність повітрообміну"
+      },
+      "power_estimate": {
+        "name": "Орієнтовна потужність"
+      },
+      "energy_estimate": {
+        "name": "Орієнтовна енергія"
+      },
+      "heat_recovered_power": {
+        "name": "Потужність поверненого тепла"
+      },
+      "heat_recovered_energy": {
+        "name": "Енергія поверненого тепла"
+      },
+      "ventilation_loss_power": {
+        "name": "Потужність тепловтрат вентиляції"
+      },
+      "ventilation_loss_energy": {
+        "name": "Енергія тепловтрат вентиляції"
+      },
+      "moisture_recovered": {
+        "name": "Повернена волога"
+      },
+      "dew_point": {
+        "name": "Точка роси"
+      },
+      "absolute_humidity": {
+        "name": "Абсолютна вологість"
+      },
+      "humidity_setpoint": {
+        "name": "Задана вологість"
+      },
+      "humidity_setpoint_distance": {
+        "name": "Відхилення вологості від заданої"
+      },
+      "comfort": {
+        "name": "Комфорт вологості",
+        "state": {
+          "too_dry": "Занадто сухо",
+          "dry": "Сухо",
+          "comfortable": "Комфортно",
+          "humid": "Вологе повітря",
+          "too_humid": "Занадто волого"
+        }
+      },
+      "room_temperature": {
+        "name": "Температура в кімнаті (остання дійсна)"
+      },
+      "room_humidity": {
+        "name": "Вологість у кімнаті (остання дійсна)"
+      },
+      "measurement_context": {
+        "name": "Контекст вимірювання",
+        "state": {
+          "stopped": "Зупинено",
+          "settling": "Стабілізація",
+          "exhaust": "Витяг",
+          "intake": "Приплив",
+          "reversing": "Реверс",
+          "running": "Працює",
+          "unknown": "Невідомо"
+        }
+      },
+      "drying_potential": {
+        "name": "Потенціал сушіння"
+      },
+      "air_quality_index": {
+        "name": "Індекс якості повітря"
+      },
+      "filter_hours": {
+        "name": "Години роботи фільтра"
+      },
+      "filter_remaining_hours": {
+        "name": "Залишок годин фільтра"
+      },
+      "filter_alarm_predicted": {
+        "name": "Очікувана дата сигналу фільтра"
+      },
+      "filter_clean_due": {
+        "name": "Термін очищення фільтра"
+      },
+      "filter_replace_due": {
+        "name": "Термін заміни фільтра"
+      },
+      "filter_last_reset": {
+        "name": "Останнє скидання фільтра"
+      },
+      "filter_medium_hours": {
+        "name": "Години фільтра за стану Середня"
+      },
+      "filter_alarm_hours": {
+        "name": "Години фільтра за сигналу"
+      },
+      "smart_behaviour": {
+        "name": "Поведінка режиму Smart",
+        "state": {
+          "idle": "Очікування",
+          "heat_recovery": "Рекуперація тепла",
+          "night_heat_recovery": "Нічна рекуперація тепла",
+          "free_cooling": "Вільне охолодження"
+        }
+      },
+      "timed_exhaust_ends": {
+        "name": "Завершення витяжки за таймером"
+      },
+      "damper_state": {
+        "name": "Стан заслінки",
+        "state": {
+          "closed": "Закрито",
+          "opening": "Відкривається",
+          "open": "Відкрито",
+          "closing": "Закривається"
+        }
+      },
+      "humidity_alarm_duration": {
+        "name": "Тривалість сигналу вологості"
+      },
+      "humidity_alarm_today": {
+        "name": "Сигнал вологості сьогодні"
+      },
+      "humidity_alarm_current": {
+        "name": "Сигнал вологості від"
+      },
+      "night_alarm_duration": {
+        "name": "Тривалість нічного сигналу"
+      },
+      "night_alarm_today": {
+        "name": "Нічний сигнал сьогодні"
+      },
+      "night_alarm_current": {
+        "name": "Нічний сигнал від"
+      },
+      "command_latency": {
+        "name": "Затримка останньої команди"
+      },
+      "command_latency_cloud": {
+        "name": "Затримка команд (хмара)"
+      },
+      "command_latency_local": {
+        "name": "Затримка команд (локально)"
+      },
+      "command_latency_average": {
+        "name": "Середня затримка команд"
+      },
+      "commands_sent": {
+        "name": "Надіслані команди"
+      },
+      "commands_confirmed": {
+        "name": "Підтверджені команди"
+      },
+      "commands_unconfirmed": {
+        "name": "Непідтверджені команди"
+      },
+      "commands_rejected": {
+        "name": "Відхилені команди"
+      },
+      "zone_airflow": {
+        "name": "Витрата повітря зони"
+      },
+      "zone_power": {
+        "name": "Орієнтовна потужність зони"
+      },
+      "zone_energy": {
+        "name": "Орієнтовна енергія зони"
+      },
+      "zone_air_volume": {
+        "name": "Переміщений об'єм повітря зони"
+      },
+      "zone_running_units": {
+        "name": "Працюючі блоки зони"
+      },
+      "zone_units": {
+        "name": "Блоки зони"
+      },
+      "zone_heat_recovered_power": {
+        "name": "Потужність поверненого тепла зони"
+      },
+      "zone_heat_recovered_energy": {
+        "name": "Енергія поверненого тепла зони"
+      },
+      "house_airflow": {
+        "name": "Витрата повітря будинку"
+      },
+      "house_power": {
+        "name": "Орієнтовна потужність будинку"
+      },
+      "house_energy": {
+        "name": "Орієнтовна енергія будинку"
+      },
+      "house_air_volume": {
+        "name": "Переміщений об'єм повітря будинку"
+      },
+      "house_running_units": {
+        "name": "Працюючі блоки будинку"
+      },
+      "house_units": {
+        "name": "Блоки будинку"
+      },
+      "house_heat_recovered_power": {
+        "name": "Потужність поверненого тепла будинку"
+      },
+      "house_heat_recovered_energy": {
+        "name": "Енергія поверненого тепла будинку"
+      },
+      "outdoor_dew_point": {
+        "name": "Точка роси надворі"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Абсолютна вологість надворі"
+      },
+      "house_address": {
+        "name": "Адреса будинку"
+      },
+      "house_latitude": {
+        "name": "Широта будинку"
+      },
+      "house_longitude": {
+        "name": "Довгота будинку"
+      },
+      "house_time_zone": {
+        "name": "Часовий пояс будинку"
+      },
+      "house_time": {
+        "name": "Час у будинку"
+      },
+      "filter_reset_status": {
+        "name": "Стан скидання фільтра",
+        "state": {
+          "idle": "Очікування",
+          "running": "Перевірка",
+          "confirmed": "Підтверджено",
+          "unconfirmed": "Не підтверджено",
+          "acknowledged": "Обслуговування записано"
+        }
+      },
+      "filter_maintenance_since": {
+        "name": "Обслуговування фільтра записано"
+      },
+      "filter_maintenance_until": {
+        "name": "Обслуговування фільтра діє до"
+      },
+      "failed_readings": {
+        "name": "Невдалі зчитування"
+      },
+      "humidity_raw": {
+        "name": "Вологість (необроблена)"
+      },
+      "temperature_avg": {
+        "name": "Температура (середня)"
+      },
+      "humidity_avg": {
+        "name": "Вологість (середня)"
+      },
+      "fan_speed": {
+        "name": "Швидкість вентилятора",
+        "state": {
+          "low": "Низька",
+          "medium": "Середня",
+          "high": "Висока",
+          "night": "Ніч",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Сила сигналу (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Режим роботи (число)"
+      },
+      "fan_speed_num": {
+        "name": "Швидкість вентилятора (число)"
+      },
+      "humidity_level_num": {
+        "name": "Задана вологість (число)"
+      },
+      "filter_status_raw": {
+        "name": "Стан фільтра (необроблений)",
+        "state": {
+          "good": "Гаразд",
+          "medium": "Забруднений",
+          "bad": "Потрібне очищення"
+        }
+      },
+      "filter_status_num": {
+        "name": "Стан фільтра (число)"
+      },
+      "last_operating_mode_num": {
+        "name": "Останній режим роботи (число)"
+      },
+      "light_sensor_level_num": {
+        "name": "Сутінковий датчик (число)"
+      },
+      "zone_operating_mode": {
+        "name": "Режим роботи Master зони",
+        "state": {
+          "smart": "Smart",
+          "auto": "Авто",
+          "heat_recovery": "Рекуперація тепла",
+          "night": "Ніч",
+          "away": "Відсутність",
+          "surveillance": "Нагляд",
+          "timed_extraction": "Витяжка за таймером",
+          "extraction": "Витяжка",
+          "intake": "Приплив",
+          "master_slave_flow": "Потік Master–Slave",
+          "slave_master_flow": "Потік Slave–Master",
+          "off": "Вимк.",
+          "turbo": "Turbo (застарілий)"
+        }
+      },
+      "radon_level": {
+        "name": "Рівень радону"
+      },
+      "dewpoint_indoor": {
+        "name": "Точка роси всередині"
+      },
+      "dewpoint_outdoor": {
+        "name": "Точка роси надворі"
+      },
+      "operating_mode_reported": {
+        "name": "Режим роботи (повідомлений)",
+        "state": {
+          "smart": "Smart",
+          "auto": "Авто",
+          "heat_recovery": "Рекуперація тепла",
+          "night": "Ніч",
+          "away": "Відсутність",
+          "surveillance": "Нагляд",
+          "timed_extraction": "Витяжка за таймером",
+          "extraction": "Витяжка",
+          "intake": "Приплив",
+          "master_slave_flow": "Потік Master–Slave",
+          "slave_master_flow": "Потік Slave–Master",
+          "off": "Вимк.",
+          "turbo": "Turbo (застарілий)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Задана вологість (повідомлена)",
+        "state": {
+          "dry": "Низька (40 %)",
+          "normal": "Середня (60 %)",
+          "moist": "Висока (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Сутінковий датчик (повідомлений)",
+        "state": {
+          "off": "Вимк.",
+          "low": "Низька чутливість",
+          "medium": "Висока чутливість",
+          "not_available": "Недоступно"
+        }
+      }
+    },
+    "binary_sensor": {
+      "humidity_alarm": {
+        "name": "Сигнал вологості"
+      },
+      "filter_problem": {
+        "name": "Фільтр потребує уваги"
+      },
+      "night": {
+        "name": "Виявлено ніч"
+      },
+      "schedule": {
+        "name": "Розклад"
+      },
+      "cloud_connection": {
+        "name": "З'єднання з хмарою"
+      },
+      "local_connection": {
+        "name": "Локальне з'єднання"
+      },
+      "power": {
+        "name": "Живлення"
+      },
+      "power_cloud": {
+        "name": "Живлення (хмара)"
+      },
+      "power_local": {
+        "name": "Живлення (локально)"
+      },
+      "running": {
+        "name": "Працює"
+      },
+      "running_cloud": {
+        "name": "Робота (хмара)"
+      },
+      "running_local": {
+        "name": "Робота (локально)"
+      },
+      "cloud_reachable": {
+        "name": "Хмара доступна"
+      },
+      "measurement_valid": {
+        "name": "Вимірювання репрезентативне"
+      },
+      "outdoor_humidifies": {
+        "name": "Зовнішнє повітря зволожувало б"
+      },
+      "humidity_exhaust_active": {
+        "name": "Видалення вологи активне"
+      },
+      "night_reduction_active": {
+        "name": "Нічне зниження активне"
+      },
+      "timed_exhaust_active": {
+        "name": "Витяжка за таймером активна"
+      },
+      "free_cooling_active": {
+        "name": "Вільне охолодження активне"
+      },
+      "radon_protection": {
+        "name": "Захист від радону активний"
+      },
+      "radon_meter_connected": {
+        "name": "Вимірювач радону підключено"
+      },
+      "dewpoint_block": {
+        "name": "Вентиляцію заблоковано (точка роси)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Регулятор точки роси підключено"
+      },
+      "dewpoint_fallback": {
+        "name": "Резервна вентиляція активна"
+      }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Режим роботи",
+        "state": {
+          "smart": "Smart",
+          "auto": "Авто",
+          "heat_recovery": "Рекуперація тепла",
+          "night": "Ніч",
+          "away": "Відсутність",
+          "surveillance": "Нагляд",
+          "timed_extraction": "Витяжка за таймером",
+          "extraction": "Витяжка",
+          "intake": "Приплив",
+          "master_slave_flow": "Потік Master–Slave",
+          "slave_master_flow": "Потік Slave–Master",
+          "off": "Вимк."
+        }
+      },
+      "humidity_level": {
+        "name": "Задана вологість",
+        "state": {
+          "dry": "Низька (40 %)",
+          "normal": "Середня (60 %)",
+          "moist": "Висока (75 %)"
+        }
+      },
+      "light_sensor_level": {
+        "name": "Сутінковий датчик",
+        "state": {
+          "off": "Вимк.",
+          "low": "Низька чутливість",
+          "medium": "Висока чутливість"
+        }
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Керування розкладом"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Скинути стан фільтра"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Розклад"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Smart",
+              "auto": "Авто",
+              "heat_recovery": "Рекуперація тепла",
+              "night": "Ніч",
+              "away": "Відсутність",
+              "surveillance": "Нагляд",
+              "timed_extraction": "Витяжка за таймером",
+              "extraction": "Витяжка",
+              "intake": "Приплив",
+              "master_slave_flow": "Потік Master–Slave",
+              "slave_master_flow": "Потік Slave–Master"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Низька",
+              "medium": "Середня",
+              "high": "Висока",
+              "night": "Ніч",
+              "turbo": "Turbo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Параметри Ambientika",
+        "description": "Виберіть, які параметри змінити. Кожна сторінка зберігається окремо.",
+        "menu_options": {
+          "general": "Загальні",
+          "averaging": "Усереднення для блока",
+          "radon": "Захист від радону NeuraCell-X",
+          "dewpoint": "Керування точкою роси NeuraCell-X"
+        }
+      },
+      "volumes": {
+        "title": "Об'єми кімнат",
+        "description": "Необов'язково: введіть об'єм повітря в m³ кімнати, яку обслуговує кожен блок. Використовується для кратності повітрообміну. Залиште поле порожнім, щоб пропустити блок."
+      },
+      "general": {
+        "title": "Параметри Ambientika",
+        "description": "Виберіть, як часто опитувати хмару Ambientika. Блок повідомляє дані приблизно кожні 30 секунд, тому коротші інтервали нічого не дають. Після команди інтеграція три хвилини опитує кожні 30 секунд і автоматично уповільнюється, поки хмара недоступна. Локальний прийом UDP додає актуальні значення з мовлення блоків у вашій мережі. Джерело зовнішніх даних і основа підрахунку фільтра керують похідними значеннями; наступний крок запитує об'єми кімнат.",
+        "data": {
+          "scan_interval": "Інтервал опитування",
+          "local_udp": "Локальний прийом UDP",
+          "raw_variants": "Створювати варіанти необроблених джерел",
+          "outdoor_weather": "Сутність зовнішньої погоди",
+          "outdoor_temperature": "Датчик зовнішньої температури",
+          "outdoor_humidity": "Датчик зовнішньої вологості",
+          "filter_basis": "Підрахунок годин фільтра",
+          "slave_filter_soft_reset": "Записувати обслуговування фільтра Slave-блоків",
+          "filter_ack_ttl_days": "Термін дії запису про обслуговування",
+          "availability_failure_threshold": "Невдалих опитувань до недоступності",
+          "command_coalesce_ms": "Вікно об'єднання команд",
+          "average_window_min": "Вікно усереднення",
+          "humidity_avg_hysteresis": "Гістерезис усередненої вологості",
+          "temperature_avg_hysteresis": "Гістерезис усередненої температури"
+        },
+        "data_description": {
+          "scan_interval": "Секунди між оновленнями з хмари (від 30 до 600).",
+          "local_udp": "Автоматично слухає до 60 секунд після кожного запуску й продовжує слухати лише тоді, коли ваші блоки чутно. Увімкнено слухає завжди й повідомляє про проблему, якщо нічого не надходить. Вимкнено ніколи не слухає.",
+          "raw_variants": "Вмикає додаткові варіанти живлення та роботи з хмари й локально. За замовчуванням їх створено вимкненими.",
+          "outdoor_weather": "Сутність погоди для зовнішньої температури й вологості. Вмикає рекуперацію тепла, зовнішню точку роси та потенціал сушіння.",
+          "outdoor_temperature": "Необов'язковий датчик температури; використовується замість температури сутності погоди.",
+          "outdoor_humidity": "Необов'язковий датчик вологості; використовується замість вологості сутності погоди.",
+          "filter_basis": "Години роботи враховуються лише тоді, коли вентилятор переміщує повітря; години ввімкнення враховуються, коли блок увімкнено.",
+          "slave_filter_soft_reset": "Slave-блок зберігає власний лічильник фільтра, який хмара не може скинути. Якщо ввімкнено, Slave-блоки отримують кнопку скидання фільтра, а її натискання записує обслуговування: стан фільтра тоді показує Гаразд. Master зони при цьому не скидається; він має власну кнопку. Власне значення блока залишається видимим у вимкненому датчику Стан фільтра (необроблений). Не перевірено на обладнанні.",
+          "filter_ack_ttl_days": "Дні (від 1 до 3650), протягом яких діє записане обслуговування. Воно закінчується також, коли змінюється власний стан фільтра блока.",
+          "availability_failure_threshold": "Кількість невдалих опитувань хмари поспіль (від 1 до 10), після яких сутності стають недоступними. До того вони зберігають останні значення. Блок, що повідомляє про себе як офлайн, одразу показується недоступним.",
+          "command_coalesce_ms": "Мілісекунди (від 0 до 10000), протягом яких кілька команд для одного блока об'єднуються в один запит. 0 надсилає кожну команду окремо.",
+          "average_window_min": "Хвилини дійсних показань кімнати в усередненій температурі й вологості (від 1 до 240).",
+          "humidity_avg_hysteresis": "Зберігати усереднену вологість, доки вона не зміниться принаймні на стільки відсоткових пунктів (0 = вимкнено, до 10).",
+          "temperature_avg_hysteresis": "Зберігати усереднену температуру, доки вона не зміниться принаймні на стільки кельвінів (0 = вимкнено, до 5)."
+        }
+      },
+      "radon": {
+        "title": "Захист від радону NeuraCell-X",
+        "description": "Необов'язково й вимкнено, доки не вибрано джерело. Поки радон високий, кожен керований блок працює в режимі Приплив із вибраною швидкістю вентилятора; після цього кожен блок отримує назад попередні режим, швидкість вентилятора й рівень вологості. Не перевірено на реальному обладнанні: використовуйте лише як зручність, ніколи як єдиний захист від радону.",
+        "data": {
+          "radon_entities": "Датчики радону",
+          "radon_alarm_entity": "Сутність сигналу радону",
+          "radon_threshold": "Поріг сигналу",
+          "radon_hysteresis": "Гістерезис",
+          "radon_protection_fan": "Швидкість вентилятора під час захисту",
+          "radon_meter_timeout": "Тайм-аут вимірювача"
+        },
+        "data_description": {
+          "radon_entities": "Один або кілька датчиків у Bq/m³ (pCi/L перераховується). Враховується найвище значення.",
+          "radon_alarm_entity": "Бінарна сутність, яка ввімкнена, поки активний сигнал радону. Її можна поєднувати з датчиками; будь-що з цього утримує захист увімкненим.",
+          "radon_threshold": "Захист починається за цього значення (від 50 до 1000 Bq/m³, за замовчуванням 300).",
+          "radon_hysteresis": "Захист закінчується, коли значення на стільки нижче порога (за замовчуванням 50).",
+          "radon_protection_fan": "Швидкість вентилятора в режимі Приплив.",
+          "radon_meter_timeout": "Хвилини без придатного значення, після яких вимірювач вважається відключеним (0 = одразу, як стане недоступним, за замовчуванням 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "Керування точкою роси NeuraCell-X",
+        "description": "Необов'язково й вимкнено, доки не вибрано джерело. Виберіть рівно одне джерело: сутність блокування, регулятор точки роси або чотири датчики. Коли вентиляція вносила б вологу, вибрані блоки вимикаються; після цього вони отримують назад попередній стан. Не перевірено на реальному обладнанні.",
+        "data": {
+          "dewpoint_block_entity": "Сутність блокування",
+          "dewpoint_controller_entity": "Сутність регулятора точки роси",
+          "dewpoint_indoor_temp_entity": "Датчик температури всередині",
+          "dewpoint_indoor_humidity_entity": "Датчик вологості всередині",
+          "dewpoint_outdoor_temp_entity": "Датчик зовнішньої температури",
+          "dewpoint_outdoor_humidity_entity": "Датчик зовнішньої вологості",
+          "dewpoint_block_devices": "Блоки для вимкнення",
+          "dewpoint_margin": "Запас",
+          "dewpoint_hysteresis": "Гістерезис",
+          "dewpoint_source_timeout": "Тайм-аут джерела",
+          "dewpoint_lost_action": "Коли джерело втрачено",
+          "dewpoint_fallback_timeout": "Резервна вентиляція через",
+          "dewpoint_fallback_fan": "Швидкість резервного вентилятора"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "Увімкнено означає: не провітрювати.",
+          "dewpoint_controller_entity": "Увімкнено, поки регулятор провітрює; вимкнено означає: не провітрювати.",
+          "dewpoint_indoor_temp_entity": "З чотирма датчиками вентиляція блокується, коли зовнішня точка роси дорівнює внутрішній точці роси мінус запас або вища. Потрібні всі чотири.",
+          "dewpoint_indoor_humidity_entity": "Відносна вологість у відсотках.",
+          "dewpoint_outdoor_temp_entity": "Зовнішня температура.",
+          "dewpoint_outdoor_humidity_entity": "Відносна вологість у відсотках.",
+          "dewpoint_block_devices": "Залиште порожнім для всіх блоків. Захист від радону завжди діє на кожен блок.",
+          "dewpoint_margin": "Градуси нижче внутрішньої точки роси, за яких починається блокування (від 0 до 20, за замовчуванням 1,0).",
+          "dewpoint_hysteresis": "Додаткові градуси до завершення блокування (за замовчуванням 0,5).",
+          "dewpoint_source_timeout": "Хвилини, протягом яких недоступне джерело може мовчати, перш ніж вважатиметься відключеним (0 = одразу, за замовчуванням 30).",
+          "dewpoint_lost_action": "Що робить блокування, поки джерело відключено.",
+          "dewpoint_fallback_timeout": "Якщо блокування тримає блоки вимкненими, а ні джерело точки роси, ні вимірювач радону не відгукуються стільки хвилин, заблоковані блоки працюють у режимі рекуперації тепла на низькому ступені (0 = ніколи, за замовчуванням 30).",
+          "dewpoint_fallback_fan": "Швидкість вентилятора резервної вентиляції."
+        }
+      },
+      "averaging": {
+        "title": "Усереднення: {unit}",
+        "description": "Необов'язкові перевизначення для блока {unit}. Залиште поле порожнім, щоб використовувати глобальне значення із загальної сторінки. Сторінка показується один раз для кожного блока.",
+        "data": {
+          "window_min": "Вікно усереднення",
+          "humidity_hysteresis": "Гістерезис вологості",
+          "temperature_hysteresis": "Гістерезис температури"
+        },
+        "data_description": {
+          "window_min": "Вікно усередненої температури й вологості, від 1 до 240 хвилин.",
+          "humidity_hysteresis": "Найменша зміна вологості, що зсуває середнє, від 0 до 10 %.",
+          "temperature_hysteresis": "Найменша зміна температури, що зсуває середнє, від 0 до 5 K."
+        }
+      }
+    },
+    "error": {
+      "dewpoint_one_source": "Виберіть лише одне джерело: сутність блокування, сутність регулятора або чотири датчики.",
+      "dewpoint_four_sensors": "Чотири датчики (температура й вологість всередині та надворі) потрібні разом.",
+      "radon_hysteresis_too_high": "Гістерезис має бути меншим за поріг тривоги."
+    },
+    "abort": {
+      "no_units": "У цьому обліковому записі немає блоків для налаштування",
+      "entry_not_loaded": "Інтеграцію не завантажено. Зачекайте, поки вона запуститься, і відкрийте опції знову"
+    }
+  },
+  "services": {
+    "set_state": {
+      "name": "Задати стан",
+      "description": "Задає режим роботи, швидкість вентилятора, задану вологість і налаштування сутінкового датчика однією командою. Змінюються лише вказані значення.",
+      "fields": {
+        "operating_mode": {
+          "name": "Режим роботи",
+          "description": "Новий режим роботи."
+        },
+        "fan_speed": {
+          "name": "Швидкість вентилятора",
+          "description": "Нова швидкість вентилятора; лише для режимів із вибором швидкості."
+        },
+        "humidity_level": {
+          "name": "Задана вологість",
+          "description": "Нова задана вологість; лише в режимах Авто та Нагляд."
+        },
+        "light_sensor_level": {
+          "name": "Сутінковий датчик",
+          "description": "Нове налаштування сутінкового датчика; лише в режимах Smart та Авто."
+        }
+      }
+    },
+    "set_time_slot": {
+      "name": "Задати часовий інтервал",
+      "description": "Створює тижневий часовий інтервал або змінює наявний, якщо вказано його ідентифікатор. Пропущені значення залишаються без змін. Інтервал не повинен перекриватися з іншим інтервалом того самого дня.",
+      "fields": {
+        "slot_id": {
+          "name": "Часовий інтервал",
+          "description": "Ідентифікатор наявного часового інтервалу для зміни. Залиште порожнім, щоб створити новий. Ідентифікатори показує служба Отримати розклад."
+        },
+        "day": {
+          "name": "День",
+          "description": "День тижня часового інтервалу."
+        },
+        "start": {
+          "name": "Початок",
+          "description": "Час початку. Секунди мають бути нульовими."
+        },
+        "end": {
+          "name": "Кінець",
+          "description": "Час завершення того самого дня, після початку. Секунди мають бути нульовими."
+        },
+        "operating_mode": {
+          "name": "Режим роботи",
+          "description": "Режим роботи часового інтервалу."
+        },
+        "fan_speed": {
+          "name": "Швидкість вентилятора",
+          "description": "Швидкість вентилятора. Для нового часового інтервалу за замовчуванням низька. Turbo лише якщо блок це дозволяє."
+        },
+        "humidity_level": {
+          "name": "Задана вологість",
+          "description": "Задана вологість. Для нового часового інтервалу за замовчуванням нормальна."
+        },
+        "light_sensor_level": {
+          "name": "Сутінковий датчик",
+          "description": "Налаштування сутінкового датчика. Для нового часового інтервалу за замовчуванням вимкнено."
+        }
+      }
+    },
+    "delete_time_slot": {
+      "name": "Видалити часовий інтервал",
+      "description": "Видаляє один тижневий часовий інтервал.",
+      "fields": {
+        "slot_id": {
+          "name": "Часовий інтервал",
+          "description": "Ідентифікатор часового інтервалу для видалення."
+        }
+      }
+    },
+    "clear_schedule": {
+      "name": "Очистити розклад",
+      "description": "Видаляє всі тижневі часові інтервали блока. Цю дію не можна скасувати.",
+      "fields": {
+        "confirm": {
+          "name": "Підтвердити",
+          "description": "Має бути ввімкнено, щоб видалити всі часові інтервали."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Отримати розклад",
+      "description": "Повертає тижневі часові інтервали блока з їхніми ідентифікаторами."
+    },
+    "copy_schedule_day": {
+      "name": "Копіювати день розкладу",
+      "description": "Замінює часові інтервали одного чи кількох днів копією інтервалів вихідного дня. Спершу все перевіряється; якщо запит не вдається, попередні інтервали відновлюються.",
+      "fields": {
+        "source_day": {
+          "name": "Вихідний день",
+          "description": "День тижня, часові інтервали якого копіюються."
+        },
+        "target_days": {
+          "name": "Цільові дні",
+          "description": "Дні тижня, часові інтервали яких видаляються й замінюються копіями."
+        },
+        "confirm": {
+          "name": "Підтвердити",
+          "description": "Має бути ввімкнено: часові інтервали цільових днів буде замінено."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Перейменувати пристрій",
+      "description": "Перейменовує блок у хмарі Ambientika, як в офіційному застосунку. Назва обрізається й має від 1 до 50 символів.",
+      "fields": {
+        "name": {
+          "name": "Нова назва",
+          "description": "Нова назва пристрою."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Перейменувати зону",
+      "description": "Перейменовує зону вибраного блока в хмарі Ambientika, як в офіційному застосунку.",
+      "fields": {
+        "name": {
+          "name": "Нова назва",
+          "description": "Нова назва зони."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Перейменувати будинок",
+      "description": "Перейменовує будинок вибраного блока в хмарі Ambientika, як в офіційному застосунку.",
+      "fields": {
+        "name": {
+          "name": "Нова назва",
+          "description": "Нова назва будинку."
+        }
+      }
+    }
+  },
+  "selector": {
+    "local_udp": {
+      "options": {
+        "auto": "Автоматично (виявлення)",
+        "on": "Увімкнено",
+        "off": "Вимк."
+      }
+    },
+    "filter_basis": {
+      "options": {
+        "operating": "Години роботи (вентилятор переміщує повітря)",
+        "on_time": "Час ввімкнення"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Низька",
+        "medium": "Середня",
+        "high": "Висока"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Зберегти останнє рішення",
+        "release": "Зняти блокування",
+        "block": "Блокувати"
+      }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Авто",
+        "heat_recovery": "Рекуперація тепла",
+        "night": "Ніч",
+        "away": "Відсутність",
+        "surveillance": "Нагляд",
+        "timed_extraction": "Витяжка за таймером",
+        "extraction": "Витяжка",
+        "intake": "Приплив",
+        "master_slave_flow": "Потік Master–Slave",
+        "slave_master_flow": "Потік Slave–Master",
+        "off": "Вимк."
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Низька",
+        "medium": "Середня",
+        "high": "Висока",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Низька (40 %)",
+        "normal": "Середня (60 %)",
+        "moist": "Висока (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Вимк.",
+        "low": "Низька чутливість",
+        "medium": "Висока чутливість"
+      }
+    }
+  },
+  "issues": {
+    "local_udp_bind_failed": {
+      "title": "Локальний прийом UDP не вдається запустити",
+      "description": "Інтеграція не змогла відкрити локальні порти UDP {ports}. Можливо, їх уже використовує інша програма. Локальний прийом потребує, щоб мовлення блоків доходило до Home Assistant: Home Assistant OS і Supervised працюють одразу, контейнеру Docker потрібен network_mode: host, а блокам в іншій мережі VLAN потрібен інтерфейс Home Assistant у цій мережі VLAN (у Home Assistant OS: ha network vlan) або ретранслятор мовлення; правила брандмауера мовлення не пересилають. Установіть для параметра значення Вимкнено або Автоматично, якщо локальні дані вам не потрібні. Дані з хмари продовжують працювати."
+    },
+    "local_udp_no_frames": {
+      "title": "Локальне мовлення не отримано",
+      "description": "Локальний прийом UDP увімкнено, він слухає порти {ports}, але кілька хвилин не надходило жодного мовлення від ваших блоків. Локальний прийом потребує, щоб мовлення доходило до Home Assistant: Home Assistant OS і Supervised працюють одразу, контейнеру Docker потрібен network_mode: host, а блокам в іншій мережі VLAN потрібен інтерфейс Home Assistant у цій мережі VLAN (у Home Assistant OS: ha network vlan) або ретранслятор мовлення; правила брандмауера мовлення не пересилають. Ця проблема зникне сама, щойно надійдуть кадри. Дані з хмари продовжують працювати."
+    }
+  }
+}

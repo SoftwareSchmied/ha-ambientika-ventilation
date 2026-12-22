@@ -1,0 +1,217 @@
+set_state:
+  target:
+    entity:
+      integration: ambientika_ventilation
+      domain: fan
+  fields:
+    operating_mode:
+      selector:
+        select:
+          options:
+            - smart
+            - auto
+            - heat_recovery
+            - night
+            - away
+            - surveillance
+            - timed_extraction
+            - extraction
+            - intake
+            - master_slave_flow
+            - slave_master_flow
+            - "off"
+          translation_key: operating_mode
+    fan_speed:
+      selector:
+        select:
+          options:
+            - low
+            - medium
+            - high
+            - turbo
+          translation_key: fan_speed
+    humidity_level:
+      selector:
+        select:
+          options:
+            - dry
+            - normal
+            - moist
+          translation_key: humidity_level
+    light_sensor_level:
+      selector:
+        select:
+          options:
+            - "off"
+            - low
+            - medium
+          translation_key: light_sensor_level
+
+set_time_slot:
+  target:
+    entity:
+      integration: ambientika_ventilation
+      domain: calendar
+  fields:
+    slot_id:
+      selector:
+        number:
+          min: 1
+          mode: box
+    day:
+      selector:
+        select:
+          options:
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+            - sunday
+    start:
+      selector:
+        time:
+    end:
+      selector:
+        time:
+    operating_mode:
+      selector:
+        select:
+          options:
+            - smart
+            - auto
+            - heat_recovery
+            - night
+            - away
+            - surveillance
+            - timed_extraction
+            - extraction
+            - intake
+            - master_slave_flow
+            - slave_master_flow
+            - "off"
+          translation_key: operating_mode
+    fan_speed:
+      selector:
+        select:
+          options:
+            - low
+            - medium
+            - high
+            - turbo
+          translation_key: fan_speed
+    humidity_level:
+      selector:
+        select:
+          options:
+            - dry
+            - normal
+            - moist
+          translation_key: humidity_level
+    light_sensor_level:
+      selector:
+        select:
+          options:
+            - "off"
+            - low
+            - medium
+          translation_key: light_sensor_level
+
+delete_time_slot:
+  target:
+    entity:
+      integration: ambientika_ventilation
+      domain: calendar
+  fields:
+    slot_id:
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+
+clear_schedule:
+  target:
+    entity:
+      integration: ambientika_ventilation
+      domain: calendar
+  fields:
+    confirm:
+      required: true
+      default: false
+      selector:
+        boolean:
+
+copy_schedule_day:
+  target:
+    entity:
+      integration: ambientika_ventilation
+      domain: calendar
+  fields:
+    source_day:
+      required: true
+      selector:
+        select:
+          options:
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+            - sunday
+    target_days:
+      required: true
+      selector:
+        select:
+          multiple: true
+          options:
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+            - sunday
+    confirm:
+      required: true
+      default: false
+      selector:
+        boolean:
+
+get_schedule:
+  target:
+    entity:
+      integration: ambientika_ventilation
+      domain: calendar
+
+rename_device:
+  target:
+    entity:
+      integration: ambientika_ventilation
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+
+rename_zone:
+  target:
+    entity:
+      integration: ambientika_ventilation
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+
+rename_house:
+  target:
+    entity:
+      integration: ambientika_ventilation
+  fields:
+    name:
+      required: true
+      selector:
+        text:

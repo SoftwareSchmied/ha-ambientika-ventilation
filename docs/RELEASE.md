@@ -8,9 +8,10 @@
 4. Open or update a pull request with the release changes. Merge it into `main`
    after all required checks pass, then update the local checkout.
 5. Push an annotated `vX.Y.Z` tag pointing to the verified `main` commit.
-   The release workflow repeats all checks,
-   validates hassfest/HACS, builds a deterministic component-root archive, and
-   publishes the GitHub release.
+   The release workflow has two jobs. A read-only `verify` job repeats all
+   checks, validates hassfest/HACS and builds a deterministic component-root
+   archive as a workflow artifact. A `publish` job with write permission
+   waits for it and only creates the GitHub release and uploads that archive.
 
 Never create a release from an unverified local archive or include credentials,
 raw API payloads, APK content, or private identifiers.

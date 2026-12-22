@@ -1,0 +1,1320 @@
+{
+  "title": "Ambientika Integration",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ühenda Ambientikaga",
+        "description": "Sisesta Ambientika rakenduses kasutatavad sisselogimisandmed.",
+        "data": {
+          "username": "E-posti aadress",
+          "password": "Parool",
+          "token_only": "Ära salvesta parooli"
+        },
+        "data_description": {
+          "username": "Ambientika rakenduses registreeritud e-posti aadress.",
+          "password": "Ambientika pilvekonto parool.",
+          "token_only": "Salvesta ainult uuendatav juurdepääsuluba. Parool ei jää Home Assistanti salvestusruumi; kui luba ei saa õigeaegselt uuendada, palutakse sul uuesti sisse logida. Home Assistant peab töötama vähemalt kord mõne kuu jooksul."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Ühenda Ambientika uuesti",
+        "description": "Juurdepääsu taastamiseks sisesta kehtivad Ambientika sisselogimisandmed.",
+        "data": {
+          "username": "E-posti aadress",
+          "password": "Parool",
+          "token_only": "Ära salvesta parooli"
+        },
+        "data_description": {
+          "username": "Ambientika rakenduses registreeritud e-posti aadress.",
+          "password": "Ambientika pilvekonto praegune parool.",
+          "token_only": "Salvesta ainult uuendatav juurdepääsuluba. Parool ei jää Home Assistanti salvestusruumi; kui luba ei saa õigeaegselt uuendada, palutakse sul uuesti sisse logida. Home Assistant peab töötama vähemalt kord mõne kuu jooksul."
+        }
+      },
+      "reconfigure": {
+        "title": "Uuenda Ambientika sisselogimisandmed",
+        "description": "Sisesta sama Ambientika konto praegused sisselogimisandmed.",
+        "data": {
+          "username": "E-posti aadress",
+          "password": "Parool",
+          "token_only": "Ära salvesta parooli"
+        },
+        "data_description": {
+          "username": "Ambientika rakenduses registreeritud e-posti aadress.",
+          "password": "Ambientika pilvekonto praegune parool.",
+          "token_only": "Salvesta ainult uuendatav juurdepääsuluba. Parool ei jää Home Assistanti salvestusruumi; kui luba ei saa õigeaegselt uuendada, palutakse sul uuesti sisse logida. Home Assistant peab töötama vähemalt kord mõne kuu jooksul."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Ambientika pilvega ei saa ühendust",
+      "invalid_auth": "Sisselogimisandmed on vigased",
+      "invalid_response": "Ambientika pilv tagastas vigase vastuse",
+      "no_devices": "Sellelt kontolt ei leitud toetatud seadmeid",
+      "wrong_account": "Need sisselogimisandmed kuuluvad teisele kontole",
+      "unknown": "Ootamatu viga"
+    },
+    "abort": {
+      "already_configured": "See Ambientika konto on juba seadistatud",
+      "reauth_successful": "Autentimine uuendati edukalt",
+      "reconfigure_successful": "Sisselogimisandmed uuendati edukalt",
+      "already_in_progress": "Selle integratsiooni seadistamine on juba pooleli"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Ventilatsiooniseadmel puudub loetav olek."
+    },
+    "device_not_controllable": {
+      "message": "Juhtida saab ainult tsooni master-seadmeid."
+    },
+    "controls_locked_filter": {
+      "message": "Seadme juhtnupud on lukustatud, kuni filtri olek on lähtestatud."
+    },
+    "controls_locked_schedule": {
+      "message": "Lülita nädalakava enne käsitsi seadete muutmist välja."
+    },
+    "unsupported_operating_mode": {
+      "message": "Töörežiim {mode} ei ole selle seadmetüübi puhul toetatud."
+    },
+    "setting_unavailable_fan_speed": {
+      "message": "Seadet „Ventilaatori kiirus“ ei saa režiimis {mode} muuta."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Seadet „Niiskuse siht“ ei saa režiimis {mode} muuta."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Seadet „Hämaraandur“ ei saa režiimis {mode} muuta."
+    },
+    "schedule_unsupported": {
+      "message": "See seade ei toeta nädalakava."
+    },
+    "incomplete_writable_state": {
+      "message": "Seade ei teatanud täielikku kirjutatavat olekut."
+    },
+    "cloud_command_failed": {
+      "message": "Ambientika pilv ei võtnud käsku vastu."
+    },
+    "filter_reset_failed": {
+      "message": "Filtri olekut ei õnnestunud Ambientika pilve kaudu lähtestada."
+    },
+    "unsupported_preset_mode": {
+      "message": "Ventilaatori eelseadet {preset} ei toetata."
+    },
+    "invalid_fan_percentage": {
+      "message": "Ventilaatori protsent peab olema vahemikus 1 kuni 100."
+    },
+    "unsupported_select_option": {
+      "message": "Valikut {option} ei toetata."
+    },
+    "device_offline": {
+      "message": "Ventilatsiooniseade ei vastanud käsule. Kontrolli, et see on Ambientika rakenduses võrgus."
+    },
+    "auth_failed": {
+      "message": "Ambientika pilv lükkas salvestatud sisselogimisandmed tagasi. Autendi integratsioon uuesti."
+    },
+    "set_state_empty": {
+      "message": "Määra vähemalt üks väärtus."
+    },
+    "update_failed": {
+      "message": "Ambientika pilvest uuendamine ebaõnnestus: {details}"
+    },
+    "schedule_read_only": {
+      "message": "Selle seadme nädalakava on kirjutuskaitstud. Kontol peab olema nädalakava funktsioon ja seade peab kava teatama."
+    },
+    "schedule_write_failed": {
+      "message": "Ambientika pilv ei võtnud ajakava muudatust vastu."
+    },
+    "schedule_invalid_id": {
+      "message": "{value} ei ole kehtiv tunnus."
+    },
+    "schedule_invalid_day": {
+      "message": "{value} ei ole kehtiv nädalapäev."
+    },
+    "schedule_invalid_time": {
+      "message": "Välja {field} aeg peab olema kellaaeg nullsekunditega, näiteks 07:30."
+    },
+    "schedule_time_order": {
+      "message": "Algusaeg peab olema samal päeval enne lõppaega. Ajavahemikud ei saa ületada keskööd."
+    },
+    "schedule_invalid_value": {
+      "message": "Väärtus {value} ei ole ajavahemikus väljale {field} lubatud."
+    },
+    "time_slot_overlap": {
+      "message": "Ajavahemik kattub sama päeva teise ajavahemikuga."
+    },
+    "time_slot_not_found": {
+      "message": "Seda ajavahemikku ei ole olemas."
+    },
+    "time_slot_incomplete": {
+      "message": "Uus ajavahemik vajab päeva, algusaega, lõppaega ja töörežiimi."
+    },
+    "clear_schedule_not_confirmed": {
+      "message": "Kõigi ajavahemike kustutamiseks lülita kinnitus sisse."
+    },
+    "calendar_event_not_weekly": {
+      "message": "Ajavahemikuna saab salvestada ainult sündmusi, mis kordnevad iga nädal oma nädalapäeval, ilma lõppkuupäeva, arvu või intervallita."
+    },
+    "calendar_event_not_representable": {
+      "message": "Ajavahemik algab ja lõpeb samal päeval täisminutil. Terve päeva sündmusi ei saa salvestada."
+    },
+    "calendar_event_mode_missing": {
+      "message": "Nimeta töörežiim sündmuse pealkirjas (näiteks Öö) või kirjuta kirjeldusse mode: night."
+    },
+    "calendar_recurrence_unsupported": {
+      "message": "Üksikut esinemist ei saa muuta. Muuda või kustuta kogu iganädalane sündmus."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Sihtpäevade ajavahemike asendamiseks lülita kinnitus sisse."
+    },
+    "copy_day_no_target": {
+      "message": "Vali vähemalt üks sihtpäev."
+    },
+    "copy_day_same_day": {
+      "message": "Lähtepäev ei või olla ühtlasi sihtpäev."
+    },
+    "copy_day_no_slots": {
+      "message": "Lähtepäeval ei ole kopeeritavaid ajavahemikke."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "Päeva kopeerimine ebaõnnestus ja eelmisi ajavahemikke ei õnnestunud täielikult taastada. Kontrolli ajakava Ambientika rakenduses."
+    },
+    "rename_name_empty": {
+      "message": "Uus nimi ei tohi olla tühi."
+    },
+    "rename_name_too_long": {
+      "message": "Uues nimes võib olla kuni 50 tähemärki."
+    },
+    "rename_target_unknown": {
+      "message": "Pilv ei teatanud selle seadme objekti {kind} tunnust. Proovi uuesti pärast järgmist seadmete tuvastamist."
+    },
+    "rename_no_target": {
+      "message": "Vali Ambientika seadme olem, seade või ala."
+    },
+    "rename_one_target": {
+      "message": "Vali sihtmärk, mis viib ühe kõne kohta täpselt ühe seadme, tsooni või koduni. Mitme seadmega ala ei saa kasutada seadme ümbernimetamiseks."
+    },
+    "rename_rejected": {
+      "message": "Ambientika pilv lükkas uue nime tagasi."
+    },
+    "cloud_unreachable": {
+      "message": "Ambientika pilvega ei saanud ühendust. Proovi hiljem uuesti."
+    },
+    "write_cancelled": {
+      "message": "Integratsioon laaditi uuesti, kui käsku saadeti. Kontrolli seadme olekut ja proovi uuesti."
+    },
+    "duplicate_account": {
+      "message": "See Ambientika konto on juba seadistatud teises kirjes. Eemalda see kirje."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Ambientika pilvega ei saanud ühendust. Ajakava võis muutuda; kontrolli seda enne uuesti proovimist."
+    },
+    "rename_failed": {
+      "message": "Ambientika pilvega ei saanud nime muutmiseks ühendust. Proovi hiljem uuesti."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Ventilatsioon",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "night": "Öö"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperatuur"
+      },
+      "humidity": {
+        "name": "Õhuniiskus"
+      },
+      "signal_strength": {
+        "name": "Signaali tugevus"
+      },
+      "air_quality": {
+        "name": "Õhukvaliteet",
+        "state": {
+          "very_good": "Väga hea",
+          "good": "Hea",
+          "medium": "Keskmine",
+          "poor": "Kehv",
+          "bad": "Halb"
+        }
+      },
+      "filter_status": {
+        "name": "Filtri olek",
+        "state": {
+          "good": "OK",
+          "medium": "Must",
+          "bad": "Vajab puhastamist"
+        }
+      },
+      "packet_type": {
+        "name": "Paketi tüüp"
+      },
+      "last_operating_mode": {
+        "name": "Viimane töörežiim",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automaatne",
+          "heat_recovery": "Soojustagastus",
+          "night": "Öö",
+          "away": "Eemal",
+          "surveillance": "Valve",
+          "timed_extraction": "Ajastatud väljatõmme",
+          "extraction": "Väljatõmme",
+          "intake": "Sissepuhe",
+          "master_slave_flow": "Voog Master–Slave",
+          "slave_master_flow": "Voog Slave–Master",
+          "off": "Väljas",
+          "turbo": "Turbo (vana)"
+        }
+      },
+      "device_type": {
+        "name": "Seadme tüüp"
+      },
+      "device_subtype": {
+        "name": "Seadme alamtüüp"
+      },
+      "device_role": {
+        "name": "Seadme roll",
+        "state": {
+          "master": "Master",
+          "slave_equal_master": "Slave sama mis Master",
+          "slave_opposite_master": "Slave vastupidine Masterile",
+          "not_configured": "Seadistamata"
+        }
+      },
+      "installation": {
+        "name": "Paigaldus"
+      },
+      "micro_firmware": {
+        "name": "Kontrolleri püsivara"
+      },
+      "radio_firmware": {
+        "name": "Raadio püsivara"
+      },
+      "radio_at_firmware": {
+        "name": "Raadio AT-püsivara"
+      },
+      "house": {
+        "name": "Kodu"
+      },
+      "zone": {
+        "name": "Tsoon"
+      },
+      "room": {
+        "name": "Ruum"
+      },
+      "device_id": {
+        "name": "Pilve seadme ID"
+      },
+      "house_id": {
+        "name": "Pilve kodu ID"
+      },
+      "room_id": {
+        "name": "Pilve ruumi ID"
+      },
+      "zone_id": {
+        "name": "Pilve tsooni ID"
+      },
+      "zone_index": {
+        "name": "Tsooni indeks"
+      },
+      "schedule_entries": {
+        "name": "Ajakava kirjed"
+      },
+      "direction": {
+        "name": "Füüsiline suund",
+        "state": {
+          "stopped": "Peatatud",
+          "exhaust": "Väljatõmme",
+          "intake": "Sissepuhe"
+        }
+      },
+      "physical_stage": {
+        "name": "Ventilaatori füüsiline aste",
+        "state": {
+          "night": "Öö",
+          "low": "Madal",
+          "medium": "Keskmine",
+          "high": "Kõrge"
+        }
+      },
+      "coupling": {
+        "name": "Tsoonide sidumine",
+        "state": {
+          "idle": "Jõudeolek",
+          "opposite": "Vastupidine",
+          "same": "Sama"
+        }
+      },
+      "data_source": {
+        "name": "Andmeallikas",
+        "state": {
+          "local_udp": "Kohalik (UDP)",
+          "cloud": "Pilv",
+          "degraded": "Halvenenud",
+          "offline": "Võrguühenduseta"
+        }
+      },
+      "cloud_consecutive_failures": {
+        "name": "Pilve järjestikused tõrked"
+      },
+      "cloud_success_rate": {
+        "name": "Pilve eduprotsent"
+      },
+      "cloud_last_latency": {
+        "name": "Pilve viimane viivitus"
+      },
+      "cloud_last_failure_kind": {
+        "name": "Pilve viimase tõrke liik"
+      },
+      "operating_hours": {
+        "name": "Tööaeg"
+      },
+      "on_hours": {
+        "name": "Sisselülitatud aeg"
+      },
+      "operating_hours_today": {
+        "name": "Tööaeg täna"
+      },
+      "runtime_mode_smart": {
+        "name": "Tööaeg Smart"
+      },
+      "runtime_mode_auto": {
+        "name": "Tööaeg Automaatne"
+      },
+      "runtime_mode_heat_recovery": {
+        "name": "Tööaeg Soojustagastus"
+      },
+      "runtime_mode_night": {
+        "name": "Tööaeg Öö"
+      },
+      "runtime_mode_away": {
+        "name": "Tööaeg Eemal"
+      },
+      "runtime_mode_surveillance": {
+        "name": "Tööaeg Valve"
+      },
+      "runtime_mode_timed_extraction": {
+        "name": "Tööaeg Ajastatud väljatõmme"
+      },
+      "runtime_mode_extraction": {
+        "name": "Tööaeg Väljatõmme"
+      },
+      "runtime_mode_intake": {
+        "name": "Tööaeg Sissepuhe"
+      },
+      "runtime_mode_master_slave_flow": {
+        "name": "Tööaeg Voog Master–Slave"
+      },
+      "runtime_mode_slave_master_flow": {
+        "name": "Tööaeg Voog Slave–Master"
+      },
+      "runtime_mode_off": {
+        "name": "Väljalülitatud aeg"
+      },
+      "runtime_mode_turbo": {
+        "name": "Tööaeg Turbo"
+      },
+      "runtime_stage_night": {
+        "name": "Tööaeg aste Öö"
+      },
+      "runtime_stage_low": {
+        "name": "Tööaeg aste Madal"
+      },
+      "runtime_stage_medium": {
+        "name": "Tööaeg aste Keskmine"
+      },
+      "runtime_stage_high": {
+        "name": "Tööaeg aste Kõrge"
+      },
+      "runtime_stage_turbo": {
+        "name": "Tööaeg aste Turbo"
+      },
+      "runtime_direction_exhaust": {
+        "name": "Tööaeg väljatõmme (suund)"
+      },
+      "runtime_direction_intake": {
+        "name": "Tööaeg sissepuhe (suund)"
+      },
+      "runtime_direction_stopped": {
+        "name": "Tööaeg peatatud või suunda vahetamas"
+      },
+      "reversals": {
+        "name": "Suunavahetused"
+      },
+      "heat_recovery_cycles": {
+        "name": "Soojustagastuse tsüklid"
+      },
+      "half_cycle_duration": {
+        "name": "Poole tsükli kestus"
+      },
+      "airflow": {
+        "name": "Õhuvool"
+      },
+      "fresh_air_flow": {
+        "name": "Värske õhu vool"
+      },
+      "air_volume": {
+        "name": "Liigutatud õhu maht"
+      },
+      "air_change_rate": {
+        "name": "Õhuvahetuse kordsus"
+      },
+      "power_estimate": {
+        "name": "Hinnanguline võimsus"
+      },
+      "energy_estimate": {
+        "name": "Hinnanguline energia"
+      },
+      "heat_recovered_power": {
+        "name": "Tagastatud soojusvõimsus"
+      },
+      "heat_recovered_energy": {
+        "name": "Tagastatud soojusenergia"
+      },
+      "ventilation_loss_power": {
+        "name": "Ventilatsiooni soojuskao võimsus"
+      },
+      "ventilation_loss_energy": {
+        "name": "Ventilatsiooni soojuskao energia"
+      },
+      "moisture_recovered": {
+        "name": "Tagastatud niiskus"
+      },
+      "dew_point": {
+        "name": "Kastepunkt"
+      },
+      "absolute_humidity": {
+        "name": "Absoluutne õhuniiskus"
+      },
+      "humidity_setpoint": {
+        "name": "Õhuniiskuse sihtväärtus"
+      },
+      "humidity_setpoint_distance": {
+        "name": "Õhuniiskuse kaugus sihtväärtusest"
+      },
+      "comfort": {
+        "name": "Niiskuskomfort",
+        "state": {
+          "too_dry": "Liiga kuiv",
+          "dry": "Kuiv",
+          "comfortable": "Mugav",
+          "humid": "Niiske",
+          "too_humid": "Liiga niiske"
+        }
+      },
+      "room_temperature": {
+        "name": "Ruumi temperatuur (viimane kehtiv)"
+      },
+      "room_humidity": {
+        "name": "Ruumi õhuniiskus (viimane kehtiv)"
+      },
+      "measurement_context": {
+        "name": "Mõõtmise kontekst",
+        "state": {
+          "stopped": "Peatatud",
+          "settling": "Stabiliseerumas",
+          "exhaust": "Väljatõmme",
+          "intake": "Sissepuhe",
+          "reversing": "Suunda vahetamas",
+          "running": "Töötab",
+          "unknown": "Teadmata"
+        }
+      },
+      "drying_potential": {
+        "name": "Kuivatuspotentsiaal"
+      },
+      "air_quality_index": {
+        "name": "Õhukvaliteedi indeks"
+      },
+      "filter_hours": {
+        "name": "Filtri tööaeg"
+      },
+      "filter_remaining_hours": {
+        "name": "Filtri järelejäänud tunnid"
+      },
+      "filter_alarm_predicted": {
+        "name": "Filtri alarm oodatav"
+      },
+      "filter_clean_due": {
+        "name": "Filtri puhastus tähtajaks"
+      },
+      "filter_replace_due": {
+        "name": "Filtri vahetus tähtajaks"
+      },
+      "filter_last_reset": {
+        "name": "Filter viimati lähtestatud"
+      },
+      "filter_medium_hours": {
+        "name": "Filtri tunnid astmel Keskmine"
+      },
+      "filter_alarm_hours": {
+        "name": "Filtri tunnid alarmi korral"
+      },
+      "smart_behaviour": {
+        "name": "Smart-käitumine",
+        "state": {
+          "idle": "Jõudeolek",
+          "heat_recovery": "Soojustagastus",
+          "night_heat_recovery": "Öine soojustagastus",
+          "free_cooling": "Free cooling"
+        }
+      },
+      "timed_exhaust_ends": {
+        "name": "Ajastatud väljatõmme lõpeb"
+      },
+      "damper_state": {
+        "name": "Siibri olek",
+        "state": {
+          "closed": "Suletud",
+          "opening": "Avaneb",
+          "open": "Avatud",
+          "closing": "Sulgub"
+        }
+      },
+      "humidity_alarm_duration": {
+        "name": "Niiskusalarmi kestus"
+      },
+      "humidity_alarm_today": {
+        "name": "Niiskusalarm täna"
+      },
+      "humidity_alarm_current": {
+        "name": "Niiskusalarm alates"
+      },
+      "night_alarm_duration": {
+        "name": "Öise alarmi kestus"
+      },
+      "night_alarm_today": {
+        "name": "Öine alarm täna"
+      },
+      "night_alarm_current": {
+        "name": "Öine alarm alates"
+      },
+      "command_latency": {
+        "name": "Viimase käsu viivitus"
+      },
+      "command_latency_cloud": {
+        "name": "Käsu viivitus (pilv)"
+      },
+      "command_latency_local": {
+        "name": "Käsu viivitus (kohalik)"
+      },
+      "command_latency_average": {
+        "name": "Käsu keskmine viivitus"
+      },
+      "commands_sent": {
+        "name": "Saadetud käsud"
+      },
+      "commands_confirmed": {
+        "name": "Kinnitatud käsud"
+      },
+      "commands_unconfirmed": {
+        "name": "Kinnitamata käsud"
+      },
+      "commands_rejected": {
+        "name": "Tagasi lükatud käsud"
+      },
+      "zone_airflow": {
+        "name": "Tsooni õhuvool"
+      },
+      "zone_power": {
+        "name": "Tsooni hinnanguline võimsus"
+      },
+      "zone_energy": {
+        "name": "Tsooni hinnanguline energia"
+      },
+      "zone_air_volume": {
+        "name": "Tsooni liigutatud õhu maht"
+      },
+      "zone_running_units": {
+        "name": "Tsooni töötavad seadmed"
+      },
+      "zone_units": {
+        "name": "Tsooni seadmed"
+      },
+      "zone_heat_recovered_power": {
+        "name": "Tsooni tagastatud soojusvõimsus"
+      },
+      "zone_heat_recovered_energy": {
+        "name": "Tsooni tagastatud soojusenergia"
+      },
+      "house_airflow": {
+        "name": "Kodu õhuvool"
+      },
+      "house_power": {
+        "name": "Kodu hinnanguline võimsus"
+      },
+      "house_energy": {
+        "name": "Kodu hinnanguline energia"
+      },
+      "house_air_volume": {
+        "name": "Kodu liigutatud õhu maht"
+      },
+      "house_running_units": {
+        "name": "Kodu töötavad seadmed"
+      },
+      "house_units": {
+        "name": "Kodu seadmed"
+      },
+      "house_heat_recovered_power": {
+        "name": "Kodu tagastatud soojusvõimsus"
+      },
+      "house_heat_recovered_energy": {
+        "name": "Kodu tagastatud soojusenergia"
+      },
+      "outdoor_dew_point": {
+        "name": "Välisõhu kastepunkt"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Välisõhu absoluutne niiskus"
+      },
+      "house_address": {
+        "name": "Kodu aadress"
+      },
+      "house_latitude": {
+        "name": "Kodu laiuskraad"
+      },
+      "house_longitude": {
+        "name": "Kodu pikkuskraad"
+      },
+      "house_time_zone": {
+        "name": "Kodu ajavöönd"
+      },
+      "house_time": {
+        "name": "Kodu kellaaeg"
+      },
+      "filter_reset_status": {
+        "name": "Filtri lähtestamise olek",
+        "state": {
+          "idle": "Jõudeolek",
+          "running": "Kontrollimas",
+          "confirmed": "Kinnitatud",
+          "unconfirmed": "Kinnitamata",
+          "acknowledged": "Hooldus salvestatud"
+        }
+      },
+      "filter_maintenance_since": {
+        "name": "Filtri hooldus registreeritud"
+      },
+      "filter_maintenance_until": {
+        "name": "Filtri hooldus kehtib kuni"
+      },
+      "failed_readings": {
+        "name": "Ebaõnnestunud näidud"
+      },
+      "humidity_raw": {
+        "name": "Õhuniiskus (toor)"
+      },
+      "temperature_avg": {
+        "name": "Temperatuur (keskmine)"
+      },
+      "humidity_avg": {
+        "name": "Õhuniiskus (keskmine)"
+      },
+      "fan_speed": {
+        "name": "Ventilaatori kiirus",
+        "state": {
+          "low": "Madal",
+          "medium": "Keskmine",
+          "high": "Kõrge",
+          "night": "Öö",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Signaali tugevus (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Töörežiim (number)"
+      },
+      "fan_speed_num": {
+        "name": "Ventilaatori kiirus (number)"
+      },
+      "humidity_level_num": {
+        "name": "Niiskuse siht (number)"
+      },
+      "filter_status_raw": {
+        "name": "Filtri olek (toorväärtus)",
+        "state": {
+          "good": "OK",
+          "medium": "Must",
+          "bad": "Vajab puhastamist"
+        }
+      },
+      "filter_status_num": {
+        "name": "Filtri olek (number)"
+      },
+      "last_operating_mode_num": {
+        "name": "Viimane töörežiim (number)"
+      },
+      "light_sensor_level_num": {
+        "name": "Hämaraandur (number)"
+      },
+      "zone_operating_mode": {
+        "name": "Tsooni masteri töörežiim",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automaatne",
+          "heat_recovery": "Soojustagastus",
+          "night": "Öö",
+          "away": "Eemal",
+          "surveillance": "Valve",
+          "timed_extraction": "Ajastatud väljatõmme",
+          "extraction": "Väljatõmme",
+          "intake": "Sissepuhe",
+          "master_slave_flow": "Voog Master–Slave",
+          "slave_master_flow": "Voog Slave–Master",
+          "off": "Väljas",
+          "turbo": "Turbo (vana)"
+        }
+      },
+      "radon_level": {
+        "name": "Radooni tase"
+      },
+      "dewpoint_indoor": {
+        "name": "Sisetingimuste kastepunkt"
+      },
+      "dewpoint_outdoor": {
+        "name": "Välisõhu kastepunkt"
+      },
+      "operating_mode_reported": {
+        "name": "Töörežiim (teatatud)",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automaatne",
+          "heat_recovery": "Soojustagastus",
+          "night": "Öö",
+          "away": "Eemal",
+          "surveillance": "Valve",
+          "timed_extraction": "Ajastatud väljatõmme",
+          "extraction": "Väljatõmme",
+          "intake": "Sissepuhe",
+          "master_slave_flow": "Voog Master–Slave",
+          "slave_master_flow": "Voog Slave–Master",
+          "off": "Väljas",
+          "turbo": "Turbo (vana)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Niiskuse siht (teatatud)",
+        "state": {
+          "dry": "Madal (40 %)",
+          "normal": "Keskmine (60 %)",
+          "moist": "Kõrge (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Hämaraandur (teatatud)",
+        "state": {
+          "off": "Väljas",
+          "low": "Madal tundlikkus",
+          "medium": "Kõrge tundlikkus",
+          "not_available": "Pole saadaval"
+        }
+      }
+    },
+    "binary_sensor": {
+      "humidity_alarm": {
+        "name": "Niiskusalarm"
+      },
+      "filter_problem": {
+        "name": "Filter vajab tähelepanu"
+      },
+      "night": {
+        "name": "Öö tuvastatud"
+      },
+      "schedule": {
+        "name": "Ajakava"
+      },
+      "cloud_connection": {
+        "name": "Pilveühendus"
+      },
+      "local_connection": {
+        "name": "Kohalik ühendus"
+      },
+      "power": {
+        "name": "Toide"
+      },
+      "power_cloud": {
+        "name": "Toide (pilv)"
+      },
+      "power_local": {
+        "name": "Toide (kohalik)"
+      },
+      "running": {
+        "name": "Töötab"
+      },
+      "running_cloud": {
+        "name": "Töötab (pilv)"
+      },
+      "running_local": {
+        "name": "Töötab (kohalik)"
+      },
+      "cloud_reachable": {
+        "name": "Pilv on kättesaadav"
+      },
+      "measurement_valid": {
+        "name": "Mõõtmine esinduslik"
+      },
+      "outdoor_humidifies": {
+        "name": "Välisõhk niisutaks"
+      },
+      "humidity_exhaust_active": {
+        "name": "Niiskuse väljatõmme aktiivne"
+      },
+      "night_reduction_active": {
+        "name": "Öine vähendamine aktiivne"
+      },
+      "timed_exhaust_active": {
+        "name": "Ajastatud väljatõmme aktiivne"
+      },
+      "free_cooling_active": {
+        "name": "Free cooling aktiivne"
+      },
+      "radon_protection": {
+        "name": "Radoonikaitse aktiivne"
+      },
+      "radon_meter_connected": {
+        "name": "Radoonimõõtur ühendatud"
+      },
+      "dewpoint_block": {
+        "name": "Ventilatsioon blokeeritud (kastepunkt)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Kastepunkti regulaator ühendatud"
+      },
+      "dewpoint_fallback": {
+        "name": "Varuventilatsioon aktiivne"
+      }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Töörežiim",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automaatne",
+          "heat_recovery": "Soojustagastus",
+          "night": "Öö",
+          "away": "Eemal",
+          "surveillance": "Valve",
+          "timed_extraction": "Ajastatud väljatõmme",
+          "extraction": "Väljatõmme",
+          "intake": "Sissepuhe",
+          "master_slave_flow": "Voog Master–Slave",
+          "slave_master_flow": "Voog Slave–Master",
+          "off": "Väljas"
+        }
+      },
+      "humidity_level": {
+        "name": "Niiskuse siht",
+        "state": {
+          "dry": "Madal (40 %)",
+          "normal": "Keskmine (60 %)",
+          "moist": "Kõrge (75 %)"
+        }
+      },
+      "light_sensor_level": {
+        "name": "Hämaraandur",
+        "state": {
+          "off": "Väljas",
+          "low": "Madal tundlikkus",
+          "medium": "Kõrge tundlikkus"
+        }
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Ajakava juhtimine"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Lähtesta filtri olek"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Ajakava"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Smart",
+              "auto": "Automaatne",
+              "heat_recovery": "Soojustagastus",
+              "night": "Öö",
+              "away": "Eemal",
+              "surveillance": "Valve",
+              "timed_extraction": "Ajastatud väljatõmme",
+              "extraction": "Väljatõmme",
+              "intake": "Sissepuhe",
+              "master_slave_flow": "Voog Master–Slave",
+              "slave_master_flow": "Voog Slave–Master"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Madal",
+              "medium": "Keskmine",
+              "high": "Kõrge",
+              "night": "Öö",
+              "turbo": "Turbo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ambientika valikud",
+        "description": "Vali, milliseid valikuid soovid muuta. Iga leht salvestatakse eraldi.",
+        "menu_options": {
+          "general": "Üldine",
+          "averaging": "Keskmistamine seadmeti",
+          "radon": "NeuraCell-X radoonikaitse",
+          "dewpoint": "NeuraCell-X kastepunkti juhtimine"
+        }
+      },
+      "volumes": {
+        "title": "Ruumide mahud",
+        "description": "Valikuline: sisesta iga seadme teenindatava ruumi õhumaht ühikutes m³. Seda kasutatakse õhuvahetuse kordsuse jaoks. Seadme vahelejätmiseks jäta väli tühjaks."
+      },
+      "general": {
+        "title": "Ambientika valikud",
+        "description": "Vali, kui sageli Ambientika pilve pärida. Seade teatab umbes iga 30 sekundi järel, seega lühemad intervallid midagi ei anna. Pärast käsku pärib integratsioon kolm minutit iga 30 sekundi järel ja aeglustub automaatselt, kui pilv ei ole kättesaadav. Kohalik UDP-vastuvõtt lisab reaalajas väärtusi seadmete edastustest sinu võrgus. Välisallikas ja filtri alus juhivad tuletatud väärtusi; järgmine samm küsib ruumide mahtusid.",
+        "data": {
+          "scan_interval": "Päringu intervall",
+          "local_udp": "Kohalik UDP-vastuvõtt",
+          "raw_variants": "Loo toorallika variandid",
+          "outdoor_weather": "Välisilma olem",
+          "outdoor_temperature": "Välistemperatuuri andur",
+          "outdoor_humidity": "Välisõhuniiskuse andur",
+          "filter_basis": "Filtri tundide arvestus",
+          "slave_filter_soft_reset": "Slave'ide filtrihoolduse salvestamine",
+          "filter_ack_ttl_days": "Hooldussalvestuse kehtivus",
+          "availability_failure_threshold": "Ebaõnnestunud päringuid enne kättesaamatuks muutumist",
+          "command_coalesce_ms": "Käskude ühendamise aken",
+          "average_window_min": "Keskmistamise aken",
+          "humidity_avg_hysteresis": "Keskmise õhuniiskuse hüsterees",
+          "temperature_avg_hysteresis": "Keskmise temperatuuri hüsterees"
+        },
+        "data_description": {
+          "scan_interval": "Sekundeid pilve uuenduste vahel (30 kuni 600).",
+          "local_udp": "Automaatne kuulab kuni 60 sekundit pärast iga käivitust ja jätkab kuulamist ainult siis, kui sinu seadmeid kuuldakse. Sees kuulab alati ja teatab probleemist, kui midagi ei saabu. Väljas ei kuula kunagi.",
+          "raw_variants": "Luba toite ja töötamise täiendavad pilve- ja kohalikud variandid. Need luuakse vaikimisi keelatuna.",
+          "outdoor_weather": "Välistemperatuuri ja -niiskuse ilmaolem. Võimaldab soojustagastuse, välisõhu kastepunkti ja kuivatuspotentsiaali.",
+          "outdoor_temperature": "Valikuline temperatuuriandur; kasutatakse ilmaolemi temperatuuri asemel.",
+          "outdoor_humidity": "Valikuline niiskusandur; kasutatakse ilmaolemi niiskuse asemel.",
+          "filter_basis": "Tööaeg loetakse ainult siis, kui ventilaator liigutab õhku; sisselülitatud aeg loetakse alati, kui seade on sees.",
+          "slave_filter_soft_reset": "Slave hoiab oma filtriloendurit, mida pilv ei saa nullida. Kui valik on sees, saavad slave'id filtri lähtestamise nupu ja selle vajutamine salvestab hoolduse: filtri olek on siis OK. Tsooni masterit sellega ei lähtestata; sellel on oma nupp. Seadme enda väärtus jääb nähtavaks keelatud anduril Filtri olek (toorväärtus). Riistvaral testimata.",
+          "filter_ack_ttl_days": "Päevi (1 kuni 3650), mille jooksul salvestatud hooldus kehtib. See lõpeb ka siis, kui seadme enda filtri olek muutub.",
+          "availability_failure_threshold": "Järjestikuste ebaõnnestunud pilvepäringute arv (1 kuni 10), mille järel olemid muutuvad kättesaamatuks. Seni säilitavad nad oma viimased väärtused. Seade, mis teatab end võrguühenduseta olevaks, kuvatakse kohe kättesaamatuna.",
+          "command_coalesce_ms": "Millisekundeid (0 kuni 10000), mille jooksul ühe seadme mitu käsku ühendatakse üheks päringuks. Väärtus 0 saadab iga käsu eraldi.",
+          "average_window_min": "Kehtivate ruumi näitude minutid keskmises temperatuuris ja õhuniiskuses (1 kuni 240).",
+          "humidity_avg_hysteresis": "Hoia keskmist õhuniiskust, kuni see muutub vähemalt nii mitu protsendipunkti (0 = väljas, kuni 10).",
+          "temperature_avg_hysteresis": "Hoia keskmist temperatuuri, kuni see muutub vähemalt nii mitu kelvinit (0 = väljas, kuni 5)."
+        }
+      },
+      "radon": {
+        "title": "NeuraCell-X radoonikaitse",
+        "description": "Valikuline ja väljas, kuni allikas on valitud. Kui radooni tase on kõrge, töötab iga juhitav seade režiimis Sissepuhe valitud ventilaatori kiirusel; seejärel saab iga seade tagasi oma eelmise režiimi, ventilaatori kiiruse ja niiskustaseme. Päris riistvaral testimata: kasuta seda ainult mugavusena, mitte kunagi ainsa radoonikaitsena.",
+        "data": {
+          "radon_entities": "Radooniandurid",
+          "radon_alarm_entity": "Radoonialarmi olem",
+          "radon_threshold": "Alarmi lävi",
+          "radon_hysteresis": "Hüsterees",
+          "radon_protection_fan": "Ventilaatori kiirus kaitse ajal",
+          "radon_meter_timeout": "Mõõturi ajalõpp"
+        },
+        "data_description": {
+          "radon_entities": "Üks või mitu andurit ühikutes Bq/m³ (pCi/L teisendatakse). Arvesse läheb kõrgeim väärtus.",
+          "radon_alarm_entity": "Binaarolem, mis on sees, kui radoonialarm on aktiivne. Seda saab kombineerida anduritega; kumbki hoiab kaitse sees.",
+          "radon_threshold": "Kaitse algab sellest väärtusest (50 kuni 1000 Bq/m³, vaikimisi 300).",
+          "radon_hysteresis": "Kaitse lõpeb, kui väärtus on läve all nii palju (vaikimisi 50).",
+          "radon_protection_fan": "Režiimi Sissepuhe ventilaatori kiirus.",
+          "radon_meter_timeout": "Minutid ilma kasutatava väärtuseta, kuni mõõturit peetakse lahtiühendatuks (0 = niipea kui see on kättesaamatu, vaikimisi 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "NeuraCell-X kastepunkti juhtimine",
+        "description": "Valikuline ja väljas, kuni allikas on valitud. Vali täpselt üks allikas: blokeerimisolem, kastepunkti regulaator või neli andurit. Kui ventilatsioon tooks niiskust sisse, lülitatakse valitud seadmed välja; seejärel saavad nad tagasi oma eelmise oleku. Päris riistvaral testimata.",
+        "data": {
+          "dewpoint_block_entity": "Blokeerimisolem",
+          "dewpoint_controller_entity": "Kastepunkti regulaatori olem",
+          "dewpoint_indoor_temp_entity": "Siseruumi temperatuuriandur",
+          "dewpoint_indoor_humidity_entity": "Siseruumi niiskusandur",
+          "dewpoint_outdoor_temp_entity": "Välistemperatuuri andur",
+          "dewpoint_outdoor_humidity_entity": "Välisõhuniiskuse andur",
+          "dewpoint_block_devices": "Väljalülitatavad seadmed",
+          "dewpoint_margin": "Varu",
+          "dewpoint_hysteresis": "Hüsterees",
+          "dewpoint_source_timeout": "Allika ajalõpp",
+          "dewpoint_lost_action": "Kui allikas kaob",
+          "dewpoint_fallback_timeout": "Varuventilatsioon pärast",
+          "dewpoint_fallback_fan": "Varuventilatsiooni ventilaatori kiirus"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "Sees tähendab: ära ventileeri.",
+          "dewpoint_controller_entity": "Sees, kui regulaator ventileerib; väljas tähendab: ära ventileeri.",
+          "dewpoint_indoor_temp_entity": "Nelja anduriga blokeeritakse ventilatsioon, kui välisõhu kastepunkt on võrdne siseõhu kastepunktist miinus varu või sellest kõrgem. Vaja on kõiki nelja.",
+          "dewpoint_indoor_humidity_entity": "Suhteline õhuniiskus protsentides.",
+          "dewpoint_outdoor_temp_entity": "Välistemperatuur.",
+          "dewpoint_outdoor_humidity_entity": "Suhteline õhuniiskus protsentides.",
+          "dewpoint_block_devices": "Jäta tühjaks kõigi seadmete jaoks. Radoonikaitse kehtib alati igale seadmele.",
+          "dewpoint_margin": "Kraadid siseõhu kastepunktist allpool, millest blokeering algab (0 kuni 20, vaikimisi 1,0).",
+          "dewpoint_hysteresis": "Lisakraadid enne blokeeringu lõppemist (vaikimisi 0,5).",
+          "dewpoint_source_timeout": "Minutid, mil kättesaamatu allikas võib vaikida, kuni seda peetakse lahtiühendatuks (0 = kohe, vaikimisi 30).",
+          "dewpoint_lost_action": "Mida blokeering teeb, kui allikas on lahti ühendatud.",
+          "dewpoint_fallback_timeout": "Kui blokeering hoiab seadmeid väljas ja ei kastepunkti allikas ega radoonimõõtur ei anna nii mitu minutit teada, käitavad blokeeritud seadmed soojustagastust madalal astmel (0 = mitte kunagi, vaikimisi 30).",
+          "dewpoint_fallback_fan": "Varuventilatsiooni ventilaatori kiirus."
+        }
+      },
+      "averaging": {
+        "title": "Keskmistamine: {unit}",
+        "description": "Valikulised alistused seadmele {unit}. Üldise lehe globaalse väärtuse kasutamiseks jäta väli tühjaks. Leht kuvatakse iga seadme jaoks üks kord.",
+        "data": {
+          "window_min": "Keskmistamise aken",
+          "humidity_hysteresis": "Niiskuse hüsterees",
+          "temperature_hysteresis": "Temperatuuri hüsterees"
+        },
+        "data_description": {
+          "window_min": "Keskmise temperatuuri ja õhuniiskuse aken, 1 kuni 240 minutit.",
+          "humidity_hysteresis": "Väikseim õhuniiskuse muutus, mis nihutab keskmist, 0 kuni 10 %.",
+          "temperature_hysteresis": "Väikseim temperatuuri muutus, mis nihutab keskmist, 0 kuni 5 K."
+        }
+      }
+    },
+    "error": {
+      "dewpoint_one_source": "Vali ainult üks allikas: blokeerimisolem, regulaatori olem või neli andurit.",
+      "dewpoint_four_sensors": "Neli andurit (sise- ja välistemperatuur ning -niiskus) on vaja koos.",
+      "radon_hysteresis_too_high": "Hüstereesi peab olema väiksem kui alarmiläviväärtus."
+    },
+    "abort": {
+      "no_units": "Sellel kontol pole seadistatavaid seadmeid",
+      "entry_not_loaded": "Integratsioon ei ole laaditud. Oota, kuni see on käivitunud, ja ava seejärel suvandid uuesti"
+    }
+  },
+  "services": {
+    "set_state": {
+      "name": "Määra olek",
+      "description": "Määra töörežiim, ventilaatori kiirus, niiskuse siht ja hämaraanduri seadistus ühe käsuga. Muutuvad ainult antud väärtused.",
+      "fields": {
+        "operating_mode": {
+          "name": "Töörežiim",
+          "description": "Uus töörežiim."
+        },
+        "fan_speed": {
+          "name": "Ventilaatori kiirus",
+          "description": "Uus ventilaatori kiirus; ainult valitava kiirusega režiimides."
+        },
+        "humidity_level": {
+          "name": "Niiskuse siht",
+          "description": "Uus niiskuse siht; ainult režiimis Automaatne ja Valve."
+        },
+        "light_sensor_level": {
+          "name": "Hämaraandur",
+          "description": "Hämaraanduri uus seadistus; ainult režiimis Smart ja Automaatne."
+        }
+      }
+    },
+    "set_time_slot": {
+      "name": "Määra ajavahemik",
+      "description": "Loo iganädalane ajavahemik või muuda olemasolevat, kui ajavahemiku tunnus on antud. Väljajäetud väärtused jäävad samaks. Ajavahemik ei tohi kattuda sama päeva teise ajavahemikuga.",
+      "fields": {
+        "slot_id": {
+          "name": "Ajavahemik",
+          "description": "Muudetava olemasoleva ajavahemiku tunnus. Uue loomiseks jäta tühjaks. Tunnuste loetlemiseks kasuta toimingut Hangi ajakava."
+        },
+        "day": {
+          "name": "Päev",
+          "description": "Ajavahemiku nädalapäev."
+        },
+        "start": {
+          "name": "Algus",
+          "description": "Algusaeg. Sekundid peavad olema null."
+        },
+        "end": {
+          "name": "Lõpp",
+          "description": "Lõppaeg samal päeval pärast algust. Sekundid peavad olema null."
+        },
+        "operating_mode": {
+          "name": "Töörežiim",
+          "description": "Ajavahemiku töörežiim."
+        },
+        "fan_speed": {
+          "name": "Ventilaatori kiirus",
+          "description": "Ventilaatori kiirus. Uue ajavahemiku vaikeväärtus on madal. Turbo ainult siis, kui seade seda lubab."
+        },
+        "humidity_level": {
+          "name": "Niiskuse siht",
+          "description": "Niiskuse siht. Uue ajavahemiku vaikeväärtus on normaalne."
+        },
+        "light_sensor_level": {
+          "name": "Hämaraandur",
+          "description": "Hämaraanduri seadistus. Uue ajavahemiku vaikeväärtus on väljas."
+        }
+      }
+    },
+    "delete_time_slot": {
+      "name": "Kustuta ajavahemik",
+      "description": "Kustuta üks iganädalane ajavahemik.",
+      "fields": {
+        "slot_id": {
+          "name": "Ajavahemik",
+          "description": "Kustutatava ajavahemiku tunnus."
+        }
+      }
+    },
+    "clear_schedule": {
+      "name": "Tühjenda ajakava",
+      "description": "Kustuta seadme kõik iganädalased ajavahemikud. Seda ei saa tagasi võtta.",
+      "fields": {
+        "confirm": {
+          "name": "Kinnita",
+          "description": "Kõigi ajavahemike kustutamiseks peab olema sisse lülitatud."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Hangi ajakava",
+      "description": "Tagasta seadme iganädalased ajavahemikud koos nende tunnustega."
+    },
+    "copy_schedule_day": {
+      "name": "Kopeeri ajakava päev",
+      "description": "Asenda ühe või mitme päeva ajavahemikud lähtepäeva ajavahemike koopiaga. Kõik kontrollitakse esmalt; kui päring ebaõnnestub, taastatakse eelmised ajavahemikud.",
+      "fields": {
+        "source_day": {
+          "name": "Lähtepäev",
+          "description": "Nädalapäev, mille ajavahemikke kopeeritakse."
+        },
+        "target_days": {
+          "name": "Sihtpäevad",
+          "description": "Nädalapäevad, mille ajavahemikud kustutatakse ja asendatakse koopiatega."
+        },
+        "confirm": {
+          "name": "Kinnita",
+          "description": "Peab olema sisse lülitatud: sihtpäevade ajavahemikud asendatakse."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Nimeta seade ümber",
+      "description": "Nimeta seade Ambientika pilves ümber, nagu ametlikus rakenduses. Nimi kärbitakse ja selles on 1 kuni 50 tähemärki.",
+      "fields": {
+        "name": {
+          "name": "Uus nimi",
+          "description": "Seadme uus nimi."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Nimeta tsoon ümber",
+      "description": "Nimeta valitud seadme tsoon Ambientika pilves ümber, nagu ametlikus rakenduses.",
+      "fields": {
+        "name": {
+          "name": "Uus nimi",
+          "description": "Tsooni uus nimi."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Nimeta kodu ümber",
+      "description": "Nimeta valitud seadme kodu Ambientika pilves ümber, nagu ametlikus rakenduses.",
+      "fields": {
+        "name": {
+          "name": "Uus nimi",
+          "description": "Kodu uus nimi."
+        }
+      }
+    }
+  },
+  "selector": {
+    "local_udp": {
+      "options": {
+        "auto": "Automaatne (tuvasta)",
+        "on": "Sees",
+        "off": "Väljas"
+      }
+    },
+    "filter_basis": {
+      "options": {
+        "operating": "Tööaeg (ventilaator liigutab õhku)",
+        "on_time": "Sisselülitatud aeg"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Madal",
+        "medium": "Keskmine",
+        "high": "Kõrge"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Säilita viimane otsus",
+        "release": "Vabasta blokeering",
+        "block": "Blokeeri"
+      }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automaatne",
+        "heat_recovery": "Soojustagastus",
+        "night": "Öö",
+        "away": "Eemal",
+        "surveillance": "Valve",
+        "timed_extraction": "Ajastatud väljatõmme",
+        "extraction": "Väljatõmme",
+        "intake": "Sissepuhe",
+        "master_slave_flow": "Voog Master–Slave",
+        "slave_master_flow": "Voog Slave–Master",
+        "off": "Väljas"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Madal",
+        "medium": "Keskmine",
+        "high": "Kõrge",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Madal (40 %)",
+        "normal": "Keskmine (60 %)",
+        "moist": "Kõrge (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Väljas",
+        "low": "Madal tundlikkus",
+        "medium": "Kõrge tundlikkus"
+      }
+    }
+  },
+  "issues": {
+    "local_udp_bind_failed": {
+      "title": "Kohalik UDP-vastuvõtt ei saa käivituda",
+      "description": "Integratsioon ei saanud avada kohalikke UDP-porte {ports}. Võib-olla kasutab neid juba mõni teine programm. Kohalik vastuvõtt eeldab, et seadmete broadcast-edastused jõuavad Home Assistantini: Home Assistant OS ja Supervised töötavad kohe, Docker-konteiner vajab network_mode: host ning teises VLAN-is olevad seadmed vajavad Home Assistanti liidest selles VLAN-is (Home Assistant OS-is: ha network vlan) või broadcast-releed; tulemüüri reeglid ei edasta broadcast-edastusi. Kui sa kohalikke andmeid ei soovi, määra valikuks Väljas või Automaatne. Pilveandmed töötavad edasi."
+    },
+    "local_udp_no_frames": {
+      "title": "Kohalikke broadcast-edastusi ei võetud vastu",
+      "description": "Kohalik UDP-vastuvõtt on sees ja kuulab porte {ports}, kuid sinu seadmetelt ei ole mitme minuti jooksul ühtegi broadcast-edastust saabunud. Kohalik vastuvõtt eeldab, et broadcast-edastused jõuavad Home Assistantini: Home Assistant OS ja Supervised töötavad kohe, Docker-konteiner vajab network_mode: host ning teises VLAN-is olevad seadmed vajavad Home Assistanti liidest selles VLAN-is (Home Assistant OS-is: ha network vlan) või broadcast-releed; tulemüüri reeglid ei edasta broadcast-edastusi. See probleem kaob ise, kui kaadrid hakkavad saabuma. Pilveandmed töötavad edasi."
+    }
+  }
+}

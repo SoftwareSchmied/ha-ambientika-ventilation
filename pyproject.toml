@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ha-ambientika-ventilation"
-version = "0.9.3"
-description = "Unofficial Home Assistant integration for Ambientika ventilation systems"
+version = "1.0.0"
+description = "Home Assistant integration for Ambientika ventilation systems"
 readme = "README.md"
 requires-python = ">=3.14.2"
 license = "MIT"
 authors = [{ name = "SoftwareSchmied" }]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Programming Language :: Python :: 3.14",
 ]
 dependencies = []
@@ -21,21 +21,24 @@ security = [
   "pip-audit==2.10.1",
 ]
 test = [
-  "homeassistant==2026.9.4",
-  "pytest-homeassistant-custom-component==0.13.367",
-  "pytest==9.0.3",
-  "pytest-asyncio==1.4.0",
+  "homeassistant==2026.12.3",
+  "pytest-homeassistant==2026.12.3",
+  # habluetooth 10 removed a function the Home Assistant test plugin patches.
+  "habluetooth==9.0.0",
+  "pytest==9.2.0",
+  "pytest-asyncio==1.5.0",
   "pytest-cov==7.1.0",
-  "ruff==0.16.10",
-  "mypy==2.4.0",
+  "ruff==0.17.4",
+  "mypy==2.4.1",
 ]
 
 [tool.setuptools]
 packages = []
 
 [tool.pytest.ini_options]
-addopts = "-ra --strict-markers --strict-config --cov=custom_components.ambientika_ventilation --cov-branch --cov-report=term-missing --cov-report=xml --cov-fail-under=95"
+addopts = "-p no:respx -ra --strict-markers --strict-config --cov=custom_components.ambientika_ventilation --cov-branch --cov-report=term-missing --cov-report=xml --cov-fail-under=98"
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 pythonpath = ["."]
 
@@ -72,3 +75,16 @@ strict = true
 files = ["custom_components/ambientika_ventilation"]
 ignore_missing_imports = true
 exclude = ["tests"]
+
+[[tool.mypy.overrides]]
+# Inside Home Assistant (2026.9+) `voluptuous` is an alias of `probatio`
+# (installed by `homeassistant/__init__.py`); mypy sees two packages, so treat
+# voluptuous as untyped instead of reporting false schema type mismatches.
+module = ["voluptuous", "voluptuous.*"]
+follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+# Platform packages re-export their constants (for example FanEntityFeature)
+# without `__all__`; core integrations import them the same way.
+module = ["homeassistant.components.*"]
+implicit_reexport = true

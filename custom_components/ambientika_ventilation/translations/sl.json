@@ -1,0 +1,1320 @@
+{
+  "title": "Integracija Ambientika",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Povezava z Ambientiko",
+        "description": "Vnesite poverilnice, ki jih uporabljate v aplikaciji Ambientika.",
+        "data": {
+          "username": "E-poštni naslov",
+          "password": "Geslo",
+          "token_only": "Ne shrani gesla"
+        },
+        "data_description": {
+          "username": "E-poštni naslov, registriran v aplikaciji Ambientika.",
+          "password": "Geslo za račun v oblaku Ambientika.",
+          "token_only": "Shrani se samo obnovljiv dostopni žeton. Geslo ostane zunaj shrambe Home Assistant; če se žeton ne obnovi pravočasno, boste pozvani k ponovni prijavi. Home Assistant mora biti zagnan vsaj enkrat na nekaj mesecev."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Ponovna povezava z Ambientiko",
+        "description": "Vnesite veljavne poverilnice Ambientika za obnovitev dostopa.",
+        "data": {
+          "username": "E-poštni naslov",
+          "password": "Geslo",
+          "token_only": "Ne shrani gesla"
+        },
+        "data_description": {
+          "username": "E-poštni naslov, registriran v aplikaciji Ambientika.",
+          "password": "Trenutno geslo za račun v oblaku Ambientika.",
+          "token_only": "Shrani se samo obnovljiv dostopni žeton. Geslo ostane zunaj shrambe Home Assistant; če se žeton ne obnovi pravočasno, boste pozvani k ponovni prijavi. Home Assistant mora biti zagnan vsaj enkrat na nekaj mesecev."
+        }
+      },
+      "reconfigure": {
+        "title": "Posodobitev poverilnic Ambientika",
+        "description": "Vnesite trenutne poverilnice istega računa Ambientika.",
+        "data": {
+          "username": "E-poštni naslov",
+          "password": "Geslo",
+          "token_only": "Ne shrani gesla"
+        },
+        "data_description": {
+          "username": "E-poštni naslov, registriran v aplikaciji Ambientika.",
+          "password": "Trenutno geslo za račun v oblaku Ambientika.",
+          "token_only": "Shrani se samo obnovljiv dostopni žeton. Geslo ostane zunaj shrambe Home Assistant; če se žeton ne obnovi pravočasno, boste pozvani k ponovni prijavi. Home Assistant mora biti zagnan vsaj enkrat na nekaj mesecev."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Povezava z oblakom Ambientika ni mogoča",
+      "invalid_auth": "Poverilnice niso veljavne",
+      "invalid_response": "Oblak Ambientika je vrnil neveljaven odgovor",
+      "no_devices": "V tem računu ni bilo najdenih podprtih naprav",
+      "wrong_account": "Te poverilnice pripadajo drugemu računu",
+      "unknown": "Nepričakovana napaka"
+    },
+    "abort": {
+      "already_configured": "Ta račun Ambientika je že nastavljen",
+      "reauth_successful": "Preverjanje pristnosti je bilo uspešno obnovljeno",
+      "reconfigure_successful": "Poverilnice so bile uspešno posodobljene",
+      "already_in_progress": "Nastavitev te integracije že poteka"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Prezračevalna enota nima berljivega stanja."
+    },
+    "device_not_controllable": {
+      "message": "Upravljati je mogoče samo naprave Master cone."
+    },
+    "controls_locked_filter": {
+      "message": "Upravljanje naprave je zaklenjeno, dokler se stanje filtra ne ponastavi."
+    },
+    "controls_locked_schedule": {
+      "message": "Pred spremembo ročnih nastavitev izklopite tedenski urnik."
+    },
+    "unsupported_operating_mode": {
+      "message": "Način delovanja {mode} ta vrsta naprave ne podpira."
+    },
+    "setting_unavailable_fan_speed": {
+      "message": "Nastavitve „Hitrost ventilatorja“ ni mogoče spremeniti v načinu {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Nastavitve „Ciljna vlažnost“ ni mogoče spremeniti v načinu {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Nastavitve „Senzor mraka“ ni mogoče spremeniti v načinu {mode}."
+    },
+    "schedule_unsupported": {
+      "message": "Ta naprava ne podpira tedenskega načrtovanja."
+    },
+    "incomplete_writable_state": {
+      "message": "Naprava ni sporočila popolnega zapisljivega stanja."
+    },
+    "cloud_command_failed": {
+      "message": "Oblak Ambientika ukaza ni sprejel."
+    },
+    "filter_reset_failed": {
+      "message": "Stanja filtra ni bilo mogoče ponastaviti prek oblaka Ambientika."
+    },
+    "unsupported_preset_mode": {
+      "message": "Način ventilatorja {preset} ni podprt."
+    },
+    "invalid_fan_percentage": {
+      "message": "Odstotek ventilatorja mora biti med 1 in 100."
+    },
+    "unsupported_select_option": {
+      "message": "Možnost {option} ni podprta."
+    },
+    "device_offline": {
+      "message": "Prezračevalna enota se na ukaz ni odzvala. Preverite, ali je povezana v aplikaciji Ambientika."
+    },
+    "auth_failed": {
+      "message": "Oblak Ambientika je zavrnil shranjene poverilnice. Ponovno overite integracijo."
+    },
+    "set_state_empty": {
+      "message": "Nastavite vsaj eno vrednost."
+    },
+    "update_failed": {
+      "message": "Posodobitve iz oblaka Ambientika ni mogoče pridobiti: {details}"
+    },
+    "schedule_read_only": {
+      "message": "Tedenski urnik te enote je samo za branje. Račun potrebuje funkcijo tedenskega načrtovalnika, enota pa mora sporočati urnik."
+    },
+    "schedule_write_failed": {
+      "message": "Oblak Ambientika spremembe urnika ni sprejel."
+    },
+    "schedule_invalid_id": {
+      "message": "{value} ni veljaven identifikator."
+    },
+    "schedule_invalid_day": {
+      "message": "{value} ni veljaven dan v tednu."
+    },
+    "schedule_invalid_time": {
+      "message": "Čas {field} mora biti ura v dnevu z ničelnimi sekundami, na primer 07:30."
+    },
+    "schedule_time_order": {
+      "message": "Začetni čas mora biti pred končnim časom istega dne. Časovni intervali ne smejo prečkati polnoči."
+    },
+    "schedule_invalid_value": {
+      "message": "Vrednost {value} ni dovoljena za polje {field} v časovnem intervalu."
+    },
+    "time_slot_overlap": {
+      "message": "Časovni interval se prekriva z drugim časovnim intervalom istega dne."
+    },
+    "time_slot_not_found": {
+      "message": "Ta časovni interval ne obstaja."
+    },
+    "time_slot_incomplete": {
+      "message": "Nov časovni interval potrebuje dan, začetni čas, končni čas in način delovanja."
+    },
+    "clear_schedule_not_confirmed": {
+      "message": "Vklopite potrditev, če želite izbrisati vse časovne intervale."
+    },
+    "calendar_event_not_weekly": {
+      "message": "Kot časovni interval je mogoče shraniti samo dogodke, ki se tedensko ponavljajo na svoj dan v tednu, brez končnega datuma, števila ali intervala."
+    },
+    "calendar_event_not_representable": {
+      "message": "Časovni interval se začne in konča istega dne ob polni minuti. Celodnevnih dogodkov ni mogoče shraniti."
+    },
+    "calendar_event_mode_missing": {
+      "message": "Navedite način delovanja v naslovu dogodka (na primer Night) ali v opis zapišite mode: night."
+    },
+    "calendar_recurrence_unsupported": {
+      "message": "Posameznega pojavitve ni mogoče spremeniti. Uredite ali izbrišite celoten tedenski dogodek."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Vklopite potrditev, če želite zamenjati časovne intervale ciljnih dni."
+    },
+    "copy_day_no_target": {
+      "message": "Izberite vsaj en ciljni dan."
+    },
+    "copy_day_same_day": {
+      "message": "Izvorni dan ne more biti hkrati ciljni dan."
+    },
+    "copy_day_no_slots": {
+      "message": "Izvorni dan nima časovnih intervalov za kopiranje."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "Kopiranje dneva ni uspelo in prejšnjih časovnih intervalov ni bilo mogoče popolnoma obnoviti. Preverite urnik v aplikaciji Ambientika."
+    },
+    "rename_name_empty": {
+      "message": "Novo ime ne sme biti prazno."
+    },
+    "rename_name_too_long": {
+      "message": "Novo ime ima lahko največ 50 znakov."
+    },
+    "rename_target_unknown": {
+      "message": "Oblak ni sporočil identifikatorja za »{kind}« te enote. Poskusite znova po naslednjem odkrivanju naprav."
+    },
+    "rename_no_target": {
+      "message": "Izberite entiteto, napravo ali območje enote Ambientika."
+    },
+    "rename_one_target": {
+      "message": "Izberite cilj, ki vodi do natanko ene naprave, cone ali hiše na klic. Območja z več enotami ni mogoče uporabiti za preimenovanje naprave."
+    },
+    "rename_rejected": {
+      "message": "Oblak Ambientika je zavrnil novo ime."
+    },
+    "cloud_unreachable": {
+      "message": "Oblaka Ambientika ni bilo mogoče doseči. Poskusite znova pozneje."
+    },
+    "write_cancelled": {
+      "message": "Integracija se je med pošiljanjem ukaza znova naložila. Preverite stanje enote in poskusite znova."
+    },
+    "duplicate_account": {
+      "message": "Ta račun Ambientika je že nastavljen v drugem vnosu. Odstranite ta vnos."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Oblaka Ambientika ni bilo mogoče doseči. Urnik se je morda spremenil; preverite ga, preden poskusite znova."
+    },
+    "rename_failed": {
+      "message": "Oblaka Ambientika za preimenovanje ni bilo mogoče doseči. Poskusite znova pozneje."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Prezračevanje",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "night": "Noč"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperatura"
+      },
+      "humidity": {
+        "name": "Vlažnost"
+      },
+      "signal_strength": {
+        "name": "Moč signala"
+      },
+      "air_quality": {
+        "name": "Kakovost zraka",
+        "state": {
+          "very_good": "Zelo dobra",
+          "good": "Dobra",
+          "medium": "Srednja",
+          "poor": "Slaba",
+          "bad": "Zelo slaba"
+        }
+      },
+      "filter_status": {
+        "name": "Stanje filtra",
+        "state": {
+          "good": "V redu",
+          "medium": "Umazan",
+          "bad": "Potrebno čiščenje"
+        }
+      },
+      "packet_type": {
+        "name": "Vrsta paketa"
+      },
+      "last_operating_mode": {
+        "name": "Zadnji način delovanja",
+        "state": {
+          "smart": "Smart",
+          "auto": "Samodejno",
+          "heat_recovery": "Rekuperacija toplote",
+          "night": "Noč",
+          "away": "Odsoten",
+          "surveillance": "Nadzor",
+          "timed_extraction": "Časovno odsesavanje",
+          "extraction": "Odsesavanje",
+          "intake": "Dovod",
+          "master_slave_flow": "Pretok Master–Slave",
+          "slave_master_flow": "Pretok Slave–Master",
+          "off": "Izklopljeno",
+          "turbo": "Turbo (starejši)"
+        }
+      },
+      "device_type": {
+        "name": "Vrsta naprave"
+      },
+      "device_subtype": {
+        "name": "Podvrsta naprave"
+      },
+      "device_role": {
+        "name": "Vloga naprave",
+        "state": {
+          "master": "Master",
+          "slave_equal_master": "Slave, enak kot Master",
+          "slave_opposite_master": "Slave, nasproten Masterju",
+          "not_configured": "Ni nastavljeno"
+        }
+      },
+      "installation": {
+        "name": "Namestitev"
+      },
+      "micro_firmware": {
+        "name": "Vdelana programska oprema krmilnika"
+      },
+      "radio_firmware": {
+        "name": "Vdelana programska oprema radijskega modula"
+      },
+      "radio_at_firmware": {
+        "name": "Vdelana programska oprema AT radijskega modula"
+      },
+      "house": {
+        "name": "Hiša"
+      },
+      "zone": {
+        "name": "Cona"
+      },
+      "room": {
+        "name": "Prostor"
+      },
+      "device_id": {
+        "name": "ID naprave v oblaku"
+      },
+      "house_id": {
+        "name": "ID hiše v oblaku"
+      },
+      "room_id": {
+        "name": "ID prostora v oblaku"
+      },
+      "zone_id": {
+        "name": "ID cone v oblaku"
+      },
+      "zone_index": {
+        "name": "Indeks cone"
+      },
+      "schedule_entries": {
+        "name": "Vnosi urnika"
+      },
+      "direction": {
+        "name": "Fizična smer",
+        "state": {
+          "stopped": "Ustavljeno",
+          "exhaust": "Odvod",
+          "intake": "Dovod"
+        }
+      },
+      "physical_stage": {
+        "name": "Fizična stopnja ventilatorja",
+        "state": {
+          "night": "Noč",
+          "low": "Nizka",
+          "medium": "Srednja",
+          "high": "Visoka"
+        }
+      },
+      "coupling": {
+        "name": "Sklopitev con",
+        "state": {
+          "idle": "Mirovanje",
+          "opposite": "Nasprotno",
+          "same": "Enako"
+        }
+      },
+      "data_source": {
+        "name": "Vir podatkov",
+        "state": {
+          "local_udp": "Lokalno (UDP)",
+          "cloud": "Oblak",
+          "degraded": "Okrnjeno",
+          "offline": "Brez povezave"
+        }
+      },
+      "cloud_consecutive_failures": {
+        "name": "Zaporedne napake oblaka"
+      },
+      "cloud_success_rate": {
+        "name": "Uspešnost oblaka"
+      },
+      "cloud_last_latency": {
+        "name": "Zadnja zakasnitev oblaka"
+      },
+      "cloud_last_failure_kind": {
+        "name": "Vrsta zadnje napake oblaka"
+      },
+      "operating_hours": {
+        "name": "Delovne ure"
+      },
+      "on_hours": {
+        "name": "Ure vklopa"
+      },
+      "operating_hours_today": {
+        "name": "Delovne ure danes"
+      },
+      "runtime_mode_smart": {
+        "name": "Čas delovanja Smart"
+      },
+      "runtime_mode_auto": {
+        "name": "Čas delovanja Samodejno"
+      },
+      "runtime_mode_heat_recovery": {
+        "name": "Čas delovanja Rekuperacija toplote"
+      },
+      "runtime_mode_night": {
+        "name": "Čas delovanja Noč"
+      },
+      "runtime_mode_away": {
+        "name": "Čas delovanja Odsoten"
+      },
+      "runtime_mode_surveillance": {
+        "name": "Čas delovanja Nadzor"
+      },
+      "runtime_mode_timed_extraction": {
+        "name": "Čas delovanja Časovno odsesavanje"
+      },
+      "runtime_mode_extraction": {
+        "name": "Čas delovanja Odsesavanje"
+      },
+      "runtime_mode_intake": {
+        "name": "Čas delovanja Dovod"
+      },
+      "runtime_mode_master_slave_flow": {
+        "name": "Čas delovanja Pretok Master–Slave"
+      },
+      "runtime_mode_slave_master_flow": {
+        "name": "Čas delovanja Pretok Slave–Master"
+      },
+      "runtime_mode_off": {
+        "name": "Čas izklopa"
+      },
+      "runtime_mode_turbo": {
+        "name": "Čas delovanja Turbo"
+      },
+      "runtime_stage_night": {
+        "name": "Čas delovanja na stopnji Noč"
+      },
+      "runtime_stage_low": {
+        "name": "Čas delovanja na stopnji Nizka"
+      },
+      "runtime_stage_medium": {
+        "name": "Čas delovanja na stopnji Srednja"
+      },
+      "runtime_stage_high": {
+        "name": "Čas delovanja na stopnji Visoka"
+      },
+      "runtime_stage_turbo": {
+        "name": "Čas delovanja na stopnji Turbo"
+      },
+      "runtime_direction_exhaust": {
+        "name": "Čas delovanja odvoda"
+      },
+      "runtime_direction_intake": {
+        "name": "Čas delovanja dovoda"
+      },
+      "runtime_direction_stopped": {
+        "name": "Čas mirovanja ali obračanja"
+      },
+      "reversals": {
+        "name": "Obrati smeri"
+      },
+      "heat_recovery_cycles": {
+        "name": "Cikli rekuperacije toplote"
+      },
+      "half_cycle_duration": {
+        "name": "Trajanje polcikla"
+      },
+      "airflow": {
+        "name": "Pretok zraka"
+      },
+      "fresh_air_flow": {
+        "name": "Pretok svežega zraka"
+      },
+      "air_volume": {
+        "name": "Premaknjena prostornina zraka"
+      },
+      "air_change_rate": {
+        "name": "Stopnja izmenjave zraka"
+      },
+      "power_estimate": {
+        "name": "Ocenjena moč"
+      },
+      "energy_estimate": {
+        "name": "Ocenjena energija"
+      },
+      "heat_recovered_power": {
+        "name": "Moč povrnjene toplote"
+      },
+      "heat_recovered_energy": {
+        "name": "Energija povrnjene toplote"
+      },
+      "ventilation_loss_power": {
+        "name": "Moč toplotnih izgub zaradi prezračevanja"
+      },
+      "ventilation_loss_energy": {
+        "name": "Energija toplotnih izgub zaradi prezračevanja"
+      },
+      "moisture_recovered": {
+        "name": "Povrnjena vlaga"
+      },
+      "dew_point": {
+        "name": "Rosišče"
+      },
+      "absolute_humidity": {
+        "name": "Absolutna vlažnost"
+      },
+      "humidity_setpoint": {
+        "name": "Ciljna vlažnost"
+      },
+      "humidity_setpoint_distance": {
+        "name": "Razlika vlažnosti do ciljne vrednosti"
+      },
+      "comfort": {
+        "name": "Udobje vlažnosti",
+        "state": {
+          "too_dry": "Presuho",
+          "dry": "Suho",
+          "comfortable": "Udobno",
+          "humid": "Vlažno",
+          "too_humid": "Prevlažno"
+        }
+      },
+      "room_temperature": {
+        "name": "Temperatura prostora (zadnja veljavna)"
+      },
+      "room_humidity": {
+        "name": "Vlažnost prostora (zadnja veljavna)"
+      },
+      "measurement_context": {
+        "name": "Kontekst meritve",
+        "state": {
+          "stopped": "Ustavljeno",
+          "settling": "Umirjanje",
+          "exhaust": "Odvod",
+          "intake": "Dovod",
+          "reversing": "Obračanje",
+          "running": "Deluje",
+          "unknown": "Neznano"
+        }
+      },
+      "drying_potential": {
+        "name": "Potencial sušenja"
+      },
+      "air_quality_index": {
+        "name": "Indeks kakovosti zraka"
+      },
+      "filter_hours": {
+        "name": "Delovne ure filtra"
+      },
+      "filter_remaining_hours": {
+        "name": "Preostale ure filtra"
+      },
+      "filter_alarm_predicted": {
+        "name": "Alarm filtra pričakovan dne"
+      },
+      "filter_clean_due": {
+        "name": "Rok za čiščenje filtra"
+      },
+      "filter_replace_due": {
+        "name": "Rok za zamenjavo filtra"
+      },
+      "filter_last_reset": {
+        "name": "Zadnja ponastavitev filtra"
+      },
+      "filter_medium_hours": {
+        "name": "Ure filtra pri stanju Srednja"
+      },
+      "filter_alarm_hours": {
+        "name": "Ure filtra ob alarmu"
+      },
+      "smart_behaviour": {
+        "name": "Vedenje načina Smart",
+        "state": {
+          "idle": "Mirovanje",
+          "heat_recovery": "Rekuperacija toplote",
+          "night_heat_recovery": "Nočna rekuperacija toplote",
+          "free_cooling": "Prosto hlajenje"
+        }
+      },
+      "timed_exhaust_ends": {
+        "name": "Konec časovnega odsesavanja"
+      },
+      "damper_state": {
+        "name": "Stanje lopute",
+        "state": {
+          "closed": "Zaprta",
+          "opening": "Odpiranje",
+          "open": "Odprta",
+          "closing": "Zapiranje"
+        }
+      },
+      "humidity_alarm_duration": {
+        "name": "Trajanje alarma vlažnosti"
+      },
+      "humidity_alarm_today": {
+        "name": "Alarm vlažnosti danes"
+      },
+      "humidity_alarm_current": {
+        "name": "Alarm vlažnosti od"
+      },
+      "night_alarm_duration": {
+        "name": "Trajanje nočnega alarma"
+      },
+      "night_alarm_today": {
+        "name": "Nočni alarm danes"
+      },
+      "night_alarm_current": {
+        "name": "Nočni alarm od"
+      },
+      "command_latency": {
+        "name": "Zakasnitev zadnjega ukaza"
+      },
+      "command_latency_cloud": {
+        "name": "Zakasnitev ukazov (oblak)"
+      },
+      "command_latency_local": {
+        "name": "Zakasnitev ukazov (lokalno)"
+      },
+      "command_latency_average": {
+        "name": "Povprečna zakasnitev ukazov"
+      },
+      "commands_sent": {
+        "name": "Poslani ukazi"
+      },
+      "commands_confirmed": {
+        "name": "Potrjeni ukazi"
+      },
+      "commands_unconfirmed": {
+        "name": "Nepotrjeni ukazi"
+      },
+      "commands_rejected": {
+        "name": "Zavrnjeni ukazi"
+      },
+      "zone_airflow": {
+        "name": "Pretok zraka cone"
+      },
+      "zone_power": {
+        "name": "Ocenjena moč cone"
+      },
+      "zone_energy": {
+        "name": "Ocenjena energija cone"
+      },
+      "zone_air_volume": {
+        "name": "Premaknjena prostornina zraka cone"
+      },
+      "zone_running_units": {
+        "name": "Delujoče enote cone"
+      },
+      "zone_units": {
+        "name": "Enote cone"
+      },
+      "zone_heat_recovered_power": {
+        "name": "Moč povrnjene toplote cone"
+      },
+      "zone_heat_recovered_energy": {
+        "name": "Energija povrnjene toplote cone"
+      },
+      "house_airflow": {
+        "name": "Pretok zraka hiše"
+      },
+      "house_power": {
+        "name": "Ocenjena moč hiše"
+      },
+      "house_energy": {
+        "name": "Ocenjena energija hiše"
+      },
+      "house_air_volume": {
+        "name": "Premaknjena prostornina zraka hiše"
+      },
+      "house_running_units": {
+        "name": "Delujoče enote hiše"
+      },
+      "house_units": {
+        "name": "Enote hiše"
+      },
+      "house_heat_recovered_power": {
+        "name": "Moč povrnjene toplote hiše"
+      },
+      "house_heat_recovered_energy": {
+        "name": "Energija povrnjene toplote hiše"
+      },
+      "outdoor_dew_point": {
+        "name": "Zunanje rosišče"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Zunanja absolutna vlažnost"
+      },
+      "house_address": {
+        "name": "Naslov hiše"
+      },
+      "house_latitude": {
+        "name": "Zemljepisna širina hiše"
+      },
+      "house_longitude": {
+        "name": "Zemljepisna dolžina hiše"
+      },
+      "house_time_zone": {
+        "name": "Časovni pas hiše"
+      },
+      "house_time": {
+        "name": "Čas v hiši"
+      },
+      "filter_reset_status": {
+        "name": "Stanje ponastavitve filtra",
+        "state": {
+          "idle": "Mirovanje",
+          "running": "Preverjanje",
+          "confirmed": "Potrjeno",
+          "unconfirmed": "Nepotrjeno",
+          "acknowledged": "Vzdrževanje zabeleženo"
+        }
+      },
+      "filter_maintenance_since": {
+        "name": "Vzdrževanje filtra zabeleženo"
+      },
+      "filter_maintenance_until": {
+        "name": "Vzdrževanje filtra velja do"
+      },
+      "failed_readings": {
+        "name": "Neuspela branja"
+      },
+      "humidity_raw": {
+        "name": "Vlažnost (surova)"
+      },
+      "temperature_avg": {
+        "name": "Temperatura (povprečje)"
+      },
+      "humidity_avg": {
+        "name": "Vlažnost (povprečje)"
+      },
+      "fan_speed": {
+        "name": "Hitrost ventilatorja",
+        "state": {
+          "low": "Nizka",
+          "medium": "Srednja",
+          "high": "Visoka",
+          "night": "Noč",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Moč signala (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Način delovanja (število)"
+      },
+      "fan_speed_num": {
+        "name": "Hitrost ventilatorja (število)"
+      },
+      "humidity_level_num": {
+        "name": "Ciljna vlažnost (število)"
+      },
+      "filter_status_raw": {
+        "name": "Stanje filtra (neobdelano)",
+        "state": {
+          "good": "V redu",
+          "medium": "Umazan",
+          "bad": "Potrebno čiščenje"
+        }
+      },
+      "filter_status_num": {
+        "name": "Stanje filtra (število)"
+      },
+      "last_operating_mode_num": {
+        "name": "Zadnji način delovanja (število)"
+      },
+      "light_sensor_level_num": {
+        "name": "Senzor mraka (število)"
+      },
+      "zone_operating_mode": {
+        "name": "Način delovanja Masterja cone",
+        "state": {
+          "smart": "Smart",
+          "auto": "Samodejno",
+          "heat_recovery": "Rekuperacija toplote",
+          "night": "Noč",
+          "away": "Odsoten",
+          "surveillance": "Nadzor",
+          "timed_extraction": "Časovno odsesavanje",
+          "extraction": "Odsesavanje",
+          "intake": "Dovod",
+          "master_slave_flow": "Pretok Master–Slave",
+          "slave_master_flow": "Pretok Slave–Master",
+          "off": "Izklopljeno",
+          "turbo": "Turbo (starejši)"
+        }
+      },
+      "radon_level": {
+        "name": "Raven radona"
+      },
+      "dewpoint_indoor": {
+        "name": "Notranje rosišče"
+      },
+      "dewpoint_outdoor": {
+        "name": "Zunanje rosišče"
+      },
+      "operating_mode_reported": {
+        "name": "Način delovanja (sporočen)",
+        "state": {
+          "smart": "Smart",
+          "auto": "Samodejno",
+          "heat_recovery": "Rekuperacija toplote",
+          "night": "Noč",
+          "away": "Odsoten",
+          "surveillance": "Nadzor",
+          "timed_extraction": "Časovno odsesavanje",
+          "extraction": "Odsesavanje",
+          "intake": "Dovod",
+          "master_slave_flow": "Pretok Master–Slave",
+          "slave_master_flow": "Pretok Slave–Master",
+          "off": "Izklopljeno",
+          "turbo": "Turbo (starejši)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Ciljna vlažnost (sporočena)",
+        "state": {
+          "dry": "Nizka (40 %)",
+          "normal": "Srednja (60 %)",
+          "moist": "Visoka (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Senzor mraka (sporočen)",
+        "state": {
+          "off": "Izklopljeno",
+          "low": "Nizka občutljivost",
+          "medium": "Visoka občutljivost",
+          "not_available": "Ni na voljo"
+        }
+      }
+    },
+    "binary_sensor": {
+      "humidity_alarm": {
+        "name": "Alarm vlažnosti"
+      },
+      "filter_problem": {
+        "name": "Filter zahteva pozornost"
+      },
+      "night": {
+        "name": "Zaznana noč"
+      },
+      "schedule": {
+        "name": "Urnik"
+      },
+      "cloud_connection": {
+        "name": "Povezava z oblakom"
+      },
+      "local_connection": {
+        "name": "Lokalna povezava"
+      },
+      "power": {
+        "name": "Napajanje"
+      },
+      "power_cloud": {
+        "name": "Napajanje (oblak)"
+      },
+      "power_local": {
+        "name": "Napajanje (lokalno)"
+      },
+      "running": {
+        "name": "Deluje"
+      },
+      "running_cloud": {
+        "name": "Delovanje (oblak)"
+      },
+      "running_local": {
+        "name": "Delovanje (lokalno)"
+      },
+      "cloud_reachable": {
+        "name": "Oblak dosegljiv"
+      },
+      "measurement_valid": {
+        "name": "Meritev reprezentativna"
+      },
+      "outdoor_humidifies": {
+        "name": "Zunanji zrak bi vlažil"
+      },
+      "humidity_exhaust_active": {
+        "name": "Odvod vlage aktiven"
+      },
+      "night_reduction_active": {
+        "name": "Nočno zmanjšanje aktivno"
+      },
+      "timed_exhaust_active": {
+        "name": "Časovno odsesavanje aktivno"
+      },
+      "free_cooling_active": {
+        "name": "Prosto hlajenje aktivno"
+      },
+      "radon_protection": {
+        "name": "Zaščita pred radonom aktivna"
+      },
+      "radon_meter_connected": {
+        "name": "Merilnik radona povezan"
+      },
+      "dewpoint_block": {
+        "name": "Prezračevanje blokirano (rosišče)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Regulator rosišča povezan"
+      },
+      "dewpoint_fallback": {
+        "name": "Rezervno prezračevanje aktivno"
+      }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Način delovanja",
+        "state": {
+          "smart": "Smart",
+          "auto": "Samodejno",
+          "heat_recovery": "Rekuperacija toplote",
+          "night": "Noč",
+          "away": "Odsoten",
+          "surveillance": "Nadzor",
+          "timed_extraction": "Časovno odsesavanje",
+          "extraction": "Odsesavanje",
+          "intake": "Dovod",
+          "master_slave_flow": "Pretok Master–Slave",
+          "slave_master_flow": "Pretok Slave–Master",
+          "off": "Izklopljeno"
+        }
+      },
+      "humidity_level": {
+        "name": "Ciljna vlažnost",
+        "state": {
+          "dry": "Nizka (40 %)",
+          "normal": "Srednja (60 %)",
+          "moist": "Visoka (75 %)"
+        }
+      },
+      "light_sensor_level": {
+        "name": "Senzor mraka",
+        "state": {
+          "off": "Izklopljeno",
+          "low": "Nizka občutljivost",
+          "medium": "Visoka občutljivost"
+        }
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Upravljanje urnika"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Ponastavi stanje filtra"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Urnik"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Smart",
+              "auto": "Samodejno",
+              "heat_recovery": "Rekuperacija toplote",
+              "night": "Noč",
+              "away": "Odsoten",
+              "surveillance": "Nadzor",
+              "timed_extraction": "Časovno odsesavanje",
+              "extraction": "Odsesavanje",
+              "intake": "Dovod",
+              "master_slave_flow": "Pretok Master–Slave",
+              "slave_master_flow": "Pretok Slave–Master"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Nizka",
+              "medium": "Srednja",
+              "high": "Visoka",
+              "night": "Noč",
+              "turbo": "Turbo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Možnosti Ambientika",
+        "description": "Izberite, katere možnosti želite spremeniti. Vsaka stran se shrani posebej.",
+        "menu_options": {
+          "general": "Splošno",
+          "averaging": "Povprečenje po enoti",
+          "radon": "Zaščita pred radonom NeuraCell-X",
+          "dewpoint": "Nadzor rosišča NeuraCell-X"
+        }
+      },
+      "volumes": {
+        "title": "Prostornine prostorov",
+        "description": "Neobvezno: vnesite prostornino zraka v m³ prostora, ki ga oskrbuje posamezna enota. Uporablja se za stopnjo izmenjave zraka. Pustite polje prazno, če želite enoto preskočiti."
+      },
+      "general": {
+        "title": "Možnosti Ambientika",
+        "description": "Izberite, kako pogosto se poizveduje po oblaku Ambientika. Enota sporoča podatke približno vsakih 30 sekund, zato krajši intervali ne prinesejo nič. Po ukazu integracija tri minute poizveduje vsakih 30 sekund in se samodejno upočasni, ko oblak ni dosegljiv. Lokalni sprejem UDP dodaja žive vrednosti iz oddaj enot v vašem omrežju. Vir zunanjih podatkov in osnova štetja filtra nadzorujeta izpeljane vrednosti; naslednji korak sprašuje po prostorninah prostorov.",
+        "data": {
+          "scan_interval": "Interval poizvedovanja",
+          "local_udp": "Lokalni sprejem UDP",
+          "raw_variants": "Ustvari različice surovih virov",
+          "outdoor_weather": "Entiteta zunanjega vremena",
+          "outdoor_temperature": "Senzor zunanje temperature",
+          "outdoor_humidity": "Senzor zunanje vlažnosti",
+          "filter_basis": "Štetje ur filtra",
+          "slave_filter_soft_reset": "Beleženje vzdrževanja filtra enot Slave",
+          "filter_ack_ttl_days": "Veljavnost zapisa o vzdrževanju",
+          "availability_failure_threshold": "Neuspele poizvedbe do nedosegljivosti",
+          "command_coalesce_ms": "Okno združevanja ukazov",
+          "average_window_min": "Okno povprečenja",
+          "humidity_avg_hysteresis": "Histereza povprečne vlažnosti",
+          "temperature_avg_hysteresis": "Histereza povprečne temperature"
+        },
+        "data_description": {
+          "scan_interval": "Sekunde med posodobitvami iz oblaka (30 do 600).",
+          "local_udp": "Samodejno posluša do 60 sekund po vsakem zagonu in nadaljuje samo, če so vaše enote slišne. Vklopljeno posluša vedno in sporoči težavo, če ne prispe nič. Izklopljeno nikoli ne posluša.",
+          "raw_variants": "Omogoči dodatne različice napajanja in delovanja iz oblaka in lokalno. Privzeto so ustvarjene kot onemogočene.",
+          "outdoor_weather": "Entiteta vremena za zunanjo temperaturo in vlažnost. Omogoča rekuperacijo toplote, zunanje rosišče in potencial sušenja.",
+          "outdoor_temperature": "Neobvezen senzor temperature; uporabi se namesto temperature entitete vremena.",
+          "outdoor_humidity": "Neobvezen senzor vlažnosti; uporabi se namesto vlažnosti entitete vremena.",
+          "filter_basis": "Delovne ure se štejejo samo, ko ventilator premika zrak; ure vklopa se štejejo vedno, ko je enota vklopljena.",
+          "slave_filter_soft_reset": "Enota Slave obdrži lasten števec filtra, ki ga oblak ne more izbrisati. Če je vklopljeno, imajo enote Slave tipko za ponastavitev filtra, njen pritisk pa zabeleži vzdrževanje: stanje filtra je potem V redu. Master cone se pri tem ne ponastavi; ima lastno tipko. Lastna vrednost enote ostane vidna v izklopljenem tipalu Stanje filtra (neobdelano). Ni preizkušeno na strojni opremi.",
+          "filter_ack_ttl_days": "Dnevi (1 do 3650), v katerih velja zabeleženo vzdrževanje. Konča se tudi, ko se spremeni lastno stanje filtra enote.",
+          "availability_failure_threshold": "Število zaporednih neuspelih poizvedb po oblaku (1 do 10), po katerem entitete postanejo nedosegljive. Do takrat ohranijo zadnje vrednosti. Enota, ki sporoči, da je brez povezave, je takoj prikazana kot nedosegljiva.",
+          "command_coalesce_ms": "Milisekunde (0 do 10000), v katerih se več ukazov za eno enoto združi v eno zahtevo. 0 pošlje vsak ukaz posebej.",
+          "average_window_min": "Minute veljavnih meritev prostora v povprečni temperaturi in vlažnosti (1 do 240).",
+          "humidity_avg_hysteresis": "Ohrani povprečno vlažnost, dokler se ne spremeni za vsaj toliko odstotnih točk (0 = izklopljeno, do 10).",
+          "temperature_avg_hysteresis": "Ohrani povprečno temperaturo, dokler se ne spremeni za vsaj toliko kelvinov (0 = izklopljeno, do 5)."
+        }
+      },
+      "radon": {
+        "title": "Zaščita pred radonom NeuraCell-X",
+        "description": "Neobvezno in izklopljeno, dokler ne izberete vira. Ko je radon visok, vsaka upravljiva enota deluje v načinu Dovod z izbrano hitrostjo ventilatorja; nato vsaka enota dobi nazaj prejšnji način, hitrost ventilatorja in raven vlažnosti. Ni preizkušeno na pravi strojni opremi: uporabljajte samo kot pripomoček, nikoli kot edino zaščito pred radonom.",
+        "data": {
+          "radon_entities": "Senzorji radona",
+          "radon_alarm_entity": "Entiteta alarma radona",
+          "radon_threshold": "Prag alarma",
+          "radon_hysteresis": "Histereza",
+          "radon_protection_fan": "Hitrost ventilatorja med zaščito",
+          "radon_meter_timeout": "Časovna omejitev merilnika"
+        },
+        "data_description": {
+          "radon_entities": "En ali več senzorjev v Bq/m³ (pCi/L se pretvori). Šteje najvišja vrednost.",
+          "radon_alarm_entity": "Binarna entiteta, ki je vklopljena, dokler je aktiven alarm radona. Lahko jo združite s senzorji; kateri koli od njih ohranja zaščito vklopljeno.",
+          "radon_threshold": "Zaščita se začne pri tej vrednosti (50 do 1000 Bq/m³, privzeto 300).",
+          "radon_hysteresis": "Zaščita se konča, ko je vrednost toliko pod pragom (privzeto 50).",
+          "radon_protection_fan": "Hitrost ventilatorja v načinu Dovod.",
+          "radon_meter_timeout": "Minute brez uporabne vrednosti, po katerih se merilnik šteje za odklopljenega (0 = takoj, ko ni dosegljiv, privzeto 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "Nadzor rosišča NeuraCell-X",
+        "description": "Neobvezno in izklopljeno, dokler ne izberete vira. Izberite natanko en vir: entiteto blokade, regulator rosišča ali štiri senzorje. Ko bi prezračevanje vnašalo vlago, se izbrane enote izklopijo; nato dobijo nazaj prejšnje stanje. Ni preizkušeno na pravi strojni opremi.",
+        "data": {
+          "dewpoint_block_entity": "Entiteta blokade",
+          "dewpoint_controller_entity": "Entiteta regulatorja rosišča",
+          "dewpoint_indoor_temp_entity": "Senzor notranje temperature",
+          "dewpoint_indoor_humidity_entity": "Senzor notranje vlažnosti",
+          "dewpoint_outdoor_temp_entity": "Senzor zunanje temperature",
+          "dewpoint_outdoor_humidity_entity": "Senzor zunanje vlažnosti",
+          "dewpoint_block_devices": "Enote za izklop",
+          "dewpoint_margin": "Rezerva",
+          "dewpoint_hysteresis": "Histereza",
+          "dewpoint_source_timeout": "Časovna omejitev vira",
+          "dewpoint_lost_action": "Ko je vir izgubljen",
+          "dewpoint_fallback_timeout": "Rezervno prezračevanje po",
+          "dewpoint_fallback_fan": "Hitrost rezervnega ventilatorja"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "Vklopljeno pomeni: ne prezračuj.",
+          "dewpoint_controller_entity": "Vklopljeno, ko regulator prezračuje; izklopljeno pomeni: ne prezračuj.",
+          "dewpoint_indoor_temp_entity": "S štirimi senzorji se prezračevanje blokira, ko je zunanje rosišče enako notranjemu rosišču, zmanjšanemu za rezervo, ali višje. Potrebni so vsi štirje.",
+          "dewpoint_indoor_humidity_entity": "Relativna vlažnost v odstotkih.",
+          "dewpoint_outdoor_temp_entity": "Zunanja temperatura.",
+          "dewpoint_outdoor_humidity_entity": "Relativna vlažnost v odstotkih.",
+          "dewpoint_block_devices": "Pustite prazno za vse enote. Zaščita pred radonom vedno velja za vsako enoto.",
+          "dewpoint_margin": "Stopinje pod notranjim rosiščem, pri katerih se blokada začne (0 do 20, privzeto 1,0).",
+          "dewpoint_hysteresis": "Dodatne stopinje pred koncem blokade (privzeto 0,5).",
+          "dewpoint_source_timeout": "Minute, ki jih nedosegljiv vir lahko molči, preden se šteje za odklopljenega (0 = takoj, privzeto 30).",
+          "dewpoint_lost_action": "Kaj blokada naredi, ko je vir odklopljen.",
+          "dewpoint_fallback_timeout": "Če blokada drži enote izklopljene in se toliko minut ne javi niti vir rosišča niti merilnik radona, blokirane enote delujejo v načinu rekuperacije toplote na nizki stopnji (0 = nikoli, privzeto 30).",
+          "dewpoint_fallback_fan": "Hitrost ventilatorja rezervnega prezračevanja."
+        }
+      },
+      "averaging": {
+        "title": "Povprečenje: {unit}",
+        "description": "Neobvezne preglasitve za enoto {unit}. Pustite polje prazno, če želite uporabiti splošno vrednost s splošne strani. Stran se prikaže enkrat za vsako enoto.",
+        "data": {
+          "window_min": "Okno povprečenja",
+          "humidity_hysteresis": "Histereza vlažnosti",
+          "temperature_hysteresis": "Histereza temperature"
+        },
+        "data_description": {
+          "window_min": "Okno povprečne temperature in vlažnosti, 1 do 240 minut.",
+          "humidity_hysteresis": "Najmanjša sprememba vlažnosti, ki premakne povprečje, 0 do 10 %.",
+          "temperature_hysteresis": "Najmanjša sprememba temperature, ki premakne povprečje, 0 do 5 K."
+        }
+      }
+    },
+    "error": {
+      "dewpoint_one_source": "Izberite samo en vir: entiteto blokade, entiteto regulatorja ali štiri senzorje.",
+      "dewpoint_four_sensors": "Štirje senzorji (notranja in zunanja temperatura ter vlažnost) so potrebni skupaj.",
+      "radon_hysteresis_too_high": "Histereza mora biti manjša od praga alarma."
+    },
+    "abort": {
+      "no_units": "Ta račun nima enot za nastavitev",
+      "entry_not_loaded": "Integracija ni naložena. Počakajte, da se zažene, nato znova odprite možnosti"
+    }
+  },
+  "services": {
+    "set_state": {
+      "name": "Nastavi stanje",
+      "description": "Z enim ukazom nastavi način delovanja, hitrost ventilatorja, ciljno vlažnost in nastavitev senzorja mraka. Spremenijo se samo podane vrednosti.",
+      "fields": {
+        "operating_mode": {
+          "name": "Način delovanja",
+          "description": "Nov način delovanja."
+        },
+        "fan_speed": {
+          "name": "Hitrost ventilatorja",
+          "description": "Nova hitrost ventilatorja; samo za načine z izbirno hitrostjo."
+        },
+        "humidity_level": {
+          "name": "Ciljna vlažnost",
+          "description": "Nova ciljna vlažnost; samo v načinu Samodejno in Nadzor."
+        },
+        "light_sensor_level": {
+          "name": "Senzor mraka",
+          "description": "Nova nastavitev senzorja mraka; samo v načinu Smart in Samodejno."
+        }
+      }
+    },
+    "set_time_slot": {
+      "name": "Nastavi časovni interval",
+      "description": "Ustvari tedenski časovni interval ali spremeni obstoječega, če je podan njegov identifikator. Izpuščene vrednosti ostanejo nespremenjene. Interval se ne sme prekrivati z drugim intervalom istega dne.",
+      "fields": {
+        "slot_id": {
+          "name": "Časovni interval",
+          "description": "Identifikator obstoječega časovnega intervala za spremembo. Pustite prazno za ustvarjanje novega. Identifikatorje prikaže storitev Pridobi urnik."
+        },
+        "day": {
+          "name": "Dan",
+          "description": "Dan v tednu časovnega intervala."
+        },
+        "start": {
+          "name": "Začetek",
+          "description": "Začetni čas. Sekunde morajo biti nič."
+        },
+        "end": {
+          "name": "Konec",
+          "description": "Končni čas istega dne, po začetku. Sekunde morajo biti nič."
+        },
+        "operating_mode": {
+          "name": "Način delovanja",
+          "description": "Način delovanja časovnega intervala."
+        },
+        "fan_speed": {
+          "name": "Hitrost ventilatorja",
+          "description": "Hitrost ventilatorja. Pri novem časovnem intervalu privzeto nizka. Turbo samo, če enota to dovoljuje."
+        },
+        "humidity_level": {
+          "name": "Ciljna vlažnost",
+          "description": "Ciljna vlažnost. Pri novem časovnem intervalu privzeto normalna."
+        },
+        "light_sensor_level": {
+          "name": "Senzor mraka",
+          "description": "Nastavitev senzorja mraka. Pri novem časovnem intervalu privzeto izklopljeno."
+        }
+      }
+    },
+    "delete_time_slot": {
+      "name": "Izbriši časovni interval",
+      "description": "Izbriše en tedenski časovni interval.",
+      "fields": {
+        "slot_id": {
+          "name": "Časovni interval",
+          "description": "Identifikator časovnega intervala za brisanje."
+        }
+      }
+    },
+    "clear_schedule": {
+      "name": "Počisti urnik",
+      "description": "Izbriše vse tedenske časovne intervale enote. Tega ni mogoče razveljaviti.",
+      "fields": {
+        "confirm": {
+          "name": "Potrdi",
+          "description": "Mora biti vklopljeno, da se izbrišejo vsi časovni intervali."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Pridobi urnik",
+      "description": "Vrne tedenske časovne intervale enote z njihovimi identifikatorji."
+    },
+    "copy_schedule_day": {
+      "name": "Kopiraj dan urnika",
+      "description": "Zamenja časovne intervale enega ali več dni s kopijo intervalov izvornega dne. Vse se najprej preveri; če zahteva ne uspe, se prejšnji intervali obnovijo.",
+      "fields": {
+        "source_day": {
+          "name": "Izvorni dan",
+          "description": "Dan v tednu, katerega časovni intervali se kopirajo."
+        },
+        "target_days": {
+          "name": "Ciljni dnevi",
+          "description": "Dnevi v tednu, katerih časovni intervali se izbrišejo in zamenjajo s kopijami."
+        },
+        "confirm": {
+          "name": "Potrdi",
+          "description": "Mora biti vklopljeno: časovni intervali ciljnih dni se zamenjajo."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Preimenuj napravo",
+      "description": "Preimenuje enoto v oblaku Ambientika, kot v uradni aplikaciji. Ime se obreže in ima od 1 do 50 znakov.",
+      "fields": {
+        "name": {
+          "name": "Novo ime",
+          "description": "Novo ime naprave."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Preimenuj cono",
+      "description": "Preimenuje cono izbrane enote v oblaku Ambientika, kot v uradni aplikaciji.",
+      "fields": {
+        "name": {
+          "name": "Novo ime",
+          "description": "Novo ime cone."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Preimenuj hišo",
+      "description": "Preimenuje hišo izbrane enote v oblaku Ambientika, kot v uradni aplikaciji.",
+      "fields": {
+        "name": {
+          "name": "Novo ime",
+          "description": "Novo ime hiše."
+        }
+      }
+    }
+  },
+  "selector": {
+    "local_udp": {
+      "options": {
+        "auto": "Samodejno (zaznavanje)",
+        "on": "Vklopljeno",
+        "off": "Izklopljeno"
+      }
+    },
+    "filter_basis": {
+      "options": {
+        "operating": "Delovne ure (ventilator premika zrak)",
+        "on_time": "Čas vklopa"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Nizka",
+        "medium": "Srednja",
+        "high": "Visoka"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Ohrani zadnjo odločitev",
+        "release": "Sprosti blokado",
+        "block": "Blokiraj"
+      }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Samodejno",
+        "heat_recovery": "Rekuperacija toplote",
+        "night": "Noč",
+        "away": "Odsoten",
+        "surveillance": "Nadzor",
+        "timed_extraction": "Časovno odsesavanje",
+        "extraction": "Odsesavanje",
+        "intake": "Dovod",
+        "master_slave_flow": "Pretok Master–Slave",
+        "slave_master_flow": "Pretok Slave–Master",
+        "off": "Izklopljeno"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Nizka",
+        "medium": "Srednja",
+        "high": "Visoka",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Nizka (40 %)",
+        "normal": "Srednja (60 %)",
+        "moist": "Visoka (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Izklopljeno",
+        "low": "Nizka občutljivost",
+        "medium": "Visoka občutljivost"
+      }
+    }
+  },
+  "issues": {
+    "local_udp_bind_failed": {
+      "title": "Lokalnega sprejema UDP ni mogoče zagnati",
+      "description": "Integracija ni mogla odpreti lokalnih vrat UDP {ports}. Morda jih že uporablja drug program. Lokalni sprejem zahteva, da oddaje enot dosežejo Home Assistant: Home Assistant OS in Supervised delujeta takoj, vsebnik Docker potrebuje network_mode: host, enote v drugem omrežju VLAN pa potrebujejo vmesnik Home Assistant v tem omrežju VLAN (v Home Assistant OS: ha network vlan) ali posredovalnik oddaj; pravila požarnega zidu oddaj ne posredujejo. Če lokalnih podatkov ne želite, nastavite možnost na Izklopljeno ali Samodejno. Podatki iz oblaka še naprej delujejo."
+    },
+    "local_udp_no_frames": {
+      "title": "Ni prejetih lokalnih oddaj",
+      "description": "Lokalni sprejem UDP je vklopljen in posluša na vratih {ports}, vendar nekaj minut ni prispela nobena oddaja z vaših enot. Lokalni sprejem zahteva, da oddaje dosežejo Home Assistant: Home Assistant OS in Supervised delujeta takoj, vsebnik Docker potrebuje network_mode: host, enote v drugem omrežju VLAN pa potrebujejo vmesnik Home Assistant v tem omrežju VLAN (v Home Assistant OS: ha network vlan) ali posredovalnik oddaj; pravila požarnega zidu oddaj ne posredujejo. Ta težava izgine sama, takoj ko začnejo prihajati okvirji. Podatki iz oblaka še naprej delujejo."
+    }
+  }
+}

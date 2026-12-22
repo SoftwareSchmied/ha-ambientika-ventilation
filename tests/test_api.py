@@ -456,7 +456,8 @@ async def test_response_payload_and_date_helpers() -> None:
     naive_future = (datetime.now() + timedelta(hours=1)).isoformat()
     assert _expires_soon(naive_future) is False
     assert datetime.fromisoformat(_date_text(None)).tzinfo is not None
-    assert _date_text("fixed") == "fixed"
+    assert _date_text("2030-01-02T03:04:05Z") == "2030-01-02T03:04:05Z"
+    assert datetime.fromisoformat(_date_text("fixed")).tzinfo is not None
     assert _retry_after(FakeResponse(429, headers={"Retry-After": "30"}), 0) == 15
 
 

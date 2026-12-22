@@ -1,0 +1,1320 @@
+{
+  "title": "Integrace Ambientika",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Připojit k Ambientika",
+        "description": "Zadejte přihlašovací údaje, které používáte v aplikaci Ambientika.",
+        "data": {
+          "username": "E-mailová adresa",
+          "password": "Heslo",
+          "token_only": "Neukládat heslo"
+        },
+        "data_description": {
+          "username": "E-mailová adresa registrovaná v aplikaci Ambientika.",
+          "password": "Heslo k cloudovému účtu Ambientika.",
+          "token_only": "Uloží se pouze obnovitelný přístupový token. Heslo se do úložiště Home Assistant neukládá; pokud se token včas neobnoví, budete vyzváni k novému přihlášení. Home Assistant musí být spuštěn alespoň jednou za několik měsíců."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Znovu připojit Ambientika",
+        "description": "Zadejte platné přihlašovací údaje Ambientika k obnovení přístupu.",
+        "data": {
+          "username": "E-mailová adresa",
+          "password": "Heslo",
+          "token_only": "Neukládat heslo"
+        },
+        "data_description": {
+          "username": "E-mailová adresa registrovaná v aplikaci Ambientika.",
+          "password": "Aktuální heslo k cloudovému účtu Ambientika.",
+          "token_only": "Uloží se pouze obnovitelný přístupový token. Heslo se do úložiště Home Assistant neukládá; pokud se token včas neobnoví, budete vyzváni k novému přihlášení. Home Assistant musí být spuštěn alespoň jednou za několik měsíců."
+        }
+      },
+      "reconfigure": {
+        "title": "Aktualizovat přihlašovací údaje Ambientika",
+        "description": "Zadejte aktuální přihlašovací údaje stejného účtu Ambientika.",
+        "data": {
+          "username": "E-mailová adresa",
+          "password": "Heslo",
+          "token_only": "Neukládat heslo"
+        },
+        "data_description": {
+          "username": "E-mailová adresa registrovaná v aplikaci Ambientika.",
+          "password": "Aktuální heslo k cloudovému účtu Ambientika.",
+          "token_only": "Uloží se pouze obnovitelný přístupový token. Heslo se do úložiště Home Assistant neukládá; pokud se token včas neobnoví, budete vyzváni k novému přihlášení. Home Assistant musí být spuštěn alespoň jednou za několik měsíců."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nelze se připojit k cloudu Ambientika",
+      "invalid_auth": "Přihlašovací údaje jsou neplatné",
+      "invalid_response": "Cloud Ambientika vrátil neplatnou odpověď",
+      "no_devices": "V tomto účtu nebyla nalezena žádná podporovaná zařízení",
+      "wrong_account": "Tyto přihlašovací údaje patří jinému účtu",
+      "unknown": "Neočekávaná chyba"
+    },
+    "abort": {
+      "already_configured": "Tento účet Ambientika je již nakonfigurován",
+      "reauth_successful": "Ověření bylo úspěšně obnoveno",
+      "reconfigure_successful": "Přihlašovací údaje byly úspěšně aktualizovány",
+      "already_in_progress": "Nastavení této integrace již probíhá"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Ventilační jednotka nemá čitelný stav."
+    },
+    "device_not_controllable": {
+      "message": "Ovládat lze pouze zařízení Master zóny."
+    },
+    "controls_locked_filter": {
+      "message": "Ovládání zařízení je zablokováno, dokud se neresetuje stav filtru."
+    },
+    "controls_locked_schedule": {
+      "message": "Před změnou ručního nastavení vypněte týdenní plán."
+    },
+    "unsupported_operating_mode": {
+      "message": "Provozní režim {mode} tento typ zařízení nepodporuje."
+    },
+    "setting_unavailable_fan_speed": {
+      "message": "Nastavení „Rychlost ventilátoru“ nelze změnit v režimu {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Nastavení „Cílová vlhkost“ nelze změnit v režimu {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Nastavení „Soumrakový senzor“ nelze změnit v režimu {mode}."
+    },
+    "schedule_unsupported": {
+      "message": "Týdenní plánování toto zařízení nepodporuje."
+    },
+    "incomplete_writable_state": {
+      "message": "Zařízení nenahlásilo úplný zapisovatelný stav."
+    },
+    "cloud_command_failed": {
+      "message": "Cloud Ambientika příkaz nepřijal."
+    },
+    "filter_reset_failed": {
+      "message": "Stav filtru se nepodařilo resetovat přes cloud Ambientika."
+    },
+    "unsupported_preset_mode": {
+      "message": "Režim ventilátoru {preset} není podporován."
+    },
+    "invalid_fan_percentage": {
+      "message": "Procento otáček ventilátoru musí být mezi 1 a 100."
+    },
+    "unsupported_select_option": {
+      "message": "Volba {option} není podporována."
+    },
+    "device_offline": {
+      "message": "Ventilační jednotka na příkaz neodpověděla. Zkontrolujte, zda je online v aplikaci Ambientika."
+    },
+    "auth_failed": {
+      "message": "Cloud Ambientika odmítl uložené přihlašovací údaje. Ověřte integraci znovu."
+    },
+    "set_state_empty": {
+      "message": "Nastavte alespoň jednu hodnotu."
+    },
+    "update_failed": {
+      "message": "Aktualizaci z cloudu Ambientika se nepodařilo získat: {details}"
+    },
+    "schedule_read_only": {
+      "message": "Týdenní plán této jednotky je pouze pro čtení. Účet potřebuje funkci týdenního plánovače a jednotka musí hlásit plán."
+    },
+    "schedule_write_failed": {
+      "message": "Cloud Ambientika změnu plánu nepřijal."
+    },
+    "schedule_invalid_id": {
+      "message": "{value} není platný identifikátor."
+    },
+    "schedule_invalid_day": {
+      "message": "{value} není platný den v týdnu."
+    },
+    "schedule_invalid_time": {
+      "message": "Čas {field} musí být denní čas s nulovými sekundami, například 07:30."
+    },
+    "schedule_time_order": {
+      "message": "Čas začátku musí být před časem konce téhož dne. Časové úseky nemohou přecházet přes půlnoc."
+    },
+    "schedule_invalid_value": {
+      "message": "Hodnota {value} není pro pole {field} v časovém úseku povolena."
+    },
+    "time_slot_overlap": {
+      "message": "Časový úsek se překrývá s jiným časovým úsekem téhož dne."
+    },
+    "time_slot_not_found": {
+      "message": "Tento časový úsek neexistuje."
+    },
+    "time_slot_incomplete": {
+      "message": "Nový časový úsek vyžaduje den, čas začátku, čas konce a provozní režim."
+    },
+    "clear_schedule_not_confirmed": {
+      "message": "Zapněte potvrzení, chcete-li smazat všechny časové úseky."
+    },
+    "calendar_event_not_weekly": {
+      "message": "Jako časový úsek lze uložit pouze události opakující se každý týden ve svůj vlastní den, bez data ukončení, počtu a intervalu."
+    },
+    "calendar_event_not_representable": {
+      "message": "Časový úsek začíná a končí téhož dne v celou minutu. Celodenní události nelze uložit."
+    },
+    "calendar_event_mode_missing": {
+      "message": "Uveďte provozní režim v názvu události (například Night) nebo napište do popisu mode: night."
+    },
+    "calendar_recurrence_unsupported": {
+      "message": "Jednotlivý výskyt nelze změnit. Upravte nebo smažte celou týdenní událost."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Zapněte potvrzení, chcete-li nahradit časové úseky cílových dnů."
+    },
+    "copy_day_no_target": {
+      "message": "Vyberte alespoň jeden cílový den."
+    },
+    "copy_day_same_day": {
+      "message": "Zdrojový den nemůže být zároveň cílovým dnem."
+    },
+    "copy_day_no_slots": {
+      "message": "Zdrojový den nemá žádné časové úseky ke zkopírování."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "Kopírování dne se nezdařilo a předchozí časové úseky se nepodařilo zcela obnovit. Zkontrolujte plán v aplikaci Ambientika."
+    },
+    "rename_name_empty": {
+      "message": "Nový název nesmí být prázdný."
+    },
+    "rename_name_too_long": {
+      "message": "Nový název může mít nejvýše 50 znaků."
+    },
+    "rename_target_unknown": {
+      "message": "Cloud nenahlásil identifikátor pro položku „{kind}“ této jednotky. Zkuste to znovu po dalším vyhledání zařízení."
+    },
+    "rename_no_target": {
+      "message": "Vyberte entitu, zařízení nebo oblast jednotky Ambientika."
+    },
+    "rename_one_target": {
+      "message": "Vyberte cíl, který vede právě k jednomu zařízení, jedné zóně nebo jednomu domu na volání. Oblast s několika jednotkami nelze použít k přejmenování zařízení."
+    },
+    "rename_rejected": {
+      "message": "Cloud Ambientika nový název odmítl."
+    },
+    "cloud_unreachable": {
+      "message": "K cloudu Ambientika se nepodařilo připojit. Zkuste to později."
+    },
+    "write_cancelled": {
+      "message": "Integrace byla znovu načtena během odesílání příkazu. Zkontrolujte stav jednotky a zkuste to znovu."
+    },
+    "duplicate_account": {
+      "message": "Tento účet Ambientika je již nastaven v jiném záznamu. Odeberte tento záznam."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "K cloudu Ambientika se nepodařilo připojit. Plán se mohl změnit; zkontrolujte jej, než to zkusíte znovu."
+    },
+    "rename_failed": {
+      "message": "K cloudu Ambientika se nepodařilo připojit kvůli přejmenování. Zkuste to později."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Větrání",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "night": "Noc"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Teplota"
+      },
+      "humidity": {
+        "name": "Vlhkost"
+      },
+      "signal_strength": {
+        "name": "Síla signálu"
+      },
+      "air_quality": {
+        "name": "Kvalita vzduchu",
+        "state": {
+          "very_good": "Velmi dobrá",
+          "good": "Dobrá",
+          "medium": "Střední",
+          "poor": "Nedostatečná",
+          "bad": "Velmi špatná"
+        }
+      },
+      "filter_status": {
+        "name": "Stav filtru",
+        "state": {
+          "good": "V pořádku",
+          "medium": "Znečištěný",
+          "bad": "Vyžaduje vyčištění"
+        }
+      },
+      "packet_type": {
+        "name": "Typ paketu"
+      },
+      "last_operating_mode": {
+        "name": "Poslední provozní režim",
+        "state": {
+          "smart": "Smart",
+          "auto": "Auto",
+          "heat_recovery": "Rekuperace tepla",
+          "night": "Noc",
+          "away": "Nepřítomnost",
+          "surveillance": "Dohled",
+          "timed_extraction": "Časovaný odtah",
+          "extraction": "Odtah",
+          "intake": "Přívod",
+          "master_slave_flow": "Proudění Master–Slave",
+          "slave_master_flow": "Proudění Slave–Master",
+          "off": "Vypnuto",
+          "turbo": "Turbo (starší)"
+        }
+      },
+      "device_type": {
+        "name": "Typ zařízení"
+      },
+      "device_subtype": {
+        "name": "Podtyp zařízení"
+      },
+      "device_role": {
+        "name": "Role zařízení",
+        "state": {
+          "master": "Master",
+          "slave_equal_master": "Slave shodný s Master",
+          "slave_opposite_master": "Slave opačný k Master",
+          "not_configured": "Nenakonfigurováno"
+        }
+      },
+      "installation": {
+        "name": "Instalace"
+      },
+      "micro_firmware": {
+        "name": "Firmware řídicí jednotky"
+      },
+      "radio_firmware": {
+        "name": "Firmware rádiového modulu"
+      },
+      "radio_at_firmware": {
+        "name": "Firmware AT rádiového modulu"
+      },
+      "house": {
+        "name": "Dům"
+      },
+      "zone": {
+        "name": "Zóna"
+      },
+      "room": {
+        "name": "Místnost"
+      },
+      "device_id": {
+        "name": "ID zařízení v cloudu"
+      },
+      "house_id": {
+        "name": "ID domu v cloudu"
+      },
+      "room_id": {
+        "name": "ID místnosti v cloudu"
+      },
+      "zone_id": {
+        "name": "ID zóny v cloudu"
+      },
+      "zone_index": {
+        "name": "Index zóny"
+      },
+      "schedule_entries": {
+        "name": "Položky plánu"
+      },
+      "direction": {
+        "name": "Fyzický směr",
+        "state": {
+          "stopped": "Zastaveno",
+          "exhaust": "Odtah",
+          "intake": "Přívod"
+        }
+      },
+      "physical_stage": {
+        "name": "Fyzický stupeň ventilátoru",
+        "state": {
+          "night": "Noc",
+          "low": "Nízká",
+          "medium": "Střední",
+          "high": "Vysoká"
+        }
+      },
+      "coupling": {
+        "name": "Spřažení zón",
+        "state": {
+          "idle": "Nečinné",
+          "opposite": "Opačné",
+          "same": "Shodné"
+        }
+      },
+      "data_source": {
+        "name": "Zdroj dat",
+        "state": {
+          "local_udp": "Místně (UDP)",
+          "cloud": "Cloud",
+          "degraded": "Omezeno",
+          "offline": "Offline"
+        }
+      },
+      "cloud_consecutive_failures": {
+        "name": "Po sobě jdoucí chyby cloudu"
+      },
+      "cloud_success_rate": {
+        "name": "Úspěšnost cloudu"
+      },
+      "cloud_last_latency": {
+        "name": "Poslední latence cloudu"
+      },
+      "cloud_last_failure_kind": {
+        "name": "Druh poslední chyby cloudu"
+      },
+      "operating_hours": {
+        "name": "Provozní hodiny"
+      },
+      "on_hours": {
+        "name": "Hodiny zapnutí"
+      },
+      "operating_hours_today": {
+        "name": "Provozní hodiny dnes"
+      },
+      "runtime_mode_smart": {
+        "name": "Doba provozu Smart"
+      },
+      "runtime_mode_auto": {
+        "name": "Doba provozu Auto"
+      },
+      "runtime_mode_heat_recovery": {
+        "name": "Doba provozu Rekuperace tepla"
+      },
+      "runtime_mode_night": {
+        "name": "Doba provozu Noc"
+      },
+      "runtime_mode_away": {
+        "name": "Doba provozu Nepřítomnost"
+      },
+      "runtime_mode_surveillance": {
+        "name": "Doba provozu Dohled"
+      },
+      "runtime_mode_timed_extraction": {
+        "name": "Doba provozu Časovaný odtah"
+      },
+      "runtime_mode_extraction": {
+        "name": "Doba provozu Odtah"
+      },
+      "runtime_mode_intake": {
+        "name": "Doba provozu Přívod"
+      },
+      "runtime_mode_master_slave_flow": {
+        "name": "Doba provozu Proudění Master–Slave"
+      },
+      "runtime_mode_slave_master_flow": {
+        "name": "Doba provozu Proudění Slave–Master"
+      },
+      "runtime_mode_off": {
+        "name": "Doba vypnutí"
+      },
+      "runtime_mode_turbo": {
+        "name": "Doba provozu Turbo"
+      },
+      "runtime_stage_night": {
+        "name": "Doba provozu na stupni Noc"
+      },
+      "runtime_stage_low": {
+        "name": "Doba provozu na stupni Nízká"
+      },
+      "runtime_stage_medium": {
+        "name": "Doba provozu na stupni Střední"
+      },
+      "runtime_stage_high": {
+        "name": "Doba provozu na stupni Vysoká"
+      },
+      "runtime_stage_turbo": {
+        "name": "Doba provozu na stupni Turbo"
+      },
+      "runtime_direction_exhaust": {
+        "name": "Doba provozu odtahu"
+      },
+      "runtime_direction_intake": {
+        "name": "Doba provozu přívodu"
+      },
+      "runtime_direction_stopped": {
+        "name": "Doba zastavení nebo reverzace"
+      },
+      "reversals": {
+        "name": "Změny směru"
+      },
+      "heat_recovery_cycles": {
+        "name": "Cykly rekuperace tepla"
+      },
+      "half_cycle_duration": {
+        "name": "Doba půlcyklu"
+      },
+      "airflow": {
+        "name": "Průtok vzduchu"
+      },
+      "fresh_air_flow": {
+        "name": "Průtok čerstvého vzduchu"
+      },
+      "air_volume": {
+        "name": "Přemístěný objem vzduchu"
+      },
+      "air_change_rate": {
+        "name": "Intenzita výměny vzduchu"
+      },
+      "power_estimate": {
+        "name": "Odhadovaný výkon"
+      },
+      "energy_estimate": {
+        "name": "Odhadovaná energie"
+      },
+      "heat_recovered_power": {
+        "name": "Výkon získaného tepla"
+      },
+      "heat_recovered_energy": {
+        "name": "Energie získaného tepla"
+      },
+      "ventilation_loss_power": {
+        "name": "Výkon tepelných ztrát větráním"
+      },
+      "ventilation_loss_energy": {
+        "name": "Energie tepelných ztrát větráním"
+      },
+      "moisture_recovered": {
+        "name": "Získaná vlhkost"
+      },
+      "dew_point": {
+        "name": "Rosný bod"
+      },
+      "absolute_humidity": {
+        "name": "Absolutní vlhkost"
+      },
+      "humidity_setpoint": {
+        "name": "Cílová vlhkost"
+      },
+      "humidity_setpoint_distance": {
+        "name": "Odchylka vlhkosti od cílové hodnoty"
+      },
+      "comfort": {
+        "name": "Vlhkostní komfort",
+        "state": {
+          "too_dry": "Příliš sucho",
+          "dry": "Sucho",
+          "comfortable": "Příjemně",
+          "humid": "Vlhko",
+          "too_humid": "Příliš vlhko"
+        }
+      },
+      "room_temperature": {
+        "name": "Teplota v místnosti (poslední platná)"
+      },
+      "room_humidity": {
+        "name": "Vlhkost v místnosti (poslední platná)"
+      },
+      "measurement_context": {
+        "name": "Kontext měření",
+        "state": {
+          "stopped": "Zastaveno",
+          "settling": "Ustalování",
+          "exhaust": "Odtah",
+          "intake": "Přívod",
+          "reversing": "Reverzace",
+          "running": "Běží",
+          "unknown": "Neznámý"
+        }
+      },
+      "drying_potential": {
+        "name": "Potenciál sušení"
+      },
+      "air_quality_index": {
+        "name": "Index kvality vzduchu"
+      },
+      "filter_hours": {
+        "name": "Provozní hodiny filtru"
+      },
+      "filter_remaining_hours": {
+        "name": "Zbývající hodiny filtru"
+      },
+      "filter_alarm_predicted": {
+        "name": "Alarm filtru očekáván dne"
+      },
+      "filter_clean_due": {
+        "name": "Termín čištění filtru"
+      },
+      "filter_replace_due": {
+        "name": "Termín výměny filtru"
+      },
+      "filter_last_reset": {
+        "name": "Poslední reset filtru"
+      },
+      "filter_medium_hours": {
+        "name": "Hodiny filtru při stavu Střední"
+      },
+      "filter_alarm_hours": {
+        "name": "Hodiny filtru při alarmu"
+      },
+      "smart_behaviour": {
+        "name": "Chování režimu Smart",
+        "state": {
+          "idle": "Nečinné",
+          "heat_recovery": "Rekuperace tepla",
+          "night_heat_recovery": "Noční rekuperace tepla",
+          "free_cooling": "Volné chlazení"
+        }
+      },
+      "timed_exhaust_ends": {
+        "name": "Konec časovaného odtahu"
+      },
+      "damper_state": {
+        "name": "Stav klapky",
+        "state": {
+          "closed": "Zavřeno",
+          "opening": "Otevírá se",
+          "open": "Otevřeno",
+          "closing": "Zavírá se"
+        }
+      },
+      "humidity_alarm_duration": {
+        "name": "Doba trvání alarmu vlhkosti"
+      },
+      "humidity_alarm_today": {
+        "name": "Alarm vlhkosti dnes"
+      },
+      "humidity_alarm_current": {
+        "name": "Alarm vlhkosti od"
+      },
+      "night_alarm_duration": {
+        "name": "Doba trvání nočního alarmu"
+      },
+      "night_alarm_today": {
+        "name": "Noční alarm dnes"
+      },
+      "night_alarm_current": {
+        "name": "Noční alarm od"
+      },
+      "command_latency": {
+        "name": "Latence posledního příkazu"
+      },
+      "command_latency_cloud": {
+        "name": "Latence příkazů (cloud)"
+      },
+      "command_latency_local": {
+        "name": "Latence příkazů (místně)"
+      },
+      "command_latency_average": {
+        "name": "Průměrná latence příkazů"
+      },
+      "commands_sent": {
+        "name": "Odeslané příkazy"
+      },
+      "commands_confirmed": {
+        "name": "Potvrzené příkazy"
+      },
+      "commands_unconfirmed": {
+        "name": "Nepotvrzené příkazy"
+      },
+      "commands_rejected": {
+        "name": "Odmítnuté příkazy"
+      },
+      "zone_airflow": {
+        "name": "Průtok vzduchu zóny"
+      },
+      "zone_power": {
+        "name": "Odhadovaný výkon zóny"
+      },
+      "zone_energy": {
+        "name": "Odhadovaná energie zóny"
+      },
+      "zone_air_volume": {
+        "name": "Přemístěný objem vzduchu zóny"
+      },
+      "zone_running_units": {
+        "name": "Běžící jednotky zóny"
+      },
+      "zone_units": {
+        "name": "Jednotky zóny"
+      },
+      "zone_heat_recovered_power": {
+        "name": "Výkon získaného tepla zóny"
+      },
+      "zone_heat_recovered_energy": {
+        "name": "Energie získaného tepla zóny"
+      },
+      "house_airflow": {
+        "name": "Průtok vzduchu domu"
+      },
+      "house_power": {
+        "name": "Odhadovaný výkon domu"
+      },
+      "house_energy": {
+        "name": "Odhadovaná energie domu"
+      },
+      "house_air_volume": {
+        "name": "Přemístěný objem vzduchu domu"
+      },
+      "house_running_units": {
+        "name": "Běžící jednotky domu"
+      },
+      "house_units": {
+        "name": "Jednotky domu"
+      },
+      "house_heat_recovered_power": {
+        "name": "Výkon získaného tepla domu"
+      },
+      "house_heat_recovered_energy": {
+        "name": "Energie získaného tepla domu"
+      },
+      "outdoor_dew_point": {
+        "name": "Rosný bod venku"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Absolutní vlhkost venku"
+      },
+      "house_address": {
+        "name": "Adresa domu"
+      },
+      "house_latitude": {
+        "name": "Zeměpisná šířka domu"
+      },
+      "house_longitude": {
+        "name": "Zeměpisná délka domu"
+      },
+      "house_time_zone": {
+        "name": "Časové pásmo domu"
+      },
+      "house_time": {
+        "name": "Čas v domě"
+      },
+      "filter_reset_status": {
+        "name": "Stav resetu filtru",
+        "state": {
+          "idle": "Nečinné",
+          "running": "Ověřování",
+          "confirmed": "Potvrzeno",
+          "unconfirmed": "Nepotvrzeno",
+          "acknowledged": "Údržba zaznamenána"
+        }
+      },
+      "filter_maintenance_since": {
+        "name": "Údržba filtru zaznamenána"
+      },
+      "filter_maintenance_until": {
+        "name": "Údržba filtru platí do"
+      },
+      "failed_readings": {
+        "name": "Neúspěšná čtení"
+      },
+      "humidity_raw": {
+        "name": "Vlhkost (surová)"
+      },
+      "temperature_avg": {
+        "name": "Teplota (průměr)"
+      },
+      "humidity_avg": {
+        "name": "Vlhkost (průměr)"
+      },
+      "fan_speed": {
+        "name": "Rychlost ventilátoru",
+        "state": {
+          "low": "Nízká",
+          "medium": "Střední",
+          "high": "Vysoká",
+          "night": "Noc",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Síla signálu (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Provozní režim (číslo)"
+      },
+      "fan_speed_num": {
+        "name": "Rychlost ventilátoru (číslo)"
+      },
+      "humidity_level_num": {
+        "name": "Cílová vlhkost (číslo)"
+      },
+      "filter_status_raw": {
+        "name": "Stav filtru (surový)",
+        "state": {
+          "good": "V pořádku",
+          "medium": "Znečištěný",
+          "bad": "Vyžaduje vyčištění"
+        }
+      },
+      "filter_status_num": {
+        "name": "Stav filtru (číslo)"
+      },
+      "last_operating_mode_num": {
+        "name": "Poslední provozní režim (číslo)"
+      },
+      "light_sensor_level_num": {
+        "name": "Soumrakový senzor (číslo)"
+      },
+      "zone_operating_mode": {
+        "name": "Provozní režim Master zóny",
+        "state": {
+          "smart": "Smart",
+          "auto": "Auto",
+          "heat_recovery": "Rekuperace tepla",
+          "night": "Noc",
+          "away": "Nepřítomnost",
+          "surveillance": "Dohled",
+          "timed_extraction": "Časovaný odtah",
+          "extraction": "Odtah",
+          "intake": "Přívod",
+          "master_slave_flow": "Proudění Master–Slave",
+          "slave_master_flow": "Proudění Slave–Master",
+          "off": "Vypnuto",
+          "turbo": "Turbo (starší)"
+        }
+      },
+      "radon_level": {
+        "name": "Úroveň radonu"
+      },
+      "dewpoint_indoor": {
+        "name": "Rosný bod uvnitř"
+      },
+      "dewpoint_outdoor": {
+        "name": "Rosný bod venku"
+      },
+      "operating_mode_reported": {
+        "name": "Provozní režim (hlášený)",
+        "state": {
+          "smart": "Smart",
+          "auto": "Auto",
+          "heat_recovery": "Rekuperace tepla",
+          "night": "Noc",
+          "away": "Nepřítomnost",
+          "surveillance": "Dohled",
+          "timed_extraction": "Časovaný odtah",
+          "extraction": "Odtah",
+          "intake": "Přívod",
+          "master_slave_flow": "Proudění Master–Slave",
+          "slave_master_flow": "Proudění Slave–Master",
+          "off": "Vypnuto",
+          "turbo": "Turbo (starší)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Cílová vlhkost (hlášená)",
+        "state": {
+          "dry": "Nízká (40 %)",
+          "normal": "Střední (60 %)",
+          "moist": "Vysoká (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Soumrakový senzor (hlášený)",
+        "state": {
+          "off": "Vypnuto",
+          "low": "Nízká citlivost",
+          "medium": "Vysoká citlivost",
+          "not_available": "Není k dispozici"
+        }
+      }
+    },
+    "binary_sensor": {
+      "humidity_alarm": {
+        "name": "Alarm vlhkosti"
+      },
+      "filter_problem": {
+        "name": "Filtr vyžaduje pozornost"
+      },
+      "night": {
+        "name": "Zjištěna noc"
+      },
+      "schedule": {
+        "name": "Plán"
+      },
+      "cloud_connection": {
+        "name": "Připojení k cloudu"
+      },
+      "local_connection": {
+        "name": "Místní připojení"
+      },
+      "power": {
+        "name": "Napájení"
+      },
+      "power_cloud": {
+        "name": "Napájení (cloud)"
+      },
+      "power_local": {
+        "name": "Napájení (místně)"
+      },
+      "running": {
+        "name": "Běží"
+      },
+      "running_cloud": {
+        "name": "Běh (cloud)"
+      },
+      "running_local": {
+        "name": "Běh (místně)"
+      },
+      "cloud_reachable": {
+        "name": "Cloud dostupný"
+      },
+      "measurement_valid": {
+        "name": "Měření reprezentativní"
+      },
+      "outdoor_humidifies": {
+        "name": "Venkovní vzduch by zvlhčoval"
+      },
+      "humidity_exhaust_active": {
+        "name": "Odvod vlhkosti aktivní"
+      },
+      "night_reduction_active": {
+        "name": "Noční redukce aktivní"
+      },
+      "timed_exhaust_active": {
+        "name": "Časovaný odtah aktivní"
+      },
+      "free_cooling_active": {
+        "name": "Volné chlazení aktivní"
+      },
+      "radon_protection": {
+        "name": "Ochrana před radonem aktivní"
+      },
+      "radon_meter_connected": {
+        "name": "Měřič radonu připojen"
+      },
+      "dewpoint_block": {
+        "name": "Větrání blokováno (rosný bod)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Regulátor rosného bodu připojen"
+      },
+      "dewpoint_fallback": {
+        "name": "Záložní větrání aktivní"
+      }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Provozní režim",
+        "state": {
+          "smart": "Smart",
+          "auto": "Auto",
+          "heat_recovery": "Rekuperace tepla",
+          "night": "Noc",
+          "away": "Nepřítomnost",
+          "surveillance": "Dohled",
+          "timed_extraction": "Časovaný odtah",
+          "extraction": "Odtah",
+          "intake": "Přívod",
+          "master_slave_flow": "Proudění Master–Slave",
+          "slave_master_flow": "Proudění Slave–Master",
+          "off": "Vypnuto"
+        }
+      },
+      "humidity_level": {
+        "name": "Cílová vlhkost",
+        "state": {
+          "dry": "Nízká (40 %)",
+          "normal": "Střední (60 %)",
+          "moist": "Vysoká (75 %)"
+        }
+      },
+      "light_sensor_level": {
+        "name": "Soumrakový senzor",
+        "state": {
+          "off": "Vypnuto",
+          "low": "Nízká citlivost",
+          "medium": "Vysoká citlivost"
+        }
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Ovládání plánu"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Resetovat stav filtru"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Plán"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Smart",
+              "auto": "Auto",
+              "heat_recovery": "Rekuperace tepla",
+              "night": "Noc",
+              "away": "Nepřítomnost",
+              "surveillance": "Dohled",
+              "timed_extraction": "Časovaný odtah",
+              "extraction": "Odtah",
+              "intake": "Přívod",
+              "master_slave_flow": "Proudění Master–Slave",
+              "slave_master_flow": "Proudění Slave–Master"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Nízká",
+              "medium": "Střední",
+              "high": "Vysoká",
+              "night": "Noc",
+              "turbo": "Turbo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Možnosti Ambientika",
+        "description": "Vyberte, které možnosti chcete změnit. Každá stránka se ukládá samostatně.",
+        "menu_options": {
+          "general": "Obecné",
+          "averaging": "Průměrování podle jednotky",
+          "radon": "Ochrana před radonem NeuraCell-X",
+          "dewpoint": "Řízení rosného bodu NeuraCell-X"
+        }
+      },
+      "volumes": {
+        "title": "Objemy místností",
+        "description": "Volitelné: zadejte objem vzduchu v m³ místnosti, kterou jednotka obsluhuje. Používá se pro výpočet intenzity výměny vzduchu. Ponecháte-li pole prázdné, jednotka se přeskočí."
+      },
+      "general": {
+        "title": "Možnosti Ambientika",
+        "description": "Zvolte, jak často se dotazuje cloud Ambientika. Jednotka hlásí data zhruba každých 30 sekund, takže kratší intervaly nic nepřinesou. Po příkazu integrace tři minuty dotazuje každých 30 sekund a při nedostupném cloudu se automaticky zpomaluje. Místní příjem UDP přidává živé hodnoty z vysílání jednotek ve vaší síti. Zdroj venkovních údajů a základ počítání filtru řídí odvozené hodnoty; další krok se ptá na objemy místností.",
+        "data": {
+          "scan_interval": "Interval dotazování",
+          "local_udp": "Místní příjem UDP",
+          "raw_variants": "Vytvořit varianty surových zdrojů",
+          "outdoor_weather": "Entita venkovního počasí",
+          "outdoor_temperature": "Senzor venkovní teploty",
+          "outdoor_humidity": "Senzor venkovní vlhkosti",
+          "filter_basis": "Počítání hodin filtru",
+          "slave_filter_soft_reset": "Zaznamenávat údržbu filtru jednotek Slave",
+          "filter_ack_ttl_days": "Platnost záznamu o údržbě",
+          "availability_failure_threshold": "Neúspěšné dotazy do nedostupnosti",
+          "command_coalesce_ms": "Okno slučování příkazů",
+          "average_window_min": "Okno průměrování",
+          "humidity_avg_hysteresis": "Hystereze průměrné vlhkosti",
+          "temperature_avg_hysteresis": "Hystereze průměrné teploty"
+        },
+        "data_description": {
+          "scan_interval": "Sekundy mezi aktualizacemi z cloudu (30 až 600).",
+          "local_udp": "Automaticky naslouchá až 60 sekund po každém spuštění a pokračuje, jen pokud jsou vaše jednotky slyšet. Zapnuto naslouchá vždy a hlásí problém, pokud nic nedorazí. Vypnuto nenaslouchá nikdy.",
+          "raw_variants": "Povolí další varianty napájení a běhu z cloudu a místně. Ve výchozím stavu se vytvářejí jako zakázané.",
+          "outdoor_weather": "Entita počasí pro venkovní teplotu a vlhkost. Umožňuje rekuperaci tepla, venkovní rosný bod a potenciál sušení.",
+          "outdoor_temperature": "Volitelný teplotní senzor; použije se místo teploty z entity počasí.",
+          "outdoor_humidity": "Volitelný vlhkostní senzor; použije se místo vlhkosti z entity počasí.",
+          "filter_basis": "Provozní hodiny se počítají jen tehdy, když ventilátor přesouvá vzduch; hodiny zapnutí se počítají vždy, když je jednotka zapnutá.",
+          "slave_filter_soft_reset": "Jednotka Slave si ponechává vlastní počítadlo filtru, které cloud nemůže vynulovat. Je-li volba zapnutá, mají jednotky Slave tlačítko pro reset filtru a jeho stisknutí zaznamená údržbu: stav filtru pak zní V pořádku. Master zóny se tím nevynuluje; má vlastní tlačítko. Vlastní hodnota jednotky zůstává viditelná v deaktivovaném senzoru Stav filtru (surový). Neotestováno na hardwaru.",
+          "filter_ack_ttl_days": "Dny (1 až 3650), po které zaznamenaná údržba platí. Skončí také, když se změní vlastní stav filtru jednotky.",
+          "availability_failure_threshold": "Počet po sobě jdoucích neúspěšných dotazů na cloud (1 až 10), po kterých se entity stanou nedostupnými. Do té doby si ponechají poslední hodnoty. Jednotka, která hlásí, že je offline, se zobrazí jako nedostupná okamžitě.",
+          "command_coalesce_ms": "Milisekundy (0 až 10000), během kterých se několik příkazů pro jednu jednotku sloučí do jednoho požadavku. 0 odešle každý příkaz zvlášť.",
+          "average_window_min": "Minuty platných údajů z místnosti v průměrné teplotě a vlhkosti (1 až 240).",
+          "humidity_avg_hysteresis": "Ponechat průměrnou vlhkost, dokud se nezmění alespoň o tolik procentních bodů (0 = vypnuto, nejvýše 10).",
+          "temperature_avg_hysteresis": "Ponechat průměrnou teplotu, dokud se nezmění alespoň o tolik kelvinů (0 = vypnuto, nejvýše 5)."
+        }
+      },
+      "radon": {
+        "title": "Ochrana před radonem NeuraCell-X",
+        "description": "Volitelné a vypnuté, dokud nevyberete zdroj. Při vysoké hladině radonu běží každá ovladatelná jednotka v režimu Přívod zvolenou rychlostí ventilátoru; poté každá jednotka dostane zpět dřívější režim, rychlost ventilátoru a úroveň vlhkosti. Nevyzkoušeno na skutečném zařízení: používejte jen jako pohodlnou pomůcku, nikdy ne jako jedinou ochranu před radonem.",
+        "data": {
+          "radon_entities": "Senzory radonu",
+          "radon_alarm_entity": "Entita alarmu radonu",
+          "radon_threshold": "Práh alarmu",
+          "radon_hysteresis": "Hystereze",
+          "radon_protection_fan": "Rychlost ventilátoru při ochraně",
+          "radon_meter_timeout": "Časový limit měřiče"
+        },
+        "data_description": {
+          "radon_entities": "Jeden nebo více senzorů v Bq/m³ (pCi/L se přepočítá). Rozhoduje nejvyšší hodnota.",
+          "radon_alarm_entity": "Binární entita, která je zapnutá, dokud je aktivní alarm radonu. Lze ji kombinovat se senzory; kterýkoli z nich udržuje ochranu zapnutou.",
+          "radon_threshold": "Ochrana se spustí při této hodnotě (50 až 1000 Bq/m³, výchozí 300).",
+          "radon_hysteresis": "Ochrana skončí, když je hodnota o tolik pod prahem (výchozí 50).",
+          "radon_protection_fan": "Rychlost ventilátoru v režimu Přívod.",
+          "radon_meter_timeout": "Minuty bez použitelné hodnoty, po kterých se měřič považuje za odpojený (0 = hned, jakmile je nedostupný, výchozí 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "Řízení rosného bodu NeuraCell-X",
+        "description": "Volitelné a vypnuté, dokud nevyberete zdroj. Vyberte právě jeden zdroj: entitu blokace, regulátor rosného bodu nebo čtyři senzory. Pokud by větrání přivádělo vlhkost, vybrané jednotky se vypnou; poté dostanou zpět dřívější stav. Nevyzkoušeno na skutečném zařízení.",
+        "data": {
+          "dewpoint_block_entity": "Entita blokace",
+          "dewpoint_controller_entity": "Entita regulátoru rosného bodu",
+          "dewpoint_indoor_temp_entity": "Senzor vnitřní teploty",
+          "dewpoint_indoor_humidity_entity": "Senzor vnitřní vlhkosti",
+          "dewpoint_outdoor_temp_entity": "Senzor venkovní teploty",
+          "dewpoint_outdoor_humidity_entity": "Senzor venkovní vlhkosti",
+          "dewpoint_block_devices": "Jednotky k vypnutí",
+          "dewpoint_margin": "Rezerva",
+          "dewpoint_hysteresis": "Hystereze",
+          "dewpoint_source_timeout": "Časový limit zdroje",
+          "dewpoint_lost_action": "Při ztrátě zdroje",
+          "dewpoint_fallback_timeout": "Záložní větrání po",
+          "dewpoint_fallback_fan": "Rychlost záložního ventilátoru"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "Zapnuto znamená: nevětrat.",
+          "dewpoint_controller_entity": "Zapnuto, když regulátor větrá; vypnuto znamená: nevětrat.",
+          "dewpoint_indoor_temp_entity": "Se čtyřmi senzory se větrání zablokuje, když je venkovní rosný bod roven vnitřnímu rosnému bodu snížené o rezervu nebo vyšší. Jsou potřeba všechny čtyři.",
+          "dewpoint_indoor_humidity_entity": "Relativní vlhkost v procentech.",
+          "dewpoint_outdoor_temp_entity": "Venkovní teplota.",
+          "dewpoint_outdoor_humidity_entity": "Relativní vlhkost v procentech.",
+          "dewpoint_block_devices": "Ponechte prázdné pro všechny jednotky. Ochrana před radonem platí vždy pro každou jednotku.",
+          "dewpoint_margin": "Stupně pod vnitřním rosným bodem, při kterých blokace začíná (0 až 20, výchozí 1,0).",
+          "dewpoint_hysteresis": "Dodatečné stupně před koncem blokace (výchozí 0,5).",
+          "dewpoint_source_timeout": "Minuty, po které může nedostupný zdroj mlčet, než se považuje za odpojený (0 = hned, výchozí 30).",
+          "dewpoint_lost_action": "Co blokace dělá, když je zdroj odpojen.",
+          "dewpoint_fallback_timeout": "Pokud blokace drží jednotky vypnuté a po tolik minut se nehlásí ani zdroj rosného bodu, ani měřič radonu, zablokované jednotky běží v režimu rekuperace tepla na nízkém stupni (0 = nikdy, výchozí 30).",
+          "dewpoint_fallback_fan": "Rychlost ventilátoru záložního větrání."
+        }
+      },
+      "averaging": {
+        "title": "Průměrování: {unit}",
+        "description": "Volitelné přepsání pro jednotku {unit}. Ponechte pole prázdné, chcete-li použít globální hodnotu z obecné stránky. Stránka se zobrazí jednou pro každou jednotku.",
+        "data": {
+          "window_min": "Okno průměrování",
+          "humidity_hysteresis": "Hystereze vlhkosti",
+          "temperature_hysteresis": "Hystereze teploty"
+        },
+        "data_description": {
+          "window_min": "Okno průměrné teploty a vlhkosti, 1 až 240 minut.",
+          "humidity_hysteresis": "Nejmenší změna vlhkosti, která posune průměr, 0 až 10 %.",
+          "temperature_hysteresis": "Nejmenší změna teploty, která posune průměr, 0 až 5 K."
+        }
+      }
+    },
+    "error": {
+      "dewpoint_one_source": "Vyberte pouze jeden zdroj: entitu blokace, entitu regulátoru nebo čtyři senzory.",
+      "dewpoint_four_sensors": "Čtyři senzory (vnitřní a venkovní teplota a vlhkost) jsou potřeba společně.",
+      "radon_hysteresis_too_high": "Hystereze musí být menší než práh alarmu."
+    },
+    "abort": {
+      "no_units": "Tento účet nemá žádné jednotky ke konfiguraci",
+      "entry_not_loaded": "Integrace není načtena. Počkejte, až se spustí, a poté znovu otevřete možnosti"
+    }
+  },
+  "services": {
+    "set_state": {
+      "name": "Nastavit stav",
+      "description": "Nastaví provozní režim, rychlost ventilátoru, cílovou vlhkost a nastavení soumrakového senzoru jedním příkazem. Změní se pouze zadané hodnoty.",
+      "fields": {
+        "operating_mode": {
+          "name": "Provozní režim",
+          "description": "Nový provozní režim."
+        },
+        "fan_speed": {
+          "name": "Rychlost ventilátoru",
+          "description": "Nová rychlost ventilátoru; pouze pro režimy s volitelnou rychlostí."
+        },
+        "humidity_level": {
+          "name": "Cílová vlhkost",
+          "description": "Nová cílová vlhkost; pouze v režimu Auto a Dohled."
+        },
+        "light_sensor_level": {
+          "name": "Soumrakový senzor",
+          "description": "Nové nastavení soumrakového senzoru; pouze v režimu Smart a Auto."
+        }
+      }
+    },
+    "set_time_slot": {
+      "name": "Nastavit časový úsek",
+      "description": "Vytvoří týdenní časový úsek nebo změní existující, pokud je zadán jeho identifikátor. Vynechané hodnoty zůstanou beze změny. Úsek se nesmí překrývat s jiným úsekem téhož dne.",
+      "fields": {
+        "slot_id": {
+          "name": "Časový úsek",
+          "description": "Identifikátor existujícího časového úseku ke změně. Ponechte prázdné pro vytvoření nového. Identifikátory zobrazí služba Získat plán."
+        },
+        "day": {
+          "name": "Den",
+          "description": "Den v týdnu časového úseku."
+        },
+        "start": {
+          "name": "Začátek",
+          "description": "Čas začátku. Sekundy musí být nulové."
+        },
+        "end": {
+          "name": "Konec",
+          "description": "Čas konce téhož dne, po začátku. Sekundy musí být nulové."
+        },
+        "operating_mode": {
+          "name": "Provozní režim",
+          "description": "Provozní režim časového úseku."
+        },
+        "fan_speed": {
+          "name": "Rychlost ventilátoru",
+          "description": "Rychlost ventilátoru. U nového časového úseku výchozí nízká. Turbo pouze tehdy, pokud to jednotka umožňuje."
+        },
+        "humidity_level": {
+          "name": "Cílová vlhkost",
+          "description": "Cílová vlhkost. U nového časového úseku výchozí normální."
+        },
+        "light_sensor_level": {
+          "name": "Soumrakový senzor",
+          "description": "Nastavení soumrakového senzoru. U nového časového úseku výchozí vypnuto."
+        }
+      }
+    },
+    "delete_time_slot": {
+      "name": "Smazat časový úsek",
+      "description": "Smaže jeden týdenní časový úsek.",
+      "fields": {
+        "slot_id": {
+          "name": "Časový úsek",
+          "description": "Identifikátor časového úseku ke smazání."
+        }
+      }
+    },
+    "clear_schedule": {
+      "name": "Vymazat plán",
+      "description": "Smaže všechny týdenní časové úseky jednotky. Tuto akci nelze vrátit zpět.",
+      "fields": {
+        "confirm": {
+          "name": "Potvrdit",
+          "description": "Musí být zapnuto, aby se smazaly všechny časové úseky."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Získat plán",
+      "description": "Vrátí týdenní časové úseky jednotky s jejich identifikátory."
+    },
+    "copy_schedule_day": {
+      "name": "Kopírovat den plánu",
+      "description": "Nahradí časové úseky jednoho nebo více dnů kopií úseků zdrojového dne. Vše se nejprve zkontroluje; pokud požadavek selže, předchozí úseky se obnoví.",
+      "fields": {
+        "source_day": {
+          "name": "Zdrojový den",
+          "description": "Den v týdnu, jehož časové úseky se kopírují."
+        },
+        "target_days": {
+          "name": "Cílové dny",
+          "description": "Dny v týdnu, jejichž časové úseky se smažou a nahradí kopiemi."
+        },
+        "confirm": {
+          "name": "Potvrdit",
+          "description": "Musí být zapnuto: časové úseky cílových dnů se nahradí."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Přejmenovat zařízení",
+      "description": "Přejmenuje jednotku v cloudu Ambientika, stejně jako v oficiální aplikaci. Název se ořízne a má 1 až 50 znaků.",
+      "fields": {
+        "name": {
+          "name": "Nový název",
+          "description": "Nový název zařízení."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Přejmenovat zónu",
+      "description": "Přejmenuje zónu vybrané jednotky v cloudu Ambientika, stejně jako v oficiální aplikaci.",
+      "fields": {
+        "name": {
+          "name": "Nový název",
+          "description": "Nový název zóny."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Přejmenovat dům",
+      "description": "Přejmenuje dům vybrané jednotky v cloudu Ambientika, stejně jako v oficiální aplikaci.",
+      "fields": {
+        "name": {
+          "name": "Nový název",
+          "description": "Nový název domu."
+        }
+      }
+    }
+  },
+  "selector": {
+    "local_udp": {
+      "options": {
+        "auto": "Automaticky (zjištění)",
+        "on": "Zapnuto",
+        "off": "Vypnuto"
+      }
+    },
+    "filter_basis": {
+      "options": {
+        "operating": "Provozní hodiny (ventilátor přesouvá vzduch)",
+        "on_time": "Doba zapnutí"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Nízká",
+        "medium": "Střední",
+        "high": "Vysoká"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Ponechat poslední rozhodnutí",
+        "release": "Uvolnit blokaci",
+        "block": "Blokovat"
+      }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Auto",
+        "heat_recovery": "Rekuperace tepla",
+        "night": "Noc",
+        "away": "Nepřítomnost",
+        "surveillance": "Dohled",
+        "timed_extraction": "Časovaný odtah",
+        "extraction": "Odtah",
+        "intake": "Přívod",
+        "master_slave_flow": "Proudění Master–Slave",
+        "slave_master_flow": "Proudění Slave–Master",
+        "off": "Vypnuto"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Nízká",
+        "medium": "Střední",
+        "high": "Vysoká",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Nízká (40 %)",
+        "normal": "Střední (60 %)",
+        "moist": "Vysoká (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Vypnuto",
+        "low": "Nízká citlivost",
+        "medium": "Vysoká citlivost"
+      }
+    }
+  },
+  "issues": {
+    "local_udp_bind_failed": {
+      "title": "Místní příjem UDP nelze spustit",
+      "description": "Integrace nemohla otevřít místní porty UDP {ports}. Možná je již používá jiný program. Místní příjem vyžaduje, aby vysílání jednotek dosáhlo Home Assistant: Home Assistant OS a Supervised fungují hned, kontejner Docker potřebuje network_mode: host a jednotky v jiné síti VLAN potřebují rozhraní Home Assistant v této síti VLAN (v Home Assistant OS: ha network vlan) nebo přeposílač vysílání; pravidla firewallu vysílání nepřeposílají. Pokud místní data nechcete, nastavte možnost na Vypnuto nebo Automaticky. Data z cloudu nadále fungují."
+    },
+    "local_udp_no_frames": {
+      "title": "Nepřijato žádné místní vysílání",
+      "description": "Místní příjem UDP je zapnutý a naslouchá na portech {ports}, ale několik minut nedorazilo žádné vysílání z vašich jednotek. Místní příjem vyžaduje, aby vysílání dosáhlo Home Assistant: Home Assistant OS a Supervised fungují hned, kontejner Docker potřebuje network_mode: host a jednotky v jiné síti VLAN potřebují rozhraní Home Assistant v této síti VLAN (v Home Assistant OS: ha network vlan) nebo přeposílač vysílání; pravidla firewallu vysílání nepřeposílají. Tento problém zmizí sám, jakmile začnou přicházet rámce. Data z cloudu nadále fungují."
+    }
+  }
+}
