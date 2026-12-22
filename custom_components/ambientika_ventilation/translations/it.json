@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Rinomina dispositivo",
-      "description": "Rinomina l'unità nel cloud Ambientika, come nell'app ufficiale (da verificare sulla Sua installazione). Il nome viene ripulito dagli spazi e contiene da 1 a 50 caratteri.",
+      "description": "Rinomina l'unità nel cloud Ambientika, come nell'app ufficiale. Il nome viene ripulito dagli spazi e contiene da 1 a 50 caratteri.",
       "fields": {
         "name": {
           "name": "Nuovo nome",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Rinomina zona",
-      "description": "Rinomina la zona dell'unità scelta nel cloud Ambientika, come nell'app ufficiale (da verificare sulla Sua installazione).",
+      "description": "Rinomina la zona dell'unità scelta nel cloud Ambientika, come nell'app ufficiale.",
       "fields": {
         "name": {
           "name": "Nuovo nome",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Rinomina casa",
-      "description": "Rinomina la casa dell'unità scelta nel cloud Ambientika, come nell'app ufficiale (da verificare sulla Sua installazione).",
+      "description": "Rinomina la casa dell'unità scelta nel cloud Ambientika, come nell'app ufficiale.",
       "fields": {
         "name": {
           "name": "Nuovo nome",

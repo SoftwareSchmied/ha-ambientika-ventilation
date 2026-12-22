@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Apparaat hernoemen",
-      "description": "Hernoem de eenheid in de Ambientika-cloud, zoals in de officiële app (valideer op je eigen installatie). De naam wordt bijgesneden en bestaat uit 1 tot 50 tekens.",
+      "description": "Hernoem de eenheid in de Ambientika-cloud, zoals in de officiële app. De naam wordt bijgesneden en bestaat uit 1 tot 50 tekens.",
       "fields": {
         "name": {
           "name": "Nieuwe naam",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Zone hernoemen",
-      "description": "Hernoem de zone van de gekozen eenheid in de Ambientika-cloud, zoals in de officiële app (valideer op je eigen installatie).",
+      "description": "Hernoem de zone van de gekozen eenheid in de Ambientika-cloud, zoals in de officiële app.",
       "fields": {
         "name": {
           "name": "Nieuwe naam",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Woning hernoemen",
-      "description": "Hernoem de woning van de gekozen eenheid in de Ambientika-cloud, zoals in de officiële app (valideer op je eigen installatie).",
+      "description": "Hernoem de woning van de gekozen eenheid in de Ambientika-cloud, zoals in de officiële app.",
       "fields": {
         "name": {
           "name": "Nieuwe naam",

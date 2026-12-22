@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Nimeta seade ümber",
-      "description": "Nimeta seade Ambientika pilves ümber, nagu ametlikus rakenduses (kinnita oma paigalduses). Nimi kärbitakse ja selles on 1 kuni 50 tähemärki.",
+      "description": "Nimeta seade Ambientika pilves ümber, nagu ametlikus rakenduses. Nimi kärbitakse ja selles on 1 kuni 50 tähemärki.",
       "fields": {
         "name": {
           "name": "Uus nimi",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Nimeta tsoon ümber",
-      "description": "Nimeta valitud seadme tsoon Ambientika pilves ümber, nagu ametlikus rakenduses (kinnita oma paigalduses).",
+      "description": "Nimeta valitud seadme tsoon Ambientika pilves ümber, nagu ametlikus rakenduses.",
       "fields": {
         "name": {
           "name": "Uus nimi",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Nimeta kodu ümber",
-      "description": "Nimeta valitud seadme kodu Ambientika pilves ümber, nagu ametlikus rakenduses (kinnita oma paigalduses).",
+      "description": "Nimeta valitud seadme kodu Ambientika pilves ümber, nagu ametlikus rakenduses.",
       "fields": {
         "name": {
           "name": "Uus nimi",

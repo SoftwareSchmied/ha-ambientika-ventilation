@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Gi enheten nytt navn",
-      "description": "Gi enheten nytt navn i Ambientika-skyen, som i den offisielle appen (valider på din installasjon). Navnet trimmes og har 1 til 50 tegn.",
+      "description": "Gi enheten nytt navn i Ambientika-skyen, som i den offisielle appen. Navnet trimmes og har 1 til 50 tegn.",
       "fields": {
         "name": {
           "name": "Nytt navn",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Gi sonen nytt navn",
-      "description": "Gi sonen til den valgte enheten nytt navn i Ambientika-skyen, som i den offisielle appen (valider på din installasjon).",
+      "description": "Gi sonen til den valgte enheten nytt navn i Ambientika-skyen, som i den offisielle appen.",
       "fields": {
         "name": {
           "name": "Nytt navn",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Gi boligen nytt navn",
-      "description": "Gi boligen til den valgte enheten nytt navn i Ambientika-skyen, som i den offisielle appen (valider på din installasjon).",
+      "description": "Gi boligen til den valgte enheten nytt navn i Ambientika-skyen, som i den offisielle appen.",
       "fields": {
         "name": {
           "name": "Nytt navn",

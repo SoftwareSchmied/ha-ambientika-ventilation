@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Renomear dispositivo",
-      "description": "Renomeia a unidade na nuvem Ambientika, como na aplicação oficial (valide na sua instalação). O nome é aparado e tem de 1 a 50 carateres.",
+      "description": "Renomeia a unidade na nuvem Ambientika, como na aplicação oficial. O nome é aparado e tem de 1 a 50 carateres.",
       "fields": {
         "name": {
           "name": "Novo nome",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Renomear zona",
-      "description": "Renomeia a zona da unidade escolhida na nuvem Ambientika, como na aplicação oficial (valide na sua instalação).",
+      "description": "Renomeia a zona da unidade escolhida na nuvem Ambientika, como na aplicação oficial.",
       "fields": {
         "name": {
           "name": "Novo nome",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Renomear casa",
-      "description": "Renomeia a casa da unidade escolhida na nuvem Ambientika, como na aplicação oficial (valide na sua instalação).",
+      "description": "Renomeia a casa da unidade escolhida na nuvem Ambientika, como na aplicação oficial.",
       "fields": {
         "name": {
           "name": "Novo nome",

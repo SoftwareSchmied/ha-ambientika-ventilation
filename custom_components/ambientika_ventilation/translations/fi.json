@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Nimeä laite uudelleen",
-      "description": "Nimeä laite uudelleen Ambientika-pilvessä kuten virallisessa sovelluksessa (varmista omassa asennuksessasi). Nimestä poistetaan ylimääräiset välilyönnit, ja siinä on 1–50 merkkiä.",
+      "description": "Nimeä laite uudelleen Ambientika-pilvessä kuten virallisessa sovelluksessa. Nimestä poistetaan ylimääräiset välilyönnit, ja siinä on 1–50 merkkiä.",
       "fields": {
         "name": {
           "name": "Uusi nimi",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Nimeä vyöhyke uudelleen",
-      "description": "Nimeä valitun laitteen vyöhyke uudelleen Ambientika-pilvessä kuten virallisessa sovelluksessa (varmista omassa asennuksessasi).",
+      "description": "Nimeä valitun laitteen vyöhyke uudelleen Ambientika-pilvessä kuten virallisessa sovelluksessa.",
       "fields": {
         "name": {
           "name": "Uusi nimi",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Nimeä koti uudelleen",
-      "description": "Nimeä valitun laitteen koti uudelleen Ambientika-pilvessä kuten virallisessa sovelluksessa (varmista omassa asennuksessasi).",
+      "description": "Nimeä valitun laitteen koti uudelleen Ambientika-pilvessä kuten virallisessa sovelluksessa.",
       "fields": {
         "name": {
           "name": "Uusi nimi",

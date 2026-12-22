@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Redenumire dispozitiv",
-      "description": "Redenumește unitatea în cloud-ul Ambientika, ca în aplicația oficială (validați pe instalarea dvs.). Spațiile de la capete sunt eliminate, iar numele are între 1 și 50 de caractere.",
+      "description": "Redenumește unitatea în cloud-ul Ambientika, ca în aplicația oficială. Spațiile de la capete sunt eliminate, iar numele are între 1 și 50 de caractere.",
       "fields": {
         "name": {
           "name": "Nume nou",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Redenumire zonă",
-      "description": "Redenumește zona unității alese în cloud-ul Ambientika, ca în aplicația oficială (validați pe instalarea dvs.).",
+      "description": "Redenumește zona unității alese în cloud-ul Ambientika, ca în aplicația oficială.",
       "fields": {
         "name": {
           "name": "Nume nou",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Redenumire casă",
-      "description": "Redenumește casa unității alese în cloud-ul Ambientika, ca în aplicația oficială (validați pe instalarea dvs.).",
+      "description": "Redenumește casa unității alese în cloud-ul Ambientika, ca în aplicația oficială.",
       "fields": {
         "name": {
           "name": "Nume nou",

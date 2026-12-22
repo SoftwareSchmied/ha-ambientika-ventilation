@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Canvia el nom del dispositiu",
-      "description": "Canvia el nom de la unitat al núvol d'Ambientika, com a l'aplicació oficial (valida-ho a la teva instal·lació). Se suprimeixen els espais sobrants del nom, que ha de tenir d'1 a 50 caràcters.",
+      "description": "Canvia el nom de la unitat al núvol d'Ambientika, com a l'aplicació oficial. Se suprimeixen els espais sobrants del nom, que ha de tenir d'1 a 50 caràcters.",
       "fields": {
         "name": {
           "name": "Nou nom",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Canvia el nom de la zona",
-      "description": "Canvia el nom de la zona de la unitat triada al núvol d'Ambientika, com a l'aplicació oficial (valida-ho a la teva instal·lació).",
+      "description": "Canvia el nom de la zona de la unitat triada al núvol d'Ambientika, com a l'aplicació oficial.",
       "fields": {
         "name": {
           "name": "Nou nom",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Canvia el nom de la casa",
-      "description": "Canvia el nom de la casa de la unitat triada al núvol d'Ambientika, com a l'aplicació oficial (valida-ho a la teva instal·lació).",
+      "description": "Canvia el nom de la casa de la unitat triada al núvol d'Ambientika, com a l'aplicació oficial.",
       "fields": {
         "name": {
           "name": "Nou nom",

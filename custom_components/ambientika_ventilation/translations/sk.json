@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Premenovať zariadenie",
-      "description": "Premenuje jednotku v cloude Ambientika, rovnako ako v oficiálnej aplikácii (overte na svojej inštalácii). Názov sa orežie a má 1 až 50 znakov.",
+      "description": "Premenuje jednotku v cloude Ambientika, rovnako ako v oficiálnej aplikácii. Názov sa orežie a má 1 až 50 znakov.",
       "fields": {
         "name": {
           "name": "Nový názov",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Premenovať zónu",
-      "description": "Premenuje zónu vybranej jednotky v cloude Ambientika, rovnako ako v oficiálnej aplikácii (overte na svojej inštalácii).",
+      "description": "Premenuje zónu vybranej jednotky v cloude Ambientika, rovnako ako v oficiálnej aplikácii.",
       "fields": {
         "name": {
           "name": "Nový názov",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Premenovať domácnosť",
-      "description": "Premenuje domácnosť vybranej jednotky v cloude Ambientika, rovnako ako v oficiálnej aplikácii (overte na svojej inštalácii).",
+      "description": "Premenuje domácnosť vybranej jednotky v cloude Ambientika, rovnako ako v oficiálnej aplikácii.",
       "fields": {
         "name": {
           "name": "Nový názov",

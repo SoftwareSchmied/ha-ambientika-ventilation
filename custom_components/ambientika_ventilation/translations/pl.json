@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Zmień nazwę urządzenia",
-      "description": "Zmienia nazwę urządzenia w chmurze Ambientika, tak jak w oficjalnej aplikacji (sprawdź w swojej instalacji). Nazwa jest przycinana i ma od 1 do 50 znaków.",
+      "description": "Zmienia nazwę urządzenia w chmurze Ambientika, tak jak w oficjalnej aplikacji. Nazwa jest przycinana i ma od 1 do 50 znaków.",
       "fields": {
         "name": {
           "name": "Nowa nazwa",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Zmień nazwę strefy",
-      "description": "Zmienia w chmurze Ambientika nazwę strefy wybranego urządzenia, tak jak w oficjalnej aplikacji (sprawdź w swojej instalacji).",
+      "description": "Zmienia w chmurze Ambientika nazwę strefy wybranego urządzenia, tak jak w oficjalnej aplikacji.",
       "fields": {
         "name": {
           "name": "Nowa nazwa",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Zmień nazwę domu",
-      "description": "Zmienia w chmurze Ambientika nazwę domu wybranego urządzenia, tak jak w oficjalnej aplikacji (sprawdź w swojej instalacji).",
+      "description": "Zmienia w chmurze Ambientika nazwę domu wybranego urządzenia, tak jak w oficjalnej aplikacji.",
       "fields": {
         "name": {
           "name": "Nowa nazwa",

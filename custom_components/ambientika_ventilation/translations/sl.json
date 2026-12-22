@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Preimenuj napravo",
-      "description": "Preimenuje enoto v oblaku Ambientika, kot v uradni aplikaciji (preverite na svoji namestitvi). Ime se obreže in ima od 1 do 50 znakov.",
+      "description": "Preimenuje enoto v oblaku Ambientika, kot v uradni aplikaciji. Ime se obreže in ima od 1 do 50 znakov.",
       "fields": {
         "name": {
           "name": "Novo ime",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Preimenuj cono",
-      "description": "Preimenuje cono izbrane enote v oblaku Ambientika, kot v uradni aplikaciji (preverite na svoji namestitvi).",
+      "description": "Preimenuje cono izbrane enote v oblaku Ambientika, kot v uradni aplikaciji.",
       "fields": {
         "name": {
           "name": "Novo ime",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Preimenuj hišo",
-      "description": "Preimenuje hišo izbrane enote v oblaku Ambientika, kot v uradni aplikaciji (preverite na svoji namestitvi).",
+      "description": "Preimenuje hišo izbrane enote v oblaku Ambientika, kot v uradni aplikaciji.",
       "fields": {
         "name": {
           "name": "Novo ime",

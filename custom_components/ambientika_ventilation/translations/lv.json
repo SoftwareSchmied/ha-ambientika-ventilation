@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Pārdēvēt ierīci",
-      "description": "Pārdēvējiet iekārtu Ambientika mākonī, tāpat kā oficiālajā lietotnē (pārbaudiet savā uzstādījumā). Nosaukums tiek apgriezts, un tajā ir no 1 līdz 50 rakstzīmēm.",
+      "description": "Pārdēvējiet iekārtu Ambientika mākonī, tāpat kā oficiālajā lietotnē. Nosaukums tiek apgriezts, un tajā ir no 1 līdz 50 rakstzīmēm.",
       "fields": {
         "name": {
           "name": "Jaunais nosaukums",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Pārdēvēt zonu",
-      "description": "Pārdēvējiet izvēlētās iekārtas zonu Ambientika mākonī, tāpat kā oficiālajā lietotnē (pārbaudiet savā uzstādījumā).",
+      "description": "Pārdēvējiet izvēlētās iekārtas zonu Ambientika mākonī, tāpat kā oficiālajā lietotnē.",
       "fields": {
         "name": {
           "name": "Jaunais nosaukums",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Pārdēvēt māju",
-      "description": "Pārdēvējiet izvēlētās iekārtas māju Ambientika mākonī, tāpat kā oficiālajā lietotnē (pārbaudiet savā uzstādījumā).",
+      "description": "Pārdēvējiet izvēlētās iekārtas māju Ambientika mākonī, tāpat kā oficiālajā lietotnē.",
       "fields": {
         "name": {
           "name": "Jaunais nosaukums",

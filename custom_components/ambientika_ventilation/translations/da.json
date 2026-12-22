@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Omdøb enhed",
-      "description": "Omdøb enheden i Ambientika-skyen, som i den officielle app (valider på din installation). Navnet trimmes og har 1 til 50 tegn.",
+      "description": "Omdøb enheden i Ambientika-skyen, som i den officielle app. Navnet trimmes og har 1 til 50 tegn.",
       "fields": {
         "name": {
           "name": "Nyt navn",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Omdøb zone",
-      "description": "Omdøb zonen for den valgte enhed i Ambientika-skyen, som i den officielle app (valider på din installation).",
+      "description": "Omdøb zonen for den valgte enhed i Ambientika-skyen, som i den officielle app.",
       "fields": {
         "name": {
           "name": "Nyt navn",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Omdøb bolig",
-      "description": "Omdøb boligen for den valgte enhed i Ambientika-skyen, som i den officielle app (valider på din installation).",
+      "description": "Omdøb boligen for den valgte enhed i Ambientika-skyen, som i den officielle app.",
       "fields": {
         "name": {
           "name": "Nyt navn",

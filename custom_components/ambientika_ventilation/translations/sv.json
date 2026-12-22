@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Byt namn på enhet",
-      "description": "Byt namn på enheten i Ambientika-molnet, som i den officiella appen (validera på din installation). Namnet trimmas och har 1 till 50 tecken.",
+      "description": "Byt namn på enheten i Ambientika-molnet, som i den officiella appen. Namnet trimmas och har 1 till 50 tecken.",
       "fields": {
         "name": {
           "name": "Nytt namn",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Byt namn på zon",
-      "description": "Byt namn på zonen för den valda enheten i Ambientika-molnet, som i den officiella appen (validera på din installation).",
+      "description": "Byt namn på zonen för den valda enheten i Ambientika-molnet, som i den officiella appen.",
       "fields": {
         "name": {
           "name": "Nytt namn",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Byt namn på bostad",
-      "description": "Byt namn på bostaden för den valda enheten i Ambientika-molnet, som i den officiella appen (validera på din installation).",
+      "description": "Byt namn på bostaden för den valda enheten i Ambientika-molnet, som i den officiella appen.",
       "fields": {
         "name": {
           "name": "Nytt namn",

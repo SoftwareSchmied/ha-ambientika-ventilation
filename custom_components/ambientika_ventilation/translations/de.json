@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Gerät umbenennen",
-      "description": "Benennt die Einheit in der Ambientika-Cloud um, wie in der offiziellen App (auf deiner Installation prüfen). Der Name wird getrimmt und hat 1 bis 50 Zeichen.",
+      "description": "Benennt die Einheit in der Ambientika-Cloud um, wie in der offiziellen App. Der Name wird getrimmt und hat 1 bis 50 Zeichen.",
       "fields": {
         "name": {
           "name": "Neuer Name",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Zone umbenennen",
-      "description": "Benennt die Zone der gewählten Einheit in der Ambientika-Cloud um, wie in der offiziellen App (auf deiner Installation prüfen).",
+      "description": "Benennt die Zone der gewählten Einheit in der Ambientika-Cloud um, wie in der offiziellen App.",
       "fields": {
         "name": {
           "name": "Neuer Name",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Haus umbenennen",
-      "description": "Benennt das Haus der gewählten Einheit in der Ambientika-Cloud um, wie in der offiziellen App (auf deiner Installation prüfen).",
+      "description": "Benennt das Haus der gewählten Einheit in der Ambientika-Cloud um, wie in der offiziellen App.",
       "fields": {
         "name": {
           "name": "Neuer Name",

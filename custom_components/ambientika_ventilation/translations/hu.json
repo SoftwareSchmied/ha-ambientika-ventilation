@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Eszköz átnevezése",
-      "description": "Az egység átnevezése az Ambientika felhőben, ahogy a hivatalos alkalmazásban (ellenőrizze a saját telepítésén). A név szóközei levágásra kerülnek, hossza 1–50 karakter.",
+      "description": "Az egység átnevezése az Ambientika felhőben, ahogy a hivatalos alkalmazásban. A név szóközei levágásra kerülnek, hossza 1–50 karakter.",
       "fields": {
         "name": {
           "name": "Új név",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Zóna átnevezése",
-      "description": "A kiválasztott egység zónájának átnevezése az Ambientika felhőben, ahogy a hivatalos alkalmazásban (ellenőrizze a saját telepítésén).",
+      "description": "A kiválasztott egység zónájának átnevezése az Ambientika felhőben, ahogy a hivatalos alkalmazásban.",
       "fields": {
         "name": {
           "name": "Új név",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Ház átnevezése",
-      "description": "A kiválasztott egység házának átnevezése az Ambientika felhőben, ahogy a hivatalos alkalmazásban (ellenőrizze a saját telepítésén).",
+      "description": "A kiválasztott egység házának átnevezése az Ambientika felhőben, ahogy a hivatalos alkalmazásban.",
       "fields": {
         "name": {
           "name": "Új név",

@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Pervadinti įrenginį",
-      "description": "Pervadinkite įrenginį Ambientika debesyje, kaip oficialioje programėlėje (patikrinkite savo įrenginyje). Pavadinimas apkarpomas, jį sudaro nuo 1 iki 50 simbolių.",
+      "description": "Pervadinkite įrenginį Ambientika debesyje, kaip oficialioje programėlėje. Pavadinimas apkarpomas, jį sudaro nuo 1 iki 50 simbolių.",
       "fields": {
         "name": {
           "name": "Naujas pavadinimas",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Pervadinti zoną",
-      "description": "Pervadinkite pasirinkto įrenginio zoną Ambientika debesyje, kaip oficialioje programėlėje (patikrinkite savo įrenginyje).",
+      "description": "Pervadinkite pasirinkto įrenginio zoną Ambientika debesyje, kaip oficialioje programėlėje.",
       "fields": {
         "name": {
           "name": "Naujas pavadinimas",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Pervadinti namą",
-      "description": "Pervadinkite pasirinkto įrenginio namą Ambientika debesyje, kaip oficialioje programėlėje (patikrinkite savo įrenginyje).",
+      "description": "Pervadinkite pasirinkto įrenginio namą Ambientika debesyje, kaip oficialioje programėlėje.",
       "fields": {
         "name": {
           "name": "Naujas pavadinimas",

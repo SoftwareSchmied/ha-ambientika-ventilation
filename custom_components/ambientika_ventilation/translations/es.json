@@ -1211,7 +1211,7 @@
     },
     "rename_device": {
       "name": "Cambiar el nombre del dispositivo",
-      "description": "Cambia el nombre de la unidad en la nube de Ambientika, como en la aplicación oficial (valídelo en su instalación). El nombre se recorta y tiene de 1 a 50 caracteres.",
+      "description": "Cambia el nombre de la unidad en la nube de Ambientika, como en la aplicación oficial. El nombre se recorta y tiene de 1 a 50 caracteres.",
       "fields": {
         "name": {
           "name": "Nuevo nombre",
@@ -1221,7 +1221,7 @@
     },
     "rename_zone": {
       "name": "Cambiar el nombre de la zona",
-      "description": "Cambia el nombre de la zona de la unidad elegida en la nube de Ambientika, como en la aplicación oficial (valídelo en su instalación).",
+      "description": "Cambia el nombre de la zona de la unidad elegida en la nube de Ambientika, como en la aplicación oficial.",
       "fields": {
         "name": {
           "name": "Nuevo nombre",
@@ -1231,7 +1231,7 @@
     },
     "rename_house": {
       "name": "Cambiar el nombre de la casa",
-      "description": "Cambia el nombre de la casa de la unidad elegida en la nube de Ambientika, como en la aplicación oficial (valídelo en su instalación).",
+      "description": "Cambia el nombre de la casa de la unidad elegida en la nube de Ambientika, como en la aplicación oficial.",
       "fields": {
         "name": {
           "name": "Nuevo nombre",
