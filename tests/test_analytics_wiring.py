@@ -159,7 +159,7 @@ async def test_only_a_real_stop_forces_the_held_back_values_out(
     assert analytics._unit_running[MASTER] is False
 
 
-async def test_a_unit_missing_for_a_while_keeps_its_counters_until_its_device_is_removed(
+async def test_a_missing_unit_keeps_its_counters_until_its_device_is_removed(
     hass: HomeAssistant, cloud, hass_storage
 ) -> None:
     """Empty answers for days keep the counters; removing the device drops them."""
@@ -597,7 +597,6 @@ async def test_units_that_left_the_account_are_forgotten(
     """Restored counters of a unit without a device of the entry are dropped."""
     entry = await setup_entry(hass)
     analytics = entry.runtime_data.analytics
-    clock = use_clock(entry.runtime_data)
     analytics.engine.import_state(
         {"version": 1, "devices": {"GONE": {"operating_s": 5.0}}}
     )

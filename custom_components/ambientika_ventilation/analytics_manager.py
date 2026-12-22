@@ -641,9 +641,7 @@ class AmbientikaAnalytics:
             return
         registry = dr.async_get(self._hass)
         known: set[str] = set()
-        for entry in dr.async_entries_for_config_entry(
-            registry, self._entry.entry_id
-        ):
+        for entry in dr.async_entries_for_config_entry(registry, self._entry.entry_id):
             known |= device_serials(entry)
         for serial in gone - known:
             self.engine.forget(serial)
