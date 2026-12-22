@@ -1266,6 +1266,44 @@
         "release": "Ophæv blokeringen",
         "block": "Bloker"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automatisk",
+        "heat_recovery": "Varmegenvinding",
+        "night": "Nat",
+        "away": "Ude",
+        "surveillance": "Overvågning",
+        "timed_extraction": "Tidsstyret udsugning",
+        "extraction": "Udsugning",
+        "intake": "Indblæsning",
+        "master_slave_flow": "Flow Master-Slave",
+        "slave_master_flow": "Flow Slave-Master",
+        "off": "Fra"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Lav",
+        "medium": "Middel",
+        "high": "Høj",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Lav (40 %)",
+        "normal": "Middel (60 %)",
+        "moist": "Høj (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Fra",
+        "low": "Lav følsomhed",
+        "medium": "Høj følsomhed"
+      }
     }
   },
   "issues": {

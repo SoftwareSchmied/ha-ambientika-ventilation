@@ -1266,6 +1266,44 @@
         "release": "Blokkade opheffen",
         "block": "Blokkeren"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automatisch",
+        "heat_recovery": "Warmteterugwinning",
+        "night": "Nacht",
+        "away": "Afwezig",
+        "surveillance": "Bewaking",
+        "timed_extraction": "Afzuiging met timer",
+        "extraction": "Afzuiging",
+        "intake": "Toevoer",
+        "master_slave_flow": "Luchtstroom Master-Slave",
+        "slave_master_flow": "Luchtstroom Slave-Master",
+        "off": "Uit"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Laag",
+        "medium": "Gemiddeld",
+        "high": "Hoog",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Laag (40 %)",
+        "normal": "Gemiddeld (60 %)",
+        "moist": "Hoog (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Uit",
+        "low": "Lage gevoeligheid",
+        "medium": "Hoge gevoeligheid"
+      }
     }
   },
   "issues": {

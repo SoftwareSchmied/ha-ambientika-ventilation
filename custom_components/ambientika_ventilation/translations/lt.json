@@ -1266,6 +1266,44 @@
         "release": "Atleisti blokavimą",
         "block": "Blokuoti"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Išmanusis",
+        "auto": "Automatinis",
+        "heat_recovery": "Šilumos atgavimas",
+        "night": "Naktis",
+        "away": "Nebuvimas",
+        "surveillance": "Stebėjimas",
+        "timed_extraction": "Laikinas šalinimas",
+        "extraction": "Šalinimas",
+        "intake": "Pritekėjimas",
+        "master_slave_flow": "Iš pagrindinio į pavaldųjį srautas",
+        "slave_master_flow": "Iš pavaldžiojo į pagrindinį srautas",
+        "off": "Išjungta"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Žemas",
+        "medium": "Vidutinis",
+        "high": "Aukštas",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Žema (40 %)",
+        "normal": "Vidutinė (60 %)",
+        "moist": "Aukšta (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Išjungtas",
+        "low": "Žemas jautrumas",
+        "medium": "Aukštas jautrumas"
+      }
     }
   },
   "issues": {

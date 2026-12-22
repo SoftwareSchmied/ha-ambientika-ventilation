@@ -1266,6 +1266,44 @@
         "release": "Rimuovi il blocco",
         "block": "Blocca"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automatico",
+        "heat_recovery": "Recupero di calore",
+        "night": "Notte",
+        "away": "Fuori casa",
+        "surveillance": "Sorveglianza",
+        "timed_extraction": "Espulsione temporizzata",
+        "extraction": "Espulsione",
+        "intake": "Immissione",
+        "master_slave_flow": "Flusso da master a slave",
+        "slave_master_flow": "Flusso da slave a master",
+        "off": "Off"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Bassa",
+        "medium": "Media",
+        "high": "Alta",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Basso (40 %)",
+        "normal": "Medio (60 %)",
+        "moist": "Alto (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Off",
+        "low": "Sensibilità bassa",
+        "medium": "Sensibilità alta"
+      }
     }
   },
   "issues": {

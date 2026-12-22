@@ -1266,6 +1266,44 @@
         "release": "Uvolnit blokaci",
         "block": "Blokovat"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Auto",
+        "heat_recovery": "Rekuperace tepla",
+        "night": "Noc",
+        "away": "Nepřítomnost",
+        "surveillance": "Dohled",
+        "timed_extraction": "Časovaný odtah",
+        "extraction": "Odtah",
+        "intake": "Přívod",
+        "master_slave_flow": "Proudění Master–Slave",
+        "slave_master_flow": "Proudění Slave–Master",
+        "off": "Vypnuto"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Nízká",
+        "medium": "Střední",
+        "high": "Vysoká",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Nízká (40 %)",
+        "normal": "Střední (60 %)",
+        "moist": "Vysoká (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Vypnuto",
+        "low": "Nízká citlivost",
+        "medium": "Vysoká citlivost"
+      }
     }
   },
   "issues": {

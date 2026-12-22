@@ -1266,6 +1266,44 @@
         "release": "Opphev blokkeringen",
         "block": "Blokker"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automatisk",
+        "heat_recovery": "Varmegjenvinning",
+        "night": "Natt",
+        "away": "Borte",
+        "surveillance": "Overvåking",
+        "timed_extraction": "Tidsstyrt avtrekk",
+        "extraction": "Avtrekk",
+        "intake": "Tilluft",
+        "master_slave_flow": "Flyt Master–Slave",
+        "slave_master_flow": "Flyt Slave–Master",
+        "off": "Av"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Lav",
+        "medium": "Middels",
+        "high": "Høy",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Lav (40 %)",
+        "normal": "Middels (60 %)",
+        "moist": "Høy (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Av",
+        "low": "Lav følsomhet",
+        "medium": "Høy følsomhet"
+      }
     }
   },
   "issues": {

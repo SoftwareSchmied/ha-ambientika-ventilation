@@ -1266,6 +1266,44 @@
         "release": "Vapauta esto",
         "block": "Estä"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automaattinen",
+        "heat_recovery": "Lämmöntalteenotto",
+        "night": "Yö",
+        "away": "Poissa",
+        "surveillance": "Valvonta",
+        "timed_extraction": "Ajastettu poisto",
+        "extraction": "Poisto",
+        "intake": "Tuloilma",
+        "master_slave_flow": "Virtaus Master–Slave",
+        "slave_master_flow": "Virtaus Slave–Master",
+        "off": "Pois"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Matala",
+        "medium": "Keskitaso",
+        "high": "Korkea",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Matala (40 %)",
+        "normal": "Keskitaso (60 %)",
+        "moist": "Korkea (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Pois",
+        "low": "Matala herkkyys",
+        "medium": "Korkea herkkyys"
+      }
     }
   },
   "issues": {

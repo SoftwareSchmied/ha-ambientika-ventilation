@@ -1266,6 +1266,44 @@
         "release": "Sprosti blokado",
         "block": "Blokiraj"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Samodejno",
+        "heat_recovery": "Rekuperacija toplote",
+        "night": "Noč",
+        "away": "Odsoten",
+        "surveillance": "Nadzor",
+        "timed_extraction": "Časovno odsesavanje",
+        "extraction": "Odsesavanje",
+        "intake": "Dovod",
+        "master_slave_flow": "Pretok Master–Slave",
+        "slave_master_flow": "Pretok Slave–Master",
+        "off": "Izklopljeno"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Nizka",
+        "medium": "Srednja",
+        "high": "Visoka",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Nizka (40 %)",
+        "normal": "Srednja (60 %)",
+        "moist": "Visoka (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Izklopljeno",
+        "low": "Nizka občutljivost",
+        "medium": "Visoka občutljivost"
+      }
     }
   },
   "issues": {

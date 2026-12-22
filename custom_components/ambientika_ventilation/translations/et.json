@@ -1266,6 +1266,44 @@
         "release": "Vabasta blokeering",
         "block": "Blokeeri"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automaatne",
+        "heat_recovery": "Soojustagastus",
+        "night": "Öö",
+        "away": "Eemal",
+        "surveillance": "Valve",
+        "timed_extraction": "Ajastatud väljatõmme",
+        "extraction": "Väljatõmme",
+        "intake": "Sissepuhe",
+        "master_slave_flow": "Voog Master–Slave",
+        "slave_master_flow": "Voog Slave–Master",
+        "off": "Väljas"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Madal",
+        "medium": "Keskmine",
+        "high": "Kõrge",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Madal (40 %)",
+        "normal": "Keskmine (60 %)",
+        "moist": "Kõrge (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Väljas",
+        "low": "Madal tundlikkus",
+        "medium": "Kõrge tundlikkus"
+      }
     }
   },
   "issues": {

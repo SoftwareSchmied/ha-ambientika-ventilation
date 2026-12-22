@@ -1266,6 +1266,44 @@
         "release": "Release the block",
         "block": "Block"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automatic",
+        "heat_recovery": "Heat recovery",
+        "night": "Night",
+        "away": "Away",
+        "surveillance": "Surveillance",
+        "timed_extraction": "Timed extraction",
+        "extraction": "Extraction",
+        "intake": "Intake",
+        "master_slave_flow": "Master to slave flow",
+        "slave_master_flow": "Slave to master flow",
+        "off": "Off"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Low (40 %)",
+        "normal": "Medium (60 %)",
+        "moist": "High (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Off",
+        "low": "Low sensitivity",
+        "medium": "High sensitivity"
+      }
     }
   },
   "issues": {

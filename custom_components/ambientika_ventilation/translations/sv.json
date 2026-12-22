@@ -1266,6 +1266,44 @@
         "release": "Häv blockeringen",
         "block": "Blockera"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automatisk",
+        "heat_recovery": "Värmeåtervinning",
+        "night": "Natt",
+        "away": "Borta",
+        "surveillance": "Övervakning",
+        "timed_extraction": "Tidsstyrd frånluft",
+        "extraction": "Frånluft",
+        "intake": "Tilluft",
+        "master_slave_flow": "Flöde Master–Slave",
+        "slave_master_flow": "Flöde Slave–Master",
+        "off": "Av"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Låg",
+        "medium": "Medel",
+        "high": "Hög",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Låg (40 %)",
+        "normal": "Medel (60 %)",
+        "moist": "Hög (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Av",
+        "low": "Låg känslighet",
+        "medium": "Hög känslighet"
+      }
     }
   },
   "issues": {

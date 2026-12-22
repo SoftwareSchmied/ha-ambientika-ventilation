@@ -1266,6 +1266,44 @@
         "release": "Atcelt bloķēšanu",
         "block": "Bloķēt"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Viedais",
+        "auto": "Automātisks",
+        "heat_recovery": "Siltuma atgūšana",
+        "night": "Nakts",
+        "away": "Prombūtne",
+        "surveillance": "Uzraudzība",
+        "timed_extraction": "Laika ierobežota nosūkšana",
+        "extraction": "Nosūkšana",
+        "intake": "Pievade",
+        "master_slave_flow": "Plūsma no galvenās uz pakārtoto",
+        "slave_master_flow": "Plūsma no pakārtotās uz galveno",
+        "off": "Izslēgts"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Zems",
+        "medium": "Vidējs",
+        "high": "Augsts",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Zems (40 %)",
+        "normal": "Vidējs (60 %)",
+        "moist": "Augsts (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Izslēgts",
+        "low": "Zema jutība",
+        "medium": "Augsta jutība"
+      }
     }
   },
   "issues": {

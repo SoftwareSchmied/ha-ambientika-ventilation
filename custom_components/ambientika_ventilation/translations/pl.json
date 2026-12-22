@@ -1266,6 +1266,44 @@
         "release": "Zwolnij blokadę",
         "block": "Blokuj"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Auto",
+        "heat_recovery": "Odzysk ciepła",
+        "night": "Noc",
+        "away": "Poza domem",
+        "surveillance": "Nadzór",
+        "timed_extraction": "Wyciąg czasowy",
+        "extraction": "Wyciąg",
+        "intake": "Nawiew",
+        "master_slave_flow": "Przepływ Master-Slave",
+        "slave_master_flow": "Przepływ Slave-Master",
+        "off": "Wył."
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Niska",
+        "medium": "Średnia",
+        "high": "Wysoka",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Niska (40 %)",
+        "normal": "Średnia (60 %)",
+        "moist": "Wysoka (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Wył.",
+        "low": "Niska czułość",
+        "medium": "Wysoka czułość"
+      }
     }
   },
   "issues": {

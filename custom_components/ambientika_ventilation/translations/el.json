@@ -1266,6 +1266,44 @@
         "release": "Άρση του αποκλεισμού",
         "block": "Αποκλεισμός"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Αυτόματη",
+        "heat_recovery": "Ανάκτηση θερμότητας",
+        "night": "Νύχτα",
+        "away": "Εκτός σπιτιού",
+        "surveillance": "Επιτήρηση",
+        "timed_extraction": "Χρονισμένη απαγωγή",
+        "extraction": "Απαγωγή",
+        "intake": "Εισαγωγή",
+        "master_slave_flow": "Ροή από κύρια προς δευτερεύουσα",
+        "slave_master_flow": "Ροή από δευτερεύουσα προς κύρια",
+        "off": "Ανενεργό"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Χαμηλή",
+        "medium": "Μεσαία",
+        "high": "Υψηλή",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Χαμηλή (40 %)",
+        "normal": "Μεσαία (60 %)",
+        "moist": "Υψηλή (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Ανενεργός",
+        "low": "Χαμηλή ευαισθησία",
+        "medium": "Υψηλή ευαισθησία"
+      }
     }
   },
   "issues": {

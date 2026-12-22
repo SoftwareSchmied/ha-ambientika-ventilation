@@ -157,6 +157,15 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
   local reception or leaving the automatic detection unfinished.
 - The diagnostic conflict counter gives a unit that is switched on again after
   an idle period the same two cloud cycles of grace as the first time.
+- A Turbo speed that the unit reports automatically is no longer written back
+  unchanged when Turbo is not allowed; High is written, as for time slots.
+- A name made only of invisible characters (such as a zero-width space) is
+  refused as empty.
+- Turning on a unit that reports the retired Turbo mode returns to the last
+  user mode (or heat recovery), as from Off, instead of failing.
+- The options of the actions `set_state` and `set_time_slot` (operating mode,
+  fan speed, humidity target, twilight sensor) show translated names in all
+  languages instead of the raw values.
 
 ## [1.0.0-beta.2] - 2026-12-20
 

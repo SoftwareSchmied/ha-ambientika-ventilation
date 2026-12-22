@@ -35,6 +35,22 @@ def test_the_filter_maintenance_sensors_have_icons() -> None:
         assert key in icons, key
 
 
+def test_action_selector_options_are_translated() -> None:
+    """Every option of a translated select in services.yaml has a label."""
+    services = yaml.safe_load((COMPONENT / "services.yaml").read_text("utf-8"))
+    selectors = _json("strings.json")["selector"]
+    found = 0
+    for service in services.values():
+        for field in service.get("fields", {}).values():
+            select = field.get("selector", {}).get("select")
+            if select is None or "translation_key" not in select:
+                continue
+            found += 1
+            labels = selectors[select["translation_key"]]["options"]
+            assert set(select["options"]) <= set(labels), select["translation_key"]
+    assert found == 8
+
+
 def test_every_action_has_a_description_and_an_icon() -> None:
     """services.yaml, strings.json and icons.json list the same actions."""
     actions = set(yaml.safe_load((COMPONENT / "services.yaml").read_text("utf-8")))

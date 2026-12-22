@@ -1266,6 +1266,44 @@
         "release": "Ridică blocarea",
         "block": "Blochează"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automat",
+        "heat_recovery": "Recuperare de căldură",
+        "night": "Noapte",
+        "away": "Plecat",
+        "surveillance": "Supraveghere",
+        "timed_extraction": "Extracție temporizată",
+        "extraction": "Extracție",
+        "intake": "Admisie",
+        "master_slave_flow": "Flux master-slave",
+        "slave_master_flow": "Flux slave-master",
+        "off": "Oprit"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Mică",
+        "medium": "Medie",
+        "high": "Mare",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Scăzută (40 %)",
+        "normal": "Medie (60 %)",
+        "moist": "Ridicată (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Oprit",
+        "low": "Sensibilitate scăzută",
+        "medium": "Sensibilitate ridicată"
+      }
     }
   },
   "issues": {

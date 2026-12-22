@@ -1266,6 +1266,44 @@
         "release": "Blokkolás feloldása",
         "block": "Blokkolás"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automatikus",
+        "heat_recovery": "Hővisszanyerés",
+        "night": "Éjszakai",
+        "away": "Távol",
+        "surveillance": "Felügyelet",
+        "timed_extraction": "Időzített elszívás",
+        "extraction": "Elszívás",
+        "intake": "Befúvás",
+        "master_slave_flow": "Főegységről az alárendeltre",
+        "slave_master_flow": "Alárendeltről a főegységre",
+        "off": "Ki"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Alacsony",
+        "medium": "Közepes",
+        "high": "Magas",
+        "turbo": "Turbó"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Alacsony (40 %)",
+        "normal": "Közepes (60 %)",
+        "moist": "Magas (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Ki",
+        "low": "Alacsony érzékenység",
+        "medium": "Magas érzékenység"
+      }
     }
   },
   "issues": {

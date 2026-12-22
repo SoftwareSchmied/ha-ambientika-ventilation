@@ -20,6 +20,7 @@ set_state:
             - master_slave_flow
             - slave_master_flow
             - "off"
+          translation_key: operating_mode
     fan_speed:
       selector:
         select:
@@ -28,6 +29,7 @@ set_state:
             - medium
             - high
             - turbo
+          translation_key: fan_speed
     humidity_level:
       selector:
         select:
@@ -35,6 +37,7 @@ set_state:
             - dry
             - normal
             - moist
+          translation_key: humidity_level
     light_sensor_level:
       selector:
         select:
@@ -42,6 +45,7 @@ set_state:
             - "off"
             - low
             - medium
+          translation_key: light_sensor_level
 
 set_time_slot:
   target:
@@ -87,6 +91,7 @@ set_time_slot:
             - master_slave_flow
             - slave_master_flow
             - "off"
+          translation_key: operating_mode
     fan_speed:
       selector:
         select:
@@ -95,6 +100,7 @@ set_time_slot:
             - medium
             - high
             - turbo
+          translation_key: fan_speed
     humidity_level:
       selector:
         select:
@@ -102,6 +108,7 @@ set_time_slot:
             - dry
             - normal
             - moist
+          translation_key: humidity_level
     light_sensor_level:
       selector:
         select:
@@ -109,6 +116,7 @@ set_time_slot:
             - "off"
             - low
             - medium
+          translation_key: light_sensor_level
 
 delete_time_slot:
   target:

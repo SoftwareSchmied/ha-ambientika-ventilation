@@ -1266,6 +1266,44 @@
         "release": "Aixeca el bloqueig",
         "block": "Bloqueja"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automàtic",
+        "heat_recovery": "Recuperació de calor",
+        "night": "Nit",
+        "away": "Fora de casa",
+        "surveillance": "Vigilància",
+        "timed_extraction": "Extracció temporitzada",
+        "extraction": "Extracció",
+        "intake": "Impulsió",
+        "master_slave_flow": "Flux master-slave",
+        "slave_master_flow": "Flux slave-master",
+        "off": "Apagat"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Baixa",
+        "medium": "Mitjana",
+        "high": "Alta",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Baixa (40 %)",
+        "normal": "Mitjana (60 %)",
+        "moist": "Alta (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Desactivat",
+        "low": "Sensibilitat baixa",
+        "medium": "Sensibilitat alta"
+      }
     }
   },
   "issues": {

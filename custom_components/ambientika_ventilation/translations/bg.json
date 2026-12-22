@@ -1266,6 +1266,44 @@
         "release": "Освобождаване на блокирането",
         "block": "Блокиране"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Смарт",
+        "auto": "Автоматичен",
+        "heat_recovery": "Рекуперация на топлина",
+        "night": "Нощен",
+        "away": "Отсъствие",
+        "surveillance": "Наблюдение",
+        "timed_extraction": "Извличане по таймер",
+        "extraction": "Извличане",
+        "intake": "Подаване",
+        "master_slave_flow": "Поток от главен към подчинен",
+        "slave_master_flow": "Поток от подчинен към главен",
+        "off": "Изключен"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Ниска",
+        "medium": "Средна",
+        "high": "Висока",
+        "turbo": "Турбо"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Ниска (40 %)",
+        "normal": "Средна (60 %)",
+        "moist": "Висока (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Изключен",
+        "low": "Ниска чувствителност",
+        "medium": "Висока чувствителност"
+      }
     }
   },
   "issues": {

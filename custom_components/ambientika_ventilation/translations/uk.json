@@ -1266,6 +1266,44 @@
         "release": "Зняти блокування",
         "block": "Блокувати"
       }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Авто",
+        "heat_recovery": "Рекуперація тепла",
+        "night": "Ніч",
+        "away": "Відсутність",
+        "surveillance": "Нагляд",
+        "timed_extraction": "Витяжка за таймером",
+        "extraction": "Витяжка",
+        "intake": "Приплив",
+        "master_slave_flow": "Потік Master–Slave",
+        "slave_master_flow": "Потік Slave–Master",
+        "off": "Вимк."
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Низька",
+        "medium": "Середня",
+        "high": "Висока",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Низька (40 %)",
+        "normal": "Середня (60 %)",
+        "moist": "Висока (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Вимк.",
+        "low": "Низька чутливість",
+        "medium": "Висока чутливість"
+      }
     }
   },
   "issues": {
