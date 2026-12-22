@@ -1690,7 +1690,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         if (
             fan_speed is None
             and values["fan_speed"] == "Turbo"
-            and not turbo_usable(status, self._feature_flags)
+            and not turbo_usable(status, self.data.feature_flags)
         ):
             # A reported Turbo is only written back with the unit's permission;
             # without it High is written, as in the schedule path.
