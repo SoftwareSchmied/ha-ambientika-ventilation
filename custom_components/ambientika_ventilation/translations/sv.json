@@ -1098,7 +1098,8 @@
     },
     "error": {
       "dewpoint_one_source": "Välj bara en källa: en blockeringsentitet, en regulatorentitet eller de fyra sensorerna.",
-      "dewpoint_four_sensors": "De fyra sensorerna (temperatur och luftfuktighet inne och ute) behövs tillsammans."
+      "dewpoint_four_sensors": "De fyra sensorerna (temperatur och luftfuktighet inne och ute) behövs tillsammans.",
+      "radon_hysteresis_too_high": "Hysteresen måste vara mindre än larmgränsen."
     },
     "abort": {
       "no_units": "Det här kontot har inga enheter att konfigurera",

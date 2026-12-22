@@ -1098,7 +1098,8 @@
     },
     "error": {
       "dewpoint_one_source": "Alegeți o singură sursă: o entitate de blocare, o entitate regulator sau cei patru senzori.",
-      "dewpoint_four_sensors": "Cei patru senzori (temperatură și umiditate interioare și exterioare) sunt necesari împreună."
+      "dewpoint_four_sensors": "Cei patru senzori (temperatură și umiditate interioare și exterioare) sunt necesari împreună.",
+      "radon_hysteresis_too_high": "Histerezisul trebuie să fie mai mic decât pragul alarmei."
     },
     "abort": {
       "no_units": "Acest cont nu are unități de configurat",

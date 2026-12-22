@@ -1098,7 +1098,8 @@
     },
     "error": {
       "dewpoint_one_source": "Vyberte iba jeden zdroj: entitu blokovania, entitu regulátora alebo štyri senzory.",
-      "dewpoint_four_sensors": "Štyri senzory (vnútorná a vonkajšia teplota a vlhkosť) sú potrebné spolu."
+      "dewpoint_four_sensors": "Štyri senzory (vnútorná a vonkajšia teplota a vlhkosť) sú potrebné spolu.",
+      "radon_hysteresis_too_high": "Hysteréza musí byť menšia ako prah alarmu."
     },
     "abort": {
       "no_units": "Tento účet nemá žiadne jednotky na konfiguráciu",

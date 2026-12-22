@@ -306,6 +306,8 @@ SCHEDULE_READ_BUDGET: Final = 30.0
 # The backoff exponent stops here: 2**16 times the base interval is far above
 # the ten minute limit and a larger exponent only risks an overflow.
 MAX_BACKOFF_EXPONENT: Final = 16
+CLOUD_HOLD_MARGIN_S: Final = 60.0
+"""Extra seconds a tolerated cloud failure keeps hub values past the next poll."""
 
 # A filter reset is verified by reading the unit back this often.
 FILTER_RESET_VERIFY_ATTEMPTS: Final = 3

@@ -1098,7 +1098,8 @@
     },
     "error": {
       "dewpoint_one_source": "Escolha apenas uma origem: uma entidade de bloqueio, uma entidade de regulador ou os quatro sensores.",
-      "dewpoint_four_sensors": "Os quatro sensores (temperatura e humidade interiores e exteriores) são necessários em conjunto."
+      "dewpoint_four_sensors": "Os quatro sensores (temperatura e humidade interiores e exteriores) são necessários em conjunto.",
+      "radon_hysteresis_too_high": "A histerese tem de ser inferior ao limiar de alarme."
     },
     "abort": {
       "no_units": "Esta conta não tem unidades para configurar",

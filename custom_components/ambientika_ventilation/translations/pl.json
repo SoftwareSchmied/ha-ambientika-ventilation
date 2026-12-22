@@ -1098,7 +1098,8 @@
     },
     "error": {
       "dewpoint_one_source": "Wybierz tylko jedno źródło: encję blokady, encję regulatora lub cztery czujniki.",
-      "dewpoint_four_sensors": "Cztery czujniki (temperatura i wilgotność wewnątrz i na zewnątrz) są potrzebne razem."
+      "dewpoint_four_sensors": "Cztery czujniki (temperatura i wilgotność wewnątrz i na zewnątrz) są potrzebne razem.",
+      "radon_hysteresis_too_high": "Histereza musi być mniejsza niż próg alarmu."
     },
     "abort": {
       "no_units": "To konto nie ma urządzeń do skonfigurowania",

@@ -1098,7 +1098,8 @@
     },
     "error": {
       "dewpoint_one_source": "Tria només un origen: una entitat de bloqueig, una entitat de regulador o els quatre sensors.",
-      "dewpoint_four_sensors": "Els quatre sensors (temperatura i humitat interiors i exteriors) calen junts."
+      "dewpoint_four_sensors": "Els quatre sensors (temperatura i humitat interiors i exteriors) calen junts.",
+      "radon_hysteresis_too_high": "La histèresi ha de ser inferior al llindar d'alarma."
     },
     "abort": {
       "no_units": "Aquest compte no té unitats per configurar",

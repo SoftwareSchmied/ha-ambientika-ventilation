@@ -415,7 +415,7 @@ class NeuraCellController:
             self._flags.radon_value_alarm = True
         elif (
             self._flags.radon_value_alarm
-            and level <= clear_at
+            and (level <= clear_at if cfg.radon_hysteresis > 0 else level < clear_at)
             and not self._source_missing(now)
         ):
             LOGGER.warning("Radon %.0f Bq/m3 is back to safe: protection off", level)
@@ -637,6 +637,7 @@ class NeuraCellController:
                 )
                 self._drop(serial)
                 return None
+        hold.from_disk = False
         if not hold.restoring:
             hold.restoring = True
             hold.attempts = 0

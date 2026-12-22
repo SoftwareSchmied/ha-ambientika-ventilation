@@ -1098,7 +1098,8 @@
     },
     "error": {
       "dewpoint_one_source": "Vælg kun én kilde: en blokeringsentitet, en regulatorentitet eller de fire sensorer.",
-      "dewpoint_four_sensors": "De fire sensorer (temperatur og luftfugtighed indenfor og udenfor) er nødvendige sammen."
+      "dewpoint_four_sensors": "De fire sensorer (temperatur og luftfugtighed indenfor og udenfor) er nødvendige sammen.",
+      "radon_hysteresis_too_high": "Hysteresen skal være mindre end alarmgrænsen."
     },
     "abort": {
       "no_units": "Denne konto har ingen enheder at konfigurere",

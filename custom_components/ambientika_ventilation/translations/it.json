@@ -1098,7 +1098,8 @@
     },
     "error": {
       "dewpoint_one_source": "Scelga una sola fonte: un'entità di blocco, un'entità del regolatore oppure i quattro sensori.",
-      "dewpoint_four_sensors": "I quattro sensori (temperatura e umidità interne ed esterne) sono necessari insieme."
+      "dewpoint_four_sensors": "I quattro sensori (temperatura e umidità interne ed esterne) sono necessari insieme.",
+      "radon_hysteresis_too_high": "L'isteresi deve essere inferiore alla soglia di allarme."
     },
     "abort": {
       "no_units": "Questo account non ha unità da configurare",

@@ -1098,7 +1098,8 @@
     },
     "error": {
       "dewpoint_one_source": "Izvēlieties tikai vienu avotu: bloķēšanas entītiju, kontroliera entītiju vai četrus sensorus.",
-      "dewpoint_four_sensors": "Četri sensori (telpu un āra temperatūra un mitrums) ir nepieciešami kopā."
+      "dewpoint_four_sensors": "Četri sensori (telpu un āra temperatūra un mitrums) ir nepieciešami kopā.",
+      "radon_hysteresis_too_high": "Histerēzei jābūt mazākai par trauksmes slieksni."
     },
     "abort": {
       "no_units": "Šajā kontā nav iekārtu, ko konfigurēt",

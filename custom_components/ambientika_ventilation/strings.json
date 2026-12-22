@@ -1098,7 +1098,8 @@
     },
     "error": {
       "dewpoint_one_source": "Choose only one source: a block entity, a controller entity, or the four sensors.",
-      "dewpoint_four_sensors": "The four sensors (indoor and outdoor temperature and humidity) are needed together."
+      "dewpoint_four_sensors": "The four sensors (indoor and outdoor temperature and humidity) are needed together.",
+      "radon_hysteresis_too_high": "The hysteresis must be smaller than the alarm threshold."
     },
     "abort": {
       "no_units": "This account has no units to configure",

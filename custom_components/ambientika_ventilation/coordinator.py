@@ -53,6 +53,7 @@ from .api import (
 )
 from .const import (
     API_TO_HA,
+    CLOUD_HOLD_MARGIN_S,
     CONF_AVAILABILITY_FAILURE_THRESHOLD,
     CONF_COMMAND_COALESCE_MS,
     CONF_FILTER_ACK_TTL_DAYS,
@@ -541,6 +542,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 # keep their last values until the threshold is reached.
                 self.tolerated_failures += 1
                 self._poll_tolerated = True
+                self._hold_hub_cloud()
                 LOGGER.debug(
                     "Ambientika poll failed (%d of %d tolerated): %s",
                     self.consecutive_failures,
@@ -549,12 +551,29 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
                 )
                 assert self.data is not None
                 return self.data
+            self._hold_hub_cloud(release=True)
             raise
         self.consecutive_failures = 0
         self._unexpected_logged = False
         self._apply_interval()
         self._publish_poll(data)
         return data
+
+    def _hold_hub_cloud(self, release: bool = False) -> None:
+        """Keep hub values as long as a tolerated failure keeps the entities.
+
+        The hub's cloud freshness knows neither the backoff nor the failure
+        threshold, so it would turn unavailable earlier than the other entities.
+        The hold lasts until the next poll is due plus its time budget; the
+        next failure beyond the threshold releases it.
+        """
+        if self.hub is None:
+            return
+        if release:
+            self.hub.hold_cloud(None)
+            return
+        interval = (self.update_interval or self.base_interval).total_seconds()
+        self.hub.hold_cloud(time.monotonic() + interval + CLOUD_HOLD_MARGIN_S)
 
     def _tolerated(self) -> bool:
         """Return whether a failed poll keeps the previous data available.
@@ -604,6 +623,7 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         hub = self.hub
         if hub is None:
             return
+        hub.hold_cloud(None, at=now)
         hub.update_cloud_health(self.cloud_health(), at=now)
         hub.update_cloud(
             replace(data, failed_devices=data.failed_devices | data.offline_devices),
@@ -692,6 +712,9 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             causes = "; ".join(self._cycle_causes) or "no usable status packets"
             # A unit without power is not a cloud outage: keep the normal pace.
             self._cycle_outage = not failed_devices <= self._cycle_offline
+            if not self._cycle_outage and self.hub is not None:
+                # The cloud answered; only the units are off.
+                self.hub.cloud_answered()
             raise update_failed(f"No Ambientika device status could be read ({causes})")
 
         # Offline devices are logged separately on their own transitions.
@@ -974,6 +997,9 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         changes = self._diff_devices(self._known_devices, devices)
         removed = set(self._known_devices) - set(devices)
         self._known_devices = devices
+        # A unit that is known again may go missing a second time and must then
+        # trigger another early discovery.
+        self._unknown_batch_serials -= set(devices)
         self._forget_units(removed)
         for serial, device in devices.items():
             self.firmware_history.setdefault(serial, [self._firmware_entry(device)])

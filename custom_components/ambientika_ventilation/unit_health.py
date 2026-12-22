@@ -32,7 +32,8 @@ class UnitReadStats:
         """Return the length of the last finished outage in seconds."""
         if self.last_outage_start is None or self.last_outage_end is None:
             return None
-        return round((self.last_outage_end - self.last_outage_start).total_seconds())
+        length = (self.last_outage_end - self.last_outage_start).total_seconds()
+        return max(round(length), 0)
 
     def attributes(self) -> dict[str, Any]:
         """Return the outage description as entity attributes (ISO times)."""

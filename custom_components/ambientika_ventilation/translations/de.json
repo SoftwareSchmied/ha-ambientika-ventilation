@@ -1098,7 +1098,8 @@
     },
     "error": {
       "dewpoint_one_source": "Wähle nur eine Quelle: eine Sperr-Entität, eine Regler-Entität oder die vier Sensoren.",
-      "dewpoint_four_sensors": "Die vier Sensoren (Innen- und Außentemperatur und -feuchte) werden zusammen gebraucht."
+      "dewpoint_four_sensors": "Die vier Sensoren (Innen- und Außentemperatur und -feuchte) werden zusammen gebraucht.",
+      "radon_hysteresis_too_high": "Die Hysterese muss kleiner als der Alarmschwellenwert sein."
     },
     "abort": {
       "no_units": "Dieses Konto hat keine Geräte zum Einstellen",

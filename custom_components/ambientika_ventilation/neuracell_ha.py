@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import time
 from collections.abc import Mapping
 from datetime import datetime, timedelta
@@ -228,7 +229,8 @@ def read_radon(state: State | None) -> float | None:
     if number is None or number < 0 or state is None:
         return None
     unit = str(state.attributes.get("unit_of_measurement") or "").lower()
-    return number * PICOCURIE_PER_LITER_IN_BQ if unit == "pci/l" else number
+    result = number * PICOCURIE_PER_LITER_IN_BQ if unit == "pci/l" else number
+    return result if math.isfinite(result) else None
 
 
 def read_temperature(state: State | None) -> float | None:
@@ -240,8 +242,9 @@ def read_temperature(state: State | None) -> float | None:
 
 
 def read_humidity(state: State | None) -> float | None:
-    """Return a relative humidity in percent, or None."""
-    return parse_number(_state_value(state))
+    """Return a relative humidity in percent, or None outside 0 to 100."""
+    value = parse_number(_state_value(state))
+    return value if value is not None and 0 <= value <= 100 else None
 
 
 class NeuraCellManager:
