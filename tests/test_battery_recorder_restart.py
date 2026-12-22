@@ -163,13 +163,6 @@ async def stop_after_33_minutes(
     return seen
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-RECORDER-01: the held back counters are flushed after the platforms "
-        "unloaded, so the exact value never reaches the database on unload"
-    ),
-)
 async def test_unloading_writes_the_exact_counters_to_the_database(
     recorder_mock,
     hass,
@@ -305,13 +298,6 @@ async def test_the_last_contact_survives_a_restart_during_an_outage(
         assert now.attributes.get("last_contact") == state.attributes["last_contact"]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-RECORDER-02: a sensor restored as on that is off after the start has "
-        "no last_contact; the restored last_reported is not used"
-    ),
-)
 async def test_a_unit_that_is_dark_after_the_restart_names_its_last_contact(
     recorder_mock,
     hass,

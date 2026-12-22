@@ -90,9 +90,18 @@ without a real input change, and a test checks that ten minutes of unchanged
 data produce no state change (see "Recorder budget" in
 [ENTITIES.md](ENTITIES.md)). The remaining changes are real measurements:
 
-- **Direction** (`direction`, `running`): changes at every reversal of a running
-  unit, that is every time the fan stops and restarts in the other direction.
-  It needs local reception and exists only for units whose zone sends frames.
+- **Reversal states** (`direction`, `physical_stage`, `running`,
+  `running_local` and `measurement_context`): a unit in heat recovery reverses
+  its fan about every 70 seconds and stops for about 10 seconds each time. Each
+  of these five states changes with it, which is about 100 rows per hour and
+  state for every unit in heat recovery. `direction`, `physical_stage` and
+  `running` are enabled by default (the first two need local reception and
+  exist only for units whose zone sends frames); `running_local` exists with
+  the option "Create raw source variants" and `measurement_context` is
+  disabled by default, both only add rows once you enable them. They are
+  physical states and are deliberately not smoothed; exclude the ones you do not
+  need from the recorder (see below). A unit that is not in heat recovery
+  changes them far less often.
 - **Signal strength** (`signal_strength`, `signal_strength_dbm`): follows the
   radio level of the unit. Disabled by default.
 - **Raw humidity** (`humidity_raw`) and the temperature and humidity readings:
