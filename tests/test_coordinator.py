@@ -29,7 +29,8 @@ from homeassistant.exceptions import (
     ServiceValidationError,
 )
 from homeassistant.helpers.update_coordinator import UpdateFailed
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from .ha_testing import MockConfigEntry
 
 
 async def test_coordinator_discovers_multiple_devices(
@@ -186,7 +187,7 @@ async def test_write_rejects_setting_disabled_for_mode(
     with pytest.raises(ServiceValidationError) as error:
         await coordinator.async_write_state("AABBCCDDEEFF", fan_speed="High")
 
-    assert error.value.translation_key == "setting_unavailable"
+    assert error.value.translation_key == "setting_unavailable_fan_speed"
 
 
 async def test_write_rejects_controls_with_bad_filter(
@@ -492,6 +493,8 @@ async def test_filter_reset_updates_data_and_auth_failure_reauthenticates(hass) 
     }
 
     await coordinator.async_reset_filter("serial")
+    for task in list(coordinator._filter_reset_tasks.values()):
+        await task
     assert coordinator.data.devices["serial"].status.filter_status == "Good"
 
     api.async_reset_filter.side_effect = AmbientikaAuthError

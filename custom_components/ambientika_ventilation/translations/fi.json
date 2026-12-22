@@ -1,0 +1,1320 @@
+{
+  "title": "Ambientika Integration",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Yhdistä Ambientikaan",
+        "description": "Anna Ambientika-sovelluksessa käyttämäsi kirjautumistiedot.",
+        "data": {
+          "username": "Sähköpostiosoite",
+          "password": "Salasana",
+          "token_only": "Älä tallenna salasanaa"
+        },
+        "data_description": {
+          "username": "Ambientika-sovellukseen rekisteröity sähköpostiosoite.",
+          "password": "Ambientika-pilvitilin salasana.",
+          "token_only": "Tallenna vain uusittavissa oleva käyttöoikeustunnus. Salasana ei tallennu Home Assistantin tallennustilaan. Jos tunnusta ei voi uusia ajoissa, sinua pyydetään kirjautumaan uudelleen. Home Assistantin on oltava käynnissä vähintään kerran muutaman kuukauden välein."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Yhdistä Ambientika uudelleen",
+        "description": "Palauta käyttöoikeus antamalla voimassa olevat Ambientika-kirjautumistiedot.",
+        "data": {
+          "username": "Sähköpostiosoite",
+          "password": "Salasana",
+          "token_only": "Älä tallenna salasanaa"
+        },
+        "data_description": {
+          "username": "Ambientika-sovellukseen rekisteröity sähköpostiosoite.",
+          "password": "Ambientika-pilvitilin nykyinen salasana.",
+          "token_only": "Tallenna vain uusittavissa oleva käyttöoikeustunnus. Salasana ei tallennu Home Assistantin tallennustilaan. Jos tunnusta ei voi uusia ajoissa, sinua pyydetään kirjautumaan uudelleen. Home Assistantin on oltava käynnissä vähintään kerran muutaman kuukauden välein."
+        }
+      },
+      "reconfigure": {
+        "title": "Päivitä Ambientika-kirjautumistiedot",
+        "description": "Anna saman Ambientika-tilin nykyiset kirjautumistiedot.",
+        "data": {
+          "username": "Sähköpostiosoite",
+          "password": "Salasana",
+          "token_only": "Älä tallenna salasanaa"
+        },
+        "data_description": {
+          "username": "Ambientika-sovellukseen rekisteröity sähköpostiosoite.",
+          "password": "Ambientika-pilvitilin nykyinen salasana.",
+          "token_only": "Tallenna vain uusittavissa oleva käyttöoikeustunnus. Salasana ei tallennu Home Assistantin tallennustilaan. Jos tunnusta ei voi uusia ajoissa, sinua pyydetään kirjautumaan uudelleen. Home Assistantin on oltava käynnissä vähintään kerran muutaman kuukauden välein."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Yhteyden muodostaminen Ambientika-pilveen epäonnistui",
+      "invalid_auth": "Kirjautumistiedot ovat virheelliset",
+      "invalid_response": "Ambientika-pilvi palautti virheellisen vastauksen",
+      "no_devices": "Tililtä ei löytynyt tuettuja laitteita",
+      "wrong_account": "Nämä kirjautumistiedot kuuluvat toiselle tilille",
+      "unknown": "Odottamaton virhe"
+    },
+    "abort": {
+      "already_configured": "Tämä Ambientika-tili on jo määritetty",
+      "reauth_successful": "Todennus uusittiin onnistuneesti",
+      "reconfigure_successful": "Kirjautumistiedot päivitettiin onnistuneesti",
+      "already_in_progress": "Tämän integraation asennus on jo käynnissä"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Ilmanvaihtolaitteella ei ole luettavaa tilaa."
+    },
+    "device_not_controllable": {
+      "message": "Vain vyöhykkeen master-laitteita voi ohjata."
+    },
+    "controls_locked_filter": {
+      "message": "Laitteen ohjaimet on lukittu, kunnes suodattimen tila nollataan."
+    },
+    "controls_locked_schedule": {
+      "message": "Poista viikkoaikataulu käytöstä ennen manuaalisten asetusten muuttamista."
+    },
+    "unsupported_operating_mode": {
+      "message": "Laitetyyppi ei tue käyttötilaa {mode}."
+    },
+    "setting_unavailable_fan_speed": {
+      "message": "Asetusta ”Tuulettimen nopeus” ei voi muuttaa tilassa {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Asetusta ”Kosteustavoite” ei voi muuttaa tilassa {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Asetusta ”Hämäräanturi” ei voi muuttaa tilassa {mode}."
+    },
+    "schedule_unsupported": {
+      "message": "Tämä laite ei tue viikkoaikataulua."
+    },
+    "incomplete_writable_state": {
+      "message": "Laite ei ilmoittanut täydellistä kirjoitettavaa tilaa."
+    },
+    "cloud_command_failed": {
+      "message": "Ambientika-pilvi ei hyväksynyt komentoa."
+    },
+    "filter_reset_failed": {
+      "message": "Suodattimen tilaa ei voitu nollata Ambientika-pilven kautta."
+    },
+    "unsupported_preset_mode": {
+      "message": "Tuuletinasetusta {preset} ei tueta."
+    },
+    "invalid_fan_percentage": {
+      "message": "Tuulettimen prosenttiarvon on oltava välillä 1–100."
+    },
+    "unsupported_select_option": {
+      "message": "Vaihtoehtoa {option} ei tueta."
+    },
+    "device_offline": {
+      "message": "Ilmanvaihtolaite ei vastannut komentoon. Tarkista, että se on verkossa Ambientika-sovelluksessa."
+    },
+    "auth_failed": {
+      "message": "Ambientika-pilvi hylkäsi tallennetut kirjautumistiedot. Todenna integraatio uudelleen."
+    },
+    "set_state_empty": {
+      "message": "Aseta vähintään yksi arvo."
+    },
+    "update_failed": {
+      "message": "Päivitys Ambientika-pilvestä epäonnistui: {details}"
+    },
+    "schedule_read_only": {
+      "message": "Tämän laitteen viikkoaikataulu on vain luku -tilassa. Tilillä on oltava viikkoajastus-ominaisuus, ja laitteen on ilmoitettava aikataulu."
+    },
+    "schedule_write_failed": {
+      "message": "Ambientika-pilvi ei hyväksynyt aikataulun muutosta."
+    },
+    "schedule_invalid_id": {
+      "message": "{value} ei ole kelvollinen tunniste."
+    },
+    "schedule_invalid_day": {
+      "message": "{value} ei ole kelvollinen viikonpäivä."
+    },
+    "schedule_invalid_time": {
+      "message": "Kentän {field} ajan on oltava kellonaika ilman sekunteja, esimerkiksi 07:30."
+    },
+    "schedule_time_order": {
+      "message": "Alkuajan on oltava ennen loppuaikaa samana päivänä. Aikavälit eivät voi ylittää keskiyötä."
+    },
+    "schedule_invalid_value": {
+      "message": "Arvo {value} ei ole sallittu kentälle {field} aikavälissä."
+    },
+    "time_slot_overlap": {
+      "message": "Aikaväli on päällekkäinen toisen saman päivän aikavälin kanssa."
+    },
+    "time_slot_not_found": {
+      "message": "Tätä aikaväliä ei ole."
+    },
+    "time_slot_incomplete": {
+      "message": "Uusi aikaväli tarvitsee päivän, alkuajan, loppuajan ja käyttötilan."
+    },
+    "clear_schedule_not_confirmed": {
+      "message": "Ota vahvistus käyttöön poistaaksesi kaikki aikavälit."
+    },
+    "calendar_event_not_weekly": {
+      "message": "Vain viikoittain omana viikonpäivänään toistuvat tapahtumat voidaan tallentaa aikaväliksi, ilman päättymispäivää, toistokertoja tai väliä."
+    },
+    "calendar_event_not_representable": {
+      "message": "Aikaväli alkaa ja päättyy samana päivänä täydellä minuutilla. Koko päivän tapahtumia ei voi tallentaa."
+    },
+    "calendar_event_mode_missing": {
+      "message": "Mainitse käyttötila tapahtuman otsikossa (esimerkiksi Yö) tai kirjoita kuvaukseen mode: night."
+    },
+    "calendar_recurrence_unsupported": {
+      "message": "Yksittäistä esiintymää ei voi muuttaa. Muokkaa tai poista koko viikoittainen tapahtuma."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Ota vahvistus käyttöön korvataksesi kohdepäivien aikavälit."
+    },
+    "copy_day_no_target": {
+      "message": "Valitse vähintään yksi kohdepäivä."
+    },
+    "copy_day_same_day": {
+      "message": "Lähdepäivä ei voi olla myös kohdepäivä."
+    },
+    "copy_day_no_slots": {
+      "message": "Lähdepäivällä ei ole kopioitavia aikavälejä."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "Päivän kopiointi epäonnistui, eikä aiempia aikavälejä voitu palauttaa kokonaan. Tarkista aikataulu Ambientika-sovelluksesta."
+    },
+    "rename_name_empty": {
+      "message": "Uusi nimi ei voi olla tyhjä."
+    },
+    "rename_name_too_long": {
+      "message": "Uudessa nimessä voi olla enintään 50 merkkiä."
+    },
+    "rename_target_unknown": {
+      "message": "Pilvi ei ilmoittanut tunnistetta tämän laitteen kohteelle {kind}. Yritä uudelleen seuraavan laitehaun jälkeen."
+    },
+    "rename_no_target": {
+      "message": "Valitse Ambientika-laitteen entiteetti, laite tai alue."
+    },
+    "rename_one_target": {
+      "message": "Valitse kohde, joka johtaa kutsua kohden täsmälleen yhteen laitteeseen, vyöhykkeeseen tai kotiin. Aluetta, jolla on useita laitteita, ei voi käyttää laitteen nimeämiseen uudelleen."
+    },
+    "rename_rejected": {
+      "message": "Ambientika-pilvi hylkäsi uuden nimen."
+    },
+    "cloud_unreachable": {
+      "message": "Ambientika-pilveen ei saatu yhteyttä. Yritä myöhemmin uudelleen."
+    },
+    "write_cancelled": {
+      "message": "Integraatio ladattiin uudelleen komentoa lähetettäessä. Tarkista laitteen tila ja yritä uudelleen."
+    },
+    "duplicate_account": {
+      "message": "Tämä Ambientika-tili on jo otettu käyttöön toisessa merkinnässä. Poista tämä merkintä."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Ambientika-pilveen ei saatu yhteyttä. Aikataulu on voinut muuttua; tarkista se ennen kuin yrität uudelleen."
+    },
+    "rename_failed": {
+      "message": "Ambientika-pilveen ei saatu yhteyttä nimen muuttamiseksi. Yritä myöhemmin uudelleen."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Ilmanvaihto",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "night": "Yö"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Lämpötila"
+      },
+      "humidity": {
+        "name": "Ilmankosteus"
+      },
+      "signal_strength": {
+        "name": "Signaalin voimakkuus"
+      },
+      "air_quality": {
+        "name": "Ilmanlaatu",
+        "state": {
+          "very_good": "Erittäin hyvä",
+          "good": "Hyvä",
+          "medium": "Kohtalainen",
+          "poor": "Heikko",
+          "bad": "Huono"
+        }
+      },
+      "filter_status": {
+        "name": "Suodattimen tila",
+        "state": {
+          "good": "OK",
+          "medium": "Likainen",
+          "bad": "Vaatii puhdistusta"
+        }
+      },
+      "packet_type": {
+        "name": "Pakettityyppi"
+      },
+      "last_operating_mode": {
+        "name": "Viimeisin käyttötila",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automaattinen",
+          "heat_recovery": "Lämmöntalteenotto",
+          "night": "Yö",
+          "away": "Poissa",
+          "surveillance": "Valvonta",
+          "timed_extraction": "Ajastettu poisto",
+          "extraction": "Poisto",
+          "intake": "Tuloilma",
+          "master_slave_flow": "Virtaus Master–Slave",
+          "slave_master_flow": "Virtaus Slave–Master",
+          "off": "Pois",
+          "turbo": "Turbo (vanha)"
+        }
+      },
+      "device_type": {
+        "name": "Laitetyyppi"
+      },
+      "device_subtype": {
+        "name": "Laitteen alatyyppi"
+      },
+      "device_role": {
+        "name": "Laitteen rooli",
+        "state": {
+          "master": "Master",
+          "slave_equal_master": "Slave samoin kuin Master",
+          "slave_opposite_master": "Slave vastakkain Masterin kanssa",
+          "not_configured": "Ei määritetty"
+        }
+      },
+      "installation": {
+        "name": "Asennus"
+      },
+      "micro_firmware": {
+        "name": "Ohjaimen laiteohjelmisto"
+      },
+      "radio_firmware": {
+        "name": "Radion laiteohjelmisto"
+      },
+      "radio_at_firmware": {
+        "name": "Radion AT-laiteohjelmisto"
+      },
+      "house": {
+        "name": "Koti"
+      },
+      "zone": {
+        "name": "Vyöhyke"
+      },
+      "room": {
+        "name": "Huone"
+      },
+      "device_id": {
+        "name": "Pilven laitetunniste"
+      },
+      "house_id": {
+        "name": "Pilven kotitunniste"
+      },
+      "room_id": {
+        "name": "Pilven huonetunniste"
+      },
+      "zone_id": {
+        "name": "Pilven vyöhyketunniste"
+      },
+      "zone_index": {
+        "name": "Vyöhykkeen indeksi"
+      },
+      "schedule_entries": {
+        "name": "Aikataulumerkinnät"
+      },
+      "direction": {
+        "name": "Fyysinen suunta",
+        "state": {
+          "stopped": "Pysäytetty",
+          "exhaust": "Poisto",
+          "intake": "Tuloilma"
+        }
+      },
+      "physical_stage": {
+        "name": "Tuulettimen fyysinen taso",
+        "state": {
+          "night": "Yö",
+          "low": "Matala",
+          "medium": "Keskitaso",
+          "high": "Korkea"
+        }
+      },
+      "coupling": {
+        "name": "Vyöhykkeiden kytkentä",
+        "state": {
+          "idle": "Lepotilassa",
+          "opposite": "Vastakkainen",
+          "same": "Sama"
+        }
+      },
+      "data_source": {
+        "name": "Tietolähde",
+        "state": {
+          "local_udp": "Paikallinen (UDP)",
+          "cloud": "Pilvi",
+          "degraded": "Heikentynyt",
+          "offline": "Ei yhteyttä"
+        }
+      },
+      "cloud_consecutive_failures": {
+        "name": "Pilven peräkkäiset virheet"
+      },
+      "cloud_success_rate": {
+        "name": "Pilven onnistumisprosentti"
+      },
+      "cloud_last_latency": {
+        "name": "Pilven viimeisin viive"
+      },
+      "cloud_last_failure_kind": {
+        "name": "Pilven viimeisimmän virheen laji"
+      },
+      "operating_hours": {
+        "name": "Käyttötunnit"
+      },
+      "on_hours": {
+        "name": "Päällä-tunnit"
+      },
+      "operating_hours_today": {
+        "name": "Käyttötunnit tänään"
+      },
+      "runtime_mode_smart": {
+        "name": "Käyntiaika Smart"
+      },
+      "runtime_mode_auto": {
+        "name": "Käyntiaika Automaattinen"
+      },
+      "runtime_mode_heat_recovery": {
+        "name": "Käyntiaika Lämmöntalteenotto"
+      },
+      "runtime_mode_night": {
+        "name": "Käyntiaika Yö"
+      },
+      "runtime_mode_away": {
+        "name": "Käyntiaika Poissa"
+      },
+      "runtime_mode_surveillance": {
+        "name": "Käyntiaika Valvonta"
+      },
+      "runtime_mode_timed_extraction": {
+        "name": "Käyntiaika Ajastettu poisto"
+      },
+      "runtime_mode_extraction": {
+        "name": "Käyntiaika Poisto"
+      },
+      "runtime_mode_intake": {
+        "name": "Käyntiaika Tuloilma"
+      },
+      "runtime_mode_master_slave_flow": {
+        "name": "Käyntiaika Virtaus Master–Slave"
+      },
+      "runtime_mode_slave_master_flow": {
+        "name": "Käyntiaika Virtaus Slave–Master"
+      },
+      "runtime_mode_off": {
+        "name": "Pois-aika"
+      },
+      "runtime_mode_turbo": {
+        "name": "Käyntiaika Turbo"
+      },
+      "runtime_stage_night": {
+        "name": "Käyntiaika taso Yö"
+      },
+      "runtime_stage_low": {
+        "name": "Käyntiaika taso Matala"
+      },
+      "runtime_stage_medium": {
+        "name": "Käyntiaika taso Keskitaso"
+      },
+      "runtime_stage_high": {
+        "name": "Käyntiaika taso Korkea"
+      },
+      "runtime_stage_turbo": {
+        "name": "Käyntiaika taso Turbo"
+      },
+      "runtime_direction_exhaust": {
+        "name": "Käyntiaika poisto (suunta)"
+      },
+      "runtime_direction_intake": {
+        "name": "Käyntiaika tuloilma (suunta)"
+      },
+      "runtime_direction_stopped": {
+        "name": "Käyntiaika pysäytetty tai suunnanvaihdossa"
+      },
+      "reversals": {
+        "name": "Suunnanvaihdot"
+      },
+      "heat_recovery_cycles": {
+        "name": "Lämmöntalteenottojaksot"
+      },
+      "half_cycle_duration": {
+        "name": "Puolijakson kesto"
+      },
+      "airflow": {
+        "name": "Ilmavirta"
+      },
+      "fresh_air_flow": {
+        "name": "Raikasilmavirta"
+      },
+      "air_volume": {
+        "name": "Siirretty ilmamäärä"
+      },
+      "air_change_rate": {
+        "name": "Ilmanvaihtuvuus"
+      },
+      "power_estimate": {
+        "name": "Arvioitu teho"
+      },
+      "energy_estimate": {
+        "name": "Arvioitu energia"
+      },
+      "heat_recovered_power": {
+        "name": "Talteen otettu lämpöteho"
+      },
+      "heat_recovered_energy": {
+        "name": "Talteen otettu lämpöenergia"
+      },
+      "ventilation_loss_power": {
+        "name": "Ilmanvaihdon lämpöhäviön teho"
+      },
+      "ventilation_loss_energy": {
+        "name": "Ilmanvaihdon lämpöhäviön energia"
+      },
+      "moisture_recovered": {
+        "name": "Talteen otettu kosteus"
+      },
+      "dew_point": {
+        "name": "Kastepiste"
+      },
+      "absolute_humidity": {
+        "name": "Absoluuttinen ilmankosteus"
+      },
+      "humidity_setpoint": {
+        "name": "Ilmankosteuden tavoitearvo"
+      },
+      "humidity_setpoint_distance": {
+        "name": "Ilmankosteuden etäisyys tavoitearvosta"
+      },
+      "comfort": {
+        "name": "Kosteusmukavuus",
+        "state": {
+          "too_dry": "Liian kuiva",
+          "dry": "Kuiva",
+          "comfortable": "Miellyttävä",
+          "humid": "Kostea",
+          "too_humid": "Liian kostea"
+        }
+      },
+      "room_temperature": {
+        "name": "Huoneen lämpötila (viimeisin kelvollinen)"
+      },
+      "room_humidity": {
+        "name": "Huoneen ilmankosteus (viimeisin kelvollinen)"
+      },
+      "measurement_context": {
+        "name": "Mittauksen konteksti",
+        "state": {
+          "stopped": "Pysäytetty",
+          "settling": "Tasaantumassa",
+          "exhaust": "Poisto",
+          "intake": "Tuloilma",
+          "reversing": "Suunnanvaihdossa",
+          "running": "Käynnissä",
+          "unknown": "Tuntematon"
+        }
+      },
+      "drying_potential": {
+        "name": "Kuivumispotentiaali"
+      },
+      "air_quality_index": {
+        "name": "Ilmanlaatuindeksi"
+      },
+      "filter_hours": {
+        "name": "Suodattimen käyttötunnit"
+      },
+      "filter_remaining_hours": {
+        "name": "Suodattimen jäljellä olevat tunnit"
+      },
+      "filter_alarm_predicted": {
+        "name": "Suodatinhälytys odotettavissa"
+      },
+      "filter_clean_due": {
+        "name": "Suodattimen puhdistus erääntyy"
+      },
+      "filter_replace_due": {
+        "name": "Suodattimen vaihto erääntyy"
+      },
+      "filter_last_reset": {
+        "name": "Suodatin nollattu viimeksi"
+      },
+      "filter_medium_hours": {
+        "name": "Suodattimen tunnit tasolla Keskitaso"
+      },
+      "filter_alarm_hours": {
+        "name": "Suodattimen tunnit hälytyksessä"
+      },
+      "smart_behaviour": {
+        "name": "Smart-toiminta",
+        "state": {
+          "idle": "Lepotilassa",
+          "heat_recovery": "Lämmöntalteenotto",
+          "night_heat_recovery": "Yölämmöntalteenotto",
+          "free_cooling": "Free cooling"
+        }
+      },
+      "timed_exhaust_ends": {
+        "name": "Ajastettu poisto päättyy"
+      },
+      "damper_state": {
+        "name": "Pellin tila",
+        "state": {
+          "closed": "Suljettu",
+          "opening": "Avautuu",
+          "open": "Auki",
+          "closing": "Sulkeutuu"
+        }
+      },
+      "humidity_alarm_duration": {
+        "name": "Kosteushälytyksen kesto"
+      },
+      "humidity_alarm_today": {
+        "name": "Kosteushälytys tänään"
+      },
+      "humidity_alarm_current": {
+        "name": "Kosteushälytys alkoi"
+      },
+      "night_alarm_duration": {
+        "name": "Yöhälytyksen kesto"
+      },
+      "night_alarm_today": {
+        "name": "Yöhälytys tänään"
+      },
+      "night_alarm_current": {
+        "name": "Yöhälytys alkoi"
+      },
+      "command_latency": {
+        "name": "Viimeisimmän komennon viive"
+      },
+      "command_latency_cloud": {
+        "name": "Komennon viive (pilvi)"
+      },
+      "command_latency_local": {
+        "name": "Komennon viive (paikallinen)"
+      },
+      "command_latency_average": {
+        "name": "Komennon keskimääräinen viive"
+      },
+      "commands_sent": {
+        "name": "Lähetetyt komennot"
+      },
+      "commands_confirmed": {
+        "name": "Vahvistetut komennot"
+      },
+      "commands_unconfirmed": {
+        "name": "Vahvistamattomat komennot"
+      },
+      "commands_rejected": {
+        "name": "Hylätyt komennot"
+      },
+      "zone_airflow": {
+        "name": "Vyöhykkeen ilmavirta"
+      },
+      "zone_power": {
+        "name": "Vyöhykkeen arvioitu teho"
+      },
+      "zone_energy": {
+        "name": "Vyöhykkeen arvioitu energia"
+      },
+      "zone_air_volume": {
+        "name": "Vyöhykkeen siirretty ilmamäärä"
+      },
+      "zone_running_units": {
+        "name": "Vyöhykkeen käynnissä olevat laitteet"
+      },
+      "zone_units": {
+        "name": "Vyöhykkeen laitteet"
+      },
+      "zone_heat_recovered_power": {
+        "name": "Vyöhykkeen talteen otettu lämpöteho"
+      },
+      "zone_heat_recovered_energy": {
+        "name": "Vyöhykkeen talteen otettu lämpöenergia"
+      },
+      "house_airflow": {
+        "name": "Kodin ilmavirta"
+      },
+      "house_power": {
+        "name": "Kodin arvioitu teho"
+      },
+      "house_energy": {
+        "name": "Kodin arvioitu energia"
+      },
+      "house_air_volume": {
+        "name": "Kodin siirretty ilmamäärä"
+      },
+      "house_running_units": {
+        "name": "Kodin käynnissä olevat laitteet"
+      },
+      "house_units": {
+        "name": "Kodin laitteet"
+      },
+      "house_heat_recovered_power": {
+        "name": "Kodin talteen otettu lämpöteho"
+      },
+      "house_heat_recovered_energy": {
+        "name": "Kodin talteen otettu lämpöenergia"
+      },
+      "outdoor_dew_point": {
+        "name": "Ulkoilman kastepiste"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Ulkoilman absoluuttinen kosteus"
+      },
+      "house_address": {
+        "name": "Kodin osoite"
+      },
+      "house_latitude": {
+        "name": "Kodin leveysaste"
+      },
+      "house_longitude": {
+        "name": "Kodin pituusaste"
+      },
+      "house_time_zone": {
+        "name": "Kodin aikavyöhyke"
+      },
+      "house_time": {
+        "name": "Kodin aika"
+      },
+      "filter_reset_status": {
+        "name": "Suodattimen nollauksen tila",
+        "state": {
+          "idle": "Lepotilassa",
+          "running": "Vahvistetaan",
+          "confirmed": "Vahvistettu",
+          "unconfirmed": "Ei vahvistettu",
+          "acknowledged": "Huolto tallennettu"
+        }
+      },
+      "filter_maintenance_since": {
+        "name": "Suodattimen huolto kirjattu"
+      },
+      "filter_maintenance_until": {
+        "name": "Suodattimen huolto voimassa asti"
+      },
+      "failed_readings": {
+        "name": "Epäonnistuneet lukemat"
+      },
+      "humidity_raw": {
+        "name": "Ilmankosteus (raaka)"
+      },
+      "temperature_avg": {
+        "name": "Lämpötila (keskiarvo)"
+      },
+      "humidity_avg": {
+        "name": "Ilmankosteus (keskiarvo)"
+      },
+      "fan_speed": {
+        "name": "Tuulettimen nopeus",
+        "state": {
+          "low": "Matala",
+          "medium": "Keskitaso",
+          "high": "Korkea",
+          "night": "Yö",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Signaalin voimakkuus (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Käyttötila (numero)"
+      },
+      "fan_speed_num": {
+        "name": "Tuulettimen nopeus (numero)"
+      },
+      "humidity_level_num": {
+        "name": "Kosteustavoite (numero)"
+      },
+      "filter_status_raw": {
+        "name": "Suodattimen tila (raaka)",
+        "state": {
+          "good": "OK",
+          "medium": "Likainen",
+          "bad": "Vaatii puhdistusta"
+        }
+      },
+      "filter_status_num": {
+        "name": "Suodattimen tila (numero)"
+      },
+      "last_operating_mode_num": {
+        "name": "Viimeisin käyttötila (numero)"
+      },
+      "light_sensor_level_num": {
+        "name": "Hämäräanturi (numero)"
+      },
+      "zone_operating_mode": {
+        "name": "Vyöhykkeen masterin käyttötila",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automaattinen",
+          "heat_recovery": "Lämmöntalteenotto",
+          "night": "Yö",
+          "away": "Poissa",
+          "surveillance": "Valvonta",
+          "timed_extraction": "Ajastettu poisto",
+          "extraction": "Poisto",
+          "intake": "Tuloilma",
+          "master_slave_flow": "Virtaus Master–Slave",
+          "slave_master_flow": "Virtaus Slave–Master",
+          "off": "Pois",
+          "turbo": "Turbo (vanha)"
+        }
+      },
+      "radon_level": {
+        "name": "Radontaso"
+      },
+      "dewpoint_indoor": {
+        "name": "Sisäilman kastepiste"
+      },
+      "dewpoint_outdoor": {
+        "name": "Ulkoilman kastepiste"
+      },
+      "operating_mode_reported": {
+        "name": "Käyttötila (ilmoitettu)",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automaattinen",
+          "heat_recovery": "Lämmöntalteenotto",
+          "night": "Yö",
+          "away": "Poissa",
+          "surveillance": "Valvonta",
+          "timed_extraction": "Ajastettu poisto",
+          "extraction": "Poisto",
+          "intake": "Tuloilma",
+          "master_slave_flow": "Virtaus Master–Slave",
+          "slave_master_flow": "Virtaus Slave–Master",
+          "off": "Pois",
+          "turbo": "Turbo (vanha)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Kosteustavoite (ilmoitettu)",
+        "state": {
+          "dry": "Matala (40 %)",
+          "normal": "Keskitaso (60 %)",
+          "moist": "Korkea (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Hämäräanturi (ilmoitettu)",
+        "state": {
+          "off": "Pois",
+          "low": "Matala herkkyys",
+          "medium": "Korkea herkkyys",
+          "not_available": "Ei saatavilla"
+        }
+      }
+    },
+    "binary_sensor": {
+      "humidity_alarm": {
+        "name": "Kosteushälytys"
+      },
+      "filter_problem": {
+        "name": "Suodatin vaatii huomiota"
+      },
+      "night": {
+        "name": "Yö havaittu"
+      },
+      "schedule": {
+        "name": "Aikataulu"
+      },
+      "cloud_connection": {
+        "name": "Pilviyhteys"
+      },
+      "local_connection": {
+        "name": "Paikallinen yhteys"
+      },
+      "power": {
+        "name": "Virta"
+      },
+      "power_cloud": {
+        "name": "Virta (pilvi)"
+      },
+      "power_local": {
+        "name": "Virta (paikallinen)"
+      },
+      "running": {
+        "name": "Käynnissä"
+      },
+      "running_cloud": {
+        "name": "Käynnissä (pilvi)"
+      },
+      "running_local": {
+        "name": "Käynnissä (paikallinen)"
+      },
+      "cloud_reachable": {
+        "name": "Pilvi tavoitettavissa"
+      },
+      "measurement_valid": {
+        "name": "Mittaus edustava"
+      },
+      "outdoor_humidifies": {
+        "name": "Ulkoilma kosteuttaisi"
+      },
+      "humidity_exhaust_active": {
+        "name": "Kosteuspoisto aktiivinen"
+      },
+      "night_reduction_active": {
+        "name": "Yövähennys aktiivinen"
+      },
+      "timed_exhaust_active": {
+        "name": "Ajastettu poisto aktiivinen"
+      },
+      "free_cooling_active": {
+        "name": "Free cooling aktiivinen"
+      },
+      "radon_protection": {
+        "name": "Radonsuojaus aktiivinen"
+      },
+      "radon_meter_connected": {
+        "name": "Radonmittari yhdistetty"
+      },
+      "dewpoint_block": {
+        "name": "Ilmanvaihto estetty (kastepiste)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Kastepistesäädin yhdistetty"
+      },
+      "dewpoint_fallback": {
+        "name": "Varailmanvaihto aktiivinen"
+      }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Käyttötila",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automaattinen",
+          "heat_recovery": "Lämmöntalteenotto",
+          "night": "Yö",
+          "away": "Poissa",
+          "surveillance": "Valvonta",
+          "timed_extraction": "Ajastettu poisto",
+          "extraction": "Poisto",
+          "intake": "Tuloilma",
+          "master_slave_flow": "Virtaus Master–Slave",
+          "slave_master_flow": "Virtaus Slave–Master",
+          "off": "Pois"
+        }
+      },
+      "humidity_level": {
+        "name": "Kosteustavoite",
+        "state": {
+          "dry": "Matala (40 %)",
+          "normal": "Keskitaso (60 %)",
+          "moist": "Korkea (75 %)"
+        }
+      },
+      "light_sensor_level": {
+        "name": "Hämäräanturi",
+        "state": {
+          "off": "Pois",
+          "low": "Matala herkkyys",
+          "medium": "Korkea herkkyys"
+        }
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Aikataulun ohjaus"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Nollaa suodattimen tila"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Aikataulu"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Smart",
+              "auto": "Automaattinen",
+              "heat_recovery": "Lämmöntalteenotto",
+              "night": "Yö",
+              "away": "Poissa",
+              "surveillance": "Valvonta",
+              "timed_extraction": "Ajastettu poisto",
+              "extraction": "Poisto",
+              "intake": "Tuloilma",
+              "master_slave_flow": "Virtaus Master–Slave",
+              "slave_master_flow": "Virtaus Slave–Master"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Matala",
+              "medium": "Keskitaso",
+              "high": "Korkea",
+              "night": "Yö",
+              "turbo": "Turbo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ambientika-asetukset",
+        "description": "Valitse, mitä asetuksia haluat muuttaa. Jokainen sivu tallennetaan erikseen.",
+        "menu_options": {
+          "general": "Yleiset",
+          "averaging": "Keskiarvo laitekohtaisesti",
+          "radon": "NeuraCell-X-radonsuojaus",
+          "dewpoint": "NeuraCell-X-kastepisteen säätö"
+        }
+      },
+      "volumes": {
+        "title": "Huonetilavuudet",
+        "description": "Valinnainen: anna kunkin laitteen palvelemaan huoneen ilmatilavuus yksikössä m³. Sitä käytetään ilmanvaihtuvuuden laskemiseen. Jätä kenttä tyhjäksi, jos haluat ohittaa laitteen."
+      },
+      "general": {
+        "title": "Ambientika-asetukset",
+        "description": "Valitse, kuinka usein Ambientika-pilveltä kysytään tietoja. Laite ilmoittaa noin 30 sekunnin välein, joten lyhyemmät välit eivät tuo mitään lisää. Komennon jälkeen integraatio kysyy 30 sekunnin välein kolmen minuutin ajan ja hidastuu automaattisesti, kun pilveä ei tavoiteta. Paikallinen UDP-vastaanotto lisää reaaliaikaisia arvoja laitteiden lähetyksistä verkossasi. Ulkolähde ja suodattimen perusta ohjaavat johdettuja arvoja; seuraava vaihe kysyy huonetilavuudet.",
+        "data": {
+          "scan_interval": "Kyselyväli",
+          "local_udp": "Paikallinen UDP-vastaanotto",
+          "raw_variants": "Luo raakalähdevariantit",
+          "outdoor_weather": "Ulkosään entiteetti",
+          "outdoor_temperature": "Ulkolämpötila-anturi",
+          "outdoor_humidity": "Ulkoilman kosteusanturi",
+          "filter_basis": "Suodattimen tuntien laskenta",
+          "slave_filter_soft_reset": "Tallenna slave-laitteiden suodatinhuolto",
+          "filter_ack_ttl_days": "Huoltotallenteen voimassaolo",
+          "availability_failure_threshold": "Epäonnistuneet kyselyt ennen kuin ei saatavilla",
+          "command_coalesce_ms": "Komentojen yhdistämisikkuna",
+          "average_window_min": "Keskiarvoikkuna",
+          "humidity_avg_hysteresis": "Keskimääräisen ilmankosteuden hystereesi",
+          "temperature_avg_hysteresis": "Keskimääräisen lämpötilan hystereesi"
+        },
+        "data_description": {
+          "scan_interval": "Sekuntia pilvipäivitysten välillä (30–600).",
+          "local_udp": "Automaattinen kuuntelee enintään 60 sekuntia jokaisen käynnistyksen jälkeen ja jatkaa kuuntelua vain, jos laitteesi kuuluvat. Päällä kuuntelee aina ja ilmoittaa ongelmasta, jos mitään ei saapu. Pois ei kuuntele koskaan.",
+          "raw_variants": "Ota käyttöön virran ja käynnissä-tilan lisäpilvi- ja paikallisvariantit. Ne luodaan oletuksena pois käytöstä.",
+          "outdoor_weather": "Sääentiteetti ulkolämpötilalle ja -kosteudelle. Mahdollistaa lämmöntalteenoton, ulkoilman kastepisteen ja kuivumispotentiaalin.",
+          "outdoor_temperature": "Valinnainen lämpötila-anturi; sitä käytetään sääentiteetin lämpötilan sijaan.",
+          "outdoor_humidity": "Valinnainen kosteusanturi; sitä käytetään sääentiteetin kosteuden sijaan.",
+          "filter_basis": "Käyttötunnit lasketaan vain, kun tuuletin siirtää ilmaa; päällä-aika lasketaan aina, kun laite on päällä.",
+          "slave_filter_soft_reset": "Slave-laite pitää omaa suodatinlaskuriaan, jota pilvi ei voi nollata. Kun asetus on päällä, slave-laitteilla on suodattimen nollauspainike, ja sen painaminen tallentaa huollon: suodattimen tila on silloin OK. Vyöhykkeen masteria ei nollata samalla; sillä on oma painike. Laitteen oma arvo näkyy edelleen käytöstä poistetussa Suodattimen tila (raaka) -anturissa. Testaamatta laitteistolla.",
+          "filter_ack_ttl_days": "Päivää (1–3650), jonka tallennettu huolto on voimassa. Se päättyy myös, kun laitteen oman suodattimen tila muuttuu.",
+          "availability_failure_threshold": "Peräkkäisten epäonnistuneiden pilvikyselyjen määrä (1–10), jonka jälkeen entiteetit muuttuvat ei-saataville. Siihen asti ne säilyttävät viimeiset arvonsa. Laite, joka ilmoittaa itsensä offline-tilaan, näytetään heti ei-saatavilla.",
+          "command_coalesce_ms": "Millisekunteja (0–10000), joiden aikana useat yhden laitteen komennot yhdistetään yhdeksi pyynnöksi. Arvolla 0 jokainen komento lähetetään erikseen.",
+          "average_window_min": "Kelvollisten huonelukemien minuutit keskimääräisessä lämpötilassa ja ilmankosteudessa (1–240).",
+          "humidity_avg_hysteresis": "Pidä keskimääräinen ilmankosteus, kunnes se muuttuu vähintään näin monta prosenttiyksikköä (0 = pois, enintään 10).",
+          "temperature_avg_hysteresis": "Pidä keskimääräinen lämpötila, kunnes se muuttuu vähintään näin monta kelviniä (0 = pois, enintään 5)."
+        }
+      },
+      "radon": {
+        "title": "NeuraCell-X-radonsuojaus",
+        "description": "Valinnainen ja pois päältä, kunnes lähde on valittu. Kun radonpitoisuus on korkea, jokainen ohjattava laite käy tilassa Tuloilma valitulla tuulettimen nopeudella; sen jälkeen jokainen laite saa takaisin edellisen tilansa, tuulettimen nopeutensa ja kosteustasonsa. Testaamaton oikealla laitteistolla: käytä vain apuna, älä koskaan ainoana radonsuojanasi.",
+        "data": {
+          "radon_entities": "Radonanturit",
+          "radon_alarm_entity": "Radonhälytyksen entiteetti",
+          "radon_threshold": "Hälytysraja",
+          "radon_hysteresis": "Hystereesi",
+          "radon_protection_fan": "Tuulettimen nopeus suojauksen aikana",
+          "radon_meter_timeout": "Mittarin aikakatkaisu"
+        },
+        "data_description": {
+          "radon_entities": "Yksi tai useampi anturi yksikössä Bq/m³ (pCi/L muunnetaan). Suurin arvo ratkaisee.",
+          "radon_alarm_entity": "Binäärientiteetti, joka on päällä, kun radonhälytys on aktiivinen. Sen voi yhdistää antureihin; kumpi tahansa pitää suojauksen päällä.",
+          "radon_threshold": "Suojaus alkaa tästä arvosta (50–1000 Bq/m³, oletus 300).",
+          "radon_hysteresis": "Suojaus päättyy, kun arvo on näin paljon rajan alapuolella (oletus 50).",
+          "radon_protection_fan": "Tilan Tuloilma tuulettimen nopeus.",
+          "radon_meter_timeout": "Minuutit ilman käyttökelpoista arvoa, kunnes mittarin katsotaan olevan irti (0 = heti kun se ei ole saatavilla, oletus 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "NeuraCell-X-kastepisteen säätö",
+        "description": "Valinnainen ja pois päältä, kunnes lähde on valittu. Valitse täsmälleen yksi lähde: estoentiteetti, kastepistesäädin tai neljä anturia. Kun ilmanvaihto toisi kosteutta sisään, valitut laitteet kytketään pois päältä; sen jälkeen ne saavat takaisin edellisen tilansa. Testaamaton oikealla laitteistolla.",
+        "data": {
+          "dewpoint_block_entity": "Estoentiteetti",
+          "dewpoint_controller_entity": "Kastepistesäätimen entiteetti",
+          "dewpoint_indoor_temp_entity": "Sisälämpötila-anturi",
+          "dewpoint_indoor_humidity_entity": "Sisäilman kosteusanturi",
+          "dewpoint_outdoor_temp_entity": "Ulkolämpötila-anturi",
+          "dewpoint_outdoor_humidity_entity": "Ulkoilman kosteusanturi",
+          "dewpoint_block_devices": "Pois kytkettävät laitteet",
+          "dewpoint_margin": "Marginaali",
+          "dewpoint_hysteresis": "Hystereesi",
+          "dewpoint_source_timeout": "Lähteen aikakatkaisu",
+          "dewpoint_lost_action": "Kun lähde katoaa",
+          "dewpoint_fallback_timeout": "Varailmanvaihto jälkeen",
+          "dewpoint_fallback_fan": "Varailmanvaihdon tuulettimen nopeus"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "Päällä tarkoittaa: älä tuuleta.",
+          "dewpoint_controller_entity": "Päällä, kun säädin tuulettaa; pois tarkoittaa: älä tuuleta.",
+          "dewpoint_indoor_temp_entity": "Neljällä anturilla ilmanvaihto estetään, kun ulkoilman kastepiste on sisäilman kastepiste miinus marginaali tai sitä korkeampi. Kaikki neljä tarvitaan.",
+          "dewpoint_indoor_humidity_entity": "Suhteellinen ilmankosteus prosentteina.",
+          "dewpoint_outdoor_temp_entity": "Ulkolämpötila.",
+          "dewpoint_outdoor_humidity_entity": "Suhteellinen ilmankosteus prosentteina.",
+          "dewpoint_block_devices": "Jätä tyhjäksi, jos haluat kaikki laitteet. Radonsuojaus koskee aina kaikkia laitteita.",
+          "dewpoint_margin": "Asteita sisäilman kastepisteen alapuolella, jolloin esto alkaa (0–20, oletus 1,0).",
+          "dewpoint_hysteresis": "Lisäasteita ennen eston päättymistä (oletus 0,5).",
+          "dewpoint_source_timeout": "Minuutit, jotka ei-saatavilla oleva lähde saa olla hiljaa, kunnes sen katsotaan olevan irti (0 = heti, oletus 30).",
+          "dewpoint_lost_action": "Mitä esto tekee, kun lähde on irti.",
+          "dewpoint_fallback_timeout": "Jos esto pitää laitteet pois päältä eikä kastepistelähde tai radonmittari raportoi näin monen minuutin aikana, estetyt laitteet käyttävät lämmöntalteenottoa matalalla tasolla (0 = ei koskaan, oletus 30).",
+          "dewpoint_fallback_fan": "Varailmanvaihdon tuulettimen nopeus."
+        }
+      },
+      "averaging": {
+        "title": "Keskiarvo: {unit}",
+        "description": "Valinnaiset ohitukset laitteelle {unit}. Jätä kenttä tyhjäksi käyttääksesi yleisen sivun yleistä arvoa. Sivu näytetään kerran jokaiselle laitteelle.",
+        "data": {
+          "window_min": "Keskiarvoikkuna",
+          "humidity_hysteresis": "Kosteuden hystereesi",
+          "temperature_hysteresis": "Lämpötilan hystereesi"
+        },
+        "data_description": {
+          "window_min": "Keskimääräisen lämpötilan ja ilmankosteuden ikkuna, 1–240 minuuttia.",
+          "humidity_hysteresis": "Pienin ilmankosteuden muutos, joka siirtää keskiarvoa, 0–10 %.",
+          "temperature_hysteresis": "Pienin lämpötilan muutos, joka siirtää keskiarvoa, 0–5 K."
+        }
+      }
+    },
+    "error": {
+      "dewpoint_one_source": "Valitse vain yksi lähde: estoentiteetti, säädinentiteetti tai neljä anturia.",
+      "dewpoint_four_sensors": "Neljä anturia (sisä- ja ulkolämpötila sekä -kosteus) tarvitaan yhdessä.",
+      "radon_hysteresis_too_high": "Hystereesin on oltava pienempi kuin hälytysraja."
+    },
+    "abort": {
+      "no_units": "Tilillä ei ole määritettäviä laitteita",
+      "entry_not_loaded": "Integraatiota ei ole ladattu. Odota, että se on käynnistynyt, ja avaa asetukset sitten uudelleen"
+    }
+  },
+  "services": {
+    "set_state": {
+      "name": "Aseta tila",
+      "description": "Aseta käyttötila, tuulettimen nopeus, kosteustavoite ja hämäräanturin asetus yhdellä komennolla. Vain annetut arvot muuttuvat.",
+      "fields": {
+        "operating_mode": {
+          "name": "Käyttötila",
+          "description": "Uusi käyttötila."
+        },
+        "fan_speed": {
+          "name": "Tuulettimen nopeus",
+          "description": "Uusi tuulettimen nopeus; vain tiloissa, joissa nopeus on valittavissa."
+        },
+        "humidity_level": {
+          "name": "Kosteustavoite",
+          "description": "Uusi kosteustavoite; vain tilassa Automaattinen ja Valvonta."
+        },
+        "light_sensor_level": {
+          "name": "Hämäräanturi",
+          "description": "Hämäräanturin uusi asetus; vain tilassa Smart ja Automaattinen."
+        }
+      }
+    },
+    "set_time_slot": {
+      "name": "Aseta aikaväli",
+      "description": "Luo viikoittainen aikaväli tai muuta olemassa olevaa, kun aikavälin tunniste on annettu. Pois jätetyt arvot pysyvät ennallaan. Aikaväli ei saa olla päällekkäinen toisen saman päivän aikavälin kanssa.",
+      "fields": {
+        "slot_id": {
+          "name": "Aikaväli",
+          "description": "Muutettavan olemassa olevan aikavälin tunniste. Jätä tyhjäksi, jos haluat luoda uuden. Hae tunnisteet toiminnolla Hae aikataulu."
+        },
+        "day": {
+          "name": "Päivä",
+          "description": "Aikavälin viikonpäivä."
+        },
+        "start": {
+          "name": "Alku",
+          "description": "Alkuaika. Sekuntien on oltava nolla."
+        },
+        "end": {
+          "name": "Loppu",
+          "description": "Loppuaika samana päivänä alun jälkeen. Sekuntien on oltava nolla."
+        },
+        "operating_mode": {
+          "name": "Käyttötila",
+          "description": "Aikavälin käyttötila."
+        },
+        "fan_speed": {
+          "name": "Tuulettimen nopeus",
+          "description": "Tuulettimen nopeus. Uudella aikavälillä oletus on matala. Turbo vain, jos laite sallii sen."
+        },
+        "humidity_level": {
+          "name": "Kosteustavoite",
+          "description": "Kosteustavoite. Uudella aikavälillä oletus on normaali."
+        },
+        "light_sensor_level": {
+          "name": "Hämäräanturi",
+          "description": "Hämäräanturin asetus. Uudella aikavälillä oletus on pois."
+        }
+      }
+    },
+    "delete_time_slot": {
+      "name": "Poista aikaväli",
+      "description": "Poista yksi viikoittainen aikaväli.",
+      "fields": {
+        "slot_id": {
+          "name": "Aikaväli",
+          "description": "Poistettavan aikavälin tunniste."
+        }
+      }
+    },
+    "clear_schedule": {
+      "name": "Tyhjennä aikataulu",
+      "description": "Poista kaikki laitteen viikoittaiset aikavälit. Tätä ei voi perua.",
+      "fields": {
+        "confirm": {
+          "name": "Vahvista",
+          "description": "On otettava käyttöön kaikkien aikavälien poistamiseksi."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Hae aikataulu",
+      "description": "Palauta laitteen viikoittaiset aikavälit tunnisteineen."
+    },
+    "copy_schedule_day": {
+      "name": "Kopioi aikataulun päivä",
+      "description": "Korvaa yhden tai useamman päivän aikavälit lähdepäivän aikavälien kopiolla. Kaikki tarkistetaan ensin; jos pyyntö epäonnistuu, aiemmat aikavälit palautetaan.",
+      "fields": {
+        "source_day": {
+          "name": "Lähdepäivä",
+          "description": "Viikonpäivä, jonka aikavälit kopioidaan."
+        },
+        "target_days": {
+          "name": "Kohdepäivät",
+          "description": "Viikonpäivät, joiden aikavälit poistetaan ja korvataan kopioilla."
+        },
+        "confirm": {
+          "name": "Vahvista",
+          "description": "On otettava käyttöön: kohdepäivien aikavälit korvataan."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Nimeä laite uudelleen",
+      "description": "Nimeä laite uudelleen Ambientika-pilvessä kuten virallisessa sovelluksessa. Nimestä poistetaan ylimääräiset välilyönnit, ja siinä on 1–50 merkkiä.",
+      "fields": {
+        "name": {
+          "name": "Uusi nimi",
+          "description": "Laitteen uusi nimi."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Nimeä vyöhyke uudelleen",
+      "description": "Nimeä valitun laitteen vyöhyke uudelleen Ambientika-pilvessä kuten virallisessa sovelluksessa.",
+      "fields": {
+        "name": {
+          "name": "Uusi nimi",
+          "description": "Vyöhykkeen uusi nimi."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Nimeä koti uudelleen",
+      "description": "Nimeä valitun laitteen koti uudelleen Ambientika-pilvessä kuten virallisessa sovelluksessa.",
+      "fields": {
+        "name": {
+          "name": "Uusi nimi",
+          "description": "Kodin uusi nimi."
+        }
+      }
+    }
+  },
+  "selector": {
+    "local_udp": {
+      "options": {
+        "auto": "Automaattinen (tunnista)",
+        "on": "Päällä",
+        "off": "Pois"
+      }
+    },
+    "filter_basis": {
+      "options": {
+        "operating": "Käyttötunnit (tuuletin siirtää ilmaa)",
+        "on_time": "Päällä-aika"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Matala",
+        "medium": "Keskitaso",
+        "high": "Korkea"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Säilytä viimeisin päätös",
+        "release": "Vapauta esto",
+        "block": "Estä"
+      }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automaattinen",
+        "heat_recovery": "Lämmöntalteenotto",
+        "night": "Yö",
+        "away": "Poissa",
+        "surveillance": "Valvonta",
+        "timed_extraction": "Ajastettu poisto",
+        "extraction": "Poisto",
+        "intake": "Tuloilma",
+        "master_slave_flow": "Virtaus Master–Slave",
+        "slave_master_flow": "Virtaus Slave–Master",
+        "off": "Pois"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Matala",
+        "medium": "Keskitaso",
+        "high": "Korkea",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Matala (40 %)",
+        "normal": "Keskitaso (60 %)",
+        "moist": "Korkea (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Pois",
+        "low": "Matala herkkyys",
+        "medium": "Korkea herkkyys"
+      }
+    }
+  },
+  "issues": {
+    "local_udp_bind_failed": {
+      "title": "Paikallinen UDP-vastaanotto ei voi käynnistyä",
+      "description": "Integraatio ei voinut avata paikallisia UDP-portteja {ports}. Jokin toinen ohjelma saattaa jo käyttää niitä. Paikallinen vastaanotto edellyttää, että laitteiden broadcast-lähetykset tavoittavat Home Assistantin: Home Assistant OS ja Supervised toimivat sellaisenaan, Docker-kontti tarvitsee asetuksen network_mode: host, ja toisessa VLAN-verkossa olevat laitteet tarvitsevat Home Assistantin liittymän kyseisessä VLAN-verkossa (Home Assistant OS:ssä: ha network vlan) tai broadcast-releen; palomuurisäännöt eivät välitä broadcast-lähetyksiä. Aseta asetukseksi Pois tai Automaattinen, jos et halua paikallisia tietoja. Pilvitiedot toimivat edelleen."
+    },
+    "local_udp_no_frames": {
+      "title": "Paikallisia broadcast-lähetyksiä ei vastaanotettu",
+      "description": "Paikallinen UDP-vastaanotto on päällä ja kuuntelee portteja {ports}, mutta laitteiltasi ei ole saapunut broadcast-lähetystä useaan minuuttiin. Paikallinen vastaanotto edellyttää, että broadcast-lähetykset tavoittavat Home Assistantin: Home Assistant OS ja Supervised toimivat sellaisenaan, Docker-kontti tarvitsee asetuksen network_mode: host, ja toisessa VLAN-verkossa olevat laitteet tarvitsevat Home Assistantin liittymän kyseisessä VLAN-verkossa (Home Assistant OS:ssä: ha network vlan) tai broadcast-releen; palomuurisäännöt eivät välitä broadcast-lähetyksiä. Tämä ongelma poistuu itsestään, kun kehyksiä alkaa saapua. Pilvitiedot toimivat edelleen."
+    }
+  }
+}

@@ -1,0 +1,1320 @@
+{
+  "title": "Ambientika Integration",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Csatlakozás az Ambientikához",
+        "description": "Adja meg az Ambientika alkalmazásban használt hitelesítő adatokat.",
+        "data": {
+          "username": "E-mail-cím",
+          "password": "Jelszó",
+          "token_only": "A jelszó ne legyen tárolva"
+        },
+        "data_description": {
+          "username": "Az Ambientika alkalmazásban regisztrált e-mail-cím.",
+          "password": "Az Ambientika felhőfiók jelszava.",
+          "token_only": "Csak a megújítható hozzáférési token tárolása. A jelszó nem kerül a Home Assistant tárolójába; ha a token nem újítható meg időben, újra be kell jelentkeznie. A Home Assistantnak néhány havonta legalább egyszer futnia kell."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Újrakapcsolódás az Ambientikához",
+        "description": "Adjon meg érvényes Ambientika hitelesítő adatokat a hozzáférés helyreállításához.",
+        "data": {
+          "username": "E-mail-cím",
+          "password": "Jelszó",
+          "token_only": "A jelszó ne legyen tárolva"
+        },
+        "data_description": {
+          "username": "Az Ambientika alkalmazásban regisztrált e-mail-cím.",
+          "password": "Az Ambientika felhőfiók jelenlegi jelszava.",
+          "token_only": "Csak a megújítható hozzáférési token tárolása. A jelszó nem kerül a Home Assistant tárolójába; ha a token nem újítható meg időben, újra be kell jelentkeznie. A Home Assistantnak néhány havonta legalább egyszer futnia kell."
+        }
+      },
+      "reconfigure": {
+        "title": "Ambientika hitelesítő adatainak frissítése",
+        "description": "Adja meg ugyanazon Ambientika-fiók jelenlegi hitelesítő adatait.",
+        "data": {
+          "username": "E-mail-cím",
+          "password": "Jelszó",
+          "token_only": "A jelszó ne legyen tárolva"
+        },
+        "data_description": {
+          "username": "Az Ambientika alkalmazásban regisztrált e-mail-cím.",
+          "password": "Az Ambientika felhőfiók jelenlegi jelszava.",
+          "token_only": "Csak a megújítható hozzáférési token tárolása. A jelszó nem kerül a Home Assistant tárolójába; ha a token nem újítható meg időben, újra be kell jelentkeznie. A Home Assistantnak néhány havonta legalább egyszer futnia kell."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nem lehet csatlakozni az Ambientika felhőhöz",
+      "invalid_auth": "A hitelesítő adatok érvénytelenek",
+      "invalid_response": "Az Ambientika felhő érvénytelen választ adott",
+      "no_devices": "Ebben a fiókban nem található támogatott eszköz",
+      "wrong_account": "Ezek a hitelesítő adatok egy másik fiókhoz tartoznak",
+      "unknown": "Váratlan hiba"
+    },
+    "abort": {
+      "already_configured": "Ez az Ambientika-fiók már be van állítva",
+      "reauth_successful": "A hitelesítés sikeresen megújult",
+      "reconfigure_successful": "A hitelesítő adatok sikeresen frissültek",
+      "already_in_progress": "Az integráció beállítása már folyamatban van"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "A szellőztetőegységnek nincs olvasható állapota."
+    },
+    "device_not_controllable": {
+      "message": "Csak a zóna főegységei vezérelhetők."
+    },
+    "controls_locked_filter": {
+      "message": "Az eszköz vezérlői le vannak zárva, amíg a szűrő állapota nincs visszaállítva."
+    },
+    "controls_locked_schedule": {
+      "message": "Kapcsolja ki a heti ütemezést a kézi beállítások módosítása előtt."
+    },
+    "unsupported_operating_mode": {
+      "message": "A(z) {mode} üzemmódot ez az eszköztípus nem támogatja."
+    },
+    "setting_unavailable_fan_speed": {
+      "message": "A ventilátor fordulatszáma nem módosítható {mode} üzemmódban."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "A páratartalom célértéke nem módosítható {mode} üzemmódban."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Az alkonyatérzékelő nem módosítható {mode} üzemmódban."
+    },
+    "schedule_unsupported": {
+      "message": "A heti ütemezést ez az eszköz nem támogatja."
+    },
+    "incomplete_writable_state": {
+      "message": "Az eszköz nem jelentett teljes, írható állapotot."
+    },
+    "cloud_command_failed": {
+      "message": "Az Ambientika felhő nem fogadta el a parancsot."
+    },
+    "filter_reset_failed": {
+      "message": "A szűrő állapotát nem sikerült visszaállítani az Ambientika felhőn keresztül."
+    },
+    "unsupported_preset_mode": {
+      "message": "A(z) {preset} ventilátor-előbeállítás nem támogatott."
+    },
+    "invalid_fan_percentage": {
+      "message": "A ventilátor százalékos értékének 1 és 100 között kell lennie."
+    },
+    "unsupported_select_option": {
+      "message": "A(z) {option} opció nem támogatott."
+    },
+    "device_offline": {
+      "message": "A szellőztetőegység nem válaszolt a parancsra. Ellenőrizze, hogy online van-e az Ambientika alkalmazásban."
+    },
+    "auth_failed": {
+      "message": "Az Ambientika felhő elutasította a tárolt hitelesítő adatokat. Hitelesítse újra az integrációt."
+    },
+    "set_state_empty": {
+      "message": "Adjon meg legalább egy értéket."
+    },
+    "update_failed": {
+      "message": "Nem sikerült frissíteni az Ambientika felhőből: {details}"
+    },
+    "schedule_read_only": {
+      "message": "Ennek az egységnek a heti ütemezése csak olvasható. A fiókhoz szükség van a heti ütemező funkcióra, és az egységnek ütemezést kell jelentenie."
+    },
+    "schedule_write_failed": {
+      "message": "Az Ambientika felhő nem fogadta el az ütemezés módosítását."
+    },
+    "schedule_invalid_id": {
+      "message": "A(z) {value} nem érvényes azonosító."
+    },
+    "schedule_invalid_day": {
+      "message": "A(z) {value} nem érvényes hétköznap."
+    },
+    "schedule_invalid_time": {
+      "message": "A(z) {field} időnek napszaknak kell lennie nulla másodperccel, például 07:30."
+    },
+    "schedule_time_order": {
+      "message": "A kezdési időnek ugyanazon a napon a befejezési idő előtt kell lennie. Az idősávok nem lóghatnak át éjfélen."
+    },
+    "schedule_invalid_value": {
+      "message": "A(z) {value} nem engedélyezett a(z) {field} mezőhöz egy idősávban."
+    },
+    "time_slot_overlap": {
+      "message": "Az idősáv átfedésben van egy másik idősávval ugyanazon a napon."
+    },
+    "time_slot_not_found": {
+      "message": "Ez az idősáv nem létezik."
+    },
+    "time_slot_incomplete": {
+      "message": "Egy új idősávhoz nap, kezdési idő, befejezési idő és üzemmód szükséges."
+    },
+    "clear_schedule_not_confirmed": {
+      "message": "Kapcsolja be a megerősítést az összes idősáv törléséhez."
+    },
+    "calendar_event_not_weekly": {
+      "message": "Csak a saját hétköznapján hetente ismétlődő események tárolhatók idősávként, befejezési dátum, darabszám vagy intervallum nélkül."
+    },
+    "calendar_event_not_representable": {
+      "message": "Az idősáv ugyanazon a napon, egész percben kezdődik és végződik. Az egész napos események nem tárolhatók."
+    },
+    "calendar_event_mode_missing": {
+      "message": "Nevezze meg az üzemmódot az esemény címében (például Night), vagy írja a leírásba: mode: night."
+    },
+    "calendar_recurrence_unsupported": {
+      "message": "Egyetlen előfordulás nem módosítható. Szerkessze vagy törölje az egész heti eseményt."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Kapcsolja be a megerősítést a célnapok idősávjainak lecseréléséhez."
+    },
+    "copy_day_no_target": {
+      "message": "Válasszon legalább egy célnapot."
+    },
+    "copy_day_same_day": {
+      "message": "A forrásnap nem lehet egyben célnap is."
+    },
+    "copy_day_no_slots": {
+      "message": "A forrásnapnak nincsenek másolható idősávjai."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "A nap másolása sikertelen volt, és az előző idősávokat nem sikerült teljesen visszaállítani. Ellenőrizze az ütemezést az Ambientika alkalmazásban."
+    },
+    "rename_name_empty": {
+      "message": "Az új név nem lehet üres."
+    },
+    "rename_name_too_long": {
+      "message": "Az új név legfeljebb 50 karakter hosszú lehet."
+    },
+    "rename_target_unknown": {
+      "message": "A felhő nem jelentett azonosítót az egység ehhez: {kind}. Próbálja újra az eszközök következő felderítése után."
+    },
+    "rename_no_target": {
+      "message": "Válasszon egy Ambientika-egység entitását, eszközét vagy területét."
+    },
+    "rename_one_target": {
+      "message": "Olyan célt válasszon, amely hívásonként pontosan egy eszközhöz, zónához vagy házhoz vezet. Több egységet tartalmazó terület nem használható egy eszköz átnevezésére."
+    },
+    "rename_rejected": {
+      "message": "Az Ambientika felhő elutasította az új nevet."
+    },
+    "cloud_unreachable": {
+      "message": "Az Ambientika felhő nem érhető el. Próbálja újra később."
+    },
+    "write_cancelled": {
+      "message": "Az integráció újratöltődött a parancs küldése közben. Ellenőrizze az egység állapotát, és próbálja újra."
+    },
+    "duplicate_account": {
+      "message": "Ez az Ambientika-fiók már be van állítva egy másik bejegyzésben. Távolítsa el ezt a bejegyzést."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Az Ambientika felhő nem érhető el. Az ütemezés megváltozhatott; ellenőrizze, mielőtt újra próbálkozik."
+    },
+    "rename_failed": {
+      "message": "Az Ambientika felhő nem érhető el az átnevezéshez. Próbálja újra később."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Szellőztetés",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "night": "Éjszakai"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Hőmérséklet"
+      },
+      "humidity": {
+        "name": "Páratartalom"
+      },
+      "signal_strength": {
+        "name": "Jelerősség"
+      },
+      "air_quality": {
+        "name": "Levegőminőség",
+        "state": {
+          "very_good": "Nagyon jó",
+          "good": "Jó",
+          "medium": "Közepes",
+          "poor": "Gyenge",
+          "bad": "Rossz"
+        }
+      },
+      "filter_status": {
+        "name": "Szűrő állapota",
+        "state": {
+          "good": "Rendben",
+          "medium": "Piszkos",
+          "bad": "Tisztítást igényel"
+        }
+      },
+      "packet_type": {
+        "name": "Csomagtípus"
+      },
+      "last_operating_mode": {
+        "name": "Utolsó üzemmód",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatikus",
+          "heat_recovery": "Hővisszanyerés",
+          "night": "Éjszakai",
+          "away": "Távol",
+          "surveillance": "Felügyelet",
+          "timed_extraction": "Időzített elszívás",
+          "extraction": "Elszívás",
+          "intake": "Befúvás",
+          "master_slave_flow": "Főegységről az alárendeltre",
+          "slave_master_flow": "Alárendeltről a főegységre",
+          "off": "Ki",
+          "turbo": "Turbó (régi)"
+        }
+      },
+      "device_type": {
+        "name": "Eszköztípus"
+      },
+      "device_subtype": {
+        "name": "Eszköz altípusa"
+      },
+      "device_role": {
+        "name": "Eszköz szerepe",
+        "state": {
+          "master": "Főegység",
+          "slave_equal_master": "Alárendelt, szinkronizált",
+          "slave_opposite_master": "Alárendelt, váltakozó",
+          "not_configured": "Nincs beállítva"
+        }
+      },
+      "installation": {
+        "name": "Telepítés"
+      },
+      "micro_firmware": {
+        "name": "Vezérlő belső vezérlőprogramja"
+      },
+      "radio_firmware": {
+        "name": "Rádió belső vezérlőprogramja"
+      },
+      "radio_at_firmware": {
+        "name": "Rádió AT belső vezérlőprogramja"
+      },
+      "house": {
+        "name": "Ház"
+      },
+      "zone": {
+        "name": "Zóna"
+      },
+      "room": {
+        "name": "Helyiség"
+      },
+      "device_id": {
+        "name": "Felhő eszközazonosító"
+      },
+      "house_id": {
+        "name": "Felhő házazonosító"
+      },
+      "room_id": {
+        "name": "Felhő helyiségazonosító"
+      },
+      "zone_id": {
+        "name": "Felhő zónaazonosító"
+      },
+      "zone_index": {
+        "name": "Zónaindex"
+      },
+      "schedule_entries": {
+        "name": "Ütemezési bejegyzések"
+      },
+      "direction": {
+        "name": "Fizikai irány",
+        "state": {
+          "stopped": "Leállítva",
+          "exhaust": "Elszívás",
+          "intake": "Befúvás"
+        }
+      },
+      "physical_stage": {
+        "name": "Fizikai ventilátorfokozat",
+        "state": {
+          "night": "Éjszakai",
+          "low": "Alacsony",
+          "medium": "Közepes",
+          "high": "Magas"
+        }
+      },
+      "coupling": {
+        "name": "Zóna csatolása",
+        "state": {
+          "idle": "Tétlen",
+          "opposite": "Ellentétes",
+          "same": "Azonos"
+        }
+      },
+      "data_source": {
+        "name": "Adatforrás",
+        "state": {
+          "local_udp": "Helyi (UDP)",
+          "cloud": "Felhő",
+          "degraded": "Korlátozott",
+          "offline": "Offline"
+        }
+      },
+      "cloud_consecutive_failures": {
+        "name": "Egymást követő felhőhibák"
+      },
+      "cloud_success_rate": {
+        "name": "Felhő sikerességi aránya"
+      },
+      "cloud_last_latency": {
+        "name": "Felhő utolsó késleltetése"
+      },
+      "cloud_last_failure_kind": {
+        "name": "Felhő utolsó hibájának típusa"
+      },
+      "operating_hours": {
+        "name": "Üzemórák"
+      },
+      "on_hours": {
+        "name": "Bekapcsolt órák"
+      },
+      "operating_hours_today": {
+        "name": "Mai üzemórák"
+      },
+      "runtime_mode_smart": {
+        "name": "Üzemidő Smart"
+      },
+      "runtime_mode_auto": {
+        "name": "Üzemidő Automatikus"
+      },
+      "runtime_mode_heat_recovery": {
+        "name": "Üzemidő Hővisszanyerés"
+      },
+      "runtime_mode_night": {
+        "name": "Üzemidő Éjszakai"
+      },
+      "runtime_mode_away": {
+        "name": "Üzemidő Távol"
+      },
+      "runtime_mode_surveillance": {
+        "name": "Üzemidő Felügyelet"
+      },
+      "runtime_mode_timed_extraction": {
+        "name": "Üzemidő Időzített elszívás"
+      },
+      "runtime_mode_extraction": {
+        "name": "Üzemidő Elszívás"
+      },
+      "runtime_mode_intake": {
+        "name": "Üzemidő Befúvás"
+      },
+      "runtime_mode_master_slave_flow": {
+        "name": "Üzemidő Főegységről az alárendeltre"
+      },
+      "runtime_mode_slave_master_flow": {
+        "name": "Üzemidő Alárendeltről a főegységre"
+      },
+      "runtime_mode_off": {
+        "name": "Kikapcsolt idő"
+      },
+      "runtime_mode_turbo": {
+        "name": "Üzemidő Turbó"
+      },
+      "runtime_stage_night": {
+        "name": "Üzemidő Éjszakai fokozat"
+      },
+      "runtime_stage_low": {
+        "name": "Üzemidő Alacsony fokozat"
+      },
+      "runtime_stage_medium": {
+        "name": "Üzemidő Közepes fokozat"
+      },
+      "runtime_stage_high": {
+        "name": "Üzemidő Magas fokozat"
+      },
+      "runtime_stage_turbo": {
+        "name": "Üzemidő Turbó fokozat"
+      },
+      "runtime_direction_exhaust": {
+        "name": "Üzemidő elszívás (irány)"
+      },
+      "runtime_direction_intake": {
+        "name": "Üzemidő befúvás (irány)"
+      },
+      "runtime_direction_stopped": {
+        "name": "Üzemidő leállítva vagy irányváltás"
+      },
+      "reversals": {
+        "name": "Irányváltások"
+      },
+      "heat_recovery_cycles": {
+        "name": "Hővisszanyerési ciklusok"
+      },
+      "half_cycle_duration": {
+        "name": "Félciklus időtartama"
+      },
+      "airflow": {
+        "name": "Légáramlás"
+      },
+      "fresh_air_flow": {
+        "name": "Friss levegő áramlása"
+      },
+      "air_volume": {
+        "name": "Mozgatott levegő térfogata"
+      },
+      "air_change_rate": {
+        "name": "Légcserék száma"
+      },
+      "power_estimate": {
+        "name": "Becsült teljesítmény"
+      },
+      "energy_estimate": {
+        "name": "Becsült energia"
+      },
+      "heat_recovered_power": {
+        "name": "Visszanyert hő teljesítménye"
+      },
+      "heat_recovered_energy": {
+        "name": "Visszanyert hő energiája"
+      },
+      "ventilation_loss_power": {
+        "name": "Szellőzési hőveszteség teljesítménye"
+      },
+      "ventilation_loss_energy": {
+        "name": "Szellőzési hőveszteség energiája"
+      },
+      "moisture_recovered": {
+        "name": "Visszanyert nedvesség"
+      },
+      "dew_point": {
+        "name": "Harmatpont"
+      },
+      "absolute_humidity": {
+        "name": "Abszolút páratartalom"
+      },
+      "humidity_setpoint": {
+        "name": "Páratartalom célértéke"
+      },
+      "humidity_setpoint_distance": {
+        "name": "Páratartalom eltérése a célértéktől"
+      },
+      "comfort": {
+        "name": "Páratartalom komfortja",
+        "state": {
+          "too_dry": "Túl száraz",
+          "dry": "Száraz",
+          "comfortable": "Komfortos",
+          "humid": "Párás",
+          "too_humid": "Túl párás"
+        }
+      },
+      "room_temperature": {
+        "name": "Helyiség hőmérséklete (utolsó érvényes)"
+      },
+      "room_humidity": {
+        "name": "Helyiség páratartalma (utolsó érvényes)"
+      },
+      "measurement_context": {
+        "name": "Mérési környezet",
+        "state": {
+          "stopped": "Leállítva",
+          "settling": "Beállás",
+          "exhaust": "Elszívás",
+          "intake": "Befúvás",
+          "reversing": "Irányváltás",
+          "running": "Működik",
+          "unknown": "Ismeretlen"
+        }
+      },
+      "drying_potential": {
+        "name": "Szárítási potenciál"
+      },
+      "air_quality_index": {
+        "name": "Levegőminőségi index"
+      },
+      "filter_hours": {
+        "name": "Szűrő üzemórái"
+      },
+      "filter_remaining_hours": {
+        "name": "Szűrő hátralévő órái"
+      },
+      "filter_alarm_predicted": {
+        "name": "A szűrőriasztás várható időpontja"
+      },
+      "filter_clean_due": {
+        "name": "Szűrőtisztítás esedékes"
+      },
+      "filter_replace_due": {
+        "name": "Szűrőcsere esedékes"
+      },
+      "filter_last_reset": {
+        "name": "Szűrő utolsó visszaállítása"
+      },
+      "filter_medium_hours": {
+        "name": "Szűrő órái Közepes állapotban"
+      },
+      "filter_alarm_hours": {
+        "name": "Szűrő órái riasztáskor"
+      },
+      "smart_behaviour": {
+        "name": "Smart működés",
+        "state": {
+          "idle": "Tétlen",
+          "heat_recovery": "Hővisszanyerés",
+          "night_heat_recovery": "Éjszakai hővisszanyerés",
+          "free_cooling": "Szabad hűtés"
+        }
+      },
+      "timed_exhaust_ends": {
+        "name": "Időzített elszívás vége"
+      },
+      "damper_state": {
+        "name": "Zsalu állapota",
+        "state": {
+          "closed": "Zárva",
+          "opening": "Nyílik",
+          "open": "Nyitva",
+          "closing": "Záródik"
+        }
+      },
+      "humidity_alarm_duration": {
+        "name": "Páratartalom-riasztás időtartama"
+      },
+      "humidity_alarm_today": {
+        "name": "Páratartalom-riasztás ma"
+      },
+      "humidity_alarm_current": {
+        "name": "Páratartalom-riasztás kezdete"
+      },
+      "night_alarm_duration": {
+        "name": "Éjszakai riasztás időtartama"
+      },
+      "night_alarm_today": {
+        "name": "Éjszakai riasztás ma"
+      },
+      "night_alarm_current": {
+        "name": "Éjszakai riasztás kezdete"
+      },
+      "command_latency": {
+        "name": "Utolsó parancs késleltetése"
+      },
+      "command_latency_cloud": {
+        "name": "Parancs késleltetése (felhő)"
+      },
+      "command_latency_local": {
+        "name": "Parancs késleltetése (helyi)"
+      },
+      "command_latency_average": {
+        "name": "Parancsok átlagos késleltetése"
+      },
+      "commands_sent": {
+        "name": "Elküldött parancsok"
+      },
+      "commands_confirmed": {
+        "name": "Megerősített parancsok"
+      },
+      "commands_unconfirmed": {
+        "name": "Meg nem erősített parancsok"
+      },
+      "commands_rejected": {
+        "name": "Elutasított parancsok"
+      },
+      "zone_airflow": {
+        "name": "Zóna légáramlása"
+      },
+      "zone_power": {
+        "name": "Zóna becsült teljesítménye"
+      },
+      "zone_energy": {
+        "name": "Zóna becsült energiája"
+      },
+      "zone_air_volume": {
+        "name": "Zóna mozgatott levegőjének térfogata"
+      },
+      "zone_running_units": {
+        "name": "Zóna működő egységei"
+      },
+      "zone_units": {
+        "name": "Zóna egységei"
+      },
+      "zone_heat_recovered_power": {
+        "name": "Zóna visszanyert hőjének teljesítménye"
+      },
+      "zone_heat_recovered_energy": {
+        "name": "Zóna visszanyert hőjének energiája"
+      },
+      "house_airflow": {
+        "name": "Ház légáramlása"
+      },
+      "house_power": {
+        "name": "Ház becsült teljesítménye"
+      },
+      "house_energy": {
+        "name": "Ház becsült energiája"
+      },
+      "house_air_volume": {
+        "name": "Ház mozgatott levegőjének térfogata"
+      },
+      "house_running_units": {
+        "name": "Ház működő egységei"
+      },
+      "house_units": {
+        "name": "Ház egységei"
+      },
+      "house_heat_recovered_power": {
+        "name": "Ház visszanyert hőjének teljesítménye"
+      },
+      "house_heat_recovered_energy": {
+        "name": "Ház visszanyert hőjének energiája"
+      },
+      "outdoor_dew_point": {
+        "name": "Kültéri harmatpont"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Kültéri abszolút páratartalom"
+      },
+      "house_address": {
+        "name": "Ház címe"
+      },
+      "house_latitude": {
+        "name": "Ház szélességi foka"
+      },
+      "house_longitude": {
+        "name": "Ház hosszúsági foka"
+      },
+      "house_time_zone": {
+        "name": "Ház időzónája"
+      },
+      "house_time": {
+        "name": "Ház ideje"
+      },
+      "filter_reset_status": {
+        "name": "Szűrő-visszaállítás állapota",
+        "state": {
+          "idle": "Tétlen",
+          "running": "Ellenőrzés",
+          "confirmed": "Megerősítve",
+          "unconfirmed": "Nincs megerősítve",
+          "acknowledged": "Karbantartás rögzítve"
+        }
+      },
+      "filter_maintenance_since": {
+        "name": "Szűrőkarbantartás rögzítve"
+      },
+      "filter_maintenance_until": {
+        "name": "Szűrőkarbantartás érvényes eddig"
+      },
+      "failed_readings": {
+        "name": "Sikertelen leolvasások"
+      },
+      "humidity_raw": {
+        "name": "Páratartalom (nyers)"
+      },
+      "temperature_avg": {
+        "name": "Hőmérséklet (átlag)"
+      },
+      "humidity_avg": {
+        "name": "Páratartalom (átlag)"
+      },
+      "fan_speed": {
+        "name": "Ventilátor fordulatszáma",
+        "state": {
+          "low": "Alacsony",
+          "medium": "Közepes",
+          "high": "Magas",
+          "night": "Éjszakai",
+          "turbo": "Turbó"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Jelerősség (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Üzemmód (szám)"
+      },
+      "fan_speed_num": {
+        "name": "Ventilátor fordulatszáma (szám)"
+      },
+      "humidity_level_num": {
+        "name": "Páratartalom célértéke (szám)"
+      },
+      "filter_status_raw": {
+        "name": "Szűrő állapota (nyers)",
+        "state": {
+          "good": "Rendben",
+          "medium": "Piszkos",
+          "bad": "Tisztítást igényel"
+        }
+      },
+      "filter_status_num": {
+        "name": "Szűrő állapota (szám)"
+      },
+      "last_operating_mode_num": {
+        "name": "Utolsó üzemmód (szám)"
+      },
+      "light_sensor_level_num": {
+        "name": "Alkonyatérzékelő (szám)"
+      },
+      "zone_operating_mode": {
+        "name": "Zóna főegységének üzemmódja",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatikus",
+          "heat_recovery": "Hővisszanyerés",
+          "night": "Éjszakai",
+          "away": "Távol",
+          "surveillance": "Felügyelet",
+          "timed_extraction": "Időzített elszívás",
+          "extraction": "Elszívás",
+          "intake": "Befúvás",
+          "master_slave_flow": "Főegységről az alárendeltre",
+          "slave_master_flow": "Alárendeltről a főegységre",
+          "off": "Ki",
+          "turbo": "Turbó (régi)"
+        }
+      },
+      "radon_level": {
+        "name": "Radonszint"
+      },
+      "dewpoint_indoor": {
+        "name": "Beltéri harmatpont"
+      },
+      "dewpoint_outdoor": {
+        "name": "Kültéri harmatpont"
+      },
+      "operating_mode_reported": {
+        "name": "Üzemmód (jelentett)",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatikus",
+          "heat_recovery": "Hővisszanyerés",
+          "night": "Éjszakai",
+          "away": "Távol",
+          "surveillance": "Felügyelet",
+          "timed_extraction": "Időzített elszívás",
+          "extraction": "Elszívás",
+          "intake": "Befúvás",
+          "master_slave_flow": "Főegységről az alárendeltre",
+          "slave_master_flow": "Alárendeltről a főegységre",
+          "off": "Ki",
+          "turbo": "Turbó (régi)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Páratartalom célértéke (jelentett)",
+        "state": {
+          "dry": "Alacsony (40 %)",
+          "normal": "Közepes (60 %)",
+          "moist": "Magas (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Alkonyatérzékelő (jelentett)",
+        "state": {
+          "off": "Ki",
+          "low": "Alacsony érzékenység",
+          "medium": "Magas érzékenység",
+          "not_available": "Nem elérhető"
+        }
+      }
+    },
+    "binary_sensor": {
+      "humidity_alarm": {
+        "name": "Páratartalom-riasztás"
+      },
+      "filter_problem": {
+        "name": "Szűrő figyelmet igényel"
+      },
+      "night": {
+        "name": "Éjszaka észlelve"
+      },
+      "schedule": {
+        "name": "Ütemezés"
+      },
+      "cloud_connection": {
+        "name": "Felhőkapcsolat"
+      },
+      "local_connection": {
+        "name": "Helyi kapcsolat"
+      },
+      "power": {
+        "name": "Tápellátás"
+      },
+      "power_cloud": {
+        "name": "Tápellátás (felhő)"
+      },
+      "power_local": {
+        "name": "Tápellátás (helyi)"
+      },
+      "running": {
+        "name": "Működik"
+      },
+      "running_cloud": {
+        "name": "Működik (felhő)"
+      },
+      "running_local": {
+        "name": "Működik (helyi)"
+      },
+      "cloud_reachable": {
+        "name": "Felhő elérhető"
+      },
+      "measurement_valid": {
+        "name": "Mérés reprezentatív"
+      },
+      "outdoor_humidifies": {
+        "name": "A kültéri levegő párásítana"
+      },
+      "humidity_exhaust_active": {
+        "name": "Páratartalom miatti elszívás aktív"
+      },
+      "night_reduction_active": {
+        "name": "Éjszakai csökkentés aktív"
+      },
+      "timed_exhaust_active": {
+        "name": "Időzített elszívás aktív"
+      },
+      "free_cooling_active": {
+        "name": "Szabad hűtés aktív"
+      },
+      "radon_protection": {
+        "name": "Radonvédelem aktív"
+      },
+      "radon_meter_connected": {
+        "name": "Radonmérő csatlakoztatva"
+      },
+      "dewpoint_block": {
+        "name": "Szellőztetés blokkolva (harmatpont)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Harmatpont-vezérlő csatlakoztatva"
+      },
+      "dewpoint_fallback": {
+        "name": "Tartalék szellőztetés aktív"
+      }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Üzemmód",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatikus",
+          "heat_recovery": "Hővisszanyerés",
+          "night": "Éjszakai",
+          "away": "Távol",
+          "surveillance": "Felügyelet",
+          "timed_extraction": "Időzített elszívás",
+          "extraction": "Elszívás",
+          "intake": "Befúvás",
+          "master_slave_flow": "Főegységről az alárendeltre",
+          "slave_master_flow": "Alárendeltről a főegységre",
+          "off": "Ki"
+        }
+      },
+      "humidity_level": {
+        "name": "Páratartalom célértéke",
+        "state": {
+          "dry": "Alacsony (40 %)",
+          "normal": "Közepes (60 %)",
+          "moist": "Magas (75 %)"
+        }
+      },
+      "light_sensor_level": {
+        "name": "Alkonyatérzékelő",
+        "state": {
+          "off": "Ki",
+          "low": "Alacsony érzékenység",
+          "medium": "Magas érzékenység"
+        }
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Ütemezés vezérlése"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Szűrő állapotának visszaállítása"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Ütemezés"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Smart",
+              "auto": "Automatikus",
+              "heat_recovery": "Hővisszanyerés",
+              "night": "Éjszakai",
+              "away": "Távol",
+              "surveillance": "Felügyelet",
+              "timed_extraction": "Időzített elszívás",
+              "extraction": "Elszívás",
+              "intake": "Befúvás",
+              "master_slave_flow": "Főegységről az alárendeltre",
+              "slave_master_flow": "Alárendeltről a főegységre"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Alacsony",
+              "medium": "Közepes",
+              "high": "Magas",
+              "night": "Éjszakai",
+              "turbo": "Turbó"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ambientika beállításai",
+        "description": "Válassza ki, mely beállításokat szeretné módosítani. Minden oldal külön kerül mentésre.",
+        "menu_options": {
+          "general": "Általános",
+          "averaging": "Átlagolás egységenként",
+          "radon": "NeuraCell-X radonvédelem",
+          "dewpoint": "NeuraCell-X harmatpont-szabályozás"
+        }
+      },
+      "volumes": {
+        "title": "Helyiségek térfogata",
+        "description": "Nem kötelező: adja meg az egyes egységek által kiszolgált helyiség légterét m³-ben. A légcsere-szám számításához használatos. Hagyja üresen a mezőt az egység kihagyásához."
+      },
+      "general": {
+        "title": "Ambientika beállításai",
+        "description": "Válassza ki, milyen gyakran kérdezze le az Ambientika felhőt. Az egység körülbelül 30 másodpercenként jelent, így a rövidebb időközök nem hoznak előnyt. Egy parancs után az integráció három percig 30 másodpercenként lekérdez, és automatikusan lelassul, amíg a felhő nem érhető el. A helyi UDP-vétel élő értékeket ad az egységek hálózaton küldött adásaiból. A kültéri forrás és a szűrő számítási alapja a származtatott értékeket szabályozza; a következő lépés a helyiségek térfogatát kéri.",
+        "data": {
+          "scan_interval": "Lekérdezési időköz",
+          "local_udp": "Helyi UDP-vétel",
+          "raw_variants": "Nyers forrásváltozatok létrehozása",
+          "outdoor_weather": "Kültéri időjárás-entitás",
+          "outdoor_temperature": "Kültéri hőmérséklet-érzékelő",
+          "outdoor_humidity": "Kültéri páratartalom-érzékelő",
+          "filter_basis": "Szűrőórák számítása",
+          "slave_filter_soft_reset": "Az alárendelt egységek szűrőkarbantartásának rögzítése",
+          "filter_ack_ttl_days": "A karbantartási rögzítés érvényessége",
+          "availability_failure_threshold": "Sikertelen lekérdezések az elérhetetlenné válás előtt",
+          "command_coalesce_ms": "Parancsok összevonási ideje",
+          "average_window_min": "Átlagolási ablak",
+          "humidity_avg_hysteresis": "Páratartalom-átlag hiszterézise",
+          "temperature_avg_hysteresis": "Hőmérséklet-átlag hiszterézise"
+        },
+        "data_description": {
+          "scan_interval": "Másodpercek a felhőfrissítések között (30–600).",
+          "local_udp": "Az Automatikus minden indítás után legfeljebb 60 másodpercig figyel, és csak akkor figyel tovább, ha az egységei hallhatók. A Be mindig figyel, és hibát jelez, ha semmi sem érkezik. A Ki soha nem figyel.",
+          "raw_variants": "A teljesítmény és a működés további felhős és helyi változatainak engedélyezése. Alapértelmezés szerint letiltva jönnek létre.",
+          "outdoor_weather": "Időjárás-entitás a kültéri hőmérséklethez és páratartalomhoz. Lehetővé teszi a hővisszanyerést, a kültéri harmatpontot és a szárítási potenciált.",
+          "outdoor_temperature": "Nem kötelező hőmérséklet-érzékelő; az időjárás-entitás hőmérséklete helyett használatos.",
+          "outdoor_humidity": "Nem kötelező páratartalom-érzékelő; az időjárás-entitás páratartalma helyett használatos.",
+          "filter_basis": "Az üzemórák csak akkor számítanak, amikor a ventilátor levegőt mozgat; a bekapcsolt idő akkor számít, amikor az egység be van kapcsolva.",
+          "slave_filter_soft_reset": "Az alárendelt egység saját szűrőszámlálót tart, amelyet a felhő nem tud törölni. Bekapcsolva az alárendelt egységek szűrő-visszaállító gombot kapnak, amelynek megnyomása rögzíti a karbantartást: a szűrő állapota ekkor Rendben. A zóna főegysége ezzel nem áll vissza; neki saját gombja van. Az egység saját értéke a letiltott Szűrő állapota (nyers) érzékelőben marad látható. Hardveren nem tesztelt.",
+          "filter_ack_ttl_days": "Napok száma (1–3650), ameddig a rögzített karbantartás érvényes. Akkor is véget ér, ha az egység saját szűrőállapota megváltozik.",
+          "availability_failure_threshold": "Az egymást követő sikertelen felhő-lekérdezések száma (1–10), amely után az entitások elérhetetlenné válnak. Addig megtartják utolsó értékeiket. Az offline állapotot jelentő egység azonnal elérhetetlenként jelenik meg.",
+          "command_coalesce_ms": "Ezredmásodpercek (0–10000), amelyeken belül egy egység több parancsa egyetlen kérésbe kerül összevonásra. A 0 minden parancsot külön küld el.",
+          "average_window_min": "Az átlagolt hőmérsékletben és páratartalomban figyelembe vett érvényes helyiségmérések percei (1–240).",
+          "humidity_avg_hysteresis": "Az átlagolt páratartalom megtartása, amíg legalább ennyi százalékponttal el nem mozdul (0 = ki, legfeljebb 10).",
+          "temperature_avg_hysteresis": "Az átlagolt hőmérséklet megtartása, amíg legalább ennyi kelvinnel el nem mozdul (0 = ki, legfeljebb 5)."
+        }
+      },
+      "radon": {
+        "title": "NeuraCell-X radonvédelem",
+        "description": "Nem kötelező, és addig ki van kapcsolva, amíg nincs kiválasztva forrás. Magas radonszint esetén minden vezérelhető egység Befúvás üzemmódban működik a megadott ventilátor-fordulatszámon; utána minden egység visszakapja korábbi üzemmódját, ventilátor-fordulatszámát és páratartalom-szintjét. Valós hardveren nem tesztelt: csak kényelmi funkcióként használja, soha ne egyedüli radonvédelemként.",
+        "data": {
+          "radon_entities": "Radonérzékelők",
+          "radon_alarm_entity": "Radonriasztás entitása",
+          "radon_threshold": "Riasztási küszöb",
+          "radon_hysteresis": "Hiszterézis",
+          "radon_protection_fan": "Ventilátor fordulatszáma védelem alatt",
+          "radon_meter_timeout": "Mérő időtúllépése"
+        },
+        "data_description": {
+          "radon_entities": "Egy vagy több érzékelő Bq/m³-ben (a pCi/L átváltásra kerül). A legmagasabb érték számít.",
+          "radon_alarm_entity": "Bináris entitás, amely bekapcsolt állapotban van, amíg radonriasztás aktív. Kombinálható az érzékelőkkel; bármelyik fenntartja a védelmet.",
+          "radon_threshold": "A védelem ennél az értéknél indul (50–1000 Bq/m³, alapértelmezés 300).",
+          "radon_hysteresis": "A védelem akkor ér véget, ha az érték ennyivel a küszöb alatt van (alapértelmezés 50).",
+          "radon_protection_fan": "A Befúvás üzemmód ventilátor-fordulatszáma.",
+          "radon_meter_timeout": "Percek használható érték nélkül, amíg a mérő lecsatlakoztatottnak számít (0 = amint elérhetetlenné válik, alapértelmezés 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "NeuraCell-X harmatpont-szabályozás",
+        "description": "Nem kötelező, és addig ki van kapcsolva, amíg nincs kiválasztva forrás. Pontosan egy forrást válasszon: egy blokkoló entitást, egy harmatpont-vezérlőt vagy a négy érzékelőt. Amíg a szellőztetés nedvességet hozna be, a kiválasztott egységek ki vannak kapcsolva; utána visszakapják korábbi állapotukat. Valós hardveren nem tesztelt.",
+        "data": {
+          "dewpoint_block_entity": "Blokkoló entitás",
+          "dewpoint_controller_entity": "Harmatpont-vezérlő entitása",
+          "dewpoint_indoor_temp_entity": "Beltéri hőmérséklet-érzékelő",
+          "dewpoint_indoor_humidity_entity": "Beltéri páratartalom-érzékelő",
+          "dewpoint_outdoor_temp_entity": "Kültéri hőmérséklet-érzékelő",
+          "dewpoint_outdoor_humidity_entity": "Kültéri páratartalom-érzékelő",
+          "dewpoint_block_devices": "Kikapcsolandó egységek",
+          "dewpoint_margin": "Ráhagyás",
+          "dewpoint_hysteresis": "Hiszterézis",
+          "dewpoint_source_timeout": "Forrás időtúllépése",
+          "dewpoint_lost_action": "Ha a forrás elvész",
+          "dewpoint_fallback_timeout": "Tartalék szellőztetés ennyi idő után",
+          "dewpoint_fallback_fan": "Tartalék ventilátor-fordulatszám"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "A Be azt jelenti: ne szellőztessen.",
+          "dewpoint_controller_entity": "Be, amíg a vezérlő szellőztet; a Ki azt jelenti: ne szellőztessen.",
+          "dewpoint_indoor_temp_entity": "A négy érzékelővel a szellőztetés blokkolva van, ha a kültéri harmatpont a beltéri harmatpont mínusz a ráhagyás értékével azonos vagy annál magasabb. Mind a négy szükséges.",
+          "dewpoint_indoor_humidity_entity": "Relatív páratartalom százalékban.",
+          "dewpoint_outdoor_temp_entity": "Kültéri hőmérséklet.",
+          "dewpoint_outdoor_humidity_entity": "Relatív páratartalom százalékban.",
+          "dewpoint_block_devices": "Hagyja üresen az összes egységhez. A radonvédelem mindig minden egységre vonatkozik.",
+          "dewpoint_margin": "Hány fokkal a beltéri harmatpont alatt kezdődik a blokkolás (0–20, alapértelmezés 1,0).",
+          "dewpoint_hysteresis": "További fokok a blokkolás megszűnése előtt (alapértelmezés 0,5).",
+          "dewpoint_source_timeout": "Percek, ameddig egy elérhetetlen forrás hallgathat, mielőtt lecsatlakoztatottnak számít (0 = azonnal, alapértelmezés 30).",
+          "dewpoint_lost_action": "Mit tesz a blokkolás, amíg a forrás le van csatlakoztatva.",
+          "dewpoint_fallback_timeout": "Ha a blokkolás kikapcsolva tart egységeket, és sem a harmatpont-forrás, sem a radonmérő nem jelent ennyi percig, a blokkolt egységek hővisszanyerésen futnak alacsony fokozaton (0 = soha, alapértelmezés 30).",
+          "dewpoint_fallback_fan": "A tartalék szellőztetés ventilátor-fordulatszáma."
+        }
+      },
+      "averaging": {
+        "title": "Átlagolás: {unit}",
+        "description": "Nem kötelező felülbírálások a(z) {unit} egységhez. Hagyja üresen a mezőt, ha az általános oldal globális értékét szeretné használni. Az oldal minden egységnél megjelenik egyszer.",
+        "data": {
+          "window_min": "Átlagolási ablak",
+          "humidity_hysteresis": "Páratartalom hiszterézise",
+          "temperature_hysteresis": "Hőmérséklet hiszterézise"
+        },
+        "data_description": {
+          "window_min": "Az átlagolt hőmérséklet és páratartalom ablaka, 1–240 perc.",
+          "humidity_hysteresis": "A legkisebb páratartalom-változás, amely elmozdítja az átlagot, 0–10 %.",
+          "temperature_hysteresis": "A legkisebb hőmérséklet-változás, amely elmozdítja az átlagot, 0–5 K."
+        }
+      }
+    },
+    "error": {
+      "dewpoint_one_source": "Csak egy forrást válasszon: egy blokkoló entitást, egy vezérlő entitást vagy a négy érzékelőt.",
+      "dewpoint_four_sensors": "A négy érzékelő (beltéri és kültéri hőmérséklet és páratartalom) együtt szükséges.",
+      "radon_hysteresis_too_high": "A hiszterézisnek kisebbnek kell lennie a riasztási küszöbértéknél."
+    },
+    "abort": {
+      "no_units": "Ennek a fióknak nincsenek beállítható egységei",
+      "entry_not_loaded": "Az integráció nincs betöltve. Várja meg, amíg elindul, majd nyissa meg újra a beállításokat"
+    }
+  },
+  "services": {
+    "set_state": {
+      "name": "Állapot beállítása",
+      "description": "Az üzemmód, a ventilátor fordulatszáma, a páratartalom célértéke és az alkonyatérzékelő beállítása egyetlen paranccsal. Csak a megadott értékek változnak.",
+      "fields": {
+        "operating_mode": {
+          "name": "Üzemmód",
+          "description": "Új üzemmód."
+        },
+        "fan_speed": {
+          "name": "Ventilátor fordulatszáma",
+          "description": "Új ventilátor-fordulatszám; csak a választható fordulatszámú üzemmódokhoz."
+        },
+        "humidity_level": {
+          "name": "Páratartalom célértéke",
+          "description": "Új páratartalom-célérték; csak Automatikus és Felügyelet üzemmódban."
+        },
+        "light_sensor_level": {
+          "name": "Alkonyatérzékelő",
+          "description": "Az alkonyatérzékelő új beállítása; csak Smart és Automatikus üzemmódban."
+        }
+      }
+    },
+    "set_time_slot": {
+      "name": "Idősáv beállítása",
+      "description": "Heti idősáv létrehozása, vagy egy meglévő módosítása, ha idősáv-azonosítót adnak meg. A kihagyott értékek változatlanok maradnak. Az idősáv nem fedheti át ugyanazon a napon egy másik idősávot.",
+      "fields": {
+        "slot_id": {
+          "name": "Idősáv",
+          "description": "Egy módosítandó meglévő idősáv azonosítója. Hagyja üresen új létrehozásához. Az azonosítók listázásához használja az Ütemezés lekérése műveletet."
+        },
+        "day": {
+          "name": "Nap",
+          "description": "Az idősáv hétköznapja."
+        },
+        "start": {
+          "name": "Kezdés",
+          "description": "Kezdési idő. A másodperceknek nullának kell lenniük."
+        },
+        "end": {
+          "name": "Befejezés",
+          "description": "Befejezési idő ugyanazon a napon, a kezdés után. A másodperceknek nullának kell lenniük."
+        },
+        "operating_mode": {
+          "name": "Üzemmód",
+          "description": "Az idősáv üzemmódja."
+        },
+        "fan_speed": {
+          "name": "Ventilátor fordulatszáma",
+          "description": "Ventilátor fordulatszáma. Új idősávnál alapértelmezés az alacsony. A turbó csak akkor, ha az egység engedi."
+        },
+        "humidity_level": {
+          "name": "Páratartalom célértéke",
+          "description": "Páratartalom célértéke. Új idősávnál alapértelmezés a normál."
+        },
+        "light_sensor_level": {
+          "name": "Alkonyatérzékelő",
+          "description": "Az alkonyatérzékelő beállítása. Új idősávnál alapértelmezés a ki."
+        }
+      }
+    },
+    "delete_time_slot": {
+      "name": "Idősáv törlése",
+      "description": "Egy heti idősáv törlése.",
+      "fields": {
+        "slot_id": {
+          "name": "Idősáv",
+          "description": "A törlendő idősáv azonosítója."
+        }
+      }
+    },
+    "clear_schedule": {
+      "name": "Ütemezés törlése",
+      "description": "Az egység összes heti idősávjának törlése. Ez nem vonható vissza.",
+      "fields": {
+        "confirm": {
+          "name": "Megerősítés",
+          "description": "Be kell kapcsolni az összes idősáv törléséhez."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Ütemezés lekérése",
+      "description": "Az egység heti idősávjainak visszaadása azonosítóikkal együtt."
+    },
+    "copy_schedule_day": {
+      "name": "Ütemezési nap másolása",
+      "description": "Egy vagy több nap idősávjainak lecserélése a forrásnap idősávjainak másolatára. Először minden ellenőrzésre kerül; ha egy kérés sikertelen, az előző idősávok visszaállnak.",
+      "fields": {
+        "source_day": {
+          "name": "Forrásnap",
+          "description": "A hétköznap, amelynek idősávjait másolja."
+        },
+        "target_days": {
+          "name": "Célnapok",
+          "description": "A hétköznapok, amelyek idősávjai törlődnek és a másolatokkal kerülnek lecserélésre."
+        },
+        "confirm": {
+          "name": "Megerősítés",
+          "description": "Be kell kapcsolni: a célnapok idősávjai lecserélésre kerülnek."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Eszköz átnevezése",
+      "description": "Az egység átnevezése az Ambientika felhőben, ahogy a hivatalos alkalmazásban. A név szóközei levágásra kerülnek, hossza 1–50 karakter.",
+      "fields": {
+        "name": {
+          "name": "Új név",
+          "description": "Az eszköz új neve."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Zóna átnevezése",
+      "description": "A kiválasztott egység zónájának átnevezése az Ambientika felhőben, ahogy a hivatalos alkalmazásban.",
+      "fields": {
+        "name": {
+          "name": "Új név",
+          "description": "A zóna új neve."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Ház átnevezése",
+      "description": "A kiválasztott egység házának átnevezése az Ambientika felhőben, ahogy a hivatalos alkalmazásban.",
+      "fields": {
+        "name": {
+          "name": "Új név",
+          "description": "A ház új neve."
+        }
+      }
+    }
+  },
+  "selector": {
+    "local_udp": {
+      "options": {
+        "auto": "Automatikus (felismerés)",
+        "on": "Be",
+        "off": "Ki"
+      }
+    },
+    "filter_basis": {
+      "options": {
+        "operating": "Üzemórák (a ventilátor levegőt mozgat)",
+        "on_time": "Bekapcsolt idő"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Alacsony",
+        "medium": "Közepes",
+        "high": "Magas"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Utolsó döntés megtartása",
+        "release": "Blokkolás feloldása",
+        "block": "Blokkolás"
+      }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automatikus",
+        "heat_recovery": "Hővisszanyerés",
+        "night": "Éjszakai",
+        "away": "Távol",
+        "surveillance": "Felügyelet",
+        "timed_extraction": "Időzített elszívás",
+        "extraction": "Elszívás",
+        "intake": "Befúvás",
+        "master_slave_flow": "Főegységről az alárendeltre",
+        "slave_master_flow": "Alárendeltről a főegységre",
+        "off": "Ki"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Alacsony",
+        "medium": "Közepes",
+        "high": "Magas",
+        "turbo": "Turbó"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Alacsony (40 %)",
+        "normal": "Közepes (60 %)",
+        "moist": "Magas (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Ki",
+        "low": "Alacsony érzékenység",
+        "medium": "Magas érzékenység"
+      }
+    }
+  },
+  "issues": {
+    "local_udp_bind_failed": {
+      "title": "A helyi UDP-vétel nem indítható el",
+      "description": "Az integráció nem tudta megnyitni a(z) {ports} helyi UDP-portot/portokat. Lehet, hogy egy másik program már használja. A helyi vételhez az egységek adásainak el kell jutniuk a Home Assistanthoz: a Home Assistant OS és a Supervised kapcsolat nélkül is működik, a Docker-tárolónak network_mode: host szükséges, a másik VLAN-ban lévő egységekhez pedig a Home Assistant egy interfésze szükséges abban a VLAN-ban (Home Assistant OS-en: ha network vlan) vagy egy adásközvetítő; a tűzfalszabályok nem továbbítják az adásokat. Állítsa a beállítást Ki vagy Automatikus értékre, ha nem szeretne helyi adatot. A felhőadatok tovább működnek."
+    },
+    "local_udp_no_frames": {
+      "title": "Nem érkezett helyi adás",
+      "description": "A helyi UDP-vétel be van kapcsolva, és a(z) {ports} porton/portokon figyel, de az egységeitől több percig nem érkezett adás. A helyi vételhez az adásoknak el kell jutniuk a Home Assistanthoz: a Home Assistant OS és a Supervised külön beállítás nélkül működik, a Docker-tárolónak network_mode: host szükséges, a másik VLAN-ban lévő egységekhez pedig a Home Assistant egy interfésze szükséges abban a VLAN-ban (Home Assistant OS-en: ha network vlan) vagy egy adásközvetítő; a tűzfalszabályok nem továbbítják az adásokat. Ez a probléma magától megszűnik, amint keretek érkeznek. A felhőadatok tovább működnek."
+    }
+  }
+}

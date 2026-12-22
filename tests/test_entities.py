@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -53,6 +52,9 @@ from homeassistant.components.fan import FanEntityFeature
 from homeassistant.components.sensor import SensorStateClass
 from homeassistant.exceptions import ServiceValidationError
 
+from .ha_testing import device_info_field
+from .hub_helpers import fake_entry
+
 SERIAL = "AABBCCDDEEFF"
 
 
@@ -85,9 +87,10 @@ def coordinator_with_status():
                     turbo_available=True,
                 ),
             )
-        }
+        },
+        feature_flags={"turboMode": True},
     )
-    coordinator.async_add_listener = MagicMock(return_value=MagicMock())
+    coordinator.async_add_topology_listener = MagicMock(return_value=MagicMock())
     coordinator.async_write_state = AsyncMock()
     coordinator.async_reset_filter = AsyncMock()
     return coordinator
@@ -101,7 +104,9 @@ def test_entity_unique_ids_are_serial_based() -> None:
 
     assert fan.unique_id == f"{SERIAL}_ventilation"
     assert temperature.unique_id == f"{SERIAL}_temperature"
-    assert ("ambientika_ventilation", SERIAL) in fan.device_info["identifiers"]
+    assert ("ambientika_ventilation", SERIAL) in device_info_field(
+        fan.device_info, "identifiers"
+    )
 
 
 def test_enum_entities_normalize_api_values() -> None:
@@ -159,7 +164,7 @@ async def test_fan_represents_night_as_preset() -> None:
 
     assert fan.preset_mode == "night"
     assert fan.percentage is None
-    assert not fan.supported_features & FanEntityFeature.SET_SPEED
+    assert fan.supported_features & FanEntityFeature.SET_SPEED
     await fan.async_set_preset_mode("night")
     coordinator.async_write_state.assert_awaited_once_with(
         SERIAL,
@@ -222,7 +227,10 @@ def test_device_metadata_sensor_normalizes_role() -> None:
 
 
 def test_house_sensor_exposes_complete_topology_metadata() -> None:
-    """House details are grouped as disabled diagnostic attributes."""
+    """House details are grouped as disabled diagnostic attributes.
+
+    Address, coordinates and the house identifier are never attributes.
+    """
     coordinator = coordinator_with_status()
     coordinator.data.devices[SERIAL] = replace(
         coordinator.data.devices[SERIAL],
@@ -243,10 +251,6 @@ def test_house_sensor_exposes_complete_topology_metadata() -> None:
 
     assert entity.native_value == "Home"
     assert entity.extra_state_attributes == {
-        "house_id": 10,
-        "address": "Test street 1",
-        "latitude": 50.1,
-        "longitude": 8.4,
         "timezone": 2,
         "iana_timezone": "Europe/Berlin",
         "devices_count": 2,
@@ -284,7 +288,7 @@ def test_entity_availability_tracks_device_failures_and_removal() -> None:
     coordinator.data.failed_devices = frozenset()
     coordinator.data.devices.clear()
     assert entity.available is False
-    assert entity.device_info["name"] == "Living room"
+    assert device_info_field(entity.device_info, "name") == "Living room"
 
 
 def test_fan_state_and_feature_variants() -> None:
@@ -306,7 +310,9 @@ def test_fan_state_and_feature_variants() -> None:
         coordinator.data.devices[SERIAL],
         status=replace(fan.status, filter_status="Bad"),
     )
-    assert fan.supported_features == FanEntityFeature(0)
+    # A lock keeps the features: the write path explains it.
+    assert fan.supported_features & FanEntityFeature.TURN_OFF
+    assert fan.extra_state_attributes == {"controls_locked_by": "filter"}
 
 
 async def test_fan_actions_cover_restore_percentage_and_validation() -> None:
@@ -388,12 +394,18 @@ async def test_button_and_schedule_switch_actions() -> None:
     button = AmbientikaResetFilterButton(coordinator, SERIAL)
     switch = AmbientikaScheduleSwitch(coordinator, SERIAL)
 
-    assert button.available is False
+    assert button.available is True  # Medium: replacement is due soon
     coordinator.data.devices[SERIAL] = replace(
         coordinator.data.devices[SERIAL],
-        status=replace(coordinator.data.devices[SERIAL].status, filter_status="Bad"),
+        status=replace(coordinator.data.devices[SERIAL].status, filter_status="Good"),
     )
-    assert button.available is True
+    assert button.available is False
+    for due in ("Medium", "Bad"):
+        coordinator.data.devices[SERIAL] = replace(
+            coordinator.data.devices[SERIAL],
+            status=replace(coordinator.data.devices[SERIAL].status, filter_status=due),
+        )
+        assert button.available is True
     await button.async_press()
     coordinator.async_reset_filter.assert_awaited_once_with(SERIAL)
 
@@ -431,10 +443,7 @@ def test_schedule_sensor_and_missing_sensor_values() -> None:
 async def test_all_platform_setup_callbacks(hass) -> None:
     """Every platform creates only the entities supported by current data."""
     coordinator = coordinator_with_status()
-    entry = SimpleNamespace(
-        runtime_data=SimpleNamespace(coordinator=coordinator),
-        async_on_unload=MagicMock(),
-    )
+    entry = fake_entry(coordinator)
     setup_functions = (
         async_setup_binary_sensors,
         async_setup_buttons,
@@ -450,16 +459,18 @@ async def test_all_platform_setup_callbacks(hass) -> None:
         await setup(hass, entry, added.extend)
         counts.append(len(added))
 
-    assert counts == [4, 1, 1, 3, 9, 1]
+    assert counts == [13, 1, 1, 3, 32, 1]
     assert entry.async_on_unload.call_count == len(setup_functions)
 
 
 def test_error_helpers_attach_translation_metadata() -> None:
     """Action validation errors are ready for frontend translation."""
-    error = validation_error("setting_unavailable", placeholders={"mode": "Auto"})
+    error = validation_error(
+        "setting_unavailable_fan_speed", placeholders={"mode": "Auto"}
+    )
 
     assert error.translation_domain == "ambientika_ventilation"
-    assert error.translation_key == "setting_unavailable"
+    assert error.translation_key == "setting_unavailable_fan_speed"
     assert error.translation_placeholders == {"mode": "Auto"}
 
 
@@ -535,9 +546,9 @@ def test_device_info_and_metadata_optional_branches() -> None:
         ),
     )
     fan = AmbientikaFan(coordinator, SERIAL)
-    assert fan.device_info["model"] == "Diamond Version160"
-    assert fan.device_info["hw_version"] == "Version160"
-    assert fan.device_info["sw_version"] == "1.0"
+    assert device_info_field(fan.device_info, "model") == "Diamond Version160"
+    assert device_info_field(fan.device_info, "hw_version") == "Version160"
+    assert device_info_field(fan.device_info, "sw_version") == "1.0"
 
     subtype = next(item for item in DEVICE_SENSORS if item.key == "device_subtype")
     entity = AmbientikaDeviceSensor(coordinator, SERIAL, subtype)
@@ -549,3 +560,21 @@ def test_device_info_and_metadata_optional_branches() -> None:
         device=replace(coordinator.data.devices[SERIAL].device, device_subtype=None),
     )
     assert entity.available is False
+
+
+@pytest.mark.parametrize(
+    ("schedule_state", "expected"),
+    [("On", True), ("Off", False), ("NotAvailable", False), (None, None)],
+)
+def test_schedule_binary_sensor_is_off_for_units_without_schedule(
+    schedule_state: str | None, expected: bool | None
+) -> None:
+    """A unit without a schedule has none running; only a missing value is unknown."""
+    coordinator = coordinator_with_status()
+    device_data = coordinator.data.devices[SERIAL]
+    coordinator.data.devices[SERIAL] = replace(
+        device_data, status=replace(device_data.status, schedule_state=schedule_state)
+    )
+    description = next(item for item in BINARY_SENSORS if item.key == "schedule")
+
+    assert AmbientikaBinarySensor(coordinator, SERIAL, description).is_on is expected

@@ -1,0 +1,1320 @@
+{
+  "title": "Ambientika Integration",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar con Ambientika",
+        "description": "Introduzca las credenciales que utiliza en la aplicación Ambientika.",
+        "data": {
+          "username": "Correo electrónico",
+          "password": "Contraseña",
+          "token_only": "No guardar la contraseña"
+        },
+        "data_description": {
+          "username": "Correo electrónico registrado en la aplicación Ambientika.",
+          "password": "Contraseña de la cuenta en la nube de Ambientika.",
+          "token_only": "Guarda solo el token de acceso renovable. La contraseña no se almacena en Home Assistant; si el token no se puede renovar a tiempo, se le pedirá que inicie sesión de nuevo. Home Assistant debe ejecutarse al menos una vez cada pocos meses."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Volver a conectar Ambientika",
+        "description": "Introduzca credenciales válidas de Ambientika para restablecer el acceso.",
+        "data": {
+          "username": "Correo electrónico",
+          "password": "Contraseña",
+          "token_only": "No guardar la contraseña"
+        },
+        "data_description": {
+          "username": "Correo electrónico registrado en la aplicación Ambientika.",
+          "password": "Contraseña actual de la cuenta en la nube de Ambientika.",
+          "token_only": "Guarda solo el token de acceso renovable. La contraseña no se almacena en Home Assistant; si el token no se puede renovar a tiempo, se le pedirá que inicie sesión de nuevo. Home Assistant debe ejecutarse al menos una vez cada pocos meses."
+        }
+      },
+      "reconfigure": {
+        "title": "Actualizar las credenciales de Ambientika",
+        "description": "Introduzca las credenciales actuales de la misma cuenta de Ambientika.",
+        "data": {
+          "username": "Correo electrónico",
+          "password": "Contraseña",
+          "token_only": "No guardar la contraseña"
+        },
+        "data_description": {
+          "username": "Correo electrónico registrado en la aplicación Ambientika.",
+          "password": "Contraseña actual de la cuenta en la nube de Ambientika.",
+          "token_only": "Guarda solo el token de acceso renovable. La contraseña no se almacena en Home Assistant; si el token no se puede renovar a tiempo, se le pedirá que inicie sesión de nuevo. Home Assistant debe ejecutarse al menos una vez cada pocos meses."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No se puede conectar con la nube de Ambientika",
+      "invalid_auth": "Las credenciales no son válidas",
+      "invalid_response": "La nube de Ambientika ha devuelto una respuesta no válida",
+      "no_devices": "No se han encontrado dispositivos compatibles en esta cuenta",
+      "wrong_account": "Estas credenciales pertenecen a otra cuenta",
+      "unknown": "Error inesperado"
+    },
+    "abort": {
+      "already_configured": "Esta cuenta de Ambientika ya está configurada",
+      "reauth_successful": "La autenticación se ha renovado correctamente",
+      "reconfigure_successful": "Las credenciales se han actualizado correctamente",
+      "already_in_progress": "La configuración de esta integración ya está en curso"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "La unidad de ventilación no tiene un estado legible."
+    },
+    "device_not_controllable": {
+      "message": "Solo se pueden controlar los dispositivos master de la zona."
+    },
+    "controls_locked_filter": {
+      "message": "Los controles del dispositivo están bloqueados hasta que se restablezca el estado del filtro."
+    },
+    "controls_locked_schedule": {
+      "message": "Desactive la programación semanal antes de cambiar los ajustes manuales."
+    },
+    "unsupported_operating_mode": {
+      "message": "El modo de funcionamiento {mode} no es compatible con este tipo de dispositivo."
+    },
+    "setting_unavailable_fan_speed": {
+      "message": "La velocidad del ventilador no se puede cambiar en el modo {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "La humedad objetivo no se puede cambiar en el modo {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "El sensor crepuscular no se puede cambiar en el modo {mode}."
+    },
+    "schedule_unsupported": {
+      "message": "Este dispositivo no admite la programación semanal."
+    },
+    "incomplete_writable_state": {
+      "message": "El dispositivo no ha notificado un estado modificable completo."
+    },
+    "cloud_command_failed": {
+      "message": "La nube de Ambientika no ha aceptado el comando."
+    },
+    "filter_reset_failed": {
+      "message": "No se ha podido restablecer el estado del filtro a través de la nube de Ambientika."
+    },
+    "unsupported_preset_mode": {
+      "message": "El ajuste predefinido de ventilador {preset} no es compatible."
+    },
+    "invalid_fan_percentage": {
+      "message": "El porcentaje del ventilador debe estar entre 1 y 100."
+    },
+    "unsupported_select_option": {
+      "message": "La opción {option} no es compatible."
+    },
+    "device_offline": {
+      "message": "La unidad de ventilación no ha respondido al comando. Compruebe que está conectada en la aplicación Ambientika."
+    },
+    "auth_failed": {
+      "message": "La nube de Ambientika ha rechazado las credenciales guardadas. Vuelva a autenticar la integración."
+    },
+    "set_state_empty": {
+      "message": "Establezca al menos un valor."
+    },
+    "update_failed": {
+      "message": "No se puede actualizar desde la nube de Ambientika: {details}"
+    },
+    "schedule_read_only": {
+      "message": "La programación semanal de esta unidad es de solo lectura. La cuenta necesita la función de programación semanal y la unidad debe notificar una programación."
+    },
+    "schedule_write_failed": {
+      "message": "La nube de Ambientika no ha aceptado el cambio de programación."
+    },
+    "schedule_invalid_id": {
+      "message": "{value} no es un identificador válido."
+    },
+    "schedule_invalid_day": {
+      "message": "{value} no es un día de la semana válido."
+    },
+    "schedule_invalid_time": {
+      "message": "La hora {field} debe ser una hora del día con cero segundos, por ejemplo 07:30."
+    },
+    "schedule_time_order": {
+      "message": "La hora de inicio debe ser anterior a la hora de fin del mismo día. Las franjas horarias no pueden cruzar la medianoche."
+    },
+    "schedule_invalid_value": {
+      "message": "{value} no está permitido para {field} en una franja horaria."
+    },
+    "time_slot_overlap": {
+      "message": "La franja horaria se solapa con otra franja horaria del mismo día."
+    },
+    "time_slot_not_found": {
+      "message": "Esta franja horaria no existe."
+    },
+    "time_slot_incomplete": {
+      "message": "Una franja horaria nueva necesita un día, una hora de inicio, una hora de fin y un modo de funcionamiento."
+    },
+    "clear_schedule_not_confirmed": {
+      "message": "Active la confirmación para eliminar todas las franjas horarias."
+    },
+    "calendar_event_not_weekly": {
+      "message": "Solo los eventos que se repiten semanalmente en su propio día de la semana se pueden guardar como franja horaria, sin fecha de fin, número de repeticiones ni intervalo."
+    },
+    "calendar_event_not_representable": {
+      "message": "Una franja horaria empieza y termina el mismo día en un minuto completo. Los eventos de todo el día no se pueden guardar."
+    },
+    "calendar_event_mode_missing": {
+      "message": "Indique el modo de funcionamiento en el título del evento (por ejemplo, Noche) o escriba mode: night en la descripción."
+    },
+    "calendar_recurrence_unsupported": {
+      "message": "No se puede cambiar una única repetición. Edite o elimine todo el evento semanal."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Active la confirmación para reemplazar las franjas horarias de los días de destino."
+    },
+    "copy_day_no_target": {
+      "message": "Elija al menos un día de destino."
+    },
+    "copy_day_same_day": {
+      "message": "El día de origen no puede ser también un día de destino."
+    },
+    "copy_day_no_slots": {
+      "message": "El día de origen no tiene franjas horarias que copiar."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "Error al copiar el día y no se han podido restaurar por completo las franjas horarias anteriores. Compruebe la programación en la aplicación Ambientika."
+    },
+    "rename_name_empty": {
+      "message": "El nuevo nombre no puede estar vacío."
+    },
+    "rename_name_too_long": {
+      "message": "El nuevo nombre puede tener como máximo 50 caracteres."
+    },
+    "rename_target_unknown": {
+      "message": "La nube no ha notificado un identificador para {kind} de esta unidad. Inténtelo de nuevo después del próximo descubrimiento de dispositivos."
+    },
+    "rename_no_target": {
+      "message": "Elija una entidad, un dispositivo o un área de una unidad Ambientika."
+    },
+    "rename_one_target": {
+      "message": "Elija un destino que lleve a exactamente un dispositivo, zona o casa por llamada. Un área con varias unidades no se puede usar para cambiar el nombre de un dispositivo."
+    },
+    "rename_rejected": {
+      "message": "La nube de Ambientika ha rechazado el nuevo nombre."
+    },
+    "cloud_unreachable": {
+      "message": "No se ha podido contactar con la nube de Ambientika. Inténtelo de nuevo más tarde."
+    },
+    "write_cancelled": {
+      "message": "La integración se ha recargado mientras se enviaba el comando. Compruebe el estado de la unidad e inténtelo de nuevo."
+    },
+    "duplicate_account": {
+      "message": "Esta cuenta de Ambientika ya está configurada en otra entrada. Elimine esta entrada."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "No se ha podido contactar con la nube de Ambientika. Es posible que la programación haya cambiado; compruébela antes de volver a intentarlo."
+    },
+    "rename_failed": {
+      "message": "No se ha podido contactar con la nube de Ambientika para cambiar el nombre. Inténtelo de nuevo más tarde."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Ventilación",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "night": "Noche"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperatura"
+      },
+      "humidity": {
+        "name": "Humedad"
+      },
+      "signal_strength": {
+        "name": "Intensidad de la señal"
+      },
+      "air_quality": {
+        "name": "Calidad del aire",
+        "state": {
+          "very_good": "Muy buena",
+          "good": "Buena",
+          "medium": "Media",
+          "poor": "Escasa",
+          "bad": "Muy mala"
+        }
+      },
+      "filter_status": {
+        "name": "Estado del filtro",
+        "state": {
+          "good": "OK",
+          "medium": "Sucio",
+          "bad": "Requiere limpieza"
+        }
+      },
+      "packet_type": {
+        "name": "Tipo de paquete"
+      },
+      "last_operating_mode": {
+        "name": "Último modo de funcionamiento",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automático",
+          "heat_recovery": "Recuperación de calor",
+          "night": "Noche",
+          "away": "Fuera de casa",
+          "surveillance": "Vigilancia",
+          "timed_extraction": "Expulsión de aire temporizada",
+          "extraction": "Aire de expulsión",
+          "intake": "Aire de impulsión",
+          "master_slave_flow": "Flujo de aire master-slave",
+          "slave_master_flow": "Flujo de aire slave-master",
+          "off": "Desactivado",
+          "turbo": "Turbo (heredado)"
+        }
+      },
+      "device_type": {
+        "name": "Tipo de dispositivo"
+      },
+      "device_subtype": {
+        "name": "Subtipo de dispositivo"
+      },
+      "device_role": {
+        "name": "Rol del dispositivo",
+        "state": {
+          "master": "Master",
+          "slave_equal_master": "Slave sincronizado",
+          "slave_opposite_master": "Slave alterno",
+          "not_configured": "No configurado"
+        }
+      },
+      "installation": {
+        "name": "Instalación"
+      },
+      "micro_firmware": {
+        "name": "Firmware del controlador"
+      },
+      "radio_firmware": {
+        "name": "Firmware de radio"
+      },
+      "radio_at_firmware": {
+        "name": "Firmware AT de radio"
+      },
+      "house": {
+        "name": "Casa"
+      },
+      "zone": {
+        "name": "Zona"
+      },
+      "room": {
+        "name": "Habitación"
+      },
+      "device_id": {
+        "name": "ID del dispositivo en la nube"
+      },
+      "house_id": {
+        "name": "ID de la casa en la nube"
+      },
+      "room_id": {
+        "name": "ID de la habitación en la nube"
+      },
+      "zone_id": {
+        "name": "ID de la zona en la nube"
+      },
+      "zone_index": {
+        "name": "Índice de zona"
+      },
+      "schedule_entries": {
+        "name": "Entradas de la programación"
+      },
+      "direction": {
+        "name": "Dirección física",
+        "state": {
+          "stopped": "Detenido",
+          "exhaust": "Expulsión",
+          "intake": "Impulsión"
+        }
+      },
+      "physical_stage": {
+        "name": "Nivel físico del ventilador",
+        "state": {
+          "night": "Noche",
+          "low": "Bajo",
+          "medium": "Medio",
+          "high": "Alto"
+        }
+      },
+      "coupling": {
+        "name": "Acoplamiento de zona",
+        "state": {
+          "idle": "Inactivo",
+          "opposite": "Opuesto",
+          "same": "Igual"
+        }
+      },
+      "data_source": {
+        "name": "Origen de los datos",
+        "state": {
+          "local_udp": "Local (UDP)",
+          "cloud": "Nube",
+          "degraded": "Degradado",
+          "offline": "Sin conexión"
+        }
+      },
+      "cloud_consecutive_failures": {
+        "name": "Fallos consecutivos de la nube"
+      },
+      "cloud_success_rate": {
+        "name": "Tasa de éxito de la nube"
+      },
+      "cloud_last_latency": {
+        "name": "Última latencia de la nube"
+      },
+      "cloud_last_failure_kind": {
+        "name": "Tipo del último fallo de la nube"
+      },
+      "operating_hours": {
+        "name": "Horas de funcionamiento"
+      },
+      "on_hours": {
+        "name": "Horas encendido"
+      },
+      "operating_hours_today": {
+        "name": "Horas de funcionamiento hoy"
+      },
+      "runtime_mode_smart": {
+        "name": "Tiempo en Smart"
+      },
+      "runtime_mode_auto": {
+        "name": "Tiempo en Automático"
+      },
+      "runtime_mode_heat_recovery": {
+        "name": "Tiempo en Recuperación de calor"
+      },
+      "runtime_mode_night": {
+        "name": "Tiempo en Noche"
+      },
+      "runtime_mode_away": {
+        "name": "Tiempo en Fuera de casa"
+      },
+      "runtime_mode_surveillance": {
+        "name": "Tiempo en Vigilancia"
+      },
+      "runtime_mode_timed_extraction": {
+        "name": "Tiempo en Expulsión de aire temporizada"
+      },
+      "runtime_mode_extraction": {
+        "name": "Tiempo en Aire de expulsión"
+      },
+      "runtime_mode_intake": {
+        "name": "Tiempo en Aire de impulsión"
+      },
+      "runtime_mode_master_slave_flow": {
+        "name": "Tiempo en Flujo de aire master-slave"
+      },
+      "runtime_mode_slave_master_flow": {
+        "name": "Tiempo en Flujo de aire slave-master"
+      },
+      "runtime_mode_off": {
+        "name": "Tiempo desactivado"
+      },
+      "runtime_mode_turbo": {
+        "name": "Tiempo en Turbo"
+      },
+      "runtime_stage_night": {
+        "name": "Tiempo en nivel Noche"
+      },
+      "runtime_stage_low": {
+        "name": "Tiempo en nivel Bajo"
+      },
+      "runtime_stage_medium": {
+        "name": "Tiempo en nivel Medio"
+      },
+      "runtime_stage_high": {
+        "name": "Tiempo en nivel Alto"
+      },
+      "runtime_stage_turbo": {
+        "name": "Tiempo en nivel Turbo"
+      },
+      "runtime_direction_exhaust": {
+        "name": "Tiempo en expulsión"
+      },
+      "runtime_direction_intake": {
+        "name": "Tiempo en impulsión"
+      },
+      "runtime_direction_stopped": {
+        "name": "Tiempo detenido o en inversión"
+      },
+      "reversals": {
+        "name": "Inversiones de dirección"
+      },
+      "heat_recovery_cycles": {
+        "name": "Ciclos de recuperación de calor"
+      },
+      "half_cycle_duration": {
+        "name": "Duración del semiciclo"
+      },
+      "airflow": {
+        "name": "Caudal de aire"
+      },
+      "fresh_air_flow": {
+        "name": "Caudal de aire fresco"
+      },
+      "air_volume": {
+        "name": "Volumen de aire movido"
+      },
+      "air_change_rate": {
+        "name": "Renovaciones de aire"
+      },
+      "power_estimate": {
+        "name": "Potencia estimada"
+      },
+      "energy_estimate": {
+        "name": "Energía estimada"
+      },
+      "heat_recovered_power": {
+        "name": "Potencia de calor recuperado"
+      },
+      "heat_recovered_energy": {
+        "name": "Energía de calor recuperado"
+      },
+      "ventilation_loss_power": {
+        "name": "Potencia de pérdida de calor por ventilación"
+      },
+      "ventilation_loss_energy": {
+        "name": "Energía de pérdida de calor por ventilación"
+      },
+      "moisture_recovered": {
+        "name": "Humedad recuperada"
+      },
+      "dew_point": {
+        "name": "Punto de rocío"
+      },
+      "absolute_humidity": {
+        "name": "Humedad absoluta"
+      },
+      "humidity_setpoint": {
+        "name": "Humedad objetivo"
+      },
+      "humidity_setpoint_distance": {
+        "name": "Distancia de la humedad a la humedad objetivo"
+      },
+      "comfort": {
+        "name": "Confort de humedad",
+        "state": {
+          "too_dry": "Demasiado seco",
+          "dry": "Seco",
+          "comfortable": "Confortable",
+          "humid": "Húmedo",
+          "too_humid": "Demasiado húmedo"
+        }
+      },
+      "room_temperature": {
+        "name": "Temperatura de la habitación (último valor válido)"
+      },
+      "room_humidity": {
+        "name": "Humedad de la habitación (último valor válido)"
+      },
+      "measurement_context": {
+        "name": "Contexto de medición",
+        "state": {
+          "stopped": "Detenido",
+          "settling": "Estabilizándose",
+          "exhaust": "Expulsión",
+          "intake": "Impulsión",
+          "reversing": "Inversión",
+          "running": "En funcionamiento",
+          "unknown": "Desconocido"
+        }
+      },
+      "drying_potential": {
+        "name": "Potencial de secado"
+      },
+      "air_quality_index": {
+        "name": "Índice de calidad del aire"
+      },
+      "filter_hours": {
+        "name": "Horas de funcionamiento del filtro"
+      },
+      "filter_remaining_hours": {
+        "name": "Horas restantes del filtro"
+      },
+      "filter_alarm_predicted": {
+        "name": "Alarma del filtro prevista para el"
+      },
+      "filter_clean_due": {
+        "name": "Limpieza del filtro pendiente"
+      },
+      "filter_replace_due": {
+        "name": "Sustitución del filtro pendiente"
+      },
+      "filter_last_reset": {
+        "name": "Último restablecimiento del filtro"
+      },
+      "filter_medium_hours": {
+        "name": "Horas del filtro en nivel Medio"
+      },
+      "filter_alarm_hours": {
+        "name": "Horas del filtro en alarma"
+      },
+      "smart_behaviour": {
+        "name": "Comportamiento Smart",
+        "state": {
+          "idle": "Inactivo",
+          "heat_recovery": "Recuperación de calor",
+          "night_heat_recovery": "Recuperación de calor nocturna",
+          "free_cooling": "Free cooling"
+        }
+      },
+      "timed_exhaust_ends": {
+        "name": "Fin de la expulsión de aire temporizada"
+      },
+      "damper_state": {
+        "name": "Estado de la compuerta",
+        "state": {
+          "closed": "Cerrada",
+          "opening": "Abriéndose",
+          "open": "Abierta",
+          "closing": "Cerrándose"
+        }
+      },
+      "humidity_alarm_duration": {
+        "name": "Duración de la alarma de humedad"
+      },
+      "humidity_alarm_today": {
+        "name": "Alarma de humedad hoy"
+      },
+      "humidity_alarm_current": {
+        "name": "Alarma de humedad desde"
+      },
+      "night_alarm_duration": {
+        "name": "Duración de la alarma nocturna"
+      },
+      "night_alarm_today": {
+        "name": "Alarma nocturna hoy"
+      },
+      "night_alarm_current": {
+        "name": "Alarma nocturna desde"
+      },
+      "command_latency": {
+        "name": "Latencia del último comando"
+      },
+      "command_latency_cloud": {
+        "name": "Latencia de comandos (nube)"
+      },
+      "command_latency_local": {
+        "name": "Latencia de comandos (local)"
+      },
+      "command_latency_average": {
+        "name": "Latencia media de comandos"
+      },
+      "commands_sent": {
+        "name": "Comandos enviados"
+      },
+      "commands_confirmed": {
+        "name": "Comandos confirmados"
+      },
+      "commands_unconfirmed": {
+        "name": "Comandos sin confirmar"
+      },
+      "commands_rejected": {
+        "name": "Comandos rechazados"
+      },
+      "zone_airflow": {
+        "name": "Caudal de aire de la zona"
+      },
+      "zone_power": {
+        "name": "Potencia estimada de la zona"
+      },
+      "zone_energy": {
+        "name": "Energía estimada de la zona"
+      },
+      "zone_air_volume": {
+        "name": "Volumen de aire movido por la zona"
+      },
+      "zone_running_units": {
+        "name": "Unidades en funcionamiento de la zona"
+      },
+      "zone_units": {
+        "name": "Unidades de la zona"
+      },
+      "zone_heat_recovered_power": {
+        "name": "Potencia de calor recuperado de la zona"
+      },
+      "zone_heat_recovered_energy": {
+        "name": "Energía de calor recuperado de la zona"
+      },
+      "house_airflow": {
+        "name": "Caudal de aire de la casa"
+      },
+      "house_power": {
+        "name": "Potencia estimada de la casa"
+      },
+      "house_energy": {
+        "name": "Energía estimada de la casa"
+      },
+      "house_air_volume": {
+        "name": "Volumen de aire movido por la casa"
+      },
+      "house_running_units": {
+        "name": "Unidades en funcionamiento de la casa"
+      },
+      "house_units": {
+        "name": "Unidades de la casa"
+      },
+      "house_heat_recovered_power": {
+        "name": "Potencia de calor recuperado de la casa"
+      },
+      "house_heat_recovered_energy": {
+        "name": "Energía de calor recuperado de la casa"
+      },
+      "outdoor_dew_point": {
+        "name": "Punto de rocío exterior"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Humedad absoluta exterior"
+      },
+      "house_address": {
+        "name": "Dirección de la casa"
+      },
+      "house_latitude": {
+        "name": "Latitud de la casa"
+      },
+      "house_longitude": {
+        "name": "Longitud de la casa"
+      },
+      "house_time_zone": {
+        "name": "Zona horaria de la casa"
+      },
+      "house_time": {
+        "name": "Hora de la casa"
+      },
+      "filter_reset_status": {
+        "name": "Estado del restablecimiento del filtro",
+        "state": {
+          "idle": "Inactivo",
+          "running": "Verificando",
+          "confirmed": "Confirmado",
+          "unconfirmed": "No confirmado",
+          "acknowledged": "Mantenimiento registrado"
+        }
+      },
+      "filter_maintenance_since": {
+        "name": "Mantenimiento del filtro registrado"
+      },
+      "filter_maintenance_until": {
+        "name": "Mantenimiento del filtro válido hasta"
+      },
+      "failed_readings": {
+        "name": "Lecturas fallidas"
+      },
+      "humidity_raw": {
+        "name": "Humedad (sin procesar)"
+      },
+      "temperature_avg": {
+        "name": "Temperatura (media)"
+      },
+      "humidity_avg": {
+        "name": "Humedad (media)"
+      },
+      "fan_speed": {
+        "name": "Velocidad del ventilador",
+        "state": {
+          "low": "Baja",
+          "medium": "Media",
+          "high": "Alta",
+          "night": "Noche",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Intensidad de la señal (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Modo de funcionamiento (número)"
+      },
+      "fan_speed_num": {
+        "name": "Velocidad del ventilador (número)"
+      },
+      "humidity_level_num": {
+        "name": "Humedad objetivo (número)"
+      },
+      "filter_status_raw": {
+        "name": "Estado del filtro (sin procesar)",
+        "state": {
+          "good": "OK",
+          "medium": "Sucio",
+          "bad": "Requiere limpieza"
+        }
+      },
+      "filter_status_num": {
+        "name": "Estado del filtro (número)"
+      },
+      "last_operating_mode_num": {
+        "name": "Último modo de funcionamiento (número)"
+      },
+      "light_sensor_level_num": {
+        "name": "Sensor crepuscular (número)"
+      },
+      "zone_operating_mode": {
+        "name": "Modo de funcionamiento del master de la zona",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automático",
+          "heat_recovery": "Recuperación de calor",
+          "night": "Noche",
+          "away": "Fuera de casa",
+          "surveillance": "Vigilancia",
+          "timed_extraction": "Expulsión de aire temporizada",
+          "extraction": "Aire de expulsión",
+          "intake": "Aire de impulsión",
+          "master_slave_flow": "Flujo de aire master-slave",
+          "slave_master_flow": "Flujo de aire slave-master",
+          "off": "Desactivado",
+          "turbo": "Turbo (heredado)"
+        }
+      },
+      "radon_level": {
+        "name": "Nivel de radón"
+      },
+      "dewpoint_indoor": {
+        "name": "Punto de rocío interior"
+      },
+      "dewpoint_outdoor": {
+        "name": "Punto de rocío exterior"
+      },
+      "operating_mode_reported": {
+        "name": "Modo de funcionamiento (notificado)",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automático",
+          "heat_recovery": "Recuperación de calor",
+          "night": "Noche",
+          "away": "Fuera de casa",
+          "surveillance": "Vigilancia",
+          "timed_extraction": "Expulsión de aire temporizada",
+          "extraction": "Aire de expulsión",
+          "intake": "Aire de impulsión",
+          "master_slave_flow": "Flujo de aire master-slave",
+          "slave_master_flow": "Flujo de aire slave-master",
+          "off": "Desactivado",
+          "turbo": "Turbo (heredado)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Humedad objetivo (notificada)",
+        "state": {
+          "dry": "Baja (40 %)",
+          "normal": "Media (60 %)",
+          "moist": "Alta (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Sensor crepuscular (notificado)",
+        "state": {
+          "off": "Desactivado",
+          "low": "Sensibilidad baja",
+          "medium": "Sensibilidad alta",
+          "not_available": "No disponible"
+        }
+      }
+    },
+    "binary_sensor": {
+      "humidity_alarm": {
+        "name": "Alarma de humedad"
+      },
+      "filter_problem": {
+        "name": "Filtro requiere atención"
+      },
+      "night": {
+        "name": "Noche detectada"
+      },
+      "schedule": {
+        "name": "Programación"
+      },
+      "cloud_connection": {
+        "name": "Conexión con la nube"
+      },
+      "local_connection": {
+        "name": "Conexión local"
+      },
+      "power": {
+        "name": "Alimentación"
+      },
+      "power_cloud": {
+        "name": "Alimentación (nube)"
+      },
+      "power_local": {
+        "name": "Alimentación (local)"
+      },
+      "running": {
+        "name": "En funcionamiento"
+      },
+      "running_cloud": {
+        "name": "En funcionamiento (nube)"
+      },
+      "running_local": {
+        "name": "En funcionamiento (local)"
+      },
+      "cloud_reachable": {
+        "name": "Nube accesible"
+      },
+      "measurement_valid": {
+        "name": "Medición representativa"
+      },
+      "outdoor_humidifies": {
+        "name": "El aire exterior humidificaría"
+      },
+      "humidity_exhaust_active": {
+        "name": "Expulsión por humedad activa"
+      },
+      "night_reduction_active": {
+        "name": "Reducción nocturna activa"
+      },
+      "timed_exhaust_active": {
+        "name": "Expulsión de aire temporizada activa"
+      },
+      "free_cooling_active": {
+        "name": "Free cooling activo"
+      },
+      "radon_protection": {
+        "name": "Protección contra el radón activa"
+      },
+      "radon_meter_connected": {
+        "name": "Medidor de radón conectado"
+      },
+      "dewpoint_block": {
+        "name": "Ventilación bloqueada (punto de rocío)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Regulador de punto de rocío conectado"
+      },
+      "dewpoint_fallback": {
+        "name": "Ventilación de respaldo activa"
+      }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Modo de funcionamiento",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automático",
+          "heat_recovery": "Recuperación de calor",
+          "night": "Noche",
+          "away": "Fuera de casa",
+          "surveillance": "Vigilancia",
+          "timed_extraction": "Expulsión de aire temporizada",
+          "extraction": "Aire de expulsión",
+          "intake": "Aire de impulsión",
+          "master_slave_flow": "Flujo de aire master-slave",
+          "slave_master_flow": "Flujo de aire slave-master",
+          "off": "Desactivado"
+        }
+      },
+      "humidity_level": {
+        "name": "Humedad objetivo",
+        "state": {
+          "dry": "Baja (40 %)",
+          "normal": "Media (60 %)",
+          "moist": "Alta (75 %)"
+        }
+      },
+      "light_sensor_level": {
+        "name": "Sensor crepuscular",
+        "state": {
+          "off": "Desactivado",
+          "low": "Sensibilidad baja",
+          "medium": "Sensibilidad alta"
+        }
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Control de la programación"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Restablecer estado del filtro"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Programación"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Smart",
+              "auto": "Automático",
+              "heat_recovery": "Recuperación de calor",
+              "night": "Noche",
+              "away": "Fuera de casa",
+              "surveillance": "Vigilancia",
+              "timed_extraction": "Expulsión de aire temporizada",
+              "extraction": "Aire de expulsión",
+              "intake": "Aire de impulsión",
+              "master_slave_flow": "Flujo de aire master-slave",
+              "slave_master_flow": "Flujo de aire slave-master"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Baja",
+              "medium": "Media",
+              "high": "Alta",
+              "night": "Noche",
+              "turbo": "Turbo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones de Ambientika",
+        "description": "Elija qué opciones cambiar. Cada página se guarda por separado.",
+        "menu_options": {
+          "general": "General",
+          "averaging": "Promedio por unidad",
+          "radon": "Protección contra el radón NeuraCell-X",
+          "dewpoint": "Control del punto de rocío NeuraCell-X"
+        }
+      },
+      "volumes": {
+        "title": "Volúmenes de las habitaciones",
+        "description": "Opcional: introduzca el volumen de aire en m³ de la habitación a la que da servicio cada unidad. Se utiliza para calcular las renovaciones de aire. Deje un campo vacío para omitir la unidad."
+      },
+      "general": {
+        "title": "Opciones de Ambientika",
+        "description": "Elija con qué frecuencia se consulta la nube de Ambientika. La unidad informa aproximadamente cada 30 segundos, por lo que los intervalos más cortos no aportan nada. Tras un comando, la integración consulta cada 30 segundos durante tres minutos y se ralentiza automáticamente mientras la nube no es accesible. La recepción UDP local añade valores en directo de las difusiones de las unidades en su red. El origen exterior y la base del filtro controlan los valores derivados; el siguiente paso solicita los volúmenes de las habitaciones.",
+        "data": {
+          "scan_interval": "Intervalo de consulta",
+          "local_udp": "Recepción UDP local",
+          "raw_variants": "Crear variantes de origen sin procesar",
+          "outdoor_weather": "Entidad meteorológica exterior",
+          "outdoor_temperature": "Sensor de temperatura exterior",
+          "outdoor_humidity": "Sensor de humedad exterior",
+          "filter_basis": "Recuento de horas del filtro",
+          "slave_filter_soft_reset": "Registrar el mantenimiento del filtro de los slaves",
+          "filter_ack_ttl_days": "Validez del registro de mantenimiento",
+          "availability_failure_threshold": "Consultas fallidas antes de no estar disponible",
+          "command_coalesce_ms": "Ventana de unión de comandos",
+          "average_window_min": "Ventana del promedio",
+          "humidity_avg_hysteresis": "Histéresis del promedio de humedad",
+          "temperature_avg_hysteresis": "Histéresis del promedio de temperatura"
+        },
+        "data_description": {
+          "scan_interval": "Segundos entre actualizaciones de la nube (de 30 a 600).",
+          "local_udp": "Automático escucha hasta 60 segundos tras cada inicio y sigue escuchando solo si se detectan sus unidades. Activado escucha siempre e informa de un problema si no llega nada. Desactivado nunca escucha.",
+          "raw_variants": "Activa las variantes adicionales de nube y local de alimentación y funcionamiento. Se crean desactivadas de forma predeterminada.",
+          "outdoor_weather": "Una entidad meteorológica para la temperatura y la humedad exteriores. Activa la recuperación de calor, el punto de rocío exterior y el potencial de secado.",
+          "outdoor_temperature": "Sensor de temperatura opcional; se utiliza en lugar de la temperatura de la entidad meteorológica.",
+          "outdoor_humidity": "Sensor de humedad opcional; se utiliza en lugar de la humedad de la entidad meteorológica.",
+          "filter_basis": "Las horas de funcionamiento solo cuentan mientras el ventilador mueve aire; el tiempo encendido cuenta siempre que la unidad está encendida.",
+          "slave_filter_soft_reset": "Un slave conserva su propio contador del filtro, que la nube no puede borrar. Si está activado, los slaves tienen un botón de reinicio del filtro y al pulsarlo se registra el mantenimiento: el estado del filtro pasa a ser OK. El master de la zona no se reinicia con él; tiene su propio botón. El valor propio de la unidad sigue visible en el sensor desactivado Estado del filtro (sin procesar). Sin probar en hardware.",
+          "filter_ack_ttl_days": "Días (de 1 a 3650) durante los que vale un mantenimiento registrado. También termina cuando cambia el estado propio del filtro de la unidad.",
+          "availability_failure_threshold": "Número de consultas fallidas seguidas a la nube (de 1 a 10) tras las cuales las entidades dejan de estar disponibles. Hasta entonces conservan sus últimos valores. Una unidad que se notifica como sin conexión se muestra como no disponible de inmediato.",
+          "command_coalesce_ms": "Milisegundos (de 0 a 10000) en los que varios comandos para una unidad se unen en una sola solicitud. Con 0, cada comando se envía por separado.",
+          "average_window_min": "Minutos de lecturas válidas de la habitación en la temperatura y la humedad promediadas (de 1 a 240).",
+          "humidity_avg_hysteresis": "Mantiene la humedad promediada hasta que varíe al menos estos puntos porcentuales (0 = desactivado, hasta 10).",
+          "temperature_avg_hysteresis": "Mantiene la temperatura promediada hasta que varíe al menos estos kelvin (0 = desactivado, hasta 5)."
+        }
+      },
+      "radon": {
+        "title": "Protección contra el radón NeuraCell-X",
+        "description": "Opcional y desactivada hasta que se elija un origen. Mientras el radón es alto, cada unidad controlable funciona en Aire de impulsión a la velocidad de ventilador elegida; después, cada unidad recupera su modo, velocidad de ventilador y nivel de humedad anteriores. No probada en hardware real: úsela solo como comodidad, nunca como única protección contra el radón.",
+        "data": {
+          "radon_entities": "Sensores de radón",
+          "radon_alarm_entity": "Entidad de alarma de radón",
+          "radon_threshold": "Umbral de alarma",
+          "radon_hysteresis": "Histéresis",
+          "radon_protection_fan": "Velocidad del ventilador durante la protección",
+          "radon_meter_timeout": "Tiempo de espera del medidor"
+        },
+        "data_description": {
+          "radon_entities": "Uno o más sensores en Bq/m³ (los pCi/L se convierten). Cuenta el valor más alto.",
+          "radon_alarm_entity": "Una entidad binaria que está activada mientras hay una alarma de radón. Se puede combinar con los sensores; cualquiera de los dos mantiene la protección activada.",
+          "radon_threshold": "La protección empieza con este valor (de 50 a 1000 Bq/m³, predeterminado 300).",
+          "radon_hysteresis": "La protección termina cuando el valor está por debajo del umbral en esta cantidad (predeterminado 50).",
+          "radon_protection_fan": "Velocidad del ventilador del modo Aire de impulsión.",
+          "radon_meter_timeout": "Minutos sin un valor utilizable hasta que el medidor se considera desconectado (0 = en cuanto no esté disponible, predeterminado 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "Control del punto de rocío NeuraCell-X",
+        "description": "Opcional y desactivado hasta que se elija un origen. Elija exactamente un origen: una entidad de bloqueo, un regulador de punto de rocío o los cuatro sensores. Mientras ventilar introduciría humedad, las unidades seleccionadas se apagan; después recuperan su estado anterior. No probado en hardware real.",
+        "data": {
+          "dewpoint_block_entity": "Entidad de bloqueo",
+          "dewpoint_controller_entity": "Entidad del regulador de punto de rocío",
+          "dewpoint_indoor_temp_entity": "Sensor de temperatura interior",
+          "dewpoint_indoor_humidity_entity": "Sensor de humedad interior",
+          "dewpoint_outdoor_temp_entity": "Sensor de temperatura exterior",
+          "dewpoint_outdoor_humidity_entity": "Sensor de humedad exterior",
+          "dewpoint_block_devices": "Unidades que se apagan",
+          "dewpoint_margin": "Margen",
+          "dewpoint_hysteresis": "Histéresis",
+          "dewpoint_source_timeout": "Tiempo de espera del origen",
+          "dewpoint_lost_action": "Cuando se pierde el origen",
+          "dewpoint_fallback_timeout": "Ventilación de respaldo tras",
+          "dewpoint_fallback_fan": "Velocidad del ventilador de respaldo"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "Activado significa: no ventilar.",
+          "dewpoint_controller_entity": "Activado mientras el regulador ventila; desactivado significa: no ventilar.",
+          "dewpoint_indoor_temp_entity": "Con los cuatro sensores, la ventilación se bloquea cuando el punto de rocío exterior es igual o superior al punto de rocío interior menos el margen. Se necesitan los cuatro.",
+          "dewpoint_indoor_humidity_entity": "Humedad relativa en porcentaje.",
+          "dewpoint_outdoor_temp_entity": "Temperatura exterior.",
+          "dewpoint_outdoor_humidity_entity": "Humedad relativa en porcentaje.",
+          "dewpoint_block_devices": "Deje vacío para todas las unidades. La protección contra el radón se aplica siempre a todas las unidades.",
+          "dewpoint_margin": "Grados por debajo del punto de rocío interior a los que empieza el bloqueo (de 0 a 20, predeterminado 1.0).",
+          "dewpoint_hysteresis": "Grados adicionales antes de que termine el bloqueo (predeterminado 0.5).",
+          "dewpoint_source_timeout": "Minutos que un origen no disponible puede permanecer en silencio hasta que se considera desconectado (0 = de inmediato, predeterminado 30).",
+          "dewpoint_lost_action": "Lo que hace el bloqueo mientras el origen está desconectado.",
+          "dewpoint_fallback_timeout": "Si el bloqueo mantiene unidades apagadas y ni el origen del punto de rocío ni un medidor de radón informan durante estos minutos, las unidades bloqueadas funcionan en recuperación de calor a un nivel bajo (0 = nunca, predeterminado 30).",
+          "dewpoint_fallback_fan": "Velocidad del ventilador de la ventilación de respaldo."
+        }
+      },
+      "averaging": {
+        "title": "Promedio: {unit}",
+        "description": "Valores opcionales para la unidad {unit}. Deje un campo vacío para usar el valor global de la página general. La página se muestra una vez por cada unidad.",
+        "data": {
+          "window_min": "Ventana del promedio",
+          "humidity_hysteresis": "Histéresis de la humedad",
+          "temperature_hysteresis": "Histéresis de la temperatura"
+        },
+        "data_description": {
+          "window_min": "Ventana de la temperatura y la humedad promediadas, de 1 a 240 minutos.",
+          "humidity_hysteresis": "Menor cambio de humedad que mueve el promedio, de 0 a 10 %.",
+          "temperature_hysteresis": "Menor cambio de temperatura que mueve el promedio, de 0 a 5 K."
+        }
+      }
+    },
+    "error": {
+      "dewpoint_one_source": "Elija un solo origen: una entidad de bloqueo, una entidad de regulador o los cuatro sensores.",
+      "dewpoint_four_sensors": "Los cuatro sensores (temperatura y humedad interior y exterior) se necesitan juntos.",
+      "radon_hysteresis_too_high": "La histéresis debe ser menor que el umbral de alarma."
+    },
+    "abort": {
+      "no_units": "Esta cuenta no tiene unidades que configurar",
+      "entry_not_loaded": "La integración no está cargada. Espere a que se haya iniciado y abra las opciones de nuevo"
+    }
+  },
+  "services": {
+    "set_state": {
+      "name": "Establecer estado",
+      "description": "Establece en un solo comando el modo de funcionamiento, la velocidad del ventilador, la humedad objetivo y el ajuste del sensor crepuscular. Solo cambian los valores indicados.",
+      "fields": {
+        "operating_mode": {
+          "name": "Modo de funcionamiento",
+          "description": "Nuevo modo de funcionamiento."
+        },
+        "fan_speed": {
+          "name": "Velocidad del ventilador",
+          "description": "Nueva velocidad del ventilador; solo para modos con velocidad seleccionable."
+        },
+        "humidity_level": {
+          "name": "Humedad objetivo",
+          "description": "Nueva humedad objetivo; solo en los modos Automático y Vigilancia."
+        },
+        "light_sensor_level": {
+          "name": "Sensor crepuscular",
+          "description": "Nuevo ajuste del sensor crepuscular; solo en los modos Smart y Automático."
+        }
+      }
+    },
+    "set_time_slot": {
+      "name": "Establecer franja horaria",
+      "description": "Crea una franja horaria semanal o modifica una existente cuando se indica un identificador de franja horaria. Los valores omitidos no cambian. La franja no debe solaparse con otra franja del mismo día.",
+      "fields": {
+        "slot_id": {
+          "name": "Franja horaria",
+          "description": "Identificador de una franja horaria existente que se va a cambiar. Déjelo vacío para crear una nueva. Utilice Obtener programación para listar los identificadores."
+        },
+        "day": {
+          "name": "Día",
+          "description": "Día de la semana de la franja horaria."
+        },
+        "start": {
+          "name": "Inicio",
+          "description": "Hora de inicio. Los segundos deben ser cero."
+        },
+        "end": {
+          "name": "Fin",
+          "description": "Hora de fin del mismo día, posterior al inicio. Los segundos deben ser cero."
+        },
+        "operating_mode": {
+          "name": "Modo de funcionamiento",
+          "description": "Modo de funcionamiento de la franja horaria."
+        },
+        "fan_speed": {
+          "name": "Velocidad del ventilador",
+          "description": "Velocidad del ventilador. Para una franja horaria nueva, el valor predeterminado es baja. Turbo solo si la unidad lo permite."
+        },
+        "humidity_level": {
+          "name": "Humedad objetivo",
+          "description": "Humedad objetivo. Para una franja horaria nueva, el valor predeterminado es normal."
+        },
+        "light_sensor_level": {
+          "name": "Sensor crepuscular",
+          "description": "Ajuste del sensor crepuscular. Para una franja horaria nueva, el valor predeterminado es desactivado."
+        }
+      }
+    },
+    "delete_time_slot": {
+      "name": "Eliminar franja horaria",
+      "description": "Elimina una franja horaria semanal.",
+      "fields": {
+        "slot_id": {
+          "name": "Franja horaria",
+          "description": "Identificador de la franja horaria que se va a eliminar."
+        }
+      }
+    },
+    "clear_schedule": {
+      "name": "Borrar programación",
+      "description": "Elimina todas las franjas horarias semanales de la unidad. Esta acción no se puede deshacer.",
+      "fields": {
+        "confirm": {
+          "name": "Confirmar",
+          "description": "Debe estar activado para eliminar todas las franjas horarias."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Obtener programación",
+      "description": "Devuelve las franjas horarias semanales de la unidad, con sus identificadores."
+    },
+    "copy_schedule_day": {
+      "name": "Copiar día de la programación",
+      "description": "Reemplaza las franjas horarias de uno o más días por una copia de las franjas del día de origen. Primero se comprueba todo; si una solicitud falla, se restauran las franjas anteriores.",
+      "fields": {
+        "source_day": {
+          "name": "Día de origen",
+          "description": "Día de la semana cuyas franjas horarias se copian."
+        },
+        "target_days": {
+          "name": "Días de destino",
+          "description": "Días de la semana cuyas franjas horarias se eliminan y se reemplazan por las copias."
+        },
+        "confirm": {
+          "name": "Confirmar",
+          "description": "Debe estar activado: se reemplazan las franjas horarias de los días de destino."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Cambiar el nombre del dispositivo",
+      "description": "Cambia el nombre de la unidad en la nube de Ambientika, como en la aplicación oficial. El nombre se recorta y tiene de 1 a 50 caracteres.",
+      "fields": {
+        "name": {
+          "name": "Nuevo nombre",
+          "description": "Nuevo nombre del dispositivo."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Cambiar el nombre de la zona",
+      "description": "Cambia el nombre de la zona de la unidad elegida en la nube de Ambientika, como en la aplicación oficial.",
+      "fields": {
+        "name": {
+          "name": "Nuevo nombre",
+          "description": "Nuevo nombre de la zona."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Cambiar el nombre de la casa",
+      "description": "Cambia el nombre de la casa de la unidad elegida en la nube de Ambientika, como en la aplicación oficial.",
+      "fields": {
+        "name": {
+          "name": "Nuevo nombre",
+          "description": "Nuevo nombre de la casa."
+        }
+      }
+    }
+  },
+  "selector": {
+    "local_udp": {
+      "options": {
+        "auto": "Automático (detectar)",
+        "on": "Activado",
+        "off": "Desactivado"
+      }
+    },
+    "filter_basis": {
+      "options": {
+        "operating": "Horas de funcionamiento (el ventilador mueve aire)",
+        "on_time": "Tiempo encendido"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Baja",
+        "medium": "Media",
+        "high": "Alta"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Mantener la última decisión",
+        "release": "Liberar el bloqueo",
+        "block": "Bloquear"
+      }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automático",
+        "heat_recovery": "Recuperación de calor",
+        "night": "Noche",
+        "away": "Fuera de casa",
+        "surveillance": "Vigilancia",
+        "timed_extraction": "Expulsión de aire temporizada",
+        "extraction": "Aire de expulsión",
+        "intake": "Aire de impulsión",
+        "master_slave_flow": "Flujo de aire master-slave",
+        "slave_master_flow": "Flujo de aire slave-master",
+        "off": "Desactivado"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Baja",
+        "medium": "Media",
+        "high": "Alta",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Baja (40 %)",
+        "normal": "Media (60 %)",
+        "moist": "Alta (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Desactivado",
+        "low": "Sensibilidad baja",
+        "medium": "Sensibilidad alta"
+      }
+    }
+  },
+  "issues": {
+    "local_udp_bind_failed": {
+      "title": "La recepción UDP local no puede iniciarse",
+      "description": "La integración no ha podido abrir los puertos UDP locales {ports}. Es posible que otro programa ya los esté utilizando. La recepción local necesita que las difusiones de las unidades lleguen a Home Assistant: Home Assistant OS y Supervised funcionan directamente, un contenedor Docker necesita network_mode: host, y las unidades de otra VLAN necesitan una interfaz de Home Assistant en esa VLAN (en Home Assistant OS: ha network vlan) o un repetidor de difusión; las reglas del cortafuegos no reenvían las difusiones. Ajuste la opción en Desactivado o Automático si no desea datos locales. Los datos de la nube siguen funcionando."
+    },
+    "local_udp_no_frames": {
+      "title": "No se han recibido difusiones locales",
+      "description": "La recepción UDP local está activada y escucha en los puertos {ports}, pero no ha llegado ninguna difusión de sus unidades durante varios minutos. La recepción local necesita que las difusiones lleguen a Home Assistant: Home Assistant OS y Supervised funcionan directamente, un contenedor Docker necesita network_mode: host, y las unidades de otra VLAN necesitan una interfaz de Home Assistant en esa VLAN (en Home Assistant OS: ha network vlan) o un repetidor de difusión; las reglas del cortafuegos no reenvían las difusiones. Este problema desaparece por sí solo en cuanto llegan tramas. Los datos de la nube siguen funcionando."
+    }
+  }
+}

@@ -1,0 +1,1320 @@
+{
+  "title": "Ambientika Integration",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Opret forbindelse til Ambientika",
+        "description": "Angiv de loginoplysninger, du bruger i Ambientika-appen.",
+        "data": {
+          "username": "E-mailadresse",
+          "password": "Adgangskode",
+          "token_only": "Gem ikke adgangskoden"
+        },
+        "data_description": {
+          "username": "E-mailadressen, der er registreret i Ambientika-appen.",
+          "password": "Adgangskode til Ambientika-skykontoen.",
+          "token_only": "Gem kun det fornybare adgangstoken. Adgangskoden gemmes ikke i Home Assistants lager. Hvis tokenet ikke kan fornyes i tide, skal du logge ind igen. Home Assistant skal køre mindst en gang hver få måneder."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Tilslut Ambientika igen",
+        "description": "Angiv gyldige Ambientika-loginoplysninger for at genoprette adgangen.",
+        "data": {
+          "username": "E-mailadresse",
+          "password": "Adgangskode",
+          "token_only": "Gem ikke adgangskoden"
+        },
+        "data_description": {
+          "username": "E-mailadressen, der er registreret i Ambientika-appen.",
+          "password": "Aktuel adgangskode til Ambientika-skykontoen.",
+          "token_only": "Gem kun det fornybare adgangstoken. Adgangskoden gemmes ikke i Home Assistants lager. Hvis tokenet ikke kan fornyes i tide, skal du logge ind igen. Home Assistant skal køre mindst en gang hver få måneder."
+        }
+      },
+      "reconfigure": {
+        "title": "Opdater Ambientika-loginoplysninger",
+        "description": "Angiv de aktuelle loginoplysninger til den samme Ambientika-konto.",
+        "data": {
+          "username": "E-mailadresse",
+          "password": "Adgangskode",
+          "token_only": "Gem ikke adgangskoden"
+        },
+        "data_description": {
+          "username": "E-mailadressen, der er registreret i Ambientika-appen.",
+          "password": "Aktuel adgangskode til Ambientika-skykontoen.",
+          "token_only": "Gem kun det fornybare adgangstoken. Adgangskoden gemmes ikke i Home Assistants lager. Hvis tokenet ikke kan fornyes i tide, skal du logge ind igen. Home Assistant skal køre mindst en gang hver få måneder."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kan ikke oprette forbindelse til Ambientika-skyen",
+      "invalid_auth": "Loginoplysningerne er ugyldige",
+      "invalid_response": "Ambientika-skyen returnerede et ugyldigt svar",
+      "no_devices": "Der blev ikke fundet understøttede enheder på denne konto",
+      "wrong_account": "Disse loginoplysninger tilhører en anden konto",
+      "unknown": "Uventet fejl"
+    },
+    "abort": {
+      "already_configured": "Denne Ambientika-konto er allerede konfigureret",
+      "reauth_successful": "Godkendelsen blev fornyet",
+      "reconfigure_successful": "Loginoplysningerne blev opdateret",
+      "already_in_progress": "Opsætningen af denne integration er allerede i gang"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Ventilationsenheden har ingen læsbar tilstand."
+    },
+    "device_not_controllable": {
+      "message": "Kun zone-masterenheder kan styres."
+    },
+    "controls_locked_filter": {
+      "message": "Enhedens betjening er låst, indtil filterstatussen er nulstillet."
+    },
+    "controls_locked_schedule": {
+      "message": "Deaktiver ugeplanen, før du ændrer manuelle indstillinger."
+    },
+    "unsupported_operating_mode": {
+      "message": "Driftstilstanden {mode} understøttes ikke af denne enhedstype."
+    },
+    "setting_unavailable_fan_speed": {
+      "message": "Ventilatorhastigheden kan ikke ændres i tilstanden {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Fugtmålet kan ikke ændres i tilstanden {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Skumringssensoren kan ikke ændres i tilstanden {mode}."
+    },
+    "schedule_unsupported": {
+      "message": "Ugeplanlægning understøttes ikke af denne enhed."
+    },
+    "incomplete_writable_state": {
+      "message": "Enheden rapporterede ikke en komplet skrivbar tilstand."
+    },
+    "cloud_command_failed": {
+      "message": "Ambientika-skyen accepterede ikke kommandoen."
+    },
+    "filter_reset_failed": {
+      "message": "Filterstatussen kunne ikke nulstilles via Ambientika-skyen."
+    },
+    "unsupported_preset_mode": {
+      "message": "Ventilatortrinnet {preset} understøttes ikke."
+    },
+    "invalid_fan_percentage": {
+      "message": "Ventilatorens procentværdi skal være mellem 1 og 100."
+    },
+    "unsupported_select_option": {
+      "message": "Indstillingen {option} understøttes ikke."
+    },
+    "device_offline": {
+      "message": "Ventilationsenheden svarede ikke på kommandoen. Kontrollér, at den er online i Ambientika-appen."
+    },
+    "auth_failed": {
+      "message": "Ambientika-skyen afviste de gemte loginoplysninger. Godkend integrationen igen."
+    },
+    "set_state_empty": {
+      "message": "Angiv mindst én værdi."
+    },
+    "update_failed": {
+      "message": "Kan ikke opdatere fra Ambientika-skyen: {details}"
+    },
+    "schedule_read_only": {
+      "message": "Denne enheds ugeplan er skrivebeskyttet. Kontoen skal have funktionen ugeplanlægning, og enheden skal rapportere en plan."
+    },
+    "schedule_write_failed": {
+      "message": "Ambientika-skyen accepterede ikke ændringen af planen."
+    },
+    "schedule_invalid_id": {
+      "message": "{value} er ikke et gyldigt id."
+    },
+    "schedule_invalid_day": {
+      "message": "{value} er ikke en gyldig ugedag."
+    },
+    "schedule_invalid_time": {
+      "message": "Tidspunktet for {field} skal være et klokkeslæt med nul sekunder, for eksempel 07:30."
+    },
+    "schedule_time_order": {
+      "message": "Starttidspunktet skal ligge før sluttidspunktet samme dag. Tidsintervaller kan ikke gå over midnat."
+    },
+    "schedule_invalid_value": {
+      "message": "{value} er ikke tilladt for {field} i et tidsinterval."
+    },
+    "time_slot_overlap": {
+      "message": "Tidsintervallet overlapper et andet tidsinterval samme dag."
+    },
+    "time_slot_not_found": {
+      "message": "Dette tidsinterval findes ikke."
+    },
+    "time_slot_incomplete": {
+      "message": "Et nyt tidsinterval kræver en dag, et starttidspunkt, et sluttidspunkt og en driftstilstand."
+    },
+    "clear_schedule_not_confirmed": {
+      "message": "Slå bekræftelsen til for at slette alle tidsintervaller."
+    },
+    "calendar_event_not_weekly": {
+      "message": "Kun begivenheder, der gentages hver uge på deres egen ugedag, kan gemmes som tidsinterval, uden slutdato, antal eller interval."
+    },
+    "calendar_event_not_representable": {
+      "message": "Et tidsinterval starter og slutter samme dag på et helt minut. Heldagsbegivenheder kan ikke gemmes."
+    },
+    "calendar_event_mode_missing": {
+      "message": "Angiv driftstilstanden i begivenhedens titel (for eksempel Nat), eller skriv mode: night i beskrivelsen."
+    },
+    "calendar_recurrence_unsupported": {
+      "message": "En enkelt forekomst kan ikke ændres. Rediger eller slet hele den ugentlige begivenhed."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Slå bekræftelsen til for at erstatte tidsintervallerne for måldagene."
+    },
+    "copy_day_no_target": {
+      "message": "Vælg mindst én måldag."
+    },
+    "copy_day_same_day": {
+      "message": "Kildedagen kan ikke også være en måldag."
+    },
+    "copy_day_no_slots": {
+      "message": "Kildedagen har ingen tidsintervaller at kopiere."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "Kopieringen af dagen mislykkedes, og de tidligere tidsintervaller kunne ikke gendannes fuldstændigt. Kontrollér planen i Ambientika-appen."
+    },
+    "rename_name_empty": {
+      "message": "Det nye navn må ikke være tomt."
+    },
+    "rename_name_too_long": {
+      "message": "Det nye navn må højst være på 50 tegn."
+    },
+    "rename_target_unknown": {
+      "message": "Skyen rapporterede ikke et id for enhedens {kind}. Prøv igen efter den næste enhedsopdagelse."
+    },
+    "rename_no_target": {
+      "message": "Vælg en entitet, enhed eller et område fra en Ambientika-enhed."
+    },
+    "rename_one_target": {
+      "message": "Vælg et mål, der fører til præcis én enhed, zone eller bolig pr. kald. Et område med flere enheder kan ikke bruges til at omdøbe en enhed."
+    },
+    "rename_rejected": {
+      "message": "Ambientika-skyen afviste det nye navn."
+    },
+    "cloud_unreachable": {
+      "message": "Ambientika-skyen kunne ikke nås. Prøv igen senere."
+    },
+    "write_cancelled": {
+      "message": "Integrationen blev genindlæst, mens kommandoen blev sendt. Kontrollér enhedens tilstand, og prøv igen."
+    },
+    "duplicate_account": {
+      "message": "Denne Ambientika-konto er allerede konfigureret i en anden post. Fjern denne post."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Ambientika-skyen kunne ikke nås. Tidsplanen kan være ændret; kontrollér den, før du prøver igen."
+    },
+    "rename_failed": {
+      "message": "Ambientika-skyen kunne ikke nås for at omdøbe. Prøv igen senere."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Ventilation",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "night": "Nat"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "humidity": {
+        "name": "Luftfugtighed"
+      },
+      "signal_strength": {
+        "name": "Signalstyrke"
+      },
+      "air_quality": {
+        "name": "Luftkvalitet",
+        "state": {
+          "very_good": "Meget god",
+          "good": "God",
+          "medium": "Middel",
+          "poor": "Ringe",
+          "bad": "Dårlig"
+        }
+      },
+      "filter_status": {
+        "name": "Filterstatus",
+        "state": {
+          "good": "OK",
+          "medium": "Snavset",
+          "bad": "Skal rengøres"
+        }
+      },
+      "packet_type": {
+        "name": "Pakketype"
+      },
+      "last_operating_mode": {
+        "name": "Seneste driftstilstand",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatisk",
+          "heat_recovery": "Varmegenvinding",
+          "night": "Nat",
+          "away": "Ude",
+          "surveillance": "Overvågning",
+          "timed_extraction": "Tidsstyret udsugning",
+          "extraction": "Udsugning",
+          "intake": "Indblæsning",
+          "master_slave_flow": "Flow Master-Slave",
+          "slave_master_flow": "Flow Slave-Master",
+          "off": "Fra",
+          "turbo": "Turbo (ældre)"
+        }
+      },
+      "device_type": {
+        "name": "Enhedstype"
+      },
+      "device_subtype": {
+        "name": "Enhedens undertype"
+      },
+      "device_role": {
+        "name": "Enhedens rolle",
+        "state": {
+          "master": "Master",
+          "slave_equal_master": "Slave lig med Master",
+          "slave_opposite_master": "Slave modsat Master",
+          "not_configured": "Ikke konfigureret"
+        }
+      },
+      "installation": {
+        "name": "Installation"
+      },
+      "micro_firmware": {
+        "name": "Controllerens firmware"
+      },
+      "radio_firmware": {
+        "name": "Radiofirmware"
+      },
+      "radio_at_firmware": {
+        "name": "Radio-AT-firmware"
+      },
+      "house": {
+        "name": "Bolig"
+      },
+      "zone": {
+        "name": "Zone"
+      },
+      "room": {
+        "name": "Rum"
+      },
+      "device_id": {
+        "name": "Sky-enheds-id"
+      },
+      "house_id": {
+        "name": "Sky-bolig-id"
+      },
+      "room_id": {
+        "name": "Sky-rum-id"
+      },
+      "zone_id": {
+        "name": "Sky-zone-id"
+      },
+      "zone_index": {
+        "name": "Zoneindeks"
+      },
+      "schedule_entries": {
+        "name": "Planposter"
+      },
+      "direction": {
+        "name": "Fysisk retning",
+        "state": {
+          "stopped": "Stoppet",
+          "exhaust": "Udsugning",
+          "intake": "Indblæsning"
+        }
+      },
+      "physical_stage": {
+        "name": "Fysisk ventilatortrin",
+        "state": {
+          "night": "Nat",
+          "low": "Lav",
+          "medium": "Middel",
+          "high": "Høj"
+        }
+      },
+      "coupling": {
+        "name": "Zonekobling",
+        "state": {
+          "idle": "Inaktiv",
+          "opposite": "Modsat",
+          "same": "Ens"
+        }
+      },
+      "data_source": {
+        "name": "Datakilde",
+        "state": {
+          "local_udp": "Lokal (UDP)",
+          "cloud": "Sky",
+          "degraded": "Forringet",
+          "offline": "Offline"
+        }
+      },
+      "cloud_consecutive_failures": {
+        "name": "Fejl i træk i skyen"
+      },
+      "cloud_success_rate": {
+        "name": "Skyens succesrate"
+      },
+      "cloud_last_latency": {
+        "name": "Skyens seneste latenstid"
+      },
+      "cloud_last_failure_kind": {
+        "name": "Type af skyens seneste fejl"
+      },
+      "operating_hours": {
+        "name": "Driftstimer"
+      },
+      "on_hours": {
+        "name": "Timer tændt"
+      },
+      "operating_hours_today": {
+        "name": "Driftstimer i dag"
+      },
+      "runtime_mode_smart": {
+        "name": "Køretid Smart"
+      },
+      "runtime_mode_auto": {
+        "name": "Køretid Automatisk"
+      },
+      "runtime_mode_heat_recovery": {
+        "name": "Køretid Varmegenvinding"
+      },
+      "runtime_mode_night": {
+        "name": "Køretid Nat"
+      },
+      "runtime_mode_away": {
+        "name": "Køretid Ude"
+      },
+      "runtime_mode_surveillance": {
+        "name": "Køretid Overvågning"
+      },
+      "runtime_mode_timed_extraction": {
+        "name": "Køretid Tidsstyret udsugning"
+      },
+      "runtime_mode_extraction": {
+        "name": "Køretid Udsugning"
+      },
+      "runtime_mode_intake": {
+        "name": "Køretid Indblæsning"
+      },
+      "runtime_mode_master_slave_flow": {
+        "name": "Køretid Flow Master-Slave"
+      },
+      "runtime_mode_slave_master_flow": {
+        "name": "Køretid Flow Slave-Master"
+      },
+      "runtime_mode_off": {
+        "name": "Tid slukket"
+      },
+      "runtime_mode_turbo": {
+        "name": "Køretid Turbo"
+      },
+      "runtime_stage_night": {
+        "name": "Køretid trin Nat"
+      },
+      "runtime_stage_low": {
+        "name": "Køretid trin Lav"
+      },
+      "runtime_stage_medium": {
+        "name": "Køretid trin Middel"
+      },
+      "runtime_stage_high": {
+        "name": "Køretid trin Høj"
+      },
+      "runtime_stage_turbo": {
+        "name": "Køretid trin Turbo"
+      },
+      "runtime_direction_exhaust": {
+        "name": "Køretid udsugning (retning)"
+      },
+      "runtime_direction_intake": {
+        "name": "Køretid indblæsning (retning)"
+      },
+      "runtime_direction_stopped": {
+        "name": "Køretid stoppet eller skifter retning"
+      },
+      "reversals": {
+        "name": "Retningsskift"
+      },
+      "heat_recovery_cycles": {
+        "name": "Varmegenvindingscyklusser"
+      },
+      "half_cycle_duration": {
+        "name": "Varighed af halv cyklus"
+      },
+      "airflow": {
+        "name": "Luftstrøm"
+      },
+      "fresh_air_flow": {
+        "name": "Friskluftstrøm"
+      },
+      "air_volume": {
+        "name": "Flyttet luftvolumen"
+      },
+      "air_change_rate": {
+        "name": "Luftskifte"
+      },
+      "power_estimate": {
+        "name": "Anslået effekt"
+      },
+      "energy_estimate": {
+        "name": "Anslået energi"
+      },
+      "heat_recovered_power": {
+        "name": "Genvundet varmeeffekt"
+      },
+      "heat_recovered_energy": {
+        "name": "Genvundet varmeenergi"
+      },
+      "ventilation_loss_power": {
+        "name": "Ventilationens varmetabseffekt"
+      },
+      "ventilation_loss_energy": {
+        "name": "Ventilationens varmetabsenergi"
+      },
+      "moisture_recovered": {
+        "name": "Genvundet fugt"
+      },
+      "dew_point": {
+        "name": "Dugpunkt"
+      },
+      "absolute_humidity": {
+        "name": "Absolut luftfugtighed"
+      },
+      "humidity_setpoint": {
+        "name": "Sætpunkt for luftfugtighed"
+      },
+      "humidity_setpoint_distance": {
+        "name": "Luftfugtighedens afstand til sætpunktet"
+      },
+      "comfort": {
+        "name": "Fugtkomfort",
+        "state": {
+          "too_dry": "For tørt",
+          "dry": "Tørt",
+          "comfortable": "Behageligt",
+          "humid": "Fugtigt",
+          "too_humid": "For fugtigt"
+        }
+      },
+      "room_temperature": {
+        "name": "Rumtemperatur (sidste gyldige)"
+      },
+      "room_humidity": {
+        "name": "Rummets luftfugtighed (sidste gyldige)"
+      },
+      "measurement_context": {
+        "name": "Målekontekst",
+        "state": {
+          "stopped": "Stoppet",
+          "settling": "Stabiliserer",
+          "exhaust": "Udsugning",
+          "intake": "Indblæsning",
+          "reversing": "Skifter retning",
+          "running": "Kører",
+          "unknown": "Ukendt"
+        }
+      },
+      "drying_potential": {
+        "name": "Tørrepotentiale"
+      },
+      "air_quality_index": {
+        "name": "Luftkvalitetsindeks"
+      },
+      "filter_hours": {
+        "name": "Filterets driftstimer"
+      },
+      "filter_remaining_hours": {
+        "name": "Filterets resterende timer"
+      },
+      "filter_alarm_predicted": {
+        "name": "Filteralarm forventes"
+      },
+      "filter_clean_due": {
+        "name": "Filterrengøring forfalder"
+      },
+      "filter_replace_due": {
+        "name": "Filterskift forfalder"
+      },
+      "filter_last_reset": {
+        "name": "Filter sidst nulstillet"
+      },
+      "filter_medium_hours": {
+        "name": "Filtertimer på Middel"
+      },
+      "filter_alarm_hours": {
+        "name": "Filtertimer ved alarm"
+      },
+      "smart_behaviour": {
+        "name": "Smart-adfærd",
+        "state": {
+          "idle": "Inaktiv",
+          "heat_recovery": "Varmegenvinding",
+          "night_heat_recovery": "Varmegenvinding om natten",
+          "free_cooling": "Free cooling"
+        }
+      },
+      "timed_exhaust_ends": {
+        "name": "Tidsstyret udsugning slutter"
+      },
+      "damper_state": {
+        "name": "Spjældets tilstand",
+        "state": {
+          "closed": "Lukket",
+          "opening": "Åbner",
+          "open": "Åben",
+          "closing": "Lukker"
+        }
+      },
+      "humidity_alarm_duration": {
+        "name": "Varighed af fugtalarm"
+      },
+      "humidity_alarm_today": {
+        "name": "Fugtalarm i dag"
+      },
+      "humidity_alarm_current": {
+        "name": "Fugtalarm siden"
+      },
+      "night_alarm_duration": {
+        "name": "Varighed af natalarm"
+      },
+      "night_alarm_today": {
+        "name": "Natalarm i dag"
+      },
+      "night_alarm_current": {
+        "name": "Natalarm siden"
+      },
+      "command_latency": {
+        "name": "Seneste kommandos latenstid"
+      },
+      "command_latency_cloud": {
+        "name": "Kommandolatenstid (sky)"
+      },
+      "command_latency_local": {
+        "name": "Kommandolatenstid (lokalt)"
+      },
+      "command_latency_average": {
+        "name": "Gennemsnitlig kommandolatenstid"
+      },
+      "commands_sent": {
+        "name": "Sendte kommandoer"
+      },
+      "commands_confirmed": {
+        "name": "Bekræftede kommandoer"
+      },
+      "commands_unconfirmed": {
+        "name": "Ubekræftede kommandoer"
+      },
+      "commands_rejected": {
+        "name": "Afviste kommandoer"
+      },
+      "zone_airflow": {
+        "name": "Zonens luftstrøm"
+      },
+      "zone_power": {
+        "name": "Zonens anslåede effekt"
+      },
+      "zone_energy": {
+        "name": "Zonens anslåede energi"
+      },
+      "zone_air_volume": {
+        "name": "Flyttet luftvolumen i zonen"
+      },
+      "zone_running_units": {
+        "name": "Kørende enheder i zonen"
+      },
+      "zone_units": {
+        "name": "Enheder i zonen"
+      },
+      "zone_heat_recovered_power": {
+        "name": "Zonens genvundne varmeeffekt"
+      },
+      "zone_heat_recovered_energy": {
+        "name": "Zonens genvundne varmeenergi"
+      },
+      "house_airflow": {
+        "name": "Boligens luftstrøm"
+      },
+      "house_power": {
+        "name": "Boligens anslåede effekt"
+      },
+      "house_energy": {
+        "name": "Boligens anslåede energi"
+      },
+      "house_air_volume": {
+        "name": "Flyttet luftvolumen i boligen"
+      },
+      "house_running_units": {
+        "name": "Kørende enheder i boligen"
+      },
+      "house_units": {
+        "name": "Enheder i boligen"
+      },
+      "house_heat_recovered_power": {
+        "name": "Boligens genvundne varmeeffekt"
+      },
+      "house_heat_recovered_energy": {
+        "name": "Boligens genvundne varmeenergi"
+      },
+      "outdoor_dew_point": {
+        "name": "Dugpunkt udenfor"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Absolut luftfugtighed udenfor"
+      },
+      "house_address": {
+        "name": "Boligens adresse"
+      },
+      "house_latitude": {
+        "name": "Boligens breddegrad"
+      },
+      "house_longitude": {
+        "name": "Boligens længdegrad"
+      },
+      "house_time_zone": {
+        "name": "Boligens tidszone"
+      },
+      "house_time": {
+        "name": "Boligens tid"
+      },
+      "filter_reset_status": {
+        "name": "Status for filternulstilling",
+        "state": {
+          "idle": "Inaktiv",
+          "running": "Verificerer",
+          "confirmed": "Bekræftet",
+          "unconfirmed": "Ikke bekræftet",
+          "acknowledged": "Vedligeholdelse registreret"
+        }
+      },
+      "filter_maintenance_since": {
+        "name": "Filtervedligeholdelse registreret"
+      },
+      "filter_maintenance_until": {
+        "name": "Filtervedligeholdelse gælder til"
+      },
+      "failed_readings": {
+        "name": "Mislykkede aflæsninger"
+      },
+      "humidity_raw": {
+        "name": "Luftfugtighed (rå)"
+      },
+      "temperature_avg": {
+        "name": "Temperatur (gennemsnit)"
+      },
+      "humidity_avg": {
+        "name": "Luftfugtighed (gennemsnit)"
+      },
+      "fan_speed": {
+        "name": "Ventilatorhastighed",
+        "state": {
+          "low": "Lav",
+          "medium": "Middel",
+          "high": "Høj",
+          "night": "Nat",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Signalstyrke (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Driftstilstand (nummer)"
+      },
+      "fan_speed_num": {
+        "name": "Ventilatorhastighed (nummer)"
+      },
+      "humidity_level_num": {
+        "name": "Fugtmål (nummer)"
+      },
+      "filter_status_raw": {
+        "name": "Filterstatus (rå)",
+        "state": {
+          "good": "OK",
+          "medium": "Snavset",
+          "bad": "Skal rengøres"
+        }
+      },
+      "filter_status_num": {
+        "name": "Filterstatus (nummer)"
+      },
+      "last_operating_mode_num": {
+        "name": "Seneste driftstilstand (nummer)"
+      },
+      "light_sensor_level_num": {
+        "name": "Skumringssensor (nummer)"
+      },
+      "zone_operating_mode": {
+        "name": "Zone-masterens driftstilstand",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatisk",
+          "heat_recovery": "Varmegenvinding",
+          "night": "Nat",
+          "away": "Ude",
+          "surveillance": "Overvågning",
+          "timed_extraction": "Tidsstyret udsugning",
+          "extraction": "Udsugning",
+          "intake": "Indblæsning",
+          "master_slave_flow": "Flow Master-Slave",
+          "slave_master_flow": "Flow Slave-Master",
+          "off": "Fra",
+          "turbo": "Turbo (ældre)"
+        }
+      },
+      "radon_level": {
+        "name": "Radonniveau"
+      },
+      "dewpoint_indoor": {
+        "name": "Dugpunkt indenfor"
+      },
+      "dewpoint_outdoor": {
+        "name": "Dugpunkt udenfor"
+      },
+      "operating_mode_reported": {
+        "name": "Driftstilstand (rapporteret)",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatisk",
+          "heat_recovery": "Varmegenvinding",
+          "night": "Nat",
+          "away": "Ude",
+          "surveillance": "Overvågning",
+          "timed_extraction": "Tidsstyret udsugning",
+          "extraction": "Udsugning",
+          "intake": "Indblæsning",
+          "master_slave_flow": "Flow Master-Slave",
+          "slave_master_flow": "Flow Slave-Master",
+          "off": "Fra",
+          "turbo": "Turbo (ældre)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Fugtmål (rapporteret)",
+        "state": {
+          "dry": "Lav (40 %)",
+          "normal": "Middel (60 %)",
+          "moist": "Høj (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Skumringssensor (rapporteret)",
+        "state": {
+          "off": "Fra",
+          "low": "Lav følsomhed",
+          "medium": "Høj følsomhed",
+          "not_available": "Ikke tilgængelig"
+        }
+      }
+    },
+    "binary_sensor": {
+      "humidity_alarm": {
+        "name": "Fugtalarm"
+      },
+      "filter_problem": {
+        "name": "Filter kræver opmærksomhed"
+      },
+      "night": {
+        "name": "Nat registreret"
+      },
+      "schedule": {
+        "name": "Tidsplan"
+      },
+      "cloud_connection": {
+        "name": "Skyforbindelse"
+      },
+      "local_connection": {
+        "name": "Lokal forbindelse"
+      },
+      "power": {
+        "name": "Strøm"
+      },
+      "power_cloud": {
+        "name": "Strøm (sky)"
+      },
+      "power_local": {
+        "name": "Strøm (lokalt)"
+      },
+      "running": {
+        "name": "Kører"
+      },
+      "running_cloud": {
+        "name": "Kører (sky)"
+      },
+      "running_local": {
+        "name": "Kører (lokalt)"
+      },
+      "cloud_reachable": {
+        "name": "Skyen kan nås"
+      },
+      "measurement_valid": {
+        "name": "Måling repræsentativ"
+      },
+      "outdoor_humidifies": {
+        "name": "Udeluften ville fugte"
+      },
+      "humidity_exhaust_active": {
+        "name": "Fugtstyret udsugning aktiv"
+      },
+      "night_reduction_active": {
+        "name": "Natreduktion aktiv"
+      },
+      "timed_exhaust_active": {
+        "name": "Tidsstyret udsugning aktiv"
+      },
+      "free_cooling_active": {
+        "name": "Free cooling aktiv"
+      },
+      "radon_protection": {
+        "name": "Radonbeskyttelse aktiv"
+      },
+      "radon_meter_connected": {
+        "name": "Radonmåler tilsluttet"
+      },
+      "dewpoint_block": {
+        "name": "Ventilation blokeret (dugpunkt)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Dugpunktsregulator tilsluttet"
+      },
+      "dewpoint_fallback": {
+        "name": "Reserveventilation aktiv"
+      }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Driftstilstand",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatisk",
+          "heat_recovery": "Varmegenvinding",
+          "night": "Nat",
+          "away": "Ude",
+          "surveillance": "Overvågning",
+          "timed_extraction": "Tidsstyret udsugning",
+          "extraction": "Udsugning",
+          "intake": "Indblæsning",
+          "master_slave_flow": "Flow Master-Slave",
+          "slave_master_flow": "Flow Slave-Master",
+          "off": "Fra"
+        }
+      },
+      "humidity_level": {
+        "name": "Fugtmål",
+        "state": {
+          "dry": "Lav (40 %)",
+          "normal": "Middel (60 %)",
+          "moist": "Høj (75 %)"
+        }
+      },
+      "light_sensor_level": {
+        "name": "Skumringssensor",
+        "state": {
+          "off": "Fra",
+          "low": "Lav følsomhed",
+          "medium": "Høj følsomhed"
+        }
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Tidsplanstyring"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Nulstil filterstatus"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Tidsplan"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Smart",
+              "auto": "Automatisk",
+              "heat_recovery": "Varmegenvinding",
+              "night": "Nat",
+              "away": "Ude",
+              "surveillance": "Overvågning",
+              "timed_extraction": "Tidsstyret udsugning",
+              "extraction": "Udsugning",
+              "intake": "Indblæsning",
+              "master_slave_flow": "Flow Master-Slave",
+              "slave_master_flow": "Flow Slave-Master"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Lav",
+              "medium": "Middel",
+              "high": "Høj",
+              "night": "Nat",
+              "turbo": "Turbo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ambientika-indstillinger",
+        "description": "Vælg, hvilke indstillinger du vil ændre. Hver side gemmes for sig.",
+        "menu_options": {
+          "general": "Generelt",
+          "averaging": "Gennemsnit pr. enhed",
+          "radon": "NeuraCell-X-radonbeskyttelse",
+          "dewpoint": "NeuraCell-X-dugpunktsstyring"
+        }
+      },
+      "volumes": {
+        "title": "Rumvolumener",
+        "description": "Valgfrit: Angiv luftvolumenet i m³ for det rum, som hver enhed betjener. Det bruges til luftskiftet. Lad et felt stå tomt for at springe enheden over."
+      },
+      "general": {
+        "title": "Ambientika-indstillinger",
+        "description": "Vælg, hvor ofte Ambientika-skyen skal forespørges. Enheden rapporterer cirka hvert 30. sekund, så kortere intervaller giver ingen fordel. Efter en kommando forespørger integrationen hvert 30. sekund i tre minutter og bliver automatisk langsommere, mens skyen ikke kan nås. Lokal UDP-modtagelse tilføjer liveværdier fra enhedernes broadcasts på dit netværk. Udekilden og filtergrundlaget styrer de afledte værdier. Næste trin spørger om rumvolumenerne.",
+        "data": {
+          "scan_interval": "Forespørgselsinterval",
+          "local_udp": "Lokal UDP-modtagelse",
+          "raw_variants": "Opret rå kildevarianter",
+          "outdoor_weather": "Vejrentitet for udendørs",
+          "outdoor_temperature": "Temperatursensor udendørs",
+          "outdoor_humidity": "Luftfugtighedssensor udendørs",
+          "filter_basis": "Optælling af filtertimer",
+          "slave_filter_soft_reset": "Registrer filtervedligeholdelse for slaves",
+          "filter_ack_ttl_days": "Gyldighed af vedligeholdelsesregistrering",
+          "availability_failure_threshold": "Mislykkede forespørgsler før utilgængelig",
+          "command_coalesce_ms": "Sammenlægningsvindue for kommandoer",
+          "average_window_min": "Gennemsnitsvindue",
+          "humidity_avg_hysteresis": "Hysterese for gennemsnitlig luftfugtighed",
+          "temperature_avg_hysteresis": "Hysterese for gennemsnitlig temperatur"
+        },
+        "data_description": {
+          "scan_interval": "Sekunder mellem skyopdateringer (30 til 600).",
+          "local_udp": "Automatisk lytter i op til 60 sekunder efter hver start og fortsætter kun med at lytte, hvis dine enheder høres. Til lytter altid og melder et problem, hvis intet kommer ind. Fra lytter aldrig.",
+          "raw_variants": "Aktivér de ekstra sky- og lokalvarianter af strøm og kører. De oprettes som standard deaktiveret.",
+          "outdoor_weather": "En vejrentitet for udendørstemperatur og luftfugtighed. Aktiverer varmegenvinding, dugpunkt udenfor og tørrepotentiale.",
+          "outdoor_temperature": "Valgfri temperatursensor. Bruges i stedet for vejrentitetens temperatur.",
+          "outdoor_humidity": "Valgfri luftfugtighedssensor. Bruges i stedet for vejrentitetens luftfugtighed.",
+          "filter_basis": "Driftstimer tæller kun, mens ventilatoren flytter luft. Timer tændt tæller, så længe enheden er tændt.",
+          "slave_filter_soft_reset": "En slave beholder sin egen filtertæller, som skyen ikke kan nulstille. Hvis aktiveret, får slaves en knap til nulstilling af filteret, og et tryk på den registrerer vedligeholdelsen: Filterstatus lyder så OK. Zone-masteren nulstilles ikke samtidig; den har sin egen knap. Enhedens egen værdi forbliver synlig i den deaktiverede sensor Filterstatus (rå). Ikke testet på hardware.",
+          "filter_ack_ttl_days": "Dage (1 til 3650), som en registreret vedligeholdelse gælder. Den ophører også, når enhedens egen filterstatus ændres.",
+          "availability_failure_threshold": "Antal mislykkede skyforespørgsler i træk (1 til 10), hvorefter entiteterne bliver utilgængelige. Indtil da beholder de deres seneste værdier. En enhed, der melder sig selv offline, vises straks som utilgængelig.",
+          "command_coalesce_ms": "Millisekunder (0 til 10000), inden for hvilke flere kommandoer til én enhed slås sammen til én anmodning. 0 sender hver kommando for sig.",
+          "average_window_min": "Minutter med gyldige rumaflæsninger i gennemsnittet af temperatur og luftfugtighed (1 til 240).",
+          "humidity_avg_hysteresis": "Behold gennemsnittet af luftfugtigheden, indtil det ændrer sig med mindst så mange procentpoint (0 = fra, op til 10).",
+          "temperature_avg_hysteresis": "Behold gennemsnittet af temperaturen, indtil det ændrer sig med mindst så mange kelvin (0 = fra, op til 5)."
+        }
+      },
+      "radon": {
+        "title": "NeuraCell-X-radonbeskyttelse",
+        "description": "Valgfrit og fra, indtil en kilde er valgt. Så længe radonniveauet er højt, kører hver styrbar enhed i Indblæsning ved den valgte ventilatorhastighed. Derefter får hver enhed sin tidligere tilstand, ventilatorhastighed og fugtniveau tilbage. Ikke testet på rigtig hardware: Brug det kun som en bekvemmelighed, aldrig som din eneste radonsikring.",
+        "data": {
+          "radon_entities": "Radonsensorer",
+          "radon_alarm_entity": "Radonalarm-entitet",
+          "radon_threshold": "Alarmgrænse",
+          "radon_hysteresis": "Hysterese",
+          "radon_protection_fan": "Ventilatorhastighed under beskyttelse",
+          "radon_meter_timeout": "Målerens timeout"
+        },
+        "data_description": {
+          "radon_entities": "En eller flere sensorer i Bq/m³ (pCi/L omregnes). Den højeste værdi tæller.",
+          "radon_alarm_entity": "En binær entitet, der er tændt, mens en radonalarm er aktiv. Den kan kombineres med sensorerne. Hver af dem holder beskyttelsen tændt.",
+          "radon_threshold": "Beskyttelsen starter ved denne værdi (50 til 1000 Bq/m³, standard 300).",
+          "radon_hysteresis": "Beskyttelsen slutter, når værdien ligger så langt under grænsen (standard 50).",
+          "radon_protection_fan": "Ventilatorhastighed i tilstanden Indblæsning.",
+          "radon_meter_timeout": "Minutter uden en brugbar værdi, indtil måleren regnes som frakoblet (0 = så snart den er utilgængelig, standard 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "NeuraCell-X-dugpunktsstyring",
+        "description": "Valgfrit og fra, indtil en kilde er valgt. Vælg præcis én kilde: en blokeringsentitet, en dugpunktsregulator eller de fire sensorer. Så længe ventilation ville bringe fugt ind, slukkes de valgte enheder. Derefter får de deres tidligere tilstand tilbage. Ikke testet på rigtig hardware.",
+        "data": {
+          "dewpoint_block_entity": "Blokeringsentitet",
+          "dewpoint_controller_entity": "Dugpunktsregulatorens entitet",
+          "dewpoint_indoor_temp_entity": "Temperatursensor indendørs",
+          "dewpoint_indoor_humidity_entity": "Luftfugtighedssensor indendørs",
+          "dewpoint_outdoor_temp_entity": "Temperatursensor udendørs",
+          "dewpoint_outdoor_humidity_entity": "Luftfugtighedssensor udendørs",
+          "dewpoint_block_devices": "Enheder, der skal slukkes",
+          "dewpoint_margin": "Margin",
+          "dewpoint_hysteresis": "Hysterese",
+          "dewpoint_source_timeout": "Kildens timeout",
+          "dewpoint_lost_action": "Når kilden går tabt",
+          "dewpoint_fallback_timeout": "Reserveventilation efter",
+          "dewpoint_fallback_fan": "Ventilatorhastighed for reserveventilation"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "Til betyder: Ventilér ikke.",
+          "dewpoint_controller_entity": "Til, mens regulatoren ventilerer. Fra betyder: Ventilér ikke.",
+          "dewpoint_indoor_temp_entity": "Med de fire sensorer blokeres ventilationen, når dugpunktet udenfor er lig med eller over dugpunktet indenfor minus marginen. Alle fire er nødvendige.",
+          "dewpoint_indoor_humidity_entity": "Relativ luftfugtighed i procent.",
+          "dewpoint_outdoor_temp_entity": "Udendørstemperatur.",
+          "dewpoint_outdoor_humidity_entity": "Relativ luftfugtighed i procent.",
+          "dewpoint_block_devices": "Lad feltet stå tomt for alle enheder. Radonbeskyttelsen gælder altid for alle enheder.",
+          "dewpoint_margin": "Antal grader under dugpunktet indenfor, hvor blokeringen starter (0 til 20, standard 1,0).",
+          "dewpoint_hysteresis": "Ekstra grader, før blokeringen slutter (standard 0,5).",
+          "dewpoint_source_timeout": "Minutter, en utilgængelig kilde må forblive tavs, før den regnes som frakoblet (0 = med det samme, standard 30).",
+          "dewpoint_lost_action": "Hvad blokeringen gør, mens kilden er frakoblet.",
+          "dewpoint_fallback_timeout": "Hvis blokeringen holder enheder slukket, og hverken dugpunktskilden eller en radonmåler rapporterer i så mange minutter, kører de blokerede enheder varmegenvinding på et lavt trin (0 = aldrig, standard 30).",
+          "dewpoint_fallback_fan": "Ventilatorhastighed for reserveventilationen."
+        }
+      },
+      "averaging": {
+        "title": "Gennemsnit: {unit}",
+        "description": "Valgfrie tilsidesættelser for enheden {unit}. Lad et felt stå tomt for at bruge den globale værdi fra den generelle side. Siden vises én gang for hver enhed.",
+        "data": {
+          "window_min": "Gennemsnitsvindue",
+          "humidity_hysteresis": "Hysterese for luftfugtighed",
+          "temperature_hysteresis": "Hysterese for temperatur"
+        },
+        "data_description": {
+          "window_min": "Vindue for gennemsnittet af temperatur og luftfugtighed, 1 til 240 minutter.",
+          "humidity_hysteresis": "Mindste ændring af luftfugtigheden, der flytter gennemsnittet, 0 til 10 %.",
+          "temperature_hysteresis": "Mindste ændring af temperaturen, der flytter gennemsnittet, 0 til 5 K."
+        }
+      }
+    },
+    "error": {
+      "dewpoint_one_source": "Vælg kun én kilde: en blokeringsentitet, en regulatorentitet eller de fire sensorer.",
+      "dewpoint_four_sensors": "De fire sensorer (temperatur og luftfugtighed indenfor og udenfor) er nødvendige sammen.",
+      "radon_hysteresis_too_high": "Hysteresen skal være mindre end alarmgrænsen."
+    },
+    "abort": {
+      "no_units": "Denne konto har ingen enheder at konfigurere",
+      "entry_not_loaded": "Integrationen er ikke indlæst. Vent, til den er startet, og åbn derefter indstillingerne igen"
+    }
+  },
+  "services": {
+    "set_state": {
+      "name": "Indstil tilstand",
+      "description": "Indstil driftstilstand, ventilatorhastighed, fugtmål og skumringssensorens indstilling med én kommando. Kun de angivne værdier ændres.",
+      "fields": {
+        "operating_mode": {
+          "name": "Driftstilstand",
+          "description": "Ny driftstilstand."
+        },
+        "fan_speed": {
+          "name": "Ventilatorhastighed",
+          "description": "Ny ventilatorhastighed. Kun for tilstande med valgbar hastighed."
+        },
+        "humidity_level": {
+          "name": "Fugtmål",
+          "description": "Nyt fugtmål. Kun i tilstanden Automatisk og Overvågning."
+        },
+        "light_sensor_level": {
+          "name": "Skumringssensor",
+          "description": "Ny indstilling af skumringssensoren. Kun i tilstanden Smart og Automatisk."
+        }
+      }
+    },
+    "set_time_slot": {
+      "name": "Indstil tidsinterval",
+      "description": "Opret et ugentligt tidsinterval, eller ændr et eksisterende, hvis et id for tidsintervallet er angivet. Værdier, du udelader, forbliver uændrede. Tidsintervallet må ikke overlappe et andet interval samme dag.",
+      "fields": {
+        "slot_id": {
+          "name": "Tidsinterval",
+          "description": "Id for et eksisterende tidsinterval, der skal ændres. Lad feltet stå tomt for at oprette et nyt. Brug Hent tidsplan til at vise id'er."
+        },
+        "day": {
+          "name": "Dag",
+          "description": "Tidsintervallets ugedag."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Starttidspunkt. Sekunderne skal være nul."
+        },
+        "end": {
+          "name": "Slut",
+          "description": "Sluttidspunkt samme dag, efter starten. Sekunderne skal være nul."
+        },
+        "operating_mode": {
+          "name": "Driftstilstand",
+          "description": "Tidsintervallets driftstilstand."
+        },
+        "fan_speed": {
+          "name": "Ventilatorhastighed",
+          "description": "Ventilatorhastighed. Standard er lav for et nyt tidsinterval. Turbo kun hvis enheden tillader det."
+        },
+        "humidity_level": {
+          "name": "Fugtmål",
+          "description": "Fugtmål. Standard er normal for et nyt tidsinterval."
+        },
+        "light_sensor_level": {
+          "name": "Skumringssensor",
+          "description": "Indstilling af skumringssensoren. Standard er fra for et nyt tidsinterval."
+        }
+      }
+    },
+    "delete_time_slot": {
+      "name": "Slet tidsinterval",
+      "description": "Slet ét ugentligt tidsinterval.",
+      "fields": {
+        "slot_id": {
+          "name": "Tidsinterval",
+          "description": "Id for det tidsinterval, der skal slettes."
+        }
+      }
+    },
+    "clear_schedule": {
+      "name": "Ryd tidsplan",
+      "description": "Slet alle ugentlige tidsintervaller for enheden. Det kan ikke fortrydes.",
+      "fields": {
+        "confirm": {
+          "name": "Bekræft",
+          "description": "Skal være slået til for at slette alle tidsintervaller."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Hent tidsplan",
+      "description": "Returnér enhedens ugentlige tidsintervaller med deres id'er."
+    },
+    "copy_schedule_day": {
+      "name": "Kopiér tidsplandag",
+      "description": "Erstat tidsintervallerne for en eller flere dage med en kopi af kildedagens intervaller. Alt kontrolleres først. Hvis en anmodning mislykkes, gendannes de tidligere intervaller.",
+      "fields": {
+        "source_day": {
+          "name": "Kildedag",
+          "description": "Ugedag, hvis tidsintervaller kopieres."
+        },
+        "target_days": {
+          "name": "Måldage",
+          "description": "Ugedage, hvis tidsintervaller slettes og erstattes af kopierne."
+        },
+        "confirm": {
+          "name": "Bekræft",
+          "description": "Skal være slået til: Måldagenes tidsintervaller erstattes."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Omdøb enhed",
+      "description": "Omdøb enheden i Ambientika-skyen, som i den officielle app. Navnet trimmes og har 1 til 50 tegn.",
+      "fields": {
+        "name": {
+          "name": "Nyt navn",
+          "description": "Enhedens nye navn."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Omdøb zone",
+      "description": "Omdøb zonen for den valgte enhed i Ambientika-skyen, som i den officielle app.",
+      "fields": {
+        "name": {
+          "name": "Nyt navn",
+          "description": "Zonens nye navn."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Omdøb bolig",
+      "description": "Omdøb boligen for den valgte enhed i Ambientika-skyen, som i den officielle app.",
+      "fields": {
+        "name": {
+          "name": "Nyt navn",
+          "description": "Boligens nye navn."
+        }
+      }
+    }
+  },
+  "selector": {
+    "local_udp": {
+      "options": {
+        "auto": "Automatisk (registrer)",
+        "on": "Til",
+        "off": "Fra"
+      }
+    },
+    "filter_basis": {
+      "options": {
+        "operating": "Driftstimer (ventilatoren flytter luft)",
+        "on_time": "Tid tændt"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Lav",
+        "medium": "Middel",
+        "high": "Høj"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Behold den seneste beslutning",
+        "release": "Ophæv blokeringen",
+        "block": "Bloker"
+      }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automatisk",
+        "heat_recovery": "Varmegenvinding",
+        "night": "Nat",
+        "away": "Ude",
+        "surveillance": "Overvågning",
+        "timed_extraction": "Tidsstyret udsugning",
+        "extraction": "Udsugning",
+        "intake": "Indblæsning",
+        "master_slave_flow": "Flow Master-Slave",
+        "slave_master_flow": "Flow Slave-Master",
+        "off": "Fra"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Lav",
+        "medium": "Middel",
+        "high": "Høj",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Lav (40 %)",
+        "normal": "Middel (60 %)",
+        "moist": "Høj (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Fra",
+        "low": "Lav følsomhed",
+        "medium": "Høj følsomhed"
+      }
+    }
+  },
+  "issues": {
+    "local_udp_bind_failed": {
+      "title": "Lokal UDP-modtagelse kan ikke starte",
+      "description": "Integrationen kunne ikke åbne den eller de lokale UDP-porte {ports}. Måske bruges de allerede af et andet program. Lokal modtagelse kræver, at enhedernes broadcasts når Home Assistant: Home Assistant OS og Supervised virker straks, en Docker-container kræver network_mode: host, og enheder i et andet VLAN kræver en grænseflade for Home Assistant i det VLAN (på Home Assistant OS: ha network vlan) eller et broadcast-relæ. Firewallregler videresender ikke broadcasts. Sæt indstillingen til Fra eller Automatisk, hvis du ikke vil have lokale data. Skydataene fungerer fortsat."
+    },
+    "local_udp_no_frames": {
+      "title": "Ingen lokale broadcasts modtaget",
+      "description": "Lokal UDP-modtagelse er slået til og lytter på port(e) {ports}, men der er ikke kommet nogen broadcast fra dine enheder i flere minutter. Lokal modtagelse kræver, at broadcasts når Home Assistant: Home Assistant OS og Supervised virker straks, en Docker-container kræver network_mode: host, og enheder i et andet VLAN kræver en grænseflade for Home Assistant i det VLAN (på Home Assistant OS: ha network vlan) eller et broadcast-relæ. Firewallregler videresender ikke broadcasts. Dette problem forsvinder af sig selv, så snart der kommer rammer ind. Skydataene fungerer fortsat."
+    }
+  }
+}

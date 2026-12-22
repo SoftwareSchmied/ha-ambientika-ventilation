@@ -1,5 +1,5 @@
 {
-  "title": "Ambientika Ventilation",
+  "title": "Ambientika Integration",
   "config": {
     "step": {
       "user": {
@@ -7,11 +7,13 @@
         "description": "Enter the credentials used by the Ambientika app.",
         "data": {
           "username": "Email address",
-          "password": "Password"
+          "password": "Password",
+          "token_only": "Do not store the password"
         },
         "data_description": {
           "username": "Email address registered in the Ambientika app.",
-          "password": "Password for the Ambientika cloud account."
+          "password": "Password for the Ambientika cloud account.",
+          "token_only": "Store only the renewable access token. The password stays out of the Home Assistant storage; if the token cannot be renewed in time, you will be asked to sign in again. Home Assistant must run at least once every few months."
         }
       },
       "reauth_confirm": {
@@ -19,11 +21,13 @@
         "description": "Enter valid Ambientika credentials to restore access.",
         "data": {
           "username": "Email address",
-          "password": "Password"
+          "password": "Password",
+          "token_only": "Do not store the password"
         },
         "data_description": {
           "username": "Email address registered in the Ambientika app.",
-          "password": "Current password for the Ambientika cloud account."
+          "password": "Current password for the Ambientika cloud account.",
+          "token_only": "Store only the renewable access token. The password stays out of the Home Assistant storage; if the token cannot be renewed in time, you will be asked to sign in again. Home Assistant must run at least once every few months."
         }
       },
       "reconfigure": {
@@ -31,11 +35,13 @@
         "description": "Enter the current credentials of the same Ambientika account.",
         "data": {
           "username": "Email address",
-          "password": "Password"
+          "password": "Password",
+          "token_only": "Do not store the password"
         },
         "data_description": {
           "username": "Email address registered in the Ambientika app.",
-          "password": "Current password for the Ambientika cloud account."
+          "password": "Current password for the Ambientika cloud account.",
+          "token_only": "Store only the renewable access token. The password stays out of the Home Assistant storage; if the token cannot be renewed in time, you will be asked to sign in again. Home Assistant must run at least once every few months."
         }
       }
     },
@@ -50,65 +56,1265 @@
     "abort": {
       "already_configured": "This Ambientika account is already configured",
       "reauth_successful": "Authentication was renewed successfully",
-      "reconfigure_successful": "The credentials were updated successfully"
+      "reconfigure_successful": "The credentials were updated successfully",
+      "already_in_progress": "Setup of this integration is already in progress"
     }
   },
   "exceptions": {
-    "device_unavailable": { "message": "The ventilation unit has no readable state." },
-    "device_not_controllable": { "message": "Only zone master devices can be controlled." },
-    "controls_locked_filter": { "message": "Device controls are locked until the filter status is reset." },
-    "controls_locked_schedule": { "message": "Disable the weekly schedule before changing manual settings." },
-    "unsupported_operating_mode": { "message": "Operating mode {mode} is not supported by this device type." },
-    "setting_unavailable": { "message": "{setting} cannot be changed in {mode} mode." },
-    "schedule_unsupported": { "message": "Weekly scheduling is not supported by this device." },
-    "incomplete_writable_state": { "message": "The device did not report a complete writable state." },
-    "cloud_command_failed": { "message": "The Ambientika cloud did not accept the command." },
-    "filter_reset_failed": { "message": "The filter status could not be reset through the Ambientika cloud." },
-    "unsupported_preset_mode": { "message": "Fan preset {preset} is not supported." },
-    "invalid_fan_percentage": { "message": "Fan percentage must be between 1 and 100." },
-    "unsupported_select_option": { "message": "Option {option} is not supported." },
-    "device_offline": { "message": "The ventilation unit did not respond to the command. Check that it is online in the Ambientika app." },
-    "auth_failed": { "message": "The Ambientika cloud rejected the stored credentials. Reauthenticate the integration." }
+    "device_unavailable": {
+      "message": "The ventilation unit has no readable state."
+    },
+    "device_not_controllable": {
+      "message": "Only zone master devices can be controlled."
+    },
+    "controls_locked_filter": {
+      "message": "Device controls are locked until the filter status is reset."
+    },
+    "controls_locked_schedule": {
+      "message": "Disable the weekly schedule before changing manual settings."
+    },
+    "unsupported_operating_mode": {
+      "message": "Operating mode {mode} is not supported by this device type."
+    },
+    "setting_unavailable_fan_speed": {
+      "message": "Fan speed cannot be changed in {mode} mode."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Humidity target cannot be changed in {mode} mode."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Twilight sensor cannot be changed in {mode} mode."
+    },
+    "schedule_unsupported": {
+      "message": "Weekly scheduling is not supported by this device."
+    },
+    "incomplete_writable_state": {
+      "message": "The device did not report a complete writable state."
+    },
+    "cloud_command_failed": {
+      "message": "The Ambientika cloud did not accept the command."
+    },
+    "filter_reset_failed": {
+      "message": "The filter status could not be reset through the Ambientika cloud."
+    },
+    "unsupported_preset_mode": {
+      "message": "Fan preset {preset} is not supported."
+    },
+    "invalid_fan_percentage": {
+      "message": "Fan percentage must be between 1 and 100."
+    },
+    "unsupported_select_option": {
+      "message": "Option {option} is not supported."
+    },
+    "device_offline": {
+      "message": "The ventilation unit did not respond to the command. Check that it is online in the Ambientika app."
+    },
+    "auth_failed": {
+      "message": "The Ambientika cloud rejected the stored credentials. Reauthenticate the integration."
+    },
+    "set_state_empty": {
+      "message": "Set at least one value."
+    },
+    "update_failed": {
+      "message": "Unable to update from the Ambientika cloud: {details}"
+    },
+    "schedule_read_only": {
+      "message": "The weekly schedule of this unit is read-only. The account needs the weekly scheduler feature and the unit must report a schedule."
+    },
+    "schedule_write_failed": {
+      "message": "The Ambientika cloud did not accept the schedule change."
+    },
+    "schedule_invalid_id": {
+      "message": "{value} is not a valid identifier."
+    },
+    "schedule_invalid_day": {
+      "message": "{value} is not a valid weekday."
+    },
+    "schedule_invalid_time": {
+      "message": "The {field} time must be a time of day with zero seconds, for example 07:30."
+    },
+    "schedule_time_order": {
+      "message": "The start time must be before the end time on the same day. Time slots cannot cross midnight."
+    },
+    "schedule_invalid_value": {
+      "message": "{value} is not allowed for {field} in a time slot."
+    },
+    "time_slot_overlap": {
+      "message": "The time slot overlaps another time slot on the same day."
+    },
+    "time_slot_not_found": {
+      "message": "This time slot does not exist."
+    },
+    "time_slot_incomplete": {
+      "message": "A new time slot needs a day, a start time, an end time and an operating mode."
+    },
+    "clear_schedule_not_confirmed": {
+      "message": "Turn on the confirmation to delete all time slots."
+    },
+    "calendar_event_not_weekly": {
+      "message": "Only events that repeat weekly on their own weekday can be stored as a time slot, without end date, count or interval."
+    },
+    "calendar_event_not_representable": {
+      "message": "A time slot starts and ends on the same day at a full minute. All-day events cannot be stored."
+    },
+    "calendar_event_mode_missing": {
+      "message": "Name the operating mode in the event title (for example Night) or write mode: night in the description."
+    },
+    "calendar_recurrence_unsupported": {
+      "message": "A single occurrence cannot be changed. Edit or delete the whole weekly event."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Turn on the confirmation to replace the time slots of the target days."
+    },
+    "copy_day_no_target": {
+      "message": "Choose at least one target day."
+    },
+    "copy_day_same_day": {
+      "message": "The source day cannot also be a target day."
+    },
+    "copy_day_no_slots": {
+      "message": "The source day has no time slots to copy."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "Copying the day failed and the previous time slots could not be restored completely. Check the schedule in the Ambientika app."
+    },
+    "rename_name_empty": {
+      "message": "The new name cannot be empty."
+    },
+    "rename_name_too_long": {
+      "message": "The new name can have at most 50 characters."
+    },
+    "rename_target_unknown": {
+      "message": "The cloud did not report an identifier for the {kind} of this unit. Try again after the next device discovery."
+    },
+    "rename_no_target": {
+      "message": "Choose an entity, device or area of an Ambientika unit."
+    },
+    "rename_one_target": {
+      "message": "Choose a target that leads to exactly one device, zone or house per call. An area with several units cannot be used to rename a device."
+    },
+    "rename_rejected": {
+      "message": "The Ambientika cloud rejected the new name."
+    },
+    "cloud_unreachable": {
+      "message": "The Ambientika cloud could not be reached. Try again later."
+    },
+    "write_cancelled": {
+      "message": "The integration was reloaded while the command was being sent. Check the state of the unit and try again."
+    },
+    "duplicate_account": {
+      "message": "This Ambientika account is already set up in another entry. Remove this entry."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "The Ambientika cloud could not be reached. The schedule may have changed; check it before trying again."
+    },
+    "rename_failed": {
+      "message": "The Ambientika cloud could not be reached to rename. Try again later."
+    }
   },
   "entity": {
-    "fan": { "ventilation": { "name": "Ventilation", "state_attributes": { "preset_mode": { "state": { "night": "Night" } } } } },
+    "fan": {
+      "ventilation": {
+        "name": "Ventilation",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "night": "Night"
+            }
+          }
+        }
+      }
+    },
     "sensor": {
-      "temperature": { "name": "Temperature" },
-      "humidity": { "name": "Humidity" },
-      "signal_strength": { "name": "Signal strength" },
-      "air_quality": { "name": "Air quality", "state": { "very_good": "Very good", "good": "Good", "medium": "Medium", "poor": "Poor", "bad": "Bad" } },
-      "filter_status": { "name": "Filter status", "state": { "good": "Good", "medium": "Replace soon", "bad": "Replace" } },
-      "packet_type": { "name": "Packet type" },
-      "last_operating_mode": { "name": "Last operating mode", "state": { "smart": "Smart", "auto": "Automatic", "heat_recovery": "Heat recovery", "night": "Night", "away": "Away", "surveillance": "Surveillance", "timed_extraction": "Timed extraction", "extraction": "Extraction", "intake": "Intake", "master_slave_flow": "Master to slave flow", "slave_master_flow": "Slave to master flow", "off": "Off" } },
-      "device_type": { "name": "Device type" },
-      "device_subtype": { "name": "Device subtype" },
-      "device_role": { "name": "Device role", "state": { "master": "Master", "slave_equal_master": "Slave synchronized", "slave_opposite_master": "Slave alternating", "not_configured": "Not configured" } },
-      "installation": { "name": "Installation" },
-      "micro_firmware": { "name": "Controller firmware" },
-      "radio_firmware": { "name": "Radio firmware" },
-      "radio_at_firmware": { "name": "Radio AT firmware" },
-      "house": { "name": "House" },
-      "zone": { "name": "Zone" },
-      "room": { "name": "Room" },
-      "device_id": { "name": "Cloud device ID" },
-      "house_id": { "name": "Cloud house ID" },
-      "room_id": { "name": "Cloud room ID" },
-      "zone_id": { "name": "Cloud zone ID" },
-      "zone_index": { "name": "Zone index" },
-      "schedule_entries": { "name": "Schedule entries" }
+      "temperature": {
+        "name": "Temperature"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "signal_strength": {
+        "name": "Signal strength"
+      },
+      "air_quality": {
+        "name": "Air quality",
+        "state": {
+          "very_good": "Very good",
+          "good": "Good",
+          "medium": "Medium",
+          "poor": "Poor",
+          "bad": "Bad"
+        }
+      },
+      "filter_status": {
+        "name": "Filter status",
+        "state": {
+          "good": "OK",
+          "medium": "Dirty",
+          "bad": "Needs cleaning"
+        }
+      },
+      "packet_type": {
+        "name": "Packet type"
+      },
+      "last_operating_mode": {
+        "name": "Last operating mode",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatic",
+          "heat_recovery": "Heat recovery",
+          "night": "Night",
+          "away": "Away",
+          "surveillance": "Surveillance",
+          "timed_extraction": "Timed extraction",
+          "extraction": "Extraction",
+          "intake": "Intake",
+          "master_slave_flow": "Master to slave flow",
+          "slave_master_flow": "Slave to master flow",
+          "off": "Off",
+          "turbo": "Turbo (legacy)"
+        }
+      },
+      "device_type": {
+        "name": "Device type"
+      },
+      "device_subtype": {
+        "name": "Device subtype"
+      },
+      "device_role": {
+        "name": "Device role",
+        "state": {
+          "master": "Master",
+          "slave_equal_master": "Slave synchronized",
+          "slave_opposite_master": "Slave alternating",
+          "not_configured": "Not configured"
+        }
+      },
+      "installation": {
+        "name": "Installation"
+      },
+      "micro_firmware": {
+        "name": "Controller firmware"
+      },
+      "radio_firmware": {
+        "name": "Radio firmware"
+      },
+      "radio_at_firmware": {
+        "name": "Radio AT firmware"
+      },
+      "house": {
+        "name": "House"
+      },
+      "zone": {
+        "name": "Zone"
+      },
+      "room": {
+        "name": "Room"
+      },
+      "device_id": {
+        "name": "Cloud device ID"
+      },
+      "house_id": {
+        "name": "Cloud house ID"
+      },
+      "room_id": {
+        "name": "Cloud room ID"
+      },
+      "zone_id": {
+        "name": "Cloud zone ID"
+      },
+      "zone_index": {
+        "name": "Zone index"
+      },
+      "schedule_entries": {
+        "name": "Schedule entries"
+      },
+      "direction": {
+        "name": "Physical direction",
+        "state": {
+          "stopped": "Stopped",
+          "exhaust": "Exhaust",
+          "intake": "Intake"
+        }
+      },
+      "physical_stage": {
+        "name": "Physical fan stage",
+        "state": {
+          "night": "Night",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "coupling": {
+        "name": "Zone coupling",
+        "state": {
+          "idle": "Idle",
+          "opposite": "Opposite",
+          "same": "Same"
+        }
+      },
+      "data_source": {
+        "name": "Data source",
+        "state": {
+          "local_udp": "Local (UDP)",
+          "cloud": "Cloud",
+          "degraded": "Degraded",
+          "offline": "Offline"
+        }
+      },
+      "cloud_consecutive_failures": {
+        "name": "Cloud consecutive failures"
+      },
+      "cloud_success_rate": {
+        "name": "Cloud success rate"
+      },
+      "cloud_last_latency": {
+        "name": "Cloud last latency"
+      },
+      "cloud_last_failure_kind": {
+        "name": "Cloud last failure kind"
+      },
+      "operating_hours": {
+        "name": "Operating hours"
+      },
+      "on_hours": {
+        "name": "Powered-on hours"
+      },
+      "operating_hours_today": {
+        "name": "Operating hours today"
+      },
+      "runtime_mode_smart": {
+        "name": "Runtime Smart"
+      },
+      "runtime_mode_auto": {
+        "name": "Runtime Auto"
+      },
+      "runtime_mode_heat_recovery": {
+        "name": "Runtime Heat recovery"
+      },
+      "runtime_mode_night": {
+        "name": "Runtime Night"
+      },
+      "runtime_mode_away": {
+        "name": "Runtime Away"
+      },
+      "runtime_mode_surveillance": {
+        "name": "Runtime Surveillance"
+      },
+      "runtime_mode_timed_extraction": {
+        "name": "Runtime Timed extraction"
+      },
+      "runtime_mode_extraction": {
+        "name": "Runtime Extraction"
+      },
+      "runtime_mode_intake": {
+        "name": "Runtime Intake"
+      },
+      "runtime_mode_master_slave_flow": {
+        "name": "Runtime Master to slave flow"
+      },
+      "runtime_mode_slave_master_flow": {
+        "name": "Runtime Slave to master flow"
+      },
+      "runtime_mode_off": {
+        "name": "Off time"
+      },
+      "runtime_mode_turbo": {
+        "name": "Runtime Turbo"
+      },
+      "runtime_stage_night": {
+        "name": "Runtime stage Night"
+      },
+      "runtime_stage_low": {
+        "name": "Runtime stage Low"
+      },
+      "runtime_stage_medium": {
+        "name": "Runtime stage Medium"
+      },
+      "runtime_stage_high": {
+        "name": "Runtime stage High"
+      },
+      "runtime_stage_turbo": {
+        "name": "Runtime stage Turbo"
+      },
+      "runtime_direction_exhaust": {
+        "name": "Runtime exhaust direction"
+      },
+      "runtime_direction_intake": {
+        "name": "Runtime intake direction"
+      },
+      "runtime_direction_stopped": {
+        "name": "Runtime stopped or reversing"
+      },
+      "reversals": {
+        "name": "Direction reversals"
+      },
+      "heat_recovery_cycles": {
+        "name": "Heat recovery cycles"
+      },
+      "half_cycle_duration": {
+        "name": "Half cycle duration"
+      },
+      "airflow": {
+        "name": "Airflow"
+      },
+      "fresh_air_flow": {
+        "name": "Fresh air flow"
+      },
+      "air_volume": {
+        "name": "Air volume moved"
+      },
+      "air_change_rate": {
+        "name": "Air change rate"
+      },
+      "power_estimate": {
+        "name": "Estimated power"
+      },
+      "energy_estimate": {
+        "name": "Estimated energy"
+      },
+      "heat_recovered_power": {
+        "name": "Recovered heat power"
+      },
+      "heat_recovered_energy": {
+        "name": "Recovered heat energy"
+      },
+      "ventilation_loss_power": {
+        "name": "Ventilation heat loss power"
+      },
+      "ventilation_loss_energy": {
+        "name": "Ventilation heat loss energy"
+      },
+      "moisture_recovered": {
+        "name": "Recovered moisture"
+      },
+      "dew_point": {
+        "name": "Dew point"
+      },
+      "absolute_humidity": {
+        "name": "Absolute humidity"
+      },
+      "humidity_setpoint": {
+        "name": "Humidity setpoint"
+      },
+      "humidity_setpoint_distance": {
+        "name": "Humidity distance to setpoint"
+      },
+      "comfort": {
+        "name": "Humidity comfort",
+        "state": {
+          "too_dry": "Too dry",
+          "dry": "Dry",
+          "comfortable": "Comfortable",
+          "humid": "Humid",
+          "too_humid": "Too humid"
+        }
+      },
+      "room_temperature": {
+        "name": "Room temperature (last valid)"
+      },
+      "room_humidity": {
+        "name": "Room humidity (last valid)"
+      },
+      "measurement_context": {
+        "name": "Measurement context",
+        "state": {
+          "stopped": "Stopped",
+          "settling": "Settling",
+          "exhaust": "Exhaust",
+          "intake": "Intake",
+          "reversing": "Reversing",
+          "running": "Running",
+          "unknown": "Unknown"
+        }
+      },
+      "drying_potential": {
+        "name": "Drying potential"
+      },
+      "air_quality_index": {
+        "name": "Air quality index"
+      },
+      "filter_hours": {
+        "name": "Filter operating hours"
+      },
+      "filter_remaining_hours": {
+        "name": "Filter remaining hours"
+      },
+      "filter_alarm_predicted": {
+        "name": "Filter alarm expected on"
+      },
+      "filter_clean_due": {
+        "name": "Filter cleaning due"
+      },
+      "filter_replace_due": {
+        "name": "Filter replacement due"
+      },
+      "filter_last_reset": {
+        "name": "Filter last reset"
+      },
+      "filter_medium_hours": {
+        "name": "Filter hours at Medium"
+      },
+      "filter_alarm_hours": {
+        "name": "Filter hours at alarm"
+      },
+      "smart_behaviour": {
+        "name": "Smart behaviour",
+        "state": {
+          "idle": "Idle",
+          "heat_recovery": "Heat recovery",
+          "night_heat_recovery": "Night heat recovery",
+          "free_cooling": "Free cooling"
+        }
+      },
+      "timed_exhaust_ends": {
+        "name": "Timed extraction ends"
+      },
+      "damper_state": {
+        "name": "Damper state",
+        "state": {
+          "closed": "Closed",
+          "opening": "Opening",
+          "open": "Open",
+          "closing": "Closing"
+        }
+      },
+      "humidity_alarm_duration": {
+        "name": "Humidity alarm duration"
+      },
+      "humidity_alarm_today": {
+        "name": "Humidity alarm today"
+      },
+      "humidity_alarm_current": {
+        "name": "Humidity alarm since"
+      },
+      "night_alarm_duration": {
+        "name": "Night alarm duration"
+      },
+      "night_alarm_today": {
+        "name": "Night alarm today"
+      },
+      "night_alarm_current": {
+        "name": "Night alarm since"
+      },
+      "command_latency": {
+        "name": "Last command latency"
+      },
+      "command_latency_cloud": {
+        "name": "Command latency (cloud)"
+      },
+      "command_latency_local": {
+        "name": "Command latency (local)"
+      },
+      "command_latency_average": {
+        "name": "Average command latency"
+      },
+      "commands_sent": {
+        "name": "Commands sent"
+      },
+      "commands_confirmed": {
+        "name": "Commands confirmed"
+      },
+      "commands_unconfirmed": {
+        "name": "Commands unconfirmed"
+      },
+      "commands_rejected": {
+        "name": "Commands rejected"
+      },
+      "zone_airflow": {
+        "name": "Zone airflow"
+      },
+      "zone_power": {
+        "name": "Zone estimated power"
+      },
+      "zone_energy": {
+        "name": "Zone estimated energy"
+      },
+      "zone_air_volume": {
+        "name": "Zone air volume moved"
+      },
+      "zone_running_units": {
+        "name": "Zone running units"
+      },
+      "zone_units": {
+        "name": "Zone units"
+      },
+      "zone_heat_recovered_power": {
+        "name": "Zone recovered heat power"
+      },
+      "zone_heat_recovered_energy": {
+        "name": "Zone recovered heat energy"
+      },
+      "house_airflow": {
+        "name": "House airflow"
+      },
+      "house_power": {
+        "name": "House estimated power"
+      },
+      "house_energy": {
+        "name": "House estimated energy"
+      },
+      "house_air_volume": {
+        "name": "House air volume moved"
+      },
+      "house_running_units": {
+        "name": "House running units"
+      },
+      "house_units": {
+        "name": "House units"
+      },
+      "house_heat_recovered_power": {
+        "name": "House recovered heat power"
+      },
+      "house_heat_recovered_energy": {
+        "name": "House recovered heat energy"
+      },
+      "outdoor_dew_point": {
+        "name": "Outdoor dew point"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Outdoor absolute humidity"
+      },
+      "house_address": {
+        "name": "House address"
+      },
+      "house_latitude": {
+        "name": "House latitude"
+      },
+      "house_longitude": {
+        "name": "House longitude"
+      },
+      "house_time_zone": {
+        "name": "House time zone"
+      },
+      "house_time": {
+        "name": "House time"
+      },
+      "filter_reset_status": {
+        "name": "Filter reset status",
+        "state": {
+          "idle": "Idle",
+          "running": "Verifying",
+          "confirmed": "Confirmed",
+          "unconfirmed": "Not confirmed",
+          "acknowledged": "Maintenance recorded"
+        }
+      },
+      "filter_maintenance_since": {
+        "name": "Filter maintenance recorded"
+      },
+      "filter_maintenance_until": {
+        "name": "Filter maintenance valid until"
+      },
+      "failed_readings": {
+        "name": "Failed readings"
+      },
+      "humidity_raw": {
+        "name": "Humidity (raw)"
+      },
+      "temperature_avg": {
+        "name": "Temperature (average)"
+      },
+      "humidity_avg": {
+        "name": "Humidity (average)"
+      },
+      "fan_speed": {
+        "name": "Fan speed",
+        "state": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "night": "Night",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Signal strength (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Operating mode (number)"
+      },
+      "fan_speed_num": {
+        "name": "Fan speed (number)"
+      },
+      "humidity_level_num": {
+        "name": "Humidity target (number)"
+      },
+      "filter_status_raw": {
+        "name": "Filter status raw",
+        "state": {
+          "good": "OK",
+          "medium": "Dirty",
+          "bad": "Needs cleaning"
+        }
+      },
+      "filter_status_num": {
+        "name": "Filter status (number)"
+      },
+      "last_operating_mode_num": {
+        "name": "Last operating mode (number)"
+      },
+      "light_sensor_level_num": {
+        "name": "Twilight sensor (number)"
+      },
+      "zone_operating_mode": {
+        "name": "Zone master operating mode",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatic",
+          "heat_recovery": "Heat recovery",
+          "night": "Night",
+          "away": "Away",
+          "surveillance": "Surveillance",
+          "timed_extraction": "Timed extraction",
+          "extraction": "Extraction",
+          "intake": "Intake",
+          "master_slave_flow": "Master to slave flow",
+          "slave_master_flow": "Slave to master flow",
+          "off": "Off",
+          "turbo": "Turbo (legacy)"
+        }
+      },
+      "radon_level": {
+        "name": "Radon level"
+      },
+      "dewpoint_indoor": {
+        "name": "Dew point indoor"
+      },
+      "dewpoint_outdoor": {
+        "name": "Dew point outdoor"
+      },
+      "operating_mode_reported": {
+        "name": "Operating mode (reported)",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatic",
+          "heat_recovery": "Heat recovery",
+          "night": "Night",
+          "away": "Away",
+          "surveillance": "Surveillance",
+          "timed_extraction": "Timed extraction",
+          "extraction": "Extraction",
+          "intake": "Intake",
+          "master_slave_flow": "Master to slave flow",
+          "slave_master_flow": "Slave to master flow",
+          "off": "Off",
+          "turbo": "Turbo (legacy)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Humidity target (reported)",
+        "state": {
+          "dry": "Low (40 %)",
+          "normal": "Medium (60 %)",
+          "moist": "High (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Twilight sensor (reported)",
+        "state": {
+          "off": "Off",
+          "low": "Low sensitivity",
+          "medium": "High sensitivity",
+          "not_available": "Not available"
+        }
+      }
     },
     "binary_sensor": {
-      "humidity_alarm": { "name": "Humidity alarm" },
-      "filter_problem": { "name": "Filter attention" },
-      "night": { "name": "Night detected" },
-      "schedule": { "name": "Schedule" }
+      "humidity_alarm": {
+        "name": "Humidity alarm"
+      },
+      "filter_problem": {
+        "name": "Filter attention"
+      },
+      "night": {
+        "name": "Night detected"
+      },
+      "schedule": {
+        "name": "Schedule"
+      },
+      "cloud_connection": {
+        "name": "Cloud connection"
+      },
+      "local_connection": {
+        "name": "Local connection"
+      },
+      "power": {
+        "name": "Power"
+      },
+      "power_cloud": {
+        "name": "Power (Cloud)"
+      },
+      "power_local": {
+        "name": "Power (local)"
+      },
+      "running": {
+        "name": "Running"
+      },
+      "running_cloud": {
+        "name": "Running (Cloud)"
+      },
+      "running_local": {
+        "name": "Running (local)"
+      },
+      "cloud_reachable": {
+        "name": "Cloud reachable"
+      },
+      "measurement_valid": {
+        "name": "Measurement representative"
+      },
+      "outdoor_humidifies": {
+        "name": "Outdoor air would humidify"
+      },
+      "humidity_exhaust_active": {
+        "name": "Humidity exhaust active"
+      },
+      "night_reduction_active": {
+        "name": "Night reduction active"
+      },
+      "timed_exhaust_active": {
+        "name": "Timed extraction active"
+      },
+      "free_cooling_active": {
+        "name": "Free cooling active"
+      },
+      "radon_protection": {
+        "name": "Radon protection active"
+      },
+      "radon_meter_connected": {
+        "name": "Radon meter connected"
+      },
+      "dewpoint_block": {
+        "name": "Ventilation blocked (dew point)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Dew-point controller connected"
+      },
+      "dewpoint_fallback": {
+        "name": "Fallback ventilation active"
+      }
     },
     "select": {
-      "operating_mode": { "name": "Operating mode", "state": { "smart": "Smart", "auto": "Automatic", "heat_recovery": "Heat recovery", "night": "Night", "away": "Away", "surveillance": "Surveillance", "timed_extraction": "Timed extraction", "extraction": "Extraction", "intake": "Intake", "master_slave_flow": "Master to slave flow", "slave_master_flow": "Slave to master flow", "off": "Off" } },
-      "humidity_level": { "name": "Humidity target", "state": { "dry": "Dry", "normal": "Normal", "moist": "Moist" } },
-      "light_sensor_level": { "name": "Light sensor sensitivity", "state": { "off": "Off", "low": "Low", "medium": "Medium" } }
+      "operating_mode": {
+        "name": "Operating mode",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automatic",
+          "heat_recovery": "Heat recovery",
+          "night": "Night",
+          "away": "Away",
+          "surveillance": "Surveillance",
+          "timed_extraction": "Timed extraction",
+          "extraction": "Extraction",
+          "intake": "Intake",
+          "master_slave_flow": "Master to slave flow",
+          "slave_master_flow": "Slave to master flow",
+          "off": "Off"
+        }
+      },
+      "humidity_level": {
+        "name": "Humidity target",
+        "state": {
+          "dry": "Low (40 %)",
+          "normal": "Medium (60 %)",
+          "moist": "High (75 %)"
+        }
+      },
+      "light_sensor_level": {
+        "name": "Twilight sensor",
+        "state": {
+          "off": "Off",
+          "low": "Low sensitivity",
+          "medium": "High sensitivity"
+        }
+      }
     },
-    "switch": { "schedule": { "name": "Schedule control" } },
-    "button": { "reset_filter": { "name": "Reset filter status" } }
+    "switch": {
+      "schedule": {
+        "name": "Schedule control"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Reset filter status"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Schedule"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Smart",
+              "auto": "Automatic",
+              "heat_recovery": "Heat recovery",
+              "night": "Night",
+              "away": "Away",
+              "surveillance": "Surveillance",
+              "timed_extraction": "Timed extraction",
+              "extraction": "Extraction",
+              "intake": "Intake",
+              "master_slave_flow": "Master to slave flow",
+              "slave_master_flow": "Slave to master flow"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Low",
+              "medium": "Medium",
+              "high": "High",
+              "night": "Night",
+              "turbo": "Turbo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ambientika options",
+        "description": "Choose which options to change. Each page is saved on its own.",
+        "menu_options": {
+          "general": "General",
+          "averaging": "Averaging per unit",
+          "radon": "NeuraCell-X radon protection",
+          "dewpoint": "NeuraCell-X dew-point control"
+        }
+      },
+      "volumes": {
+        "title": "Room volumes",
+        "description": "Optional: enter the air volume in m³ of the room each unit serves. It is used for the air change rate. Leave a field empty to skip the unit."
+      },
+      "general": {
+        "title": "Ambientika options",
+        "description": "Choose how often the Ambientika cloud is polled. The unit reports about every 30 seconds, so shorter intervals bring nothing. After a command the integration polls every 30 seconds for three minutes, and it slows down automatically while the cloud is unreachable. Local UDP reception adds live values from the units' broadcasts on your network. The outdoor source and the filter basis control the derived values; the next step asks for the room volumes.",
+        "data": {
+          "scan_interval": "Polling interval",
+          "local_udp": "Local UDP reception",
+          "raw_variants": "Create raw source variants",
+          "outdoor_weather": "Outdoor weather entity",
+          "outdoor_temperature": "Outdoor temperature sensor",
+          "outdoor_humidity": "Outdoor humidity sensor",
+          "filter_basis": "Filter hours count",
+          "slave_filter_soft_reset": "Record the filter maintenance of slaves",
+          "filter_ack_ttl_days": "Maintenance record validity",
+          "availability_failure_threshold": "Failed polls before unavailable",
+          "command_coalesce_ms": "Command merge window",
+          "average_window_min": "Average window",
+          "humidity_avg_hysteresis": "Humidity average hysteresis",
+          "temperature_avg_hysteresis": "Temperature average hysteresis"
+        },
+        "data_description": {
+          "scan_interval": "Seconds between cloud updates (30 to 600).",
+          "local_udp": "Automatic listens for up to 60 seconds after each start and keeps listening only if your units are heard. On always listens and reports a problem if nothing arrives. Off never listens.",
+          "raw_variants": "Enable the additional Cloud and local variants of power and running. They are created disabled by default.",
+          "outdoor_weather": "A weather entity for the outdoor temperature and humidity. Enables heat recovery, outdoor dew point and drying potential.",
+          "outdoor_temperature": "Optional temperature sensor; used instead of the weather entity's temperature.",
+          "outdoor_humidity": "Optional humidity sensor; used instead of the weather entity's humidity.",
+          "filter_basis": "Operating hours count only while the fan moves air; powered-on time counts whenever the unit is on.",
+          "slave_filter_soft_reset": "A slave keeps its own filter counter, which the cloud cannot clear. If on, slaves get a filter reset button, and pressing it records the maintenance: the filter status then reads good. The zone master is not reset along with it; it has its own button. The unit's own value stays visible in the disabled Filter status raw sensor. Untested on hardware.",
+          "filter_ack_ttl_days": "Days (1 to 3650) a recorded maintenance counts. It also ends when the unit's own filter status changes.",
+          "availability_failure_threshold": "Number of failed cloud polls in a row (1 to 10) after which the entities become unavailable. Until then they keep their last values. A unit that reports itself offline is shown unavailable at once.",
+          "command_coalesce_ms": "Milliseconds (0 to 10000) in which several commands for one unit are merged into one request. 0 sends every command on its own.",
+          "average_window_min": "Minutes of valid room readings in the averaged temperature and humidity (1 to 240).",
+          "humidity_avg_hysteresis": "Keep the averaged humidity until it moves by at least this many percentage points (0 = off, up to 10).",
+          "temperature_avg_hysteresis": "Keep the averaged temperature until it moves by at least this many kelvin (0 = off, up to 5)."
+        }
+      },
+      "radon": {
+        "title": "NeuraCell-X radon protection",
+        "description": "Optional and off until a source is chosen. While radon is high, every controllable unit runs in Intake at the chosen fan speed; afterwards each unit gets its previous mode, fan speed and humidity level back. Untested on real hardware: use it only as a convenience, never as your only radon safeguard.",
+        "data": {
+          "radon_entities": "Radon sensors",
+          "radon_alarm_entity": "Radon alarm entity",
+          "radon_threshold": "Alarm threshold",
+          "radon_hysteresis": "Hysteresis",
+          "radon_protection_fan": "Fan speed during protection",
+          "radon_meter_timeout": "Meter timeout"
+        },
+        "data_description": {
+          "radon_entities": "One or more sensors in Bq/m³ (pCi/L is converted). The highest value counts.",
+          "radon_alarm_entity": "A binary entity that is on while a radon alarm is active. It can be combined with the sensors; either one keeps the protection on.",
+          "radon_threshold": "Protection starts at this value (50 to 1000 Bq/m³, default 300).",
+          "radon_hysteresis": "Protection ends when the value is this far below the threshold (default 50).",
+          "radon_protection_fan": "Fan speed of the Intake mode.",
+          "radon_meter_timeout": "Minutes without a usable value until the meter counts as disconnected (0 = as soon as it is unavailable, default 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "NeuraCell-X dew-point control",
+        "description": "Optional and off until a source is chosen. Choose exactly one source: a block entity, a dew-point controller, or the four sensors. While ventilating would bring moisture in, the selected units are switched off; afterwards they get their previous state back. Untested on real hardware.",
+        "data": {
+          "dewpoint_block_entity": "Block entity",
+          "dewpoint_controller_entity": "Dew-point controller entity",
+          "dewpoint_indoor_temp_entity": "Indoor temperature sensor",
+          "dewpoint_indoor_humidity_entity": "Indoor humidity sensor",
+          "dewpoint_outdoor_temp_entity": "Outdoor temperature sensor",
+          "dewpoint_outdoor_humidity_entity": "Outdoor humidity sensor",
+          "dewpoint_block_devices": "Units to switch off",
+          "dewpoint_margin": "Margin",
+          "dewpoint_hysteresis": "Hysteresis",
+          "dewpoint_source_timeout": "Source timeout",
+          "dewpoint_lost_action": "When the source is lost",
+          "dewpoint_fallback_timeout": "Fallback ventilation after",
+          "dewpoint_fallback_fan": "Fallback fan speed"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "On means: do not ventilate.",
+          "dewpoint_controller_entity": "On while the controller ventilates; off means: do not ventilate.",
+          "dewpoint_indoor_temp_entity": "With the four sensors, ventilation is blocked when the outdoor dew point is at or above the indoor dew point minus the margin. All four are needed.",
+          "dewpoint_indoor_humidity_entity": "Relative humidity in percent.",
+          "dewpoint_outdoor_temp_entity": "Outdoor temperature.",
+          "dewpoint_outdoor_humidity_entity": "Relative humidity in percent.",
+          "dewpoint_block_devices": "Leave empty for all units. Radon protection always applies to every unit.",
+          "dewpoint_margin": "Degrees below the indoor dew point at which the block starts (0 to 20, default 1.0).",
+          "dewpoint_hysteresis": "Extra degrees before the block ends (default 0.5).",
+          "dewpoint_source_timeout": "Minutes an unavailable source may stay silent until it counts as disconnected (0 = at once, default 30).",
+          "dewpoint_lost_action": "What the block does while the source is disconnected.",
+          "dewpoint_fallback_timeout": "If the block holds units off and neither the dew-point source nor a radon meter reports for this many minutes, the blocked units run heat recovery at a low step (0 = never, default 30).",
+          "dewpoint_fallback_fan": "Fan speed of the fallback ventilation."
+        }
+      },
+      "averaging": {
+        "title": "Averaging: {unit}",
+        "description": "Optional overrides for the unit {unit}. Leave a field empty to use the global value from the general page. The page is shown once for every unit.",
+        "data": {
+          "window_min": "Averaging window",
+          "humidity_hysteresis": "Humidity hysteresis",
+          "temperature_hysteresis": "Temperature hysteresis"
+        },
+        "data_description": {
+          "window_min": "Window of the averaged temperature and humidity, 1 to 240 minutes.",
+          "humidity_hysteresis": "Smallest humidity change that moves the average, 0 to 10 %.",
+          "temperature_hysteresis": "Smallest temperature change that moves the average, 0 to 5 K."
+        }
+      }
+    },
+    "error": {
+      "dewpoint_one_source": "Choose only one source: a block entity, a controller entity, or the four sensors.",
+      "dewpoint_four_sensors": "The four sensors (indoor and outdoor temperature and humidity) are needed together.",
+      "radon_hysteresis_too_high": "The hysteresis must be smaller than the alarm threshold."
+    },
+    "abort": {
+      "no_units": "This account has no units to configure",
+      "entry_not_loaded": "The integration is not loaded. Wait until it has started, then open the options again"
+    }
+  },
+  "services": {
+    "set_state": {
+      "name": "Set state",
+      "description": "Set the operating mode, fan speed, humidity target and twilight sensor setting in one command. Only the given values change.",
+      "fields": {
+        "operating_mode": {
+          "name": "Operating mode",
+          "description": "New operating mode."
+        },
+        "fan_speed": {
+          "name": "Fan speed",
+          "description": "New fan speed; only for modes with a selectable speed."
+        },
+        "humidity_level": {
+          "name": "Humidity target",
+          "description": "New humidity target; only in Automatic and Surveillance mode."
+        },
+        "light_sensor_level": {
+          "name": "Twilight sensor",
+          "description": "New twilight sensor setting; only in Smart and Automatic mode."
+        }
+      }
+    },
+    "set_time_slot": {
+      "name": "Set time slot",
+      "description": "Create a weekly time slot, or change an existing one when a time slot identifier is given. Values you leave out stay unchanged. The slot must not overlap another slot on the same day.",
+      "fields": {
+        "slot_id": {
+          "name": "Time slot",
+          "description": "Identifier of an existing time slot to change. Leave empty to create a new one. Use Get schedule to list identifiers."
+        },
+        "day": {
+          "name": "Day",
+          "description": "Weekday of the time slot."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Start time. Seconds must be zero."
+        },
+        "end": {
+          "name": "End",
+          "description": "End time on the same day, after the start. Seconds must be zero."
+        },
+        "operating_mode": {
+          "name": "Operating mode",
+          "description": "Operating mode of the time slot."
+        },
+        "fan_speed": {
+          "name": "Fan speed",
+          "description": "Fan speed. Defaults to low for a new time slot. Turbo only if the unit allows it."
+        },
+        "humidity_level": {
+          "name": "Humidity target",
+          "description": "Humidity target. Defaults to normal for a new time slot."
+        },
+        "light_sensor_level": {
+          "name": "Twilight sensor",
+          "description": "Twilight sensor setting. Defaults to off for a new time slot."
+        }
+      }
+    },
+    "delete_time_slot": {
+      "name": "Delete time slot",
+      "description": "Delete one weekly time slot.",
+      "fields": {
+        "slot_id": {
+          "name": "Time slot",
+          "description": "Identifier of the time slot to delete."
+        }
+      }
+    },
+    "clear_schedule": {
+      "name": "Clear schedule",
+      "description": "Delete all weekly time slots of the unit. This cannot be undone.",
+      "fields": {
+        "confirm": {
+          "name": "Confirm",
+          "description": "Must be turned on to delete all time slots."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Get schedule",
+      "description": "Return the weekly time slots of the unit, with their identifiers."
+    },
+    "copy_schedule_day": {
+      "name": "Copy schedule day",
+      "description": "Replace the time slots of one or more days with a copy of the slots of the source day. Everything is checked first; if a request fails, the previous slots are restored.",
+      "fields": {
+        "source_day": {
+          "name": "Source day",
+          "description": "Weekday whose time slots are copied."
+        },
+        "target_days": {
+          "name": "Target days",
+          "description": "Weekdays whose time slots are deleted and replaced by the copies."
+        },
+        "confirm": {
+          "name": "Confirm",
+          "description": "Must be turned on: the time slots of the target days are replaced."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Rename device",
+      "description": "Rename the unit in the Ambientika cloud, as in the official app. The name is trimmed and has 1 to 50 characters.",
+      "fields": {
+        "name": {
+          "name": "New name",
+          "description": "New name of the device."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Rename zone",
+      "description": "Rename the zone of the chosen unit in the Ambientika cloud, as in the official app.",
+      "fields": {
+        "name": {
+          "name": "New name",
+          "description": "New name of the zone."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Rename house",
+      "description": "Rename the house of the chosen unit in the Ambientika cloud, as in the official app.",
+      "fields": {
+        "name": {
+          "name": "New name",
+          "description": "New name of the house."
+        }
+      }
+    }
+  },
+  "selector": {
+    "local_udp": {
+      "options": {
+        "auto": "Automatic (detect)",
+        "on": "On",
+        "off": "Off"
+      }
+    },
+    "filter_basis": {
+      "options": {
+        "operating": "Operating hours (fan moves air)",
+        "on_time": "Powered-on time"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Keep the last decision",
+        "release": "Release the block",
+        "block": "Block"
+      }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automatic",
+        "heat_recovery": "Heat recovery",
+        "night": "Night",
+        "away": "Away",
+        "surveillance": "Surveillance",
+        "timed_extraction": "Timed extraction",
+        "extraction": "Extraction",
+        "intake": "Intake",
+        "master_slave_flow": "Master to slave flow",
+        "slave_master_flow": "Slave to master flow",
+        "off": "Off"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Low (40 %)",
+        "normal": "Medium (60 %)",
+        "moist": "High (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Off",
+        "low": "Low sensitivity",
+        "medium": "High sensitivity"
+      }
+    }
+  },
+  "issues": {
+    "local_udp_bind_failed": {
+      "title": "Local UDP reception cannot start",
+      "description": "The integration could not open the local UDP port(s) {ports}. Another program may already use them. Local reception needs the broadcasts of the units to reach Home Assistant: Home Assistant OS and Supervised work out of the box, a Docker container needs network_mode: host, and units in another VLAN need an interface of Home Assistant in that VLAN (on Home Assistant OS: ha network vlan) or a broadcast relay; firewall rules do not forward broadcasts. Set the option to Off or Automatic if you do not want local data. The cloud data keeps working."
+    },
+    "local_udp_no_frames": {
+      "title": "No local broadcasts received",
+      "description": "Local UDP reception is switched on and listens on port(s) {ports}, but no broadcast from your units arrived for several minutes. Local reception needs the broadcasts to reach Home Assistant: Home Assistant OS and Supervised work out of the box, a Docker container needs network_mode: host, and units in another VLAN need an interface of Home Assistant in that VLAN (on Home Assistant OS: ha network vlan) or a broadcast relay; firewall rules do not forward broadcasts. This issue disappears by itself as soon as frames arrive. The cloud data keeps working."
+    }
   }
 }

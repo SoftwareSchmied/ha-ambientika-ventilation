@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import UTC, datetime
-from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, call
 
 import pytest
@@ -25,12 +24,16 @@ from custom_components.ambientika_ventilation.button import (
 )
 from custom_components.ambientika_ventilation.const import DISCOVERY_INTERVAL, DOMAIN
 from custom_components.ambientika_ventilation.coordinator import AmbientikaCoordinator
+from custom_components.ambientika_ventilation.entity import AmbientikaHubEntity
 from custom_components.ambientika_ventilation.fan import async_setup_entry as setup_fans
 from custom_components.ambientika_ventilation.models import parse_houses
 from custom_components.ambientika_ventilation.select import (
     async_setup_entry as setup_selects,
 )
-from custom_components.ambientika_ventilation.sensor import AmbientikaSensor
+from custom_components.ambientika_ventilation.sensor import (
+    AmbientikaSensor,
+    AmbientikaZoneModeSensor,
+)
 from custom_components.ambientika_ventilation.sensor import (
     async_setup_entry as setup_sensors,
 )
@@ -38,7 +41,9 @@ from custom_components.ambientika_ventilation.switch import (
     async_setup_entry as setup_switches,
 )
 from homeassistant.exceptions import ConfigEntryAuthFailed, ServiceValidationError
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from .ha_testing import MockConfigEntry
+from .hub_helpers import fake_entry
 
 MASTER = "AABBCCDDEEFF"
 SLAVE = "FFEEDDCCBBAA"
@@ -184,7 +189,7 @@ async def test_temporary_slave_failure_retains_data_and_recovers(
         {},
         {"deviceSerialNumber": SLAVE, "deviceRole": "SlaveEqualMaster"},
         {"deviceSerialNumber": MASTER, "temperature": 21},
-        {"deviceSerialNumber": SLAVE, "temperature": "bad", "humidity": 999},
+        {"deviceSerialNumber": SLAVE, "temperature": "bad", "humidity": True},
     ],
 )
 async def test_missing_malformed_or_foreign_status_does_not_create_slave_readings(
@@ -210,7 +215,9 @@ async def test_partial_slave_packet_accepts_zero_and_false(slave_coordinator, va
     status = coordinator.data.devices[SLAVE].status
     assert status.serial_number == SLAVE
     assert status.temperature is None
-    assert status.humidity == values.get("humidity")
+    # Humidity 0 is below the plausible range: kept raw, never shown.
+    assert status.humidity_raw == values.get("humidity")
+    assert status.humidity is None
     assert status.night_alarm == values.get("nightAlarm")
     assert not coordinator.data.failed_devices
 
@@ -271,7 +278,11 @@ async def test_schedule_discovery_remains_master_only(slave_coordinator):
     coordinator, api = slave_coordinator
     api.async_feature_flags.return_value = {"weeklyScheduler": True}
     api.async_schedule.return_value = {"timeSlots": []}
+    api.async_house_devices_status.return_value["zoneDevicesInfo"][0]["statusPacket"][
+        "isScheduled"
+    ] = "Off"
     await coordinator._async_discover()
+    await coordinator._async_update_data()
 
     api.async_schedule.assert_awaited_once_with(1)
 
@@ -298,22 +309,48 @@ async def test_slave_platforms_remain_read_only_with_conflicting_roles(
     )
     await coordinator.async_refresh()
     # Exercise dynamic platform discovery without scheduling real polling timers.
-    coordinator.async_add_listener = MagicMock(return_value=MagicMock())
-    entry = SimpleNamespace(
-        runtime_data=SimpleNamespace(coordinator=coordinator),
-        async_on_unload=MagicMock(),
-    )
-    for setup in (setup_fans, setup_selects, setup_switches, setup_buttons):
+    coordinator.async_add_topology_listener = MagicMock(return_value=MagicMock())
+    entry = fake_entry(coordinator)
+    for setup in (setup_fans, setup_selects, setup_switches):
         entities = []
         await setup(hass, entry, entities.extend)
         assert all(entity._serial != SLAVE for entity in entities)
+    # The filter reset is the only control of a slave and exists only with the
+    # option to record the filter maintenance of slaves.
+    entities = []
+    await setup_buttons(hass, entry, entities.extend)
+    assert [e for e in entities if e._serial == SLAVE] == []
+    entities = []
+    await setup_buttons(
+        hass,
+        fake_entry(coordinator, options={"slave_filter_soft_reset": True}),
+        entities.extend,
+    )
+    assert [e.unique_id for e in entities if e._serial == SLAVE] == [
+        f"{SLAVE}_reset_filter"
+    ]
 
     for setup in (setup_sensors, setup_binary_sensors):
         entities = []
         await setup(hass, entry, entities.extend)
-        slave_entities = [entity for entity in entities if entity._serial == SLAVE]
+        slave_entities = [
+            entity
+            for entity in entities
+            if getattr(entity, "_serial", None) == SLAVE
+            and not isinstance(entity, AmbientikaHubEntity)
+        ]
         assert slave_entities
-        assert all(entity.available for entity in slave_entities)
+        # Zone members also get the hub-backed entities, which only read.
+        assert any(
+            isinstance(entity, AmbientikaHubEntity) and entity._serial == SLAVE
+            for entity in entities
+        )
+        # The zone mode sensor follows the master, which this fixture lacks.
+        assert all(
+            entity.available
+            for entity in slave_entities
+            if not isinstance(entity, AmbientikaZoneModeSensor)
+        )
         assert all(
             entity.unique_id.startswith(f"{SLAVE}_") for entity in slave_entities
         )
@@ -337,11 +374,7 @@ async def test_slave_platforms_remain_read_only_with_conflicting_roles(
         with pytest.raises(ServiceValidationError) as error:
             await coordinator.async_write_state(SLAVE, **command)
         assert error.value.translation_key == "device_not_controllable"
-    with pytest.raises(ServiceValidationError) as error:
-        await coordinator.async_reset_filter(SLAVE)
-    assert error.value.translation_key == "device_not_controllable"
     api.async_change_mode.assert_not_awaited()
-    api.async_reset_filter.assert_not_awaited()
 
 
 async def test_house_outage_falls_back_to_master_and_slave(slave_coordinator):
@@ -367,16 +400,13 @@ async def test_late_slave_status_adds_entities_once_and_tracks_availability(
     coordinator, api = slave_coordinator
     api.async_device_status.side_effect = AmbientikaApiError
     await coordinator.async_refresh()
-    coordinator.async_add_listener = MagicMock(return_value=MagicMock())
-    entry = SimpleNamespace(
-        runtime_data=SimpleNamespace(coordinator=coordinator),
-        async_on_unload=MagicMock(),
-    )
+    coordinator.async_add_topology_listener = MagicMock(return_value=MagicMock())
+    entry = fake_entry(coordinator)
     entities = []
     callbacks = []
     for setup in (setup_sensors, setup_binary_sensors):
         await setup(hass, entry, entities.extend)
-        callbacks.append(coordinator.async_add_listener.call_args.args[0])
+        callbacks.append(coordinator.async_add_topology_listener.call_args.args[0])
     assert not any(entity.unique_id == f"{SLAVE}_temperature" for entity in entities)
 
     api.async_device_status.side_effect = None

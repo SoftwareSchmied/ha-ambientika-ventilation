@@ -1,0 +1,1320 @@
+{
+  "title": "Ambientika Integration",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectare la Ambientika",
+        "description": "Introduceți datele de autentificare folosite în aplicația Ambientika.",
+        "data": {
+          "username": "Adresă de e-mail",
+          "password": "Parolă",
+          "token_only": "Nu salva parola"
+        },
+        "data_description": {
+          "username": "Adresa de e-mail înregistrată în aplicația Ambientika.",
+          "password": "Parola contului cloud Ambientika.",
+          "token_only": "Se salvează doar tokenul de acces reînnoibil. Parola nu este păstrată în spațiul de stocare al Home Assistant; dacă tokenul nu poate fi reînnoit la timp, vi se va cere să vă autentificați din nou. Home Assistant trebuie pornit cel puțin o dată la câteva luni."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconectare Ambientika",
+        "description": "Introduceți date de autentificare Ambientika valide pentru a restabili accesul.",
+        "data": {
+          "username": "Adresă de e-mail",
+          "password": "Parolă",
+          "token_only": "Nu salva parola"
+        },
+        "data_description": {
+          "username": "Adresa de e-mail înregistrată în aplicația Ambientika.",
+          "password": "Parola actuală a contului cloud Ambientika.",
+          "token_only": "Se salvează doar tokenul de acces reînnoibil. Parola nu este păstrată în spațiul de stocare al Home Assistant; dacă tokenul nu poate fi reînnoit la timp, vi se va cere să vă autentificați din nou. Home Assistant trebuie pornit cel puțin o dată la câteva luni."
+        }
+      },
+      "reconfigure": {
+        "title": "Actualizare date de autentificare Ambientika",
+        "description": "Introduceți datele de autentificare actuale ale aceluiași cont Ambientika.",
+        "data": {
+          "username": "Adresă de e-mail",
+          "password": "Parolă",
+          "token_only": "Nu salva parola"
+        },
+        "data_description": {
+          "username": "Adresa de e-mail înregistrată în aplicația Ambientika.",
+          "password": "Parola actuală a contului cloud Ambientika.",
+          "token_only": "Se salvează doar tokenul de acces reînnoibil. Parola nu este păstrată în spațiul de stocare al Home Assistant; dacă tokenul nu poate fi reînnoit la timp, vi se va cere să vă autentificați din nou. Home Assistant trebuie pornit cel puțin o dată la câteva luni."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nu se poate conecta la cloud-ul Ambientika",
+      "invalid_auth": "Datele de autentificare sunt invalide",
+      "invalid_response": "Cloud-ul Ambientika a returnat un răspuns invalid",
+      "no_devices": "Nu au fost găsite dispozitive compatibile în acest cont",
+      "wrong_account": "Aceste date de autentificare aparțin altui cont",
+      "unknown": "Eroare neașteptată"
+    },
+    "abort": {
+      "already_configured": "Acest cont Ambientika este deja configurat",
+      "reauth_successful": "Autentificarea a fost reînnoită cu succes",
+      "reconfigure_successful": "Datele de autentificare au fost actualizate cu succes",
+      "already_in_progress": "Configurarea acestei integrări este deja în curs"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Unitatea de ventilație nu are o stare care poate fi citită."
+    },
+    "device_not_controllable": {
+      "message": "Numai dispozitivele master ale zonei pot fi controlate."
+    },
+    "controls_locked_filter": {
+      "message": "Comenzile dispozitivului sunt blocate până când starea filtrului este resetată."
+    },
+    "controls_locked_schedule": {
+      "message": "Dezactivați programul săptămânal înainte de a modifica setările manuale."
+    },
+    "unsupported_operating_mode": {
+      "message": "Modul de funcționare {mode} nu este acceptat de acest tip de dispozitiv."
+    },
+    "setting_unavailable_fan_speed": {
+      "message": "Viteza ventilatorului nu poate fi modificată în modul {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "Umiditatea țintă nu poate fi modificată în modul {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "Senzorul crepuscular nu poate fi modificat în modul {mode}."
+    },
+    "schedule_unsupported": {
+      "message": "Programarea săptămânală nu este acceptată de acest dispozitiv."
+    },
+    "incomplete_writable_state": {
+      "message": "Dispozitivul nu a raportat o stare completă care poate fi scrisă."
+    },
+    "cloud_command_failed": {
+      "message": "Cloud-ul Ambientika nu a acceptat comanda."
+    },
+    "filter_reset_failed": {
+      "message": "Starea filtrului nu a putut fi resetată prin cloud-ul Ambientika."
+    },
+    "unsupported_preset_mode": {
+      "message": "Presetarea ventilatorului {preset} nu este acceptată."
+    },
+    "invalid_fan_percentage": {
+      "message": "Procentul ventilatorului trebuie să fie între 1 și 100."
+    },
+    "unsupported_select_option": {
+      "message": "Opțiunea {option} nu este acceptată."
+    },
+    "device_offline": {
+      "message": "Unitatea de ventilație nu a răspuns la comandă. Verificați dacă este online în aplicația Ambientika."
+    },
+    "auth_failed": {
+      "message": "Cloud-ul Ambientika a respins datele de autentificare salvate. Autentificați din nou integrarea."
+    },
+    "set_state_empty": {
+      "message": "Setați cel puțin o valoare."
+    },
+    "update_failed": {
+      "message": "Nu se poate actualiza din cloud-ul Ambientika: {details}"
+    },
+    "schedule_read_only": {
+      "message": "Programul săptămânal al acestei unități este doar pentru citire. Contul necesită funcția de programare săptămânală, iar unitatea trebuie să raporteze un program."
+    },
+    "schedule_write_failed": {
+      "message": "Cloud-ul Ambientika nu a acceptat modificarea programului."
+    },
+    "schedule_invalid_id": {
+      "message": "{value} nu este un identificator valid."
+    },
+    "schedule_invalid_day": {
+      "message": "{value} nu este o zi a săptămânii validă."
+    },
+    "schedule_invalid_time": {
+      "message": "Ora {field} trebuie să fie o oră din zi cu zero secunde, de exemplu 07:30."
+    },
+    "schedule_time_order": {
+      "message": "Ora de început trebuie să fie înaintea orei de sfârșit în aceeași zi. Intervalele orare nu pot depăși miezul nopții."
+    },
+    "schedule_invalid_value": {
+      "message": "{value} nu este permis pentru {field} într-un interval orar."
+    },
+    "time_slot_overlap": {
+      "message": "Intervalul orar se suprapune cu un alt interval orar din aceeași zi."
+    },
+    "time_slot_not_found": {
+      "message": "Acest interval orar nu există."
+    },
+    "time_slot_incomplete": {
+      "message": "Un interval orar nou necesită o zi, o oră de început, o oră de sfârșit și un mod de funcționare."
+    },
+    "clear_schedule_not_confirmed": {
+      "message": "Activați confirmarea pentru a șterge toate intervalele orare."
+    },
+    "calendar_event_not_weekly": {
+      "message": "Doar evenimentele care se repetă săptămânal în propria zi a săptămânii pot fi salvate ca interval orar, fără dată de sfârșit, număr de repetări sau interval."
+    },
+    "calendar_event_not_representable": {
+      "message": "Un interval orar începe și se termină în aceeași zi la un minut întreg. Evenimentele care durează toată ziua nu pot fi salvate."
+    },
+    "calendar_event_mode_missing": {
+      "message": "Indicați modul de funcționare în titlul evenimentului (de exemplu Noapte) sau scrieți mode: night în descriere."
+    },
+    "calendar_recurrence_unsupported": {
+      "message": "O singură apariție nu poate fi modificată. Editați sau ștergeți întregul eveniment săptămânal."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Activați confirmarea pentru a înlocui intervalele orare ale zilelor țintă."
+    },
+    "copy_day_no_target": {
+      "message": "Alegeți cel puțin o zi țintă."
+    },
+    "copy_day_same_day": {
+      "message": "Ziua sursă nu poate fi și zi țintă."
+    },
+    "copy_day_no_slots": {
+      "message": "Ziua sursă nu are intervale orare de copiat."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "Copierea zilei a eșuat, iar intervalele orare anterioare nu au putut fi restaurate complet. Verificați programul în aplicația Ambientika."
+    },
+    "rename_name_empty": {
+      "message": "Noul nume nu poate fi gol."
+    },
+    "rename_name_too_long": {
+      "message": "Noul nume poate avea cel mult 50 de caractere."
+    },
+    "rename_target_unknown": {
+      "message": "Cloud-ul nu a raportat un identificator pentru {kind} al acestei unități. Încercați din nou după următoarea descoperire a dispozitivelor."
+    },
+    "rename_no_target": {
+      "message": "Alegeți o entitate, un dispozitiv sau o încăpere a unei unități Ambientika."
+    },
+    "rename_one_target": {
+      "message": "Alegeți o țintă care duce la exact un dispozitiv, o zonă sau o casă pentru fiecare apel. O încăpere cu mai multe unități nu poate fi folosită pentru redenumirea unui dispozitiv."
+    },
+    "rename_rejected": {
+      "message": "Cloud-ul Ambientika a respins noul nume."
+    },
+    "cloud_unreachable": {
+      "message": "Cloud-ul Ambientika nu a putut fi contactat. Încercați din nou mai târziu."
+    },
+    "write_cancelled": {
+      "message": "Integrarea a fost reîncărcată în timp ce comanda se trimitea. Verificați starea unității și încercați din nou."
+    },
+    "duplicate_account": {
+      "message": "Acest cont Ambientika este deja configurat într-o altă intrare. Eliminați această intrare."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "Cloud-ul Ambientika nu a putut fi contactat. Programul s-ar putea să se fi schimbat; verificați-l înainte de a încerca din nou."
+    },
+    "rename_failed": {
+      "message": "Cloud-ul Ambientika nu a putut fi contactat pentru redenumire. Încercați din nou mai târziu."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Ventilație",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "night": "Noapte"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperatură"
+      },
+      "humidity": {
+        "name": "Umiditate"
+      },
+      "signal_strength": {
+        "name": "Intensitatea semnalului"
+      },
+      "air_quality": {
+        "name": "Calitatea aerului",
+        "state": {
+          "very_good": "Foarte bună",
+          "good": "Bună",
+          "medium": "Medie",
+          "poor": "Slabă",
+          "bad": "Rea"
+        }
+      },
+      "filter_status": {
+        "name": "Starea filtrului",
+        "state": {
+          "good": "OK",
+          "medium": "Murdar",
+          "bad": "Necesită curățare"
+        }
+      },
+      "packet_type": {
+        "name": "Tip de pachet"
+      },
+      "last_operating_mode": {
+        "name": "Ultimul mod de funcționare",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automat",
+          "heat_recovery": "Recuperare de căldură",
+          "night": "Noapte",
+          "away": "Plecat",
+          "surveillance": "Supraveghere",
+          "timed_extraction": "Extracție temporizată",
+          "extraction": "Extracție",
+          "intake": "Admisie",
+          "master_slave_flow": "Flux master-slave",
+          "slave_master_flow": "Flux slave-master",
+          "off": "Oprit",
+          "turbo": "Turbo (vechi)"
+        }
+      },
+      "device_type": {
+        "name": "Tip de dispozitiv"
+      },
+      "device_subtype": {
+        "name": "Subtip de dispozitiv"
+      },
+      "device_role": {
+        "name": "Rolul dispozitivului",
+        "state": {
+          "master": "Master",
+          "slave_equal_master": "Slave sincronizat",
+          "slave_opposite_master": "Slave alternant",
+          "not_configured": "Neconfigurat"
+        }
+      },
+      "installation": {
+        "name": "Instalare"
+      },
+      "micro_firmware": {
+        "name": "Firmware controler"
+      },
+      "radio_firmware": {
+        "name": "Firmware radio"
+      },
+      "radio_at_firmware": {
+        "name": "Firmware radio AT"
+      },
+      "house": {
+        "name": "Casă"
+      },
+      "zone": {
+        "name": "Zonă"
+      },
+      "room": {
+        "name": "Cameră"
+      },
+      "device_id": {
+        "name": "ID dispozitiv cloud"
+      },
+      "house_id": {
+        "name": "ID casă cloud"
+      },
+      "room_id": {
+        "name": "ID cameră cloud"
+      },
+      "zone_id": {
+        "name": "ID zonă cloud"
+      },
+      "zone_index": {
+        "name": "Index zonă"
+      },
+      "schedule_entries": {
+        "name": "Intrări în program"
+      },
+      "direction": {
+        "name": "Direcție fizică",
+        "state": {
+          "stopped": "Oprit",
+          "exhaust": "Extracție",
+          "intake": "Admisie"
+        }
+      },
+      "physical_stage": {
+        "name": "Treapta fizică a ventilatorului",
+        "state": {
+          "night": "Noapte",
+          "low": "Mică",
+          "medium": "Medie",
+          "high": "Mare"
+        }
+      },
+      "coupling": {
+        "name": "Cuplarea zonei",
+        "state": {
+          "idle": "Inactiv",
+          "opposite": "Opus",
+          "same": "Identic"
+        }
+      },
+      "data_source": {
+        "name": "Sursa datelor",
+        "state": {
+          "local_udp": "Local (UDP)",
+          "cloud": "Cloud",
+          "degraded": "Degradat",
+          "offline": "Offline"
+        }
+      },
+      "cloud_consecutive_failures": {
+        "name": "Eșecuri consecutive ale cloud-ului"
+      },
+      "cloud_success_rate": {
+        "name": "Rata de succes a cloud-ului"
+      },
+      "cloud_last_latency": {
+        "name": "Ultima latență a cloud-ului"
+      },
+      "cloud_last_failure_kind": {
+        "name": "Tipul ultimului eșec al cloud-ului"
+      },
+      "operating_hours": {
+        "name": "Ore de funcționare"
+      },
+      "on_hours": {
+        "name": "Ore de pornire"
+      },
+      "operating_hours_today": {
+        "name": "Ore de funcționare astăzi"
+      },
+      "runtime_mode_smart": {
+        "name": "Timp în Smart"
+      },
+      "runtime_mode_auto": {
+        "name": "Timp în Automat"
+      },
+      "runtime_mode_heat_recovery": {
+        "name": "Timp în Recuperare de căldură"
+      },
+      "runtime_mode_night": {
+        "name": "Timp în Noapte"
+      },
+      "runtime_mode_away": {
+        "name": "Timp în Plecat"
+      },
+      "runtime_mode_surveillance": {
+        "name": "Timp în Supraveghere"
+      },
+      "runtime_mode_timed_extraction": {
+        "name": "Timp în Extracție temporizată"
+      },
+      "runtime_mode_extraction": {
+        "name": "Timp în Extracție"
+      },
+      "runtime_mode_intake": {
+        "name": "Timp în Admisie"
+      },
+      "runtime_mode_master_slave_flow": {
+        "name": "Timp în Flux master-slave"
+      },
+      "runtime_mode_slave_master_flow": {
+        "name": "Timp în Flux slave-master"
+      },
+      "runtime_mode_off": {
+        "name": "Timp oprit"
+      },
+      "runtime_mode_turbo": {
+        "name": "Timp în Turbo"
+      },
+      "runtime_stage_night": {
+        "name": "Timp la treapta Noapte"
+      },
+      "runtime_stage_low": {
+        "name": "Timp la treapta Mică"
+      },
+      "runtime_stage_medium": {
+        "name": "Timp la treapta Medie"
+      },
+      "runtime_stage_high": {
+        "name": "Timp la treapta Mare"
+      },
+      "runtime_stage_turbo": {
+        "name": "Timp la treapta Turbo"
+      },
+      "runtime_direction_exhaust": {
+        "name": "Timp în extracție (direcție)"
+      },
+      "runtime_direction_intake": {
+        "name": "Timp în admisie (direcție)"
+      },
+      "runtime_direction_stopped": {
+        "name": "Timp oprit sau în inversare"
+      },
+      "reversals": {
+        "name": "Inversări de direcție"
+      },
+      "heat_recovery_cycles": {
+        "name": "Cicluri de recuperare de căldură"
+      },
+      "half_cycle_duration": {
+        "name": "Durata semiciclului"
+      },
+      "airflow": {
+        "name": "Debit de aer"
+      },
+      "fresh_air_flow": {
+        "name": "Debit de aer proaspăt"
+      },
+      "air_volume": {
+        "name": "Volum de aer vehiculat"
+      },
+      "air_change_rate": {
+        "name": "Rata de schimb al aerului"
+      },
+      "power_estimate": {
+        "name": "Putere estimată"
+      },
+      "energy_estimate": {
+        "name": "Energie estimată"
+      },
+      "heat_recovered_power": {
+        "name": "Putere de căldură recuperată"
+      },
+      "heat_recovered_energy": {
+        "name": "Energie de căldură recuperată"
+      },
+      "ventilation_loss_power": {
+        "name": "Putere de pierdere de căldură prin ventilație"
+      },
+      "ventilation_loss_energy": {
+        "name": "Energie de pierdere de căldură prin ventilație"
+      },
+      "moisture_recovered": {
+        "name": "Umiditate recuperată"
+      },
+      "dew_point": {
+        "name": "Punct de rouă"
+      },
+      "absolute_humidity": {
+        "name": "Umiditate absolută"
+      },
+      "humidity_setpoint": {
+        "name": "Umiditate țintă"
+      },
+      "humidity_setpoint_distance": {
+        "name": "Distanța umidității față de umiditatea țintă"
+      },
+      "comfort": {
+        "name": "Confort higrometric",
+        "state": {
+          "too_dry": "Prea uscat",
+          "dry": "Uscat",
+          "comfortable": "Confortabil",
+          "humid": "Umed",
+          "too_humid": "Prea umed"
+        }
+      },
+      "room_temperature": {
+        "name": "Temperatura camerei (ultima valoare validă)"
+      },
+      "room_humidity": {
+        "name": "Umiditatea camerei (ultima valoare validă)"
+      },
+      "measurement_context": {
+        "name": "Context de măsurare",
+        "state": {
+          "stopped": "Oprit",
+          "settling": "Stabilizare",
+          "exhaust": "Extracție",
+          "intake": "Admisie",
+          "reversing": "Inversare",
+          "running": "În funcțiune",
+          "unknown": "Necunoscut"
+        }
+      },
+      "drying_potential": {
+        "name": "Potențial de uscare"
+      },
+      "air_quality_index": {
+        "name": "Indicele calității aerului"
+      },
+      "filter_hours": {
+        "name": "Ore de funcționare ale filtrului"
+      },
+      "filter_remaining_hours": {
+        "name": "Ore rămase ale filtrului"
+      },
+      "filter_alarm_predicted": {
+        "name": "Alarma filtrului așteptată la"
+      },
+      "filter_clean_due": {
+        "name": "Curățarea filtrului scadentă"
+      },
+      "filter_replace_due": {
+        "name": "Înlocuirea filtrului scadentă"
+      },
+      "filter_last_reset": {
+        "name": "Ultima resetare a filtrului"
+      },
+      "filter_medium_hours": {
+        "name": "Ore ale filtrului la treapta Medie"
+      },
+      "filter_alarm_hours": {
+        "name": "Ore ale filtrului în alarmă"
+      },
+      "smart_behaviour": {
+        "name": "Comportament Smart",
+        "state": {
+          "idle": "Inactiv",
+          "heat_recovery": "Recuperare de căldură",
+          "night_heat_recovery": "Recuperare de căldură nocturnă",
+          "free_cooling": "Free cooling"
+        }
+      },
+      "timed_exhaust_ends": {
+        "name": "Sfârșitul extracției temporizate"
+      },
+      "damper_state": {
+        "name": "Starea clapetei",
+        "state": {
+          "closed": "Închisă",
+          "opening": "Se deschide",
+          "open": "Deschisă",
+          "closing": "Se închide"
+        }
+      },
+      "humidity_alarm_duration": {
+        "name": "Durata alarmei de umiditate"
+      },
+      "humidity_alarm_today": {
+        "name": "Alarma de umiditate astăzi"
+      },
+      "humidity_alarm_current": {
+        "name": "Alarma de umiditate din"
+      },
+      "night_alarm_duration": {
+        "name": "Durata alarmei de noapte"
+      },
+      "night_alarm_today": {
+        "name": "Alarma de noapte astăzi"
+      },
+      "night_alarm_current": {
+        "name": "Alarma de noapte din"
+      },
+      "command_latency": {
+        "name": "Latența ultimei comenzi"
+      },
+      "command_latency_cloud": {
+        "name": "Latența comenzilor (cloud)"
+      },
+      "command_latency_local": {
+        "name": "Latența comenzilor (local)"
+      },
+      "command_latency_average": {
+        "name": "Latența medie a comenzilor"
+      },
+      "commands_sent": {
+        "name": "Comenzi trimise"
+      },
+      "commands_confirmed": {
+        "name": "Comenzi confirmate"
+      },
+      "commands_unconfirmed": {
+        "name": "Comenzi neconfirmate"
+      },
+      "commands_rejected": {
+        "name": "Comenzi respinse"
+      },
+      "zone_airflow": {
+        "name": "Debit de aer al zonei"
+      },
+      "zone_power": {
+        "name": "Putere estimată a zonei"
+      },
+      "zone_energy": {
+        "name": "Energie estimată a zonei"
+      },
+      "zone_air_volume": {
+        "name": "Volum de aer vehiculat de zonă"
+      },
+      "zone_running_units": {
+        "name": "Unități în funcțiune în zonă"
+      },
+      "zone_units": {
+        "name": "Unități în zonă"
+      },
+      "zone_heat_recovered_power": {
+        "name": "Putere de căldură recuperată a zonei"
+      },
+      "zone_heat_recovered_energy": {
+        "name": "Energie de căldură recuperată a zonei"
+      },
+      "house_airflow": {
+        "name": "Debit de aer al casei"
+      },
+      "house_power": {
+        "name": "Putere estimată a casei"
+      },
+      "house_energy": {
+        "name": "Energie estimată a casei"
+      },
+      "house_air_volume": {
+        "name": "Volum de aer vehiculat de casă"
+      },
+      "house_running_units": {
+        "name": "Unități în funcțiune în casă"
+      },
+      "house_units": {
+        "name": "Unități în casă"
+      },
+      "house_heat_recovered_power": {
+        "name": "Putere de căldură recuperată a casei"
+      },
+      "house_heat_recovered_energy": {
+        "name": "Energie de căldură recuperată a casei"
+      },
+      "outdoor_dew_point": {
+        "name": "Punct de rouă exterior"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Umiditate absolută exterioară"
+      },
+      "house_address": {
+        "name": "Adresa casei"
+      },
+      "house_latitude": {
+        "name": "Latitudinea casei"
+      },
+      "house_longitude": {
+        "name": "Longitudinea casei"
+      },
+      "house_time_zone": {
+        "name": "Fusul orar al casei"
+      },
+      "house_time": {
+        "name": "Ora casei"
+      },
+      "filter_reset_status": {
+        "name": "Starea resetării filtrului",
+        "state": {
+          "idle": "Inactiv",
+          "running": "Se verifică",
+          "confirmed": "Confirmată",
+          "unconfirmed": "Neconfirmată",
+          "acknowledged": "Întreținere înregistrată"
+        }
+      },
+      "filter_maintenance_since": {
+        "name": "Întreținerea filtrului înregistrată"
+      },
+      "filter_maintenance_until": {
+        "name": "Întreținerea filtrului valabilă până la"
+      },
+      "failed_readings": {
+        "name": "Citiri eșuate"
+      },
+      "humidity_raw": {
+        "name": "Umiditate (brută)"
+      },
+      "temperature_avg": {
+        "name": "Temperatură (medie)"
+      },
+      "humidity_avg": {
+        "name": "Umiditate (medie)"
+      },
+      "fan_speed": {
+        "name": "Viteza ventilatorului",
+        "state": {
+          "low": "Mică",
+          "medium": "Medie",
+          "high": "Mare",
+          "night": "Noapte",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Intensitatea semnalului (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Mod de funcționare (număr)"
+      },
+      "fan_speed_num": {
+        "name": "Viteza ventilatorului (număr)"
+      },
+      "humidity_level_num": {
+        "name": "Umiditate țintă (număr)"
+      },
+      "filter_status_raw": {
+        "name": "Starea filtrului (brută)",
+        "state": {
+          "good": "OK",
+          "medium": "Murdar",
+          "bad": "Necesită curățare"
+        }
+      },
+      "filter_status_num": {
+        "name": "Starea filtrului (număr)"
+      },
+      "last_operating_mode_num": {
+        "name": "Ultimul mod de funcționare (număr)"
+      },
+      "light_sensor_level_num": {
+        "name": "Senzor crepuscular (număr)"
+      },
+      "zone_operating_mode": {
+        "name": "Modul de funcționare al master-ului zonei",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automat",
+          "heat_recovery": "Recuperare de căldură",
+          "night": "Noapte",
+          "away": "Plecat",
+          "surveillance": "Supraveghere",
+          "timed_extraction": "Extracție temporizată",
+          "extraction": "Extracție",
+          "intake": "Admisie",
+          "master_slave_flow": "Flux master-slave",
+          "slave_master_flow": "Flux slave-master",
+          "off": "Oprit",
+          "turbo": "Turbo (vechi)"
+        }
+      },
+      "radon_level": {
+        "name": "Nivel de radon"
+      },
+      "dewpoint_indoor": {
+        "name": "Punct de rouă interior"
+      },
+      "dewpoint_outdoor": {
+        "name": "Punct de rouă exterior"
+      },
+      "operating_mode_reported": {
+        "name": "Mod de funcționare (raportat)",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automat",
+          "heat_recovery": "Recuperare de căldură",
+          "night": "Noapte",
+          "away": "Plecat",
+          "surveillance": "Supraveghere",
+          "timed_extraction": "Extracție temporizată",
+          "extraction": "Extracție",
+          "intake": "Admisie",
+          "master_slave_flow": "Flux master-slave",
+          "slave_master_flow": "Flux slave-master",
+          "off": "Oprit",
+          "turbo": "Turbo (vechi)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Umiditate țintă (raportată)",
+        "state": {
+          "dry": "Scăzută (40 %)",
+          "normal": "Medie (60 %)",
+          "moist": "Ridicată (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Senzor crepuscular (raportat)",
+        "state": {
+          "off": "Oprit",
+          "low": "Sensibilitate scăzută",
+          "medium": "Sensibilitate ridicată",
+          "not_available": "Indisponibil"
+        }
+      }
+    },
+    "binary_sensor": {
+      "humidity_alarm": {
+        "name": "Alarmă de umiditate"
+      },
+      "filter_problem": {
+        "name": "Filtrul necesită atenție"
+      },
+      "night": {
+        "name": "Noapte detectată"
+      },
+      "schedule": {
+        "name": "Program"
+      },
+      "cloud_connection": {
+        "name": "Conexiune cloud"
+      },
+      "local_connection": {
+        "name": "Conexiune locală"
+      },
+      "power": {
+        "name": "Alimentare"
+      },
+      "power_cloud": {
+        "name": "Alimentare (cloud)"
+      },
+      "power_local": {
+        "name": "Alimentare (local)"
+      },
+      "running": {
+        "name": "În funcțiune"
+      },
+      "running_cloud": {
+        "name": "În funcțiune (cloud)"
+      },
+      "running_local": {
+        "name": "În funcțiune (local)"
+      },
+      "cloud_reachable": {
+        "name": "Cloud accesibil"
+      },
+      "measurement_valid": {
+        "name": "Măsurătoare reprezentativă"
+      },
+      "outdoor_humidifies": {
+        "name": "Aerul exterior ar umidifica"
+      },
+      "humidity_exhaust_active": {
+        "name": "Extracție pentru umiditate activă"
+      },
+      "night_reduction_active": {
+        "name": "Reducere nocturnă activă"
+      },
+      "timed_exhaust_active": {
+        "name": "Extracție temporizată activă"
+      },
+      "free_cooling_active": {
+        "name": "Free cooling activ"
+      },
+      "radon_protection": {
+        "name": "Protecție împotriva radonului activă"
+      },
+      "radon_meter_connected": {
+        "name": "Detector de radon conectat"
+      },
+      "dewpoint_block": {
+        "name": "Ventilație blocată (punct de rouă)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Regulator de punct de rouă conectat"
+      },
+      "dewpoint_fallback": {
+        "name": "Ventilație de rezervă activă"
+      }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Mod de funcționare",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automat",
+          "heat_recovery": "Recuperare de căldură",
+          "night": "Noapte",
+          "away": "Plecat",
+          "surveillance": "Supraveghere",
+          "timed_extraction": "Extracție temporizată",
+          "extraction": "Extracție",
+          "intake": "Admisie",
+          "master_slave_flow": "Flux master-slave",
+          "slave_master_flow": "Flux slave-master",
+          "off": "Oprit"
+        }
+      },
+      "humidity_level": {
+        "name": "Umiditate țintă",
+        "state": {
+          "dry": "Scăzută (40 %)",
+          "normal": "Medie (60 %)",
+          "moist": "Ridicată (75 %)"
+        }
+      },
+      "light_sensor_level": {
+        "name": "Senzor crepuscular",
+        "state": {
+          "off": "Oprit",
+          "low": "Sensibilitate scăzută",
+          "medium": "Sensibilitate ridicată"
+        }
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Control program"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Resetare stare filtru"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Program"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Smart",
+              "auto": "Automat",
+              "heat_recovery": "Recuperare de căldură",
+              "night": "Noapte",
+              "away": "Plecat",
+              "surveillance": "Supraveghere",
+              "timed_extraction": "Extracție temporizată",
+              "extraction": "Extracție",
+              "intake": "Admisie",
+              "master_slave_flow": "Flux master-slave",
+              "slave_master_flow": "Flux slave-master"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Mică",
+              "medium": "Medie",
+              "high": "Mare",
+              "night": "Noapte",
+              "turbo": "Turbo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opțiuni Ambientika",
+        "description": "Alegeți ce opțiuni doriți să modificați. Fiecare pagină se salvează separat.",
+        "menu_options": {
+          "general": "General",
+          "averaging": "Medie pe unitate",
+          "radon": "Protecție împotriva radonului NeuraCell-X",
+          "dewpoint": "Control al punctului de rouă NeuraCell-X"
+        }
+      },
+      "volumes": {
+        "title": "Volumele camerelor",
+        "description": "Opțional: introduceți volumul de aer în m³ al camerei deservite de fiecare unitate. Este folosit pentru rata de schimb al aerului. Lăsați un câmp gol pentru a omite unitatea."
+      },
+      "general": {
+        "title": "Opțiuni Ambientika",
+        "description": "Alegeți cât de des este interogat cloud-ul Ambientika. Unitatea raportează aproximativ la fiecare 30 de secunde, deci intervalele mai scurte nu aduc nimic. După o comandă, integrarea interoghează la fiecare 30 de secunde timp de trei minute și încetinește automat cât timp cloud-ul nu este accesibil. Recepția UDP locală adaugă valori în timp real din transmisiile unităților din rețeaua dvs. Sursa exterioară și baza filtrului controlează valorile derivate; pasul următor solicită volumele camerelor.",
+        "data": {
+          "scan_interval": "Interval de interogare",
+          "local_udp": "Recepție UDP locală",
+          "raw_variants": "Creează variante ale sursei brute",
+          "outdoor_weather": "Entitate meteo exterioară",
+          "outdoor_temperature": "Senzor de temperatură exterioară",
+          "outdoor_humidity": "Senzor de umiditate exterioară",
+          "filter_basis": "Contorizarea orelor filtrului",
+          "slave_filter_soft_reset": "Înregistrează întreținerea filtrului unităților slave",
+          "filter_ack_ttl_days": "Valabilitatea înregistrării de întreținere",
+          "availability_failure_threshold": "Interogări eșuate înainte de indisponibilitate",
+          "command_coalesce_ms": "Fereastra de îmbinare a comenzilor",
+          "average_window_min": "Fereastra mediei",
+          "humidity_avg_hysteresis": "Histerezis al mediei umidității",
+          "temperature_avg_hysteresis": "Histerezis al mediei temperaturii"
+        },
+        "data_description": {
+          "scan_interval": "Secunde între actualizările din cloud (30 până la 600).",
+          "local_udp": "Automat ascultă până la 60 de secunde după fiecare pornire și continuă să asculte doar dacă unitățile dvs. sunt detectate. Activat ascultă permanent și raportează o problemă dacă nu ajunge nimic. Dezactivat nu ascultă niciodată.",
+          "raw_variants": "Activează variantele suplimentare cloud și locale pentru alimentare și funcționare. Sunt create dezactivate în mod implicit.",
+          "outdoor_weather": "O entitate meteo pentru temperatura și umiditatea exterioare. Activează recuperarea de căldură, punctul de rouă exterior și potențialul de uscare.",
+          "outdoor_temperature": "Senzor de temperatură opțional; folosit în locul temperaturii entității meteo.",
+          "outdoor_humidity": "Senzor de umiditate opțional; folosit în locul umidității entității meteo.",
+          "filter_basis": "Orele de funcționare se contorizează doar cât timp ventilatorul mișcă aer; timpul de pornire se contorizează ori de câte ori unitatea este pornită.",
+          "slave_filter_soft_reset": "O unitate slave își păstrează propriul contor al filtrului, pe care cloud-ul nu îl poate șterge. Dacă este activată, unitățile slave au un buton de resetare a filtrului, iar apăsarea lui înregistrează întreținerea: starea filtrului este atunci OK. Master-ul zonei nu este resetat odată cu ea; are propriul buton. Valoarea proprie a unității rămâne vizibilă în senzorul dezactivat Starea filtrului (brută). Netestat pe hardware.",
+          "filter_ack_ttl_days": "Zile (1 până la 3650) în care este valabilă o întreținere înregistrată. Se încheie și când se schimbă starea proprie a filtrului unității.",
+          "availability_failure_threshold": "Numărul de interogări consecutive eșuate ale cloud-ului (1 până la 10) după care entitățile devin indisponibile. Până atunci își păstrează ultimele valori. O unitate care se raportează offline este afișată imediat ca indisponibilă.",
+          "command_coalesce_ms": "Milisecunde (0 până la 10000) în care mai multe comenzi pentru o unitate sunt îmbinate într-o singură cerere. Cu 0, fiecare comandă este trimisă separat.",
+          "average_window_min": "Minute de citiri valide ale camerei în temperatura și umiditatea medii (1 până la 240).",
+          "humidity_avg_hysteresis": "Păstrează umiditatea medie până când variază cu cel puțin atâtea puncte procentuale (0 = dezactivat, până la 10).",
+          "temperature_avg_hysteresis": "Păstrează temperatura medie până când variază cu cel puțin atâția kelvin (0 = dezactivat, până la 5)."
+        }
+      },
+      "radon": {
+        "title": "Protecție împotriva radonului NeuraCell-X",
+        "description": "Opțională și dezactivată până când este aleasă o sursă. Cât timp radonul este ridicat, fiecare unitate controlabilă funcționează în Admisie la viteza de ventilator aleasă; ulterior, fiecare unitate își recapătă modul, viteza ventilatorului și nivelul de umiditate anterioare. Netestată pe hardware real: folosiți-o doar ca o facilitate, niciodată ca unică protecție împotriva radonului.",
+        "data": {
+          "radon_entities": "Senzori de radon",
+          "radon_alarm_entity": "Entitate de alarmă radon",
+          "radon_threshold": "Prag de alarmă",
+          "radon_hysteresis": "Histerezis",
+          "radon_protection_fan": "Viteza ventilatorului în timpul protecției",
+          "radon_meter_timeout": "Timeout detector"
+        },
+        "data_description": {
+          "radon_entities": "Unul sau mai mulți senzori în Bq/m³ (pCi/L se convertește). Contează valoarea cea mai mare.",
+          "radon_alarm_entity": "O entitate binară care este activă cât timp o alarmă de radon este activă. Poate fi combinată cu senzorii; oricare dintre ele menține protecția activă.",
+          "radon_threshold": "Protecția pornește la această valoare (50 până la 1000 Bq/m³, implicit 300).",
+          "radon_hysteresis": "Protecția se încheie când valoarea este cu atât sub prag (implicit 50).",
+          "radon_protection_fan": "Viteza ventilatorului în modul Admisie.",
+          "radon_meter_timeout": "Minute fără o valoare utilizabilă până când detectorul este considerat deconectat (0 = imediat ce devine indisponibil, implicit 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "Control al punctului de rouă NeuraCell-X",
+        "description": "Opțional și dezactivat până când este aleasă o sursă. Alegeți exact o sursă: o entitate de blocare, un regulator de punct de rouă sau cei patru senzori. Cât timp ventilația ar aduce umiditate, unitățile selectate sunt oprite; ulterior își recapătă starea anterioară. Netestat pe hardware real.",
+        "data": {
+          "dewpoint_block_entity": "Entitate de blocare",
+          "dewpoint_controller_entity": "Entitate regulator de punct de rouă",
+          "dewpoint_indoor_temp_entity": "Senzor de temperatură interioară",
+          "dewpoint_indoor_humidity_entity": "Senzor de umiditate interioară",
+          "dewpoint_outdoor_temp_entity": "Senzor de temperatură exterioară",
+          "dewpoint_outdoor_humidity_entity": "Senzor de umiditate exterioară",
+          "dewpoint_block_devices": "Unități de oprit",
+          "dewpoint_margin": "Marjă",
+          "dewpoint_hysteresis": "Histerezis",
+          "dewpoint_source_timeout": "Timeout sursă",
+          "dewpoint_lost_action": "Când sursa este pierdută",
+          "dewpoint_fallback_timeout": "Ventilație de rezervă după",
+          "dewpoint_fallback_fan": "Viteza ventilatorului de rezervă"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "Activat înseamnă: nu ventila.",
+          "dewpoint_controller_entity": "Activat cât timp regulatorul ventilează; dezactivat înseamnă: nu ventila.",
+          "dewpoint_indoor_temp_entity": "Cu cei patru senzori, ventilația este blocată când punctul de rouă exterior este egal sau mai mare decât punctul de rouă interior minus marja. Sunt necesari toți patru.",
+          "dewpoint_indoor_humidity_entity": "Umiditate relativă în procente.",
+          "dewpoint_outdoor_temp_entity": "Temperatura exterioară.",
+          "dewpoint_outdoor_humidity_entity": "Umiditate relativă în procente.",
+          "dewpoint_block_devices": "Lăsați gol pentru toate unitățile. Protecția împotriva radonului se aplică întotdeauna tuturor unităților.",
+          "dewpoint_margin": "Grade sub punctul de rouă interior la care începe blocarea (0 până la 20, implicit 1.0).",
+          "dewpoint_hysteresis": "Grade suplimentare înainte ca blocarea să se încheie (implicit 0.5).",
+          "dewpoint_source_timeout": "Minute în care o sursă indisponibilă poate rămâne tăcută până este considerată deconectată (0 = imediat, implicit 30).",
+          "dewpoint_lost_action": "Ce face blocarea cât timp sursa este deconectată.",
+          "dewpoint_fallback_timeout": "Dacă blocarea ține unitățile oprite și nici sursa punctului de rouă, nici un detector de radon nu raportează timp de atâtea minute, unitățile blocate funcționează în recuperare de căldură la o treaptă mică (0 = niciodată, implicit 30).",
+          "dewpoint_fallback_fan": "Viteza ventilatorului pentru ventilația de rezervă."
+        }
+      },
+      "averaging": {
+        "title": "Medie: {unit}",
+        "description": "Valori opționale pentru unitatea {unit}. Lăsați un câmp gol pentru a folosi valoarea globală din pagina generală. Pagina este afișată o dată pentru fiecare unitate.",
+        "data": {
+          "window_min": "Fereastra mediei",
+          "humidity_hysteresis": "Histerezis al umidității",
+          "temperature_hysteresis": "Histerezis al temperaturii"
+        },
+        "data_description": {
+          "window_min": "Fereastra temperaturii și umidității medii, între 1 și 240 de minute.",
+          "humidity_hysteresis": "Cea mai mică variație a umidității care mută media, între 0 și 10 %.",
+          "temperature_hysteresis": "Cea mai mică variație a temperaturii care mută media, între 0 și 5 K."
+        }
+      }
+    },
+    "error": {
+      "dewpoint_one_source": "Alegeți o singură sursă: o entitate de blocare, o entitate regulator sau cei patru senzori.",
+      "dewpoint_four_sensors": "Cei patru senzori (temperatură și umiditate interioare și exterioare) sunt necesari împreună.",
+      "radon_hysteresis_too_high": "Histerezisul trebuie să fie mai mic decât pragul alarmei."
+    },
+    "abort": {
+      "no_units": "Acest cont nu are unități de configurat",
+      "entry_not_loaded": "Integrarea nu este încărcată. Așteptați până când a pornit, apoi deschideți din nou opțiunile"
+    }
+  },
+  "services": {
+    "set_state": {
+      "name": "Setare stare",
+      "description": "Setează într-o singură comandă modul de funcționare, viteza ventilatorului, umiditatea țintă și setarea senzorului crepuscular. Se modifică doar valorile indicate.",
+      "fields": {
+        "operating_mode": {
+          "name": "Mod de funcționare",
+          "description": "Noul mod de funcționare."
+        },
+        "fan_speed": {
+          "name": "Viteza ventilatorului",
+          "description": "Noua viteză a ventilatorului; doar pentru modurile cu viteză selectabilă."
+        },
+        "humidity_level": {
+          "name": "Umiditate țintă",
+          "description": "Noua umiditate țintă; doar în modurile Automat și Supraveghere."
+        },
+        "light_sensor_level": {
+          "name": "Senzor crepuscular",
+          "description": "Noua setare a senzorului crepuscular; doar în modurile Smart și Automat."
+        }
+      }
+    },
+    "set_time_slot": {
+      "name": "Setare interval orar",
+      "description": "Creează un interval orar săptămânal sau modifică unul existent când este dat un identificator de interval orar. Valorile omise rămân neschimbate. Intervalul nu trebuie să se suprapună cu alt interval din aceeași zi.",
+      "fields": {
+        "slot_id": {
+          "name": "Interval orar",
+          "description": "Identificatorul unui interval orar existent de modificat. Lăsați gol pentru a crea unul nou. Folosiți Obținere program pentru a lista identificatorii."
+        },
+        "day": {
+          "name": "Zi",
+          "description": "Ziua săptămânii a intervalului orar."
+        },
+        "start": {
+          "name": "Început",
+          "description": "Ora de început. Secundele trebuie să fie zero."
+        },
+        "end": {
+          "name": "Sfârșit",
+          "description": "Ora de sfârșit în aceeași zi, după început. Secundele trebuie să fie zero."
+        },
+        "operating_mode": {
+          "name": "Mod de funcționare",
+          "description": "Modul de funcționare al intervalului orar."
+        },
+        "fan_speed": {
+          "name": "Viteza ventilatorului",
+          "description": "Viteza ventilatorului. Pentru un interval orar nou, valoarea implicită este mică. Turbo doar dacă unitatea îl permite."
+        },
+        "humidity_level": {
+          "name": "Umiditate țintă",
+          "description": "Umiditate țintă. Pentru un interval orar nou, valoarea implicită este normală."
+        },
+        "light_sensor_level": {
+          "name": "Senzor crepuscular",
+          "description": "Setarea senzorului crepuscular. Pentru un interval orar nou, valoarea implicită este oprit."
+        }
+      }
+    },
+    "delete_time_slot": {
+      "name": "Ștergere interval orar",
+      "description": "Șterge un interval orar săptămânal.",
+      "fields": {
+        "slot_id": {
+          "name": "Interval orar",
+          "description": "Identificatorul intervalului orar de șters."
+        }
+      }
+    },
+    "clear_schedule": {
+      "name": "Golire program",
+      "description": "Șterge toate intervalele orare săptămânale ale unității. Această acțiune nu poate fi anulată.",
+      "fields": {
+        "confirm": {
+          "name": "Confirmare",
+          "description": "Trebuie activat pentru a șterge toate intervalele orare."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Obținere program",
+      "description": "Returnează intervalele orare săptămânale ale unității, cu identificatorii lor."
+    },
+    "copy_schedule_day": {
+      "name": "Copiere zi din program",
+      "description": "Înlocuiește intervalele orare ale uneia sau mai multor zile cu o copie a intervalelor din ziua sursă. Totul este verificat mai întâi; dacă o cerere eșuează, intervalele anterioare sunt restaurate.",
+      "fields": {
+        "source_day": {
+          "name": "Ziua sursă",
+          "description": "Ziua săptămânii ale cărei intervale orare sunt copiate."
+        },
+        "target_days": {
+          "name": "Zile țintă",
+          "description": "Zilele săptămânii ale căror intervale orare sunt șterse și înlocuite cu copiile."
+        },
+        "confirm": {
+          "name": "Confirmare",
+          "description": "Trebuie activat: intervalele orare ale zilelor țintă sunt înlocuite."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Redenumire dispozitiv",
+      "description": "Redenumește unitatea în cloud-ul Ambientika, ca în aplicația oficială. Spațiile de la capete sunt eliminate, iar numele are între 1 și 50 de caractere.",
+      "fields": {
+        "name": {
+          "name": "Nume nou",
+          "description": "Noul nume al dispozitivului."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Redenumire zonă",
+      "description": "Redenumește zona unității alese în cloud-ul Ambientika, ca în aplicația oficială.",
+      "fields": {
+        "name": {
+          "name": "Nume nou",
+          "description": "Noul nume al zonei."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Redenumire casă",
+      "description": "Redenumește casa unității alese în cloud-ul Ambientika, ca în aplicația oficială.",
+      "fields": {
+        "name": {
+          "name": "Nume nou",
+          "description": "Noul nume al casei."
+        }
+      }
+    }
+  },
+  "selector": {
+    "local_udp": {
+      "options": {
+        "auto": "Automat (detectare)",
+        "on": "Activat",
+        "off": "Dezactivat"
+      }
+    },
+    "filter_basis": {
+      "options": {
+        "operating": "Ore de funcționare (ventilatorul mișcă aer)",
+        "on_time": "Timp de pornire"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Mică",
+        "medium": "Medie",
+        "high": "Mare"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Păstrează ultima decizie",
+        "release": "Ridică blocarea",
+        "block": "Blochează"
+      }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automat",
+        "heat_recovery": "Recuperare de căldură",
+        "night": "Noapte",
+        "away": "Plecat",
+        "surveillance": "Supraveghere",
+        "timed_extraction": "Extracție temporizată",
+        "extraction": "Extracție",
+        "intake": "Admisie",
+        "master_slave_flow": "Flux master-slave",
+        "slave_master_flow": "Flux slave-master",
+        "off": "Oprit"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Mică",
+        "medium": "Medie",
+        "high": "Mare",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Scăzută (40 %)",
+        "normal": "Medie (60 %)",
+        "moist": "Ridicată (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Oprit",
+        "low": "Sensibilitate scăzută",
+        "medium": "Sensibilitate ridicată"
+      }
+    }
+  },
+  "issues": {
+    "local_udp_bind_failed": {
+      "title": "Recepția UDP locală nu poate porni",
+      "description": "Integrarea nu a putut deschide porturile UDP locale {ports}. Este posibil ca un alt program să le folosească deja. Recepția locală necesită ca transmisiile unităților să ajungă la Home Assistant: Home Assistant OS și Supervised funcționează direct, un container Docker necesită network_mode: host, iar unitățile din alt VLAN necesită o interfață a Home Assistant în acel VLAN (pe Home Assistant OS: ha network vlan) sau un releu de broadcast; regulile firewall-ului nu redirecționează transmisiile de tip broadcast. Setați opțiunea pe Dezactivat sau Automat dacă nu doriți date locale. Datele din cloud continuă să funcționeze."
+    },
+    "local_udp_no_frames": {
+      "title": "Nu s-a primit nicio transmisie locală",
+      "description": "Recepția UDP locală este activată și ascultă pe porturile {ports}, dar de câteva minute nu a ajuns nicio transmisie de la unitățile dvs. Recepția locală necesită ca transmisiile să ajungă la Home Assistant: Home Assistant OS și Supervised funcționează direct, un container Docker necesită network_mode: host, iar unitățile din alt VLAN necesită o interfață a Home Assistant în acel VLAN (pe Home Assistant OS: ha network vlan) sau un releu de broadcast; regulile firewall-ului nu redirecționează transmisiile de tip broadcast. Această problemă dispare de la sine imediat ce ajung cadre. Datele din cloud continuă să funcționeze."
+    }
+  }
+}

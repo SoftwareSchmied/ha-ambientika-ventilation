@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from typing import Any
+from unittest.mock import patch
 
+import custom_components.ambientika_ventilation.fan  # noqa: F401
 import pytest
-
-pytest_plugins = "pytest_homeassistant_custom_component"
 
 
 @pytest.fixture(autouse=True)
@@ -16,10 +16,38 @@ def auto_enable_custom_integrations(enable_custom_integrations: Any) -> None:
 
 @pytest.fixture(autouse=True)
 def instant_read_back(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Skip the real delay before reading a device back after a command."""
+    """Skip the real delays before reading a device back and merging commands."""
+    for name in (
+        "READBACK_DELAY",
+        "FILTER_RESET_VERIFY_DELAY",
+        "STATUS_SETTLE_TIME",
+        "SLOT_CREATE_RETRY_DELAY",
+    ):
+        monkeypatch.setattr(
+            f"custom_components.ambientika_ventilation.coordinator.{name}", 0
+        )
     monkeypatch.setattr(
-        "custom_components.ambientika_ventilation.coordinator.READBACK_DELAY", 0
+        "custom_components.ambientika_ventilation.coordinator."
+        "DEFAULT_COMMAND_COALESCE_MS",
+        0,
     )
+    # Most tests expect the first failed poll to be reported; the tolerance has
+    # its own tests that set the option.
+    monkeypatch.setattr(
+        "custom_components.ambientika_ventilation.coordinator."
+        "DEFAULT_AVAILABILITY_FAILURE_THRESHOLD",
+        1,
+    )
+
+
+@pytest.fixture(autouse=True)
+def fan_platform() -> Any:
+    """Provide the entity platform that Home Assistant sets while loading fans."""
+    with patch(
+        "custom_components.ambientika_ventilation.fan.entity_platform"
+        ".async_get_current_platform"
+    ) as get_platform:
+        yield get_platform.return_value
 
 
 @pytest.fixture

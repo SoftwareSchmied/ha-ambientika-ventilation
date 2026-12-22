@@ -1,237 +1,198 @@
+<h1 align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/banner-light.png">
+  <img src="docs/images/banner-light.png" width="100%" alt="Ambientika Integration. Six highlights: cloud and local data; commands confirmed in about 6 seconds; about 100 derived values; schedules as an editable calendar; read-back checks, safe retries and repair issues; 25 languages.">
+</picture>
+</h1>
+
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="custom_components/ambientika_ventilation/brand/dark_icon@2x.png">
-    <img src="custom_components/ambientika_ventilation/brand/icon@2x.png" alt="Ambientika Ventilation" width="128">
-  </picture>
+  <strong>Your Südwind Ambientika ventilation units in Home Assistant: cloud and local, commands confirmed in about 6 seconds, schedules as a calendar and around 100 derived values.</strong>
 </p>
 
-<h1 align="center">Ambientika Ventilation for Home Assistant</h1>
-
 <p align="center">
-  A modern, independent Home Assistant integration for cloud-connected<br>
-  Südwind Ambientika ventilation systems.
-</p>
-
-<p align="center">
-  <a href="https://github.com/SoftwareSchmied/ha-ambientika-ventilation/releases"><img src="https://img.shields.io/github/v/release/SoftwareSchmied/ha-ambientika-ventilation" alt="Latest release"></a>
+  <a href="https://github.com/SoftwareSchmied/ha-ambientika-ventilation/releases"><img src="https://img.shields.io/github/v/release/SoftwareSchmied/ha-ambientika-ventilation?label=version" alt="Latest version"></a>
+  <a href="https://github.com/hacs/default/pull/10223"><img src="https://img.shields.io/badge/HACS-default-41BDF5" alt="Available in the default HACS catalog"></a>
+  <img src="https://img.shields.io/badge/Home%20Assistant-2026.9%2B-18BCF2" alt="Home Assistant 2026.9 or newer">
+  <img src="https://img.shields.io/badge/languages-25-success" alt="25 languages">
   <a href="https://github.com/SoftwareSchmied/ha-ambientika-ventilation/actions/workflows/ci.yml"><img src="https://github.com/SoftwareSchmied/ha-ambientika-ventilation/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/SoftwareSchmied/ha-ambientika-ventilation/actions/workflows/codeql.yml"><img src="https://github.com/SoftwareSchmied/ha-ambientika-ventilation/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
-  <a href="https://github.com/hacs/default/pull/10223"><img src="https://img.shields.io/badge/HACS-default-41BDF5" alt="Available in the default HACS catalog"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
 </p>
 
 <p align="center">
-  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=SoftwareSchmied&repository=ha-ambientika-ventilation&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open this repository in HACS"></a>
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=SoftwareSchmied&amp;repository=ha-ambientika-ventilation&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open this repository in HACS"></a>
 </p>
 
-Ambientika Ventilation discovers the supported devices on an Ambientika
-account and provides monitoring and safe controls without YAML.
+<p align="center">
+  <a href="#quick-install"><b>Install</b></a> ·
+  <a href="#what-you-get">Features</a> ·
+  <a href="#supported-devices">Supported devices</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="https://github.com/SoftwareSchmied/ha-ambientika-ventilation/issues">Issues</a>
+</p>
 
-> [!IMPORTANT]
-> Version 0.9.2 adds read-only slave sensors. The integration has been validated
-> against the live cloud API, the official Android app 1.5.1, and Ambientika
-> Ghost installations. Initial community testing confirmed slave readings and
-> master controls on Ghost Version160. Longer-term feedback and reports from
-> other device families and firmware versions remain welcome.
+<!-- Gallery: add real dashboard screenshots here once they exist (docs/images/gallery-light.png and gallery-dark.png, with a picture element like the banner above). -->
 
-## Quick installation
+> [!NOTE]
+> **Version 1.0** adds local data, about 100 derived values, schedules as a calendar, a climate entity, NeuraCell-X protection, 25 languages and a robustness overhaul of the cloud connection. An update from 0.9.x keeps existing entity IDs, history and automations; see [Updating](docs/INSTALL.md#updating) and the [changelog](CHANGELOG.md). I tested it on Home Assistant 2026.12 with two Ghost masters. Feedback is very welcome.
 
-### HACS
+> [!NOTE]
+> Ambientika Integration was named Ambientika Ventilation up to version 1.0.0-beta.1. The domain `ambientika_ventilation`, entity IDs and settings are unchanged.
 
-Ambientika Ventilation is included in the
-[default HACS catalog](https://github.com/hacs/default/pull/10223).
+## Quick install
 
-1. Open **HACS** and search for **Ambientika Ventilation**, or use the
-   **Open this repository in HACS** button above.
-2. Install **Ambientika Ventilation** and restart Home Assistant.
-3. Open **Settings → Devices & services → Add integration** and select
-   **Ambientika Ventilation**.
+**1. Install** it from HACS: search for **Ambientika Integration** or press the button above, then restart Home Assistant (2026.9.0 or newer).
 
-### Manual
+**2. Add it:** Settings → Devices & services → Add integration → **Ambientika Integration**.
 
-Copy `custom_components/ambientika_ventilation` into the `custom_components`
-directory of your Home Assistant configuration, restart Home Assistant, and
-add the integration from the user interface.
+[![Add the integration to your Home Assistant.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=ambientika_ventilation)
 
-To remove the integration, delete its config entry under **Settings → Devices &
-services**, uninstall it in HACS, and restart Home Assistant. Removing the
-config entry does not delete the account or change any device configuration in
-the Ambientika cloud.
+**3. Sign in** with the email address and password of your Ambientika app. Units, zones and houses appear on their own, no YAML.
 
-## Key features
+> [!TIP]
+> **For local data, Home Assistant must be in the same network (VLAN) as the units.** The units announce their state by broadcast, and routers never forward broadcasts. On Home Assistant OS one command (`ha network vlan ...`) adds an interface in the units' VLAN, see [Local data](docs/LOCAL_DATA.md). Without it, everything still works through the cloud.
 
-- Home Assistant Config Flow with token refresh and reauthentication
-- Dynamic discovery across houses, rooms, zones, and Gemini devices
-- Fan power and speed control, including Turbo when reported by the device
-- Dedicated Night operating preset that preserves the reported fan speed
-- Device-specific operating modes, including both Ghost/Icon airflow directions
-- Mode-aware operating mode, humidity target, and light sensitivity controls
-- Schedule status/control and read-only weekly time-slot details when available
-- Temperature, humidity, air quality, filter state, alarms, and schedule state
-- Optional diagnostic entities for topology, firmware, role, and installation data
-- Partial-failure handling, rate-limit backoff, and last-good-value retention
-- Privacy-preserving diagnostics and complete English/German translations
+Manual install, migration from the former integration and removal: [docs/INSTALL.md](docs/INSTALL.md).
 
-## Requirements
+## What you get
 
-- Home Assistant 2026.8.0 or newer
-- An Ambientika cloud account with at least one configured ventilation unit
-- Internet access from Home Assistant to `app.ambientika.eu` on TCP port 4521
+| Feature | What it does |
+|---|---|
+| **Cloud plus local** | The units broadcast their physical state every 27 seconds and on every change. The integration listens passively and sends nothing. Effective values prefer fresh local data and fall back to the cloud. |
+| **Real airflow direction** | The physical direction and the real fan stage, not just what was requested. |
+| **Commands you can trust** | Every write sends a complete, validated state and is read back. Local data confirms a command in about 6 seconds. |
+| **About 100 derived values** | Runtimes, airflow and air volume, estimated power and energy, heat recovery, dew point, filter forecast, zone and house totals. |
+| **Honest room climate** | Averaged temperature and humidity from valid readings only, with a plausibility filter against outliers. |
+| **Schedules as a calendar** | Weekly time slots as an editable Home Assistant calendar, with a safe "copy day". |
+| **Real controls** | Climate card, fan, selects, Night preset, Turbo when available and the `set_state` action for atomic changes. Rename house, zone and device from Home Assistant. |
+| **NeuraCell-X protection** | Optional radon and dew-point protection that drives your units from your own sensors. |
+| **Privacy first** | Masked serials, no addresses in attributes, diagnostics without secrets. |
+| **25 languages** | English and German are maintained by the project; the other languages have not yet been reviewed by native speakers, corrections welcome. |
 
-This integration uses the same email address and password as the Ambientika
-mobile app. The vendor API currently exposes password authentication and JWT
-refresh, not OAuth or PKCE. Credentials and tokens are kept in the Home
-Assistant config entry and are never written to logs or diagnostics.
+### What only this integration offers
+
+| Capability | In practice |
+|---|---|
+| Local data | Direction, real fan stage and local connection straight from the units, with the cloud as fallback |
+| Command confirmation in about 6 seconds | Local feedback confirms a command long before the next cloud refresh |
+| About 100 derived values | Energy, airflow, dew point, filter forecast and more, all checkable in the entity list |
+| Schedules as an editable calendar | Create, edit and delete weekly slots in the calendar card, with copy day |
+| Zone and house totals | Airflow, energy and climate summed over a zone or the whole house |
+| Verified writes | Complete validated state, read-back and safe retries, so nothing is sent twice by mistake |
+| Repair issues and diagnostics | Problems show up as repair issues; diagnostics keep passwords, tokens and names out |
 
 ## Supported devices
 
-| Device family | Discovery | Monitoring | Control | Validation status |
-| --- | --- | --- | --- | --- |
-| Ambientika Ghost | Yes | Yes | Yes | Validated on two installations |
-| Ambientika Diamond | Yes | Yes | Yes | API/app contract; field reports welcome |
-| Ambientika Icon | Yes | Yes | Yes | API/app contract; field reports welcome |
-| Ambientika Gemini | Yes | Yes | Yes | API/app contract; field reports welcome |
+| Family | Discovery | Monitoring | Control | Status |
+|---|:---:|:---:|:---:|---|
+| Ghost | Yes | Yes | Yes | Validated on two installations |
+| Diamond | Yes | Yes | Yes | Field reports welcome |
+| Icon | Yes | Yes | Yes | Field reports welcome |
+| Gemini | Yes | Yes | Yes | Field reports welcome |
 
-Non-Gemini installations are controlled through the master of each ventilation
-zone. Configured slave devices also expose their own sensor values when the
-cloud provides them. Slaves remain read-only; use their readings in dashboards
-or as automation triggers for the zone master.
+Non-Gemini installations are controlled through the master of each ventilation zone. Slave units expose their own sensor values and stay read-only. Their only control is an optional filter maintenance record (Configure, off by default): pressing the slave's reset button records the maintenance and never resets the zone master, a deliberate difference from the vendor integration. Details: [docs/CONTROLS.md](docs/CONTROLS.md).
 
-## Entities
+## Tested, and what is not yet
 
-Each controllable zone master or Gemini unit receives the controls below.
-Configured slave units receive sensor and binary-sensor entities once their
-first usable status arrives, in addition to static diagnostics. They receive
-no fan, select, schedule switch, or filter-reset controls. Available readings
-depend on the device and firmware; missing fields remain unknown. Devices
-marked as not configured during discovery retain only their static diagnostics.
+| Area | State |
+|---|---|
+| Ghost masters, cloud and local data | Tested on hardware |
+| Schedule writes (calendar and actions) | Not yet verified against a unit with an active schedule |
+| Rename of a device, a zone and a house | Tested on hardware |
+| Slave units (including the filter maintenance record) and Turbo writes | Not yet tested on hardware |
+| NeuraCell-X radon and dew-point protection | Not yet tested on hardware. It needs a radon sensor or NeuraCell-X hardware and is a convenience, never your only radon or moisture safeguard |
 
-| Platform | Entity | Default |
-| --- | --- | --- |
-| Fan | Ventilation power and speed | Enabled |
-| Fan preset | Night operation | Enabled |
-| Select | Operating mode | Enabled |
-| Select | Humidity target | Enabled |
-| Select | Light sensor sensitivity | Enabled when supported |
-| Sensor | Temperature | Enabled |
-| Sensor | Humidity | Enabled |
-| Sensor | Air quality | Enabled |
-| Sensor | Filter status | Enabled |
-| Binary sensor | Humidity alarm | Enabled |
-| Binary sensor | Filter attention | Enabled |
-| Binary sensor | Night detected | Enabled |
-| Binary sensor | Schedule active | Enabled |
-| Switch | Schedule control | Enabled when supported |
-| Button | Reset filter status | Available when replacement is due |
-| Sensor | Signal strength | Disabled |
-| Sensor | Last operating mode | Disabled |
-| Sensor | Weekly schedule entries and details | Disabled when available |
-| Sensors | Device role, type, subtype, and cloud IDs | Disabled |
-| Sensors | Installation and firmware versions | Disabled |
-| Sensors | House, zone, and room assignment | Disabled when available |
+Please report unexpected behaviour with the diagnostics download.
 
-Unknown API values become unavailable for the affected entity instead of
-stopping the integration. New devices and newly reported light/Turbo
-capabilities are adopted without restarting Home Assistant.
+## Highlights
 
-Manual writes follow the same safety rules as app version 1.5.1. Fan speed,
-humidity target, and light sensitivity are accepted only in operating modes
-where the app enables them. Manual controls are locked while a weekly schedule
-is active and while the filter status is `Bad`; schedule deactivation and filter
-reset remain available. The two airflow-direction modes are offered only for
-non-Gemini units, while Gemini units also omit Away mode.
+**Local data.** The integration listens passively on UDP port 45000 plus the zone index and adds physical direction, physical fan stage, zone coupling, running state, a local connection sensor and a data-source diagnostic (`local_udp`, `cloud`, `degraded`, `offline`). If the cloud is down, local values keep the state current. Reception is Automatic (default), On or Off under Configure. Docker needs `network_mode: host`; Home Assistant OS and Supervised work as they are. Details: [docs/LOCAL_DATA.md](docs/LOCAL_DATA.md).
 
-## Reliability and cloud usage
+**Schedules without the app.** Every weekly time slot shows up as a recurring event in the house time zone. Create, edit or delete it in the calendar card, or use the actions `set_time_slot`, `delete_time_slot`, `clear_schedule`, `get_schedule` and `copy_schedule_day`. The copy action checks everything first and restores the target days if a request fails. More in [docs/SCHEDULES.md](docs/SCHEDULES.md).
 
-Device status is refreshed every 60 seconds, preferably through one aggregate
-request per house. Missing packets automatically fall back to per-device
-requests. Discovery metadata, weekly schedules, and server features are
-refreshed every six hours. Requests are limited to three in parallel. HTTP 429
-and temporary server errors use bounded exponential backoff with jitter. A
-failure of one optional resource or device retains its last good data and does
-not block other devices. Affected entities are marked unavailable until their
-next successful update.
+**Writes that fail safely.** If a unit is offline, scheduled, blocked by its filter state or does not support the mode, the write fails early with a clear message instead of half applying.
 
-For each configured slave missing from the house batch, polling adds one
-individual status request per 60-second cycle, before any bounded retries.
-Endpoints returning HTTP 403 or 404 are skipped until the next successful
-discovery (normally every six hours), unless a usable house-batch packet arrives
-earlier. Empty status packets and packets identifying another device are not
-used as that device's readings. The API supplies no measurement timestamp, so
-a successful cloud read cannot establish when the unit last measured a value.
+**NeuraCell-X protection (optional).** Off by default and creates nothing until you pick a source. Above your radon threshold every controllable unit runs Intake and gets its previous state back afterwards. For dew point, units are switched off while outdoor air would bring moisture in. Radon protection always has priority. Details: [docs/NEURACELL_X.md](docs/NEURACELL_X.md).
 
-Controls send only values documented as writable by the current API and
-confirmed by the official Android app. Every write sends a complete, validated
-state and immediately reads the device state back so that cloud-side rounding
-or rejection is visible in Home Assistant.
+## Documentation
 
-## Migrating from the former integration
+<table>
+  <tr><td><a href="docs/INSTALL.md">Install</a> – migration, removal</td><td><a href="docs/LOCAL_DATA.md">Local data</a> – network, VLAN, options</td></tr>
+  <tr><td><a href="docs/SCHEDULES.md">Schedules</a> – calendar, rename actions</td><td><a href="docs/DERIVED_DATA.md">Derived values</a> – and their options</td></tr>
+  <tr><td><a href="docs/NEURACELL_X.md">NeuraCell-X</a> – radon and dew point</td><td><a href="docs/RELIABILITY.md">Reliability</a> – cloud usage, retries</td></tr>
+  <tr><td><a href="docs/CONTROLS.md">Controls</a> – locks, filter reset</td><td><a href="docs/TROUBLESHOOTING.md">Troubleshooting</a> – diagnostics, privacy</td></tr>
+  <tr><td><a href="docs/ENTITIES.md">All entities</a></td><td><a href="docs/API_REFERENCE.md">API resources</a> and <a href="docs/ARCHITECTURE.md">architecture</a></td></tr>
+  <tr><td><a href="docs/PROVENANCE.md">Provenance</a> – protocol and assets</td><td><a href="docs/CORE_READINESS.md">Core readiness</a> and <a href="docs/RELEASE.md">release process</a></td></tr>
+</table>
 
-This project deliberately uses the new `ambientika_ventilation` domain so it
-does not inherit unstable config entries or name-based unique IDs from the
-former `ambientika` integration. Remove the former integration, restart Home
-Assistant, install this project, and configure the account again.
+<details>
+<summary><b>Requirements</b></summary>
 
-The previous climate entity is not retained because a ventilation unit is not
-an HVAC thermostat. It is replaced by a fan entity plus explicit selects. Any
-automation that targeted the old climate entity must be updated once.
+- Home Assistant 2026.9.0 or newer. Every change is tested in CI with the pinned stack (2026.12.3) and with the minimum stack (2026.9.4); live it runs on 2026.12.3
+- An Ambientika cloud account with at least one configured unit
+- Internet access from Home Assistant to `app.ambientika.eu` on TCP port 4521
+- For local data (optional, recommended): Home Assistant in the same network or VLAN as the units
 
-Back up the Home Assistant configuration before replacing an installed custom
-integration. Existing automations must be updated to reference the new entities.
+The integration uses the same email address and password as the Ambientika mobile app. Credentials and tokens stay in the Home Assistant config entry and never appear in logs or diagnostics. Optionally the password is not stored at all: only the 180-day token is kept and renewed automatically.
 
-## Diagnostics and privacy
+</details>
 
-Download diagnostics from **Settings → Devices & services → Ambientika
-Ventilation → ⋮ → Download diagnostics**. Diagnostics include integration and
-entry versions, detected capabilities, request/status counters, update
-duration, and active conditions. Passwords, JWTs, email addresses, room/house
-names, full serial numbers, exact API payloads, and callback URLs are excluded.
+<details>
+<summary><b>Languages</b></summary>
 
-## Troubleshooting
+English (en), German (de), Italian (it), French (fr), Spanish (es), Catalan (ca), Portuguese (pt), Romanian (ro), Dutch (nl), Swedish (sv), Danish (da), Norwegian Bokmal (nb), Finnish (fi), Estonian (et), Polish (pl), Czech (cs), Slovak (sk), Slovenian (sl), Croatian (hr), Ukrainian (uk), Hungarian (hu), Lithuanian (lt), Latvian (lv), Greek (el) and Bulgarian (bg).
 
-- **Invalid credentials:** Sign in to the mobile app with the same credentials,
-  then use **Reconfigure** in Home Assistant.
-- **No devices found:** Confirm the account already contains a fully configured
-  Ambientika device.
-- **Values update slowly:** The unit first reports to the vendor cloud; Home
-  Assistant then polls that status. A short delay is expected.
-- **Rate limiting:** Leave the default interval unchanged. Diagnostics count
-  rate-limit events without exposing request content.
-- **A single device is unavailable:** Confirm it is online in the Ambientika
-  app. Other devices continue updating during an isolated failure.
-- **Controls are unavailable:** Disable the weekly schedule first. If the
-  filter status is `Bad`, replace the filter and use **Reset filter status**.
+English and German are maintained by the project; the other languages have not yet been reviewed by native speakers. Corrections are welcome through issues or pull requests.
 
-For a support request, attach downloaded diagnostics. Keep raw cloud responses,
-tokens, packet captures, and account details private.
+</details>
 
-## Supported and unsupported functionality
+<details>
+<summary><b>Default entities per unit</b></summary>
 
-Supported API resources and data contracts are listed in
-[`docs/API_REFERENCE.md`](docs/API_REFERENCE.md). Device factory reset, account
-management, house/zone reconfiguration, schedules, and firmware operations are
-deliberately not exposed. Local TCP control is a separate architecture and is
-not part of this cloud integration.
+| Platform | Entities |
+|---|---|
+| Climate | One card per unit: off / fan only, operating modes, fan speed, humidity target |
+| Fan, preset | Ventilation power and speed, Night |
+| Select | Operating mode, humidity target, twilight sensor (when supported) |
+| Sensor | Temperature, humidity, air quality, filter status, fan speed |
+| Binary sensor | Humidity alarm, filter attention, night detected, schedule active, cloud connection, local connection |
+| Switch, button, calendar | Schedule control, reset filter status, weekly schedule |
 
-## Typical automations
+Diagnostic and detail entities are disabled by default. The full catalog is in [docs/ENTITIES.md](docs/ENTITIES.md).
 
-- Increase ventilation when measured humidity rises in a bathroom.
-- Switch to Night mode as part of a bedtime scene.
-- Notify when the filter requires attention.
-- Disable a weekly schedule before applying a temporary manual mode.
+</details>
 
-Use Home Assistant's entity picker when creating automations so that stable
-entity registry IDs are used. Write actions can fail safely when a device is
-offline, scheduled, blocked by its filter state, or does not support the chosen
-mode.
+<details>
+<summary><b>Privacy and diagnostics</b></summary>
 
-## Development
+Download diagnostics under Settings → Devices & services → Ambientika → ⋮ → Download diagnostics. They contain versions, capabilities, counters, failure causes and the token expiry date. Passwords, tokens, email addresses, house and room names, full serial numbers, exact payloads and callback URLs are excluded. Serials are masked and addresses are never entity attributes.
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) and
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). The complete entity catalog is
-in [`docs/ENTITIES.md`](docs/ENTITIES.md), and the assessed path to a Home
-Assistant Core submission is documented in
-[`docs/CORE_READINESS.md`](docs/CORE_READINESS.md).
+</details>
 
-The project is licensed under the MIT License and is not affiliated with or
-endorsed by Südwind s.r.l. Ambientika and Südwind are trademarks of their
-respective owner.
+<details>
+<summary><b>Automation ideas</b></summary>
+
+- Raise ventilation when bathroom humidity rises.
+- Switch to Night as part of a bedtime scene.
+- Notify when the filter needs attention.
+- Switch off a weekly schedule before applying a temporary manual mode.
+
+Use Home Assistant's entity picker when creating automations so that stable entity registry IDs are used. Write actions fail safely when a device is offline, scheduled, blocked by its filter state, or does not support the chosen mode.
+
+</details>
+
+## Help and feedback
+
+- **Bugs and questions:** open an [issue](https://github.com/SoftwareSchmied/ha-ambientika-ventilation/issues) and attach the diagnostics download.
+- **Your hardware:** field reports for Diamond, Icon and Gemini, slaves and NeuraCell-X are especially welcome.
+
+A star on GitHub helps other owners find the integration.
+
+## Contributing
+
+Code, translations and field reports are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## License and trademarks
+
+MIT License. This is an independent community project, not affiliated with or endorsed by Südwind s.r.l. Ambientika and Südwind are trademarks of their respective owner and are used only to describe compatibility.

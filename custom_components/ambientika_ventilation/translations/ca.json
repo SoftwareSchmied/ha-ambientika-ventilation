@@ -1,0 +1,1320 @@
+{
+  "title": "Ambientika Integration",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connecta amb Ambientika",
+        "description": "Introdueix les credencials que utilitzes a l'aplicació Ambientika.",
+        "data": {
+          "username": "Adreça electrònica",
+          "password": "Contrasenya",
+          "token_only": "No desis la contrasenya"
+        },
+        "data_description": {
+          "username": "Adreça electrònica registrada a l'aplicació Ambientika.",
+          "password": "Contrasenya del compte al núvol d'Ambientika.",
+          "token_only": "Només es desa el token d'accés renovable. La contrasenya no es guarda a l'emmagatzematge de Home Assistant; si el token no es pot renovar a temps, se't demanarà que tornis a iniciar la sessió. Home Assistant s'ha d'executar almenys una vegada cada pocs mesos."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconnecta Ambientika",
+        "description": "Introdueix credencials d'Ambientika vàlides per restaurar l'accés.",
+        "data": {
+          "username": "Adreça electrònica",
+          "password": "Contrasenya",
+          "token_only": "No desis la contrasenya"
+        },
+        "data_description": {
+          "username": "Adreça electrònica registrada a l'aplicació Ambientika.",
+          "password": "Contrasenya actual del compte al núvol d'Ambientika.",
+          "token_only": "Només es desa el token d'accés renovable. La contrasenya no es guarda a l'emmagatzematge de Home Assistant; si el token no es pot renovar a temps, se't demanarà que tornis a iniciar la sessió. Home Assistant s'ha d'executar almenys una vegada cada pocs mesos."
+        }
+      },
+      "reconfigure": {
+        "title": "Actualitza les credencials d'Ambientika",
+        "description": "Introdueix les credencials actuals del mateix compte d'Ambientika.",
+        "data": {
+          "username": "Adreça electrònica",
+          "password": "Contrasenya",
+          "token_only": "No desis la contrasenya"
+        },
+        "data_description": {
+          "username": "Adreça electrònica registrada a l'aplicació Ambientika.",
+          "password": "Contrasenya actual del compte al núvol d'Ambientika.",
+          "token_only": "Només es desa el token d'accés renovable. La contrasenya no es guarda a l'emmagatzematge de Home Assistant; si el token no es pot renovar a temps, se't demanarà que tornis a iniciar la sessió. Home Assistant s'ha d'executar almenys una vegada cada pocs mesos."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No es pot connectar amb el núvol d'Ambientika",
+      "invalid_auth": "Les credencials no són vàlides",
+      "invalid_response": "El núvol d'Ambientika ha retornat una resposta no vàlida",
+      "no_devices": "No s'ha trobat cap dispositiu compatible en aquest compte",
+      "wrong_account": "Aquestes credencials pertanyen a un altre compte",
+      "unknown": "Error inesperat"
+    },
+    "abort": {
+      "already_configured": "Aquest compte d'Ambientika ja està configurat",
+      "reauth_successful": "L'autenticació s'ha renovat correctament",
+      "reconfigure_successful": "Les credencials s'han actualitzat correctament",
+      "already_in_progress": "La configuració d'aquesta integració ja està en curs"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "La unitat de ventilació no té cap estat llegible."
+    },
+    "device_not_controllable": {
+      "message": "Només es poden controlar els dispositius master de la zona."
+    },
+    "controls_locked_filter": {
+      "message": "Els controls del dispositiu estan bloquejats fins que es restableixi l'estat del filtre."
+    },
+    "controls_locked_schedule": {
+      "message": "Desactiva la programació setmanal abans de canviar els paràmetres manuals."
+    },
+    "unsupported_operating_mode": {
+      "message": "El mode de funcionament {mode} no és compatible amb aquest tipus de dispositiu."
+    },
+    "setting_unavailable_fan_speed": {
+      "message": "La velocitat del ventilador no es pot canviar en el mode {mode}."
+    },
+    "setting_unavailable_humidity_level": {
+      "message": "La humitat objectiu no es pot canviar en el mode {mode}."
+    },
+    "setting_unavailable_light_sensor_level": {
+      "message": "El sensor crepuscular no es pot canviar en el mode {mode}."
+    },
+    "schedule_unsupported": {
+      "message": "Aquest dispositiu no admet la programació setmanal."
+    },
+    "incomplete_writable_state": {
+      "message": "El dispositiu no ha notificat un estat modificable complet."
+    },
+    "cloud_command_failed": {
+      "message": "El núvol d'Ambientika no ha acceptat l'ordre."
+    },
+    "filter_reset_failed": {
+      "message": "No s'ha pogut restablir l'estat del filtre mitjançant el núvol d'Ambientika."
+    },
+    "unsupported_preset_mode": {
+      "message": "El valor predefinit de ventilador {preset} no és compatible."
+    },
+    "invalid_fan_percentage": {
+      "message": "El percentatge del ventilador ha d'estar entre 1 i 100."
+    },
+    "unsupported_select_option": {
+      "message": "L'opció {option} no és compatible."
+    },
+    "device_offline": {
+      "message": "La unitat de ventilació no ha respost a l'ordre. Comprova que estigui en línia a l'aplicació Ambientika."
+    },
+    "auth_failed": {
+      "message": "El núvol d'Ambientika ha rebutjat les credencials desades. Torna a autenticar la integració."
+    },
+    "set_state_empty": {
+      "message": "Defineix almenys un valor."
+    },
+    "update_failed": {
+      "message": "No es pot actualitzar des del núvol d'Ambientika: {details}"
+    },
+    "schedule_read_only": {
+      "message": "La programació setmanal d'aquesta unitat és només de lectura. El compte necessita la funció de programació setmanal i la unitat ha de notificar una programació."
+    },
+    "schedule_write_failed": {
+      "message": "El núvol d'Ambientika no ha acceptat el canvi de programació."
+    },
+    "schedule_invalid_id": {
+      "message": "{value} no és un identificador vàlid."
+    },
+    "schedule_invalid_day": {
+      "message": "{value} no és un dia de la setmana vàlid."
+    },
+    "schedule_invalid_time": {
+      "message": "L'hora {field} ha de ser una hora del dia amb zero segons, per exemple 07:30."
+    },
+    "schedule_time_order": {
+      "message": "L'hora d'inici ha de ser anterior a l'hora de finalització del mateix dia. Les franges horàries no poden creuar la mitjanit."
+    },
+    "schedule_invalid_value": {
+      "message": "{value} no està permès per a {field} en una franja horària."
+    },
+    "time_slot_overlap": {
+      "message": "La franja horària se superposa amb una altra franja horària del mateix dia."
+    },
+    "time_slot_not_found": {
+      "message": "Aquesta franja horària no existeix."
+    },
+    "time_slot_incomplete": {
+      "message": "Una franja horària nova necessita un dia, una hora d'inici, una hora de finalització i un mode de funcionament."
+    },
+    "clear_schedule_not_confirmed": {
+      "message": "Activa la confirmació per eliminar totes les franges horàries."
+    },
+    "calendar_event_not_weekly": {
+      "message": "Només els esdeveniments que es repeteixen setmanalment el seu propi dia de la setmana es poden desar com a franja horària, sense data de finalització, nombre de repeticions ni interval."
+    },
+    "calendar_event_not_representable": {
+      "message": "Una franja horària comença i acaba el mateix dia en un minut exacte. Els esdeveniments de tot el dia no es poden desar."
+    },
+    "calendar_event_mode_missing": {
+      "message": "Indica el mode de funcionament al títol de l'esdeveniment (per exemple, Nit) o escriu mode: night a la descripció."
+    },
+    "calendar_recurrence_unsupported": {
+      "message": "No es pot canviar una única repetició. Edita o elimina tot l'esdeveniment setmanal."
+    },
+    "copy_schedule_day_not_confirmed": {
+      "message": "Activa la confirmació per substituir les franges horàries dels dies de destinació."
+    },
+    "copy_day_no_target": {
+      "message": "Tria almenys un dia de destinació."
+    },
+    "copy_day_same_day": {
+      "message": "El dia d'origen no pot ser també un dia de destinació."
+    },
+    "copy_day_no_slots": {
+      "message": "El dia d'origen no té franges horàries per copiar."
+    },
+    "schedule_copy_restore_failed": {
+      "message": "La còpia del dia ha fallat i no s'han pogut restaurar completament les franges horàries anteriors. Comprova la programació a l'aplicació Ambientika."
+    },
+    "rename_name_empty": {
+      "message": "El nou nom no pot estar buit."
+    },
+    "rename_name_too_long": {
+      "message": "El nou nom pot tenir com a màxim 50 caràcters."
+    },
+    "rename_target_unknown": {
+      "message": "El núvol no ha notificat cap identificador per a {kind} d'aquesta unitat. Torna-ho a provar després del proper descobriment de dispositius."
+    },
+    "rename_no_target": {
+      "message": "Tria una entitat, un dispositiu o una àrea d'una unitat Ambientika."
+    },
+    "rename_one_target": {
+      "message": "Tria un objectiu que porti exactament a un dispositiu, una zona o una casa per crida. Una àrea amb diverses unitats no es pot utilitzar per canviar el nom d'un dispositiu."
+    },
+    "rename_rejected": {
+      "message": "El núvol d'Ambientika ha rebutjat el nou nom."
+    },
+    "cloud_unreachable": {
+      "message": "No s'ha pogut contactar amb el núvol d'Ambientika. Torna-ho a provar més tard."
+    },
+    "write_cancelled": {
+      "message": "La integració s'ha tornat a carregar mentre s'enviava l'ordre. Comprova l'estat de la unitat i torna-ho a provar."
+    },
+    "duplicate_account": {
+      "message": "Aquest compte d'Ambientika ja està configurat en una altra entrada. Elimina aquesta entrada."
+    },
+    "schedule_cloud_unreachable": {
+      "message": "No s'ha pogut contactar amb el núvol d'Ambientika. És possible que la programació hagi canviat; comprova-la abans de tornar-ho a provar."
+    },
+    "rename_failed": {
+      "message": "No s'ha pogut contactar amb el núvol d'Ambientika per canviar el nom. Torna-ho a provar més tard."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Ventilació",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "night": "Nit"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperatura"
+      },
+      "humidity": {
+        "name": "Humitat"
+      },
+      "signal_strength": {
+        "name": "Intensitat del senyal"
+      },
+      "air_quality": {
+        "name": "Qualitat de l'aire",
+        "state": {
+          "very_good": "Molt bona",
+          "good": "Bona",
+          "medium": "Mitjana",
+          "poor": "Escassa",
+          "bad": "Dolenta"
+        }
+      },
+      "filter_status": {
+        "name": "Estat del filtre",
+        "state": {
+          "good": "OK",
+          "medium": "Brut",
+          "bad": "Cal netejar-lo"
+        }
+      },
+      "packet_type": {
+        "name": "Tipus de paquet"
+      },
+      "last_operating_mode": {
+        "name": "Darrer mode de funcionament",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automàtic",
+          "heat_recovery": "Recuperació de calor",
+          "night": "Nit",
+          "away": "Fora de casa",
+          "surveillance": "Vigilància",
+          "timed_extraction": "Extracció temporitzada",
+          "extraction": "Extracció",
+          "intake": "Impulsió",
+          "master_slave_flow": "Flux master-slave",
+          "slave_master_flow": "Flux slave-master",
+          "off": "Apagat",
+          "turbo": "Turbo (antic)"
+        }
+      },
+      "device_type": {
+        "name": "Tipus de dispositiu"
+      },
+      "device_subtype": {
+        "name": "Subtipus de dispositiu"
+      },
+      "device_role": {
+        "name": "Rol del dispositiu",
+        "state": {
+          "master": "Master",
+          "slave_equal_master": "Slave sincronitzat",
+          "slave_opposite_master": "Slave alternat",
+          "not_configured": "No configurat"
+        }
+      },
+      "installation": {
+        "name": "Instal·lació"
+      },
+      "micro_firmware": {
+        "name": "Programari intern del controlador"
+      },
+      "radio_firmware": {
+        "name": "Programari intern de la ràdio"
+      },
+      "radio_at_firmware": {
+        "name": "Programari intern AT de la ràdio"
+      },
+      "house": {
+        "name": "Casa"
+      },
+      "zone": {
+        "name": "Zona"
+      },
+      "room": {
+        "name": "Habitació"
+      },
+      "device_id": {
+        "name": "ID del dispositiu al núvol"
+      },
+      "house_id": {
+        "name": "ID de la casa al núvol"
+      },
+      "room_id": {
+        "name": "ID de l'habitació al núvol"
+      },
+      "zone_id": {
+        "name": "ID de la zona al núvol"
+      },
+      "zone_index": {
+        "name": "Índex de la zona"
+      },
+      "schedule_entries": {
+        "name": "Entrades de la programació"
+      },
+      "direction": {
+        "name": "Direcció física",
+        "state": {
+          "stopped": "Aturat",
+          "exhaust": "Extracció",
+          "intake": "Impulsió"
+        }
+      },
+      "physical_stage": {
+        "name": "Nivell físic del ventilador",
+        "state": {
+          "night": "Nit",
+          "low": "Baix",
+          "medium": "Mitjà",
+          "high": "Alt"
+        }
+      },
+      "coupling": {
+        "name": "Acoblament de zona",
+        "state": {
+          "idle": "Inactiu",
+          "opposite": "Oposat",
+          "same": "Igual"
+        }
+      },
+      "data_source": {
+        "name": "Origen de les dades",
+        "state": {
+          "local_udp": "Local (UDP)",
+          "cloud": "Núvol",
+          "degraded": "Degradat",
+          "offline": "Fora de línia"
+        }
+      },
+      "cloud_consecutive_failures": {
+        "name": "Errors consecutius del núvol"
+      },
+      "cloud_success_rate": {
+        "name": "Taxa d'èxit del núvol"
+      },
+      "cloud_last_latency": {
+        "name": "Darrera latència del núvol"
+      },
+      "cloud_last_failure_kind": {
+        "name": "Tipus del darrer error del núvol"
+      },
+      "operating_hours": {
+        "name": "Hores de funcionament"
+      },
+      "on_hours": {
+        "name": "Hores encès"
+      },
+      "operating_hours_today": {
+        "name": "Hores de funcionament avui"
+      },
+      "runtime_mode_smart": {
+        "name": "Temps en Smart"
+      },
+      "runtime_mode_auto": {
+        "name": "Temps en Automàtic"
+      },
+      "runtime_mode_heat_recovery": {
+        "name": "Temps en Recuperació de calor"
+      },
+      "runtime_mode_night": {
+        "name": "Temps en Nit"
+      },
+      "runtime_mode_away": {
+        "name": "Temps en Fora de casa"
+      },
+      "runtime_mode_surveillance": {
+        "name": "Temps en Vigilància"
+      },
+      "runtime_mode_timed_extraction": {
+        "name": "Temps en Extracció temporitzada"
+      },
+      "runtime_mode_extraction": {
+        "name": "Temps en Extracció"
+      },
+      "runtime_mode_intake": {
+        "name": "Temps en Impulsió"
+      },
+      "runtime_mode_master_slave_flow": {
+        "name": "Temps en Flux master-slave"
+      },
+      "runtime_mode_slave_master_flow": {
+        "name": "Temps en Flux slave-master"
+      },
+      "runtime_mode_off": {
+        "name": "Temps apagat"
+      },
+      "runtime_mode_turbo": {
+        "name": "Temps en Turbo"
+      },
+      "runtime_stage_night": {
+        "name": "Temps al nivell Nit"
+      },
+      "runtime_stage_low": {
+        "name": "Temps al nivell Baix"
+      },
+      "runtime_stage_medium": {
+        "name": "Temps al nivell Mitjà"
+      },
+      "runtime_stage_high": {
+        "name": "Temps al nivell Alt"
+      },
+      "runtime_stage_turbo": {
+        "name": "Temps al nivell Turbo"
+      },
+      "runtime_direction_exhaust": {
+        "name": "Temps en extracció (direcció)"
+      },
+      "runtime_direction_intake": {
+        "name": "Temps en impulsió (direcció)"
+      },
+      "runtime_direction_stopped": {
+        "name": "Temps aturat o en inversió"
+      },
+      "reversals": {
+        "name": "Inversions de direcció"
+      },
+      "heat_recovery_cycles": {
+        "name": "Cicles de recuperació de calor"
+      },
+      "half_cycle_duration": {
+        "name": "Durada del mig cicle"
+      },
+      "airflow": {
+        "name": "Cabal d'aire"
+      },
+      "fresh_air_flow": {
+        "name": "Cabal d'aire fresc"
+      },
+      "air_volume": {
+        "name": "Volum d'aire mogut"
+      },
+      "air_change_rate": {
+        "name": "Renovacions d'aire"
+      },
+      "power_estimate": {
+        "name": "Potència estimada"
+      },
+      "energy_estimate": {
+        "name": "Energia estimada"
+      },
+      "heat_recovered_power": {
+        "name": "Potència de calor recuperada"
+      },
+      "heat_recovered_energy": {
+        "name": "Energia de calor recuperada"
+      },
+      "ventilation_loss_power": {
+        "name": "Potència de pèrdua de calor per ventilació"
+      },
+      "ventilation_loss_energy": {
+        "name": "Energia de pèrdua de calor per ventilació"
+      },
+      "moisture_recovered": {
+        "name": "Humitat recuperada"
+      },
+      "dew_point": {
+        "name": "Punt de rosada"
+      },
+      "absolute_humidity": {
+        "name": "Humitat absoluta"
+      },
+      "humidity_setpoint": {
+        "name": "Humitat objectiu"
+      },
+      "humidity_setpoint_distance": {
+        "name": "Distància de la humitat a la humitat objectiu"
+      },
+      "comfort": {
+        "name": "Confort d'humitat",
+        "state": {
+          "too_dry": "Massa sec",
+          "dry": "Sec",
+          "comfortable": "Confortable",
+          "humid": "Humit",
+          "too_humid": "Massa humit"
+        }
+      },
+      "room_temperature": {
+        "name": "Temperatura de l'habitació (darrer valor vàlid)"
+      },
+      "room_humidity": {
+        "name": "Humitat de l'habitació (darrer valor vàlid)"
+      },
+      "measurement_context": {
+        "name": "Context de mesura",
+        "state": {
+          "stopped": "Aturat",
+          "settling": "Estabilitzant-se",
+          "exhaust": "Extracció",
+          "intake": "Impulsió",
+          "reversing": "Inversió",
+          "running": "En funcionament",
+          "unknown": "Desconegut"
+        }
+      },
+      "drying_potential": {
+        "name": "Potencial d'assecat"
+      },
+      "air_quality_index": {
+        "name": "Índex de qualitat de l'aire"
+      },
+      "filter_hours": {
+        "name": "Hores de funcionament del filtre"
+      },
+      "filter_remaining_hours": {
+        "name": "Hores restants del filtre"
+      },
+      "filter_alarm_predicted": {
+        "name": "Alarma del filtre prevista el"
+      },
+      "filter_clean_due": {
+        "name": "Neteja del filtre pendent"
+      },
+      "filter_replace_due": {
+        "name": "Substitució del filtre pendent"
+      },
+      "filter_last_reset": {
+        "name": "Darrer restabliment del filtre"
+      },
+      "filter_medium_hours": {
+        "name": "Hores del filtre al nivell Mitjà"
+      },
+      "filter_alarm_hours": {
+        "name": "Hores del filtre en alarma"
+      },
+      "smart_behaviour": {
+        "name": "Comportament Smart",
+        "state": {
+          "idle": "Inactiu",
+          "heat_recovery": "Recuperació de calor",
+          "night_heat_recovery": "Recuperació de calor nocturna",
+          "free_cooling": "Free cooling"
+        }
+      },
+      "timed_exhaust_ends": {
+        "name": "Final de l'extracció temporitzada"
+      },
+      "damper_state": {
+        "name": "Estat del regulador d'aire",
+        "state": {
+          "closed": "Tancat",
+          "opening": "Obrint-se",
+          "open": "Obert",
+          "closing": "Tancant-se"
+        }
+      },
+      "humidity_alarm_duration": {
+        "name": "Durada de l'alarma d'humitat"
+      },
+      "humidity_alarm_today": {
+        "name": "Alarma d'humitat avui"
+      },
+      "humidity_alarm_current": {
+        "name": "Alarma d'humitat des de"
+      },
+      "night_alarm_duration": {
+        "name": "Durada de l'alarma nocturna"
+      },
+      "night_alarm_today": {
+        "name": "Alarma nocturna avui"
+      },
+      "night_alarm_current": {
+        "name": "Alarma nocturna des de"
+      },
+      "command_latency": {
+        "name": "Latència de la darrera ordre"
+      },
+      "command_latency_cloud": {
+        "name": "Latència de les ordres (núvol)"
+      },
+      "command_latency_local": {
+        "name": "Latència de les ordres (local)"
+      },
+      "command_latency_average": {
+        "name": "Latència mitjana de les ordres"
+      },
+      "commands_sent": {
+        "name": "Ordres enviades"
+      },
+      "commands_confirmed": {
+        "name": "Ordres confirmades"
+      },
+      "commands_unconfirmed": {
+        "name": "Ordres sense confirmar"
+      },
+      "commands_rejected": {
+        "name": "Ordres rebutjades"
+      },
+      "zone_airflow": {
+        "name": "Cabal d'aire de la zona"
+      },
+      "zone_power": {
+        "name": "Potència estimada de la zona"
+      },
+      "zone_energy": {
+        "name": "Energia estimada de la zona"
+      },
+      "zone_air_volume": {
+        "name": "Volum d'aire mogut per la zona"
+      },
+      "zone_running_units": {
+        "name": "Unitats en funcionament de la zona"
+      },
+      "zone_units": {
+        "name": "Unitats de la zona"
+      },
+      "zone_heat_recovered_power": {
+        "name": "Potència de calor recuperada de la zona"
+      },
+      "zone_heat_recovered_energy": {
+        "name": "Energia de calor recuperada de la zona"
+      },
+      "house_airflow": {
+        "name": "Cabal d'aire de la casa"
+      },
+      "house_power": {
+        "name": "Potència estimada de la casa"
+      },
+      "house_energy": {
+        "name": "Energia estimada de la casa"
+      },
+      "house_air_volume": {
+        "name": "Volum d'aire mogut per la casa"
+      },
+      "house_running_units": {
+        "name": "Unitats en funcionament de la casa"
+      },
+      "house_units": {
+        "name": "Unitats de la casa"
+      },
+      "house_heat_recovered_power": {
+        "name": "Potència de calor recuperada de la casa"
+      },
+      "house_heat_recovered_energy": {
+        "name": "Energia de calor recuperada de la casa"
+      },
+      "outdoor_dew_point": {
+        "name": "Punt de rosada exterior"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Humitat absoluta exterior"
+      },
+      "house_address": {
+        "name": "Adreça de la casa"
+      },
+      "house_latitude": {
+        "name": "Latitud de la casa"
+      },
+      "house_longitude": {
+        "name": "Longitud de la casa"
+      },
+      "house_time_zone": {
+        "name": "Fus horari de la casa"
+      },
+      "house_time": {
+        "name": "Hora de la casa"
+      },
+      "filter_reset_status": {
+        "name": "Estat del restabliment del filtre",
+        "state": {
+          "idle": "Inactiu",
+          "running": "Verificant",
+          "confirmed": "Confirmat",
+          "unconfirmed": "No confirmat",
+          "acknowledged": "Manteniment registrat"
+        }
+      },
+      "filter_maintenance_since": {
+        "name": "Manteniment del filtre registrat"
+      },
+      "filter_maintenance_until": {
+        "name": "Manteniment del filtre vàlid fins a"
+      },
+      "failed_readings": {
+        "name": "Lectures fallides"
+      },
+      "humidity_raw": {
+        "name": "Humitat (sense processar)"
+      },
+      "temperature_avg": {
+        "name": "Temperatura (mitjana)"
+      },
+      "humidity_avg": {
+        "name": "Humitat (mitjana)"
+      },
+      "fan_speed": {
+        "name": "Velocitat del ventilador",
+        "state": {
+          "low": "Baixa",
+          "medium": "Mitjana",
+          "high": "Alta",
+          "night": "Nit",
+          "turbo": "Turbo"
+        }
+      },
+      "signal_strength_dbm": {
+        "name": "Intensitat del senyal (dBm)"
+      },
+      "operating_mode_num": {
+        "name": "Mode de funcionament (número)"
+      },
+      "fan_speed_num": {
+        "name": "Velocitat del ventilador (número)"
+      },
+      "humidity_level_num": {
+        "name": "Humitat objectiu (número)"
+      },
+      "filter_status_raw": {
+        "name": "Estat del filtre (brut)",
+        "state": {
+          "good": "OK",
+          "medium": "Brut",
+          "bad": "Cal netejar-lo"
+        }
+      },
+      "filter_status_num": {
+        "name": "Estat del filtre (número)"
+      },
+      "last_operating_mode_num": {
+        "name": "Darrer mode de funcionament (número)"
+      },
+      "light_sensor_level_num": {
+        "name": "Sensor crepuscular (número)"
+      },
+      "zone_operating_mode": {
+        "name": "Mode de funcionament del master de la zona",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automàtic",
+          "heat_recovery": "Recuperació de calor",
+          "night": "Nit",
+          "away": "Fora de casa",
+          "surveillance": "Vigilància",
+          "timed_extraction": "Extracció temporitzada",
+          "extraction": "Extracció",
+          "intake": "Impulsió",
+          "master_slave_flow": "Flux master-slave",
+          "slave_master_flow": "Flux slave-master",
+          "off": "Apagat",
+          "turbo": "Turbo (antic)"
+        }
+      },
+      "radon_level": {
+        "name": "Nivell de radó"
+      },
+      "dewpoint_indoor": {
+        "name": "Punt de rosada interior"
+      },
+      "dewpoint_outdoor": {
+        "name": "Punt de rosada exterior"
+      },
+      "operating_mode_reported": {
+        "name": "Mode de funcionament (notificat)",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automàtic",
+          "heat_recovery": "Recuperació de calor",
+          "night": "Nit",
+          "away": "Fora de casa",
+          "surveillance": "Vigilància",
+          "timed_extraction": "Extracció temporitzada",
+          "extraction": "Extracció",
+          "intake": "Impulsió",
+          "master_slave_flow": "Flux master-slave",
+          "slave_master_flow": "Flux slave-master",
+          "off": "Apagat",
+          "turbo": "Turbo (antic)"
+        }
+      },
+      "humidity_level_reported": {
+        "name": "Humitat objectiu (notificada)",
+        "state": {
+          "dry": "Baixa (40 %)",
+          "normal": "Mitjana (60 %)",
+          "moist": "Alta (75 %)"
+        }
+      },
+      "light_sensor_level_reported": {
+        "name": "Sensor crepuscular (notificat)",
+        "state": {
+          "off": "Desactivat",
+          "low": "Sensibilitat baixa",
+          "medium": "Sensibilitat alta",
+          "not_available": "No disponible"
+        }
+      }
+    },
+    "binary_sensor": {
+      "humidity_alarm": {
+        "name": "Alarma d'humitat"
+      },
+      "filter_problem": {
+        "name": "Filtre requereix atenció"
+      },
+      "night": {
+        "name": "Nit detectada"
+      },
+      "schedule": {
+        "name": "Programació"
+      },
+      "cloud_connection": {
+        "name": "Connexió al núvol"
+      },
+      "local_connection": {
+        "name": "Connexió local"
+      },
+      "power": {
+        "name": "Alimentació"
+      },
+      "power_cloud": {
+        "name": "Alimentació (núvol)"
+      },
+      "power_local": {
+        "name": "Alimentació (local)"
+      },
+      "running": {
+        "name": "En funcionament"
+      },
+      "running_cloud": {
+        "name": "En funcionament (núvol)"
+      },
+      "running_local": {
+        "name": "En funcionament (local)"
+      },
+      "cloud_reachable": {
+        "name": "Núvol accessible"
+      },
+      "measurement_valid": {
+        "name": "Mesura representativa"
+      },
+      "outdoor_humidifies": {
+        "name": "L'aire exterior humidificaria"
+      },
+      "humidity_exhaust_active": {
+        "name": "Extracció per humitat activa"
+      },
+      "night_reduction_active": {
+        "name": "Reducció nocturna activa"
+      },
+      "timed_exhaust_active": {
+        "name": "Extracció temporitzada activa"
+      },
+      "free_cooling_active": {
+        "name": "Free cooling actiu"
+      },
+      "radon_protection": {
+        "name": "Protecció contra el radó activa"
+      },
+      "radon_meter_connected": {
+        "name": "Mesurador de radó connectat"
+      },
+      "dewpoint_block": {
+        "name": "Ventilació bloquejada (punt de rosada)"
+      },
+      "dewpoint_controller_connected": {
+        "name": "Regulador de punt de rosada connectat"
+      },
+      "dewpoint_fallback": {
+        "name": "Ventilació de reserva activa"
+      }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Mode de funcionament",
+        "state": {
+          "smart": "Smart",
+          "auto": "Automàtic",
+          "heat_recovery": "Recuperació de calor",
+          "night": "Nit",
+          "away": "Fora de casa",
+          "surveillance": "Vigilància",
+          "timed_extraction": "Extracció temporitzada",
+          "extraction": "Extracció",
+          "intake": "Impulsió",
+          "master_slave_flow": "Flux master-slave",
+          "slave_master_flow": "Flux slave-master",
+          "off": "Apagat"
+        }
+      },
+      "humidity_level": {
+        "name": "Humitat objectiu",
+        "state": {
+          "dry": "Baixa (40 %)",
+          "normal": "Mitjana (60 %)",
+          "moist": "Alta (75 %)"
+        }
+      },
+      "light_sensor_level": {
+        "name": "Sensor crepuscular",
+        "state": {
+          "off": "Desactivat",
+          "low": "Sensibilitat baixa",
+          "medium": "Sensibilitat alta"
+        }
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Control de la programació"
+      }
+    },
+    "button": {
+      "reset_filter": {
+        "name": "Restableix l'estat del filtre"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Programació"
+      }
+    },
+    "climate": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "smart": "Smart",
+              "auto": "Automàtic",
+              "heat_recovery": "Recuperació de calor",
+              "night": "Nit",
+              "away": "Fora de casa",
+              "surveillance": "Vigilància",
+              "timed_extraction": "Extracció temporitzada",
+              "extraction": "Extracció",
+              "intake": "Impulsió",
+              "master_slave_flow": "Flux master-slave",
+              "slave_master_flow": "Flux slave-master"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "low": "Baixa",
+              "medium": "Mitjana",
+              "high": "Alta",
+              "night": "Nit",
+              "turbo": "Turbo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcions d'Ambientika",
+        "description": "Tria quines opcions vols canviar. Cada pàgina es desa per separat.",
+        "menu_options": {
+          "general": "General",
+          "averaging": "Mitjana per unitat",
+          "radon": "Protecció contra el radó NeuraCell-X",
+          "dewpoint": "Control del punt de rosada NeuraCell-X"
+        }
+      },
+      "volumes": {
+        "title": "Volums de les habitacions",
+        "description": "Opcional: introdueix el volum d'aire en m³ de l'habitació a la qual dona servei cada unitat. S'utilitza per a les renovacions d'aire. Deixa un camp buit per ometre la unitat."
+      },
+      "general": {
+        "title": "Opcions d'Ambientika",
+        "description": "Tria amb quina freqüència es consulta el núvol d'Ambientika. La unitat informa aproximadament cada 30 segons, de manera que els intervals més curts no aporten res. Després d'una ordre, la integració consulta cada 30 segons durant tres minuts i alenteix automàticament mentre el núvol no és accessible. La recepció UDP local afegeix valors en directe de les difusions de les unitats a la teva xarxa. L'origen exterior i la base del filtre controlen els valors derivats; el pas següent demana els volums de les habitacions.",
+        "data": {
+          "scan_interval": "Interval de consulta",
+          "local_udp": "Recepció UDP local",
+          "raw_variants": "Crea variants d'origen sense processar",
+          "outdoor_weather": "Entitat meteorològica exterior",
+          "outdoor_temperature": "Sensor de temperatura exterior",
+          "outdoor_humidity": "Sensor d'humitat exterior",
+          "filter_basis": "Recompte d'hores del filtre",
+          "slave_filter_soft_reset": "Registrar el manteniment del filtre dels slaves",
+          "filter_ack_ttl_days": "Validesa del registre de manteniment",
+          "availability_failure_threshold": "Consultes fallides abans de no estar disponible",
+          "command_coalesce_ms": "Finestra d'unió d'ordres",
+          "average_window_min": "Finestra de la mitjana",
+          "humidity_avg_hysteresis": "Histèresi de la mitjana d'humitat",
+          "temperature_avg_hysteresis": "Histèresi de la mitjana de temperatura"
+        },
+        "data_description": {
+          "scan_interval": "Segons entre actualitzacions del núvol (de 30 a 600).",
+          "local_udp": "Automàtic escolta fins a 60 segons després de cada inici i només continua escoltant si es detecten les teves unitats. Activat escolta sempre i informa d'un problema si no arriba res. Desactivat no escolta mai.",
+          "raw_variants": "Activa les variants addicionals de núvol i local d'alimentació i funcionament. Es creen desactivades per defecte.",
+          "outdoor_weather": "Una entitat meteorològica per a la temperatura i la humitat exteriors. Activa la recuperació de calor, el punt de rosada exterior i el potencial d'assecat.",
+          "outdoor_temperature": "Sensor de temperatura opcional; s'utilitza en lloc de la temperatura de l'entitat meteorològica.",
+          "outdoor_humidity": "Sensor d'humitat opcional; s'utilitza en lloc de la humitat de l'entitat meteorològica.",
+          "filter_basis": "Les hores de funcionament només compten mentre el ventilador mou aire; el temps encès compta sempre que la unitat està encesa.",
+          "slave_filter_soft_reset": "Un slave conserva el seu propi comptador del filtre, que el núvol no pot esborrar. Si està activat, els slaves tenen un botó de reinici del filtre, i en prémer-lo es registra el manteniment: l'estat del filtre passa a ser OK. El master de la zona no es reinicia amb ell; té el seu propi botó. El valor propi de la unitat continua visible al sensor desactivat Estat del filtre (brut). Sense provar en maquinari.",
+          "filter_ack_ttl_days": "Dies (d'1 a 3650) durant els quals val un manteniment registrat. També acaba quan canvia l'estat propi del filtre de la unitat.",
+          "availability_failure_threshold": "Nombre de consultes fallides seguides al núvol (d'1 a 10) després de les quals les entitats deixen d'estar disponibles. Fins aleshores conserven els darrers valors. Una unitat que es notifica com a fora de línia es mostra de seguida com a no disponible.",
+          "command_coalesce_ms": "Mil·lisegons (de 0 a 10000) en què diverses ordres per a una unitat s'uneixen en una sola sol·licitud. Amb 0, cada ordre s'envia per separat.",
+          "average_window_min": "Minuts de lectures vàlides de l'habitació a la temperatura i la humitat mitjanes (d'1 a 240).",
+          "humidity_avg_hysteresis": "Manté la humitat mitjana fins que variï almenys aquests punts percentuals (0 = desactivat, fins a 10).",
+          "temperature_avg_hysteresis": "Manté la temperatura mitjana fins que variï almenys aquests kelvin (0 = desactivat, fins a 5)."
+        }
+      },
+      "radon": {
+        "title": "Protecció contra el radó NeuraCell-X",
+        "description": "Opcional i desactivada fins que es triï un origen. Mentre el radó és alt, cada unitat controlable funciona en Impulsió a la velocitat de ventilador triada; després, cada unitat recupera el mode, la velocitat de ventilador i el nivell d'humitat anteriors. No provada en maquinari real: fes-la servir només com a comoditat, mai com a única protecció contra el radó.",
+        "data": {
+          "radon_entities": "Sensors de radó",
+          "radon_alarm_entity": "Entitat d'alarma de radó",
+          "radon_threshold": "Llindar d'alarma",
+          "radon_hysteresis": "Histèresi",
+          "radon_protection_fan": "Velocitat del ventilador durant la protecció",
+          "radon_meter_timeout": "Temps d'espera del mesurador"
+        },
+        "data_description": {
+          "radon_entities": "Un o més sensors en Bq/m³ (els pCi/L es converteixen). Compta el valor més alt.",
+          "radon_alarm_entity": "Una entitat binària que està activada mentre hi ha una alarma de radó activa. Es pot combinar amb els sensors; qualsevol dels dos manté la protecció activada.",
+          "radon_threshold": "La protecció comença amb aquest valor (de 50 a 1000 Bq/m³, per defecte 300).",
+          "radon_hysteresis": "La protecció acaba quan el valor està per sota del llindar en aquesta quantitat (per defecte 50).",
+          "radon_protection_fan": "Velocitat del ventilador del mode Impulsió.",
+          "radon_meter_timeout": "Minuts sense un valor utilitzable fins que el mesurador es considera desconnectat (0 = tan bon punt no estigui disponible, per defecte 30)."
+        }
+      },
+      "dewpoint": {
+        "title": "Control del punt de rosada NeuraCell-X",
+        "description": "Opcional i desactivat fins que es triï un origen. Tria exactament un origen: una entitat de bloqueig, un regulador de punt de rosada o els quatre sensors. Mentre ventilar introduiria humitat, les unitats seleccionades s'apaguen; després recuperen l'estat anterior. No provat en maquinari real.",
+        "data": {
+          "dewpoint_block_entity": "Entitat de bloqueig",
+          "dewpoint_controller_entity": "Entitat del regulador de punt de rosada",
+          "dewpoint_indoor_temp_entity": "Sensor de temperatura interior",
+          "dewpoint_indoor_humidity_entity": "Sensor d'humitat interior",
+          "dewpoint_outdoor_temp_entity": "Sensor de temperatura exterior",
+          "dewpoint_outdoor_humidity_entity": "Sensor d'humitat exterior",
+          "dewpoint_block_devices": "Unitats que s'apaguen",
+          "dewpoint_margin": "Marge",
+          "dewpoint_hysteresis": "Histèresi",
+          "dewpoint_source_timeout": "Temps d'espera de l'origen",
+          "dewpoint_lost_action": "Quan es perd l'origen",
+          "dewpoint_fallback_timeout": "Ventilació de reserva després de",
+          "dewpoint_fallback_fan": "Velocitat del ventilador de reserva"
+        },
+        "data_description": {
+          "dewpoint_block_entity": "Activat vol dir: no ventilar.",
+          "dewpoint_controller_entity": "Activat mentre el regulador ventila; desactivat vol dir: no ventilar.",
+          "dewpoint_indoor_temp_entity": "Amb els quatre sensors, la ventilació es bloqueja quan el punt de rosada exterior és igual o superior al punt de rosada interior menys el marge. Calen els quatre.",
+          "dewpoint_indoor_humidity_entity": "Humitat relativa en percentatge.",
+          "dewpoint_outdoor_temp_entity": "Temperatura exterior.",
+          "dewpoint_outdoor_humidity_entity": "Humitat relativa en percentatge.",
+          "dewpoint_block_devices": "Deixa-ho buit per a totes les unitats. La protecció contra el radó s'aplica sempre a totes les unitats.",
+          "dewpoint_margin": "Graus per sota del punt de rosada interior a partir dels quals comença el bloqueig (de 0 a 20, per defecte 1.0).",
+          "dewpoint_hysteresis": "Graus addicionals abans que acabi el bloqueig (per defecte 0.5).",
+          "dewpoint_source_timeout": "Minuts que un origen no disponible pot romandre en silenci fins que es considera desconnectat (0 = de seguida, per defecte 30).",
+          "dewpoint_lost_action": "Què fa el bloqueig mentre l'origen està desconnectat.",
+          "dewpoint_fallback_timeout": "Si el bloqueig manté unitats apagades i ni l'origen del punt de rosada ni un mesurador de radó informen durant aquests minuts, les unitats bloquejades funcionen en recuperació de calor a un nivell baix (0 = mai, per defecte 30).",
+          "dewpoint_fallback_fan": "Velocitat del ventilador de la ventilació de reserva."
+        }
+      },
+      "averaging": {
+        "title": "Mitjana: {unit}",
+        "description": "Valors opcionals per a la unitat {unit}. Deixa un camp buit per utilitzar el valor global de la pàgina general. La pàgina es mostra una vegada per a cada unitat.",
+        "data": {
+          "window_min": "Finestra de la mitjana",
+          "humidity_hysteresis": "Histèresi de la humitat",
+          "temperature_hysteresis": "Histèresi de la temperatura"
+        },
+        "data_description": {
+          "window_min": "Finestra de la temperatura i la humitat mitjanes, d'1 a 240 minuts.",
+          "humidity_hysteresis": "Menor canvi d'humitat que mou la mitjana, de 0 a 10 %.",
+          "temperature_hysteresis": "Menor canvi de temperatura que mou la mitjana, de 0 a 5 K."
+        }
+      }
+    },
+    "error": {
+      "dewpoint_one_source": "Tria només un origen: una entitat de bloqueig, una entitat de regulador o els quatre sensors.",
+      "dewpoint_four_sensors": "Els quatre sensors (temperatura i humitat interiors i exteriors) calen junts.",
+      "radon_hysteresis_too_high": "La histèresi ha de ser inferior al llindar d'alarma."
+    },
+    "abort": {
+      "no_units": "Aquest compte no té unitats per configurar",
+      "entry_not_loaded": "La integració no està carregada. Espera que s'hagi iniciat i torna a obrir les opcions"
+    }
+  },
+  "services": {
+    "set_state": {
+      "name": "Defineix l'estat",
+      "description": "Defineix en una sola ordre el mode de funcionament, la velocitat del ventilador, la humitat objectiu i la configuració del sensor crepuscular. Només canvien els valors indicats.",
+      "fields": {
+        "operating_mode": {
+          "name": "Mode de funcionament",
+          "description": "Nou mode de funcionament."
+        },
+        "fan_speed": {
+          "name": "Velocitat del ventilador",
+          "description": "Nova velocitat del ventilador; només per a modes amb velocitat seleccionable."
+        },
+        "humidity_level": {
+          "name": "Humitat objectiu",
+          "description": "Nova humitat objectiu; només en els modes Automàtic i Vigilància."
+        },
+        "light_sensor_level": {
+          "name": "Sensor crepuscular",
+          "description": "Nova configuració del sensor crepuscular; només en els modes Smart i Automàtic."
+        }
+      }
+    },
+    "set_time_slot": {
+      "name": "Defineix una franja horària",
+      "description": "Crea una franja horària setmanal o canvia'n una d'existent quan s'indica un identificador de franja horària. Els valors omesos no canvien. La franja no s'ha de superposar amb una altra franja del mateix dia.",
+      "fields": {
+        "slot_id": {
+          "name": "Franja horària",
+          "description": "Identificador d'una franja horària existent que es vol canviar. Deixa-ho buit per crear-ne una de nova. Utilitza Obtén la programació per llistar els identificadors."
+        },
+        "day": {
+          "name": "Dia",
+          "description": "Dia de la setmana de la franja horària."
+        },
+        "start": {
+          "name": "Inici",
+          "description": "Hora d'inici. Els segons han de ser zero."
+        },
+        "end": {
+          "name": "Final",
+          "description": "Hora de finalització del mateix dia, posterior a l'inici. Els segons han de ser zero."
+        },
+        "operating_mode": {
+          "name": "Mode de funcionament",
+          "description": "Mode de funcionament de la franja horària."
+        },
+        "fan_speed": {
+          "name": "Velocitat del ventilador",
+          "description": "Velocitat del ventilador. Per a una franja horària nova, el valor per defecte és baixa. Turbo només si la unitat ho permet."
+        },
+        "humidity_level": {
+          "name": "Humitat objectiu",
+          "description": "Humitat objectiu. Per a una franja horària nova, el valor per defecte és normal."
+        },
+        "light_sensor_level": {
+          "name": "Sensor crepuscular",
+          "description": "Configuració del sensor crepuscular. Per a una franja horària nova, el valor per defecte és desactivat."
+        }
+      }
+    },
+    "delete_time_slot": {
+      "name": "Elimina una franja horària",
+      "description": "Elimina una franja horària setmanal.",
+      "fields": {
+        "slot_id": {
+          "name": "Franja horària",
+          "description": "Identificador de la franja horària que s'ha d'eliminar."
+        }
+      }
+    },
+    "clear_schedule": {
+      "name": "Esborra la programació",
+      "description": "Elimina totes les franges horàries setmanals de la unitat. Aquesta acció no es pot desfer.",
+      "fields": {
+        "confirm": {
+          "name": "Confirma",
+          "description": "Ha d'estar activat per eliminar totes les franges horàries."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Obtén la programació",
+      "description": "Retorna les franges horàries setmanals de la unitat, amb els seus identificadors."
+    },
+    "copy_schedule_day": {
+      "name": "Copia un dia de la programació",
+      "description": "Substitueix les franges horàries d'un o més dies per una còpia de les franges del dia d'origen. Primer es comprova tot; si una sol·licitud falla, es restauren les franges anteriors.",
+      "fields": {
+        "source_day": {
+          "name": "Dia d'origen",
+          "description": "Dia de la setmana les franges horàries del qual es copien."
+        },
+        "target_days": {
+          "name": "Dies de destinació",
+          "description": "Dies de la setmana les franges horàries dels quals s'eliminen i se substitueixen per les còpies."
+        },
+        "confirm": {
+          "name": "Confirma",
+          "description": "Ha d'estar activat: se substitueixen les franges horàries dels dies de destinació."
+        }
+      }
+    },
+    "rename_device": {
+      "name": "Canvia el nom del dispositiu",
+      "description": "Canvia el nom de la unitat al núvol d'Ambientika, com a l'aplicació oficial. Se suprimeixen els espais sobrants del nom, que ha de tenir d'1 a 50 caràcters.",
+      "fields": {
+        "name": {
+          "name": "Nou nom",
+          "description": "Nou nom del dispositiu."
+        }
+      }
+    },
+    "rename_zone": {
+      "name": "Canvia el nom de la zona",
+      "description": "Canvia el nom de la zona de la unitat triada al núvol d'Ambientika, com a l'aplicació oficial.",
+      "fields": {
+        "name": {
+          "name": "Nou nom",
+          "description": "Nou nom de la zona."
+        }
+      }
+    },
+    "rename_house": {
+      "name": "Canvia el nom de la casa",
+      "description": "Canvia el nom de la casa de la unitat triada al núvol d'Ambientika, com a l'aplicació oficial.",
+      "fields": {
+        "name": {
+          "name": "Nou nom",
+          "description": "Nou nom de la casa."
+        }
+      }
+    }
+  },
+  "selector": {
+    "local_udp": {
+      "options": {
+        "auto": "Automàtic (detecta)",
+        "on": "Activat",
+        "off": "Desactivat"
+      }
+    },
+    "filter_basis": {
+      "options": {
+        "operating": "Hores de funcionament (el ventilador mou aire)",
+        "on_time": "Temps encès"
+      }
+    },
+    "protection_fan": {
+      "options": {
+        "low": "Baixa",
+        "medium": "Mitjana",
+        "high": "Alta"
+      }
+    },
+    "dewpoint_lost_action": {
+      "options": {
+        "keep": "Mantén l'última decisió",
+        "release": "Aixeca el bloqueig",
+        "block": "Bloqueja"
+      }
+    },
+    "operating_mode": {
+      "options": {
+        "smart": "Smart",
+        "auto": "Automàtic",
+        "heat_recovery": "Recuperació de calor",
+        "night": "Nit",
+        "away": "Fora de casa",
+        "surveillance": "Vigilància",
+        "timed_extraction": "Extracció temporitzada",
+        "extraction": "Extracció",
+        "intake": "Impulsió",
+        "master_slave_flow": "Flux master-slave",
+        "slave_master_flow": "Flux slave-master",
+        "off": "Apagat"
+      }
+    },
+    "fan_speed": {
+      "options": {
+        "low": "Baixa",
+        "medium": "Mitjana",
+        "high": "Alta",
+        "turbo": "Turbo"
+      }
+    },
+    "humidity_level": {
+      "options": {
+        "dry": "Baixa (40 %)",
+        "normal": "Mitjana (60 %)",
+        "moist": "Alta (75 %)"
+      }
+    },
+    "light_sensor_level": {
+      "options": {
+        "off": "Desactivat",
+        "low": "Sensibilitat baixa",
+        "medium": "Sensibilitat alta"
+      }
+    }
+  },
+  "issues": {
+    "local_udp_bind_failed": {
+      "title": "La recepció UDP local no es pot iniciar",
+      "description": "La integració no ha pogut obrir els ports UDP locals {ports}. És possible que un altre programa ja els estigui utilitzant. La recepció local necessita que les difusions de les unitats arribin a Home Assistant: Home Assistant OS i Supervised funcionen directament, un contenidor Docker necessita network_mode: host, i les unitats d'una altra VLAN necessiten una interfície de Home Assistant en aquesta VLAN (a Home Assistant OS: ha network vlan) o un repetidor de difusió; les regles del tallafoc no reenvien les difusions. Posa l'opció en Desactivat o Automàtic si no vols dades locals. Les dades del núvol continuen funcionant."
+    },
+    "local_udp_no_frames": {
+      "title": "No s'ha rebut cap difusió local",
+      "description": "La recepció UDP local està activada i escolta als ports {ports}, però fa diversos minuts que no arriba cap difusió de les teves unitats. La recepció local necessita que les difusions arribin a Home Assistant: Home Assistant OS i Supervised funcionen directament, un contenidor Docker necessita network_mode: host, i les unitats d'una altra VLAN necessiten una interfície de Home Assistant en aquesta VLAN (a Home Assistant OS: ha network vlan) o un repetidor de difusió; les regles del tallafoc no reenvien les difusions. Aquest problema desapareix per si sol tan bon punt arriben trames. Les dades del núvol continuen funcionant."
+    }
+  }
+}
