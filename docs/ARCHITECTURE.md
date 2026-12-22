@@ -102,11 +102,19 @@ no temperature or humidity.
 | Source | Fresh | Stale | Gone |
 |---|---|---|---|
 | UDP | last frame < 3 heartbeats (~81 s) | 3 heartbeats missed | 5 min or more |
-| Cloud | last good poll < 150 s and device not failed | older, device failed or no status | no poll for 150 s |
+| Cloud | last good poll < 150 s (or held, see below) and device not failed | older, device failed or no status | no poll for 150 s |
 | Expected | < 30 s (60 s for commands) | expired | - |
 
 One timer per hub (`evaluate()`, every 10 s) ages the sources; there are no
 per-entity timers.
+
+While a failed poll is tolerated (fewer failed polls in a row than the option
+**Failed polls before unavailable**), the coordinator holds the cloud values in
+the hub until the next poll is due plus 60 s (`hold_cloud`), so that the
+entities that read the hub keep their values as long as the other entities. The
+failure beyond the threshold and every successful poll end the hold. When the
+cloud answers but every unit is offline, `cloud_answered()` keeps the account's
+cloud reachable sensor on.
 
 ### Selection rules
 
@@ -155,7 +163,7 @@ for example a cloud outage while UDP still flows) or `offline`.
   in `_unrecorded_attributes`.
 - Hub-backed entities (`AmbientikaHubEntity`, `entity.py`) subscribe with
   `hub.subscribe()` and write state only from the callback, never from
-  coordinator updates. Volatile entities add a 60 s timer.
+  coordinator updates.
 - The cloud health (`CloudHealth`) is shown by entities of a separate
   account-level service device (identifier `cloud_<entry id>`).
 
@@ -166,8 +174,8 @@ for example a cloud outage while UDP still flows) or `offline`.
   `hub.evaluate()`.
 - The coordinator feeds the hub after every successful poll, also an unchanged
   one (`update_cloud`, with offline devices counted as failed) and passes the
-  `CloudHealth` built from the request metrics. A failed poll only updates the
-  health.
+  `CloudHealth` built from the request metrics. A failed poll updates the
+  health and, while it is tolerated, holds the cloud values (see Freshness).
 - Commands: `_async_execute_write` calls `hub.set_expected()` (60 s) before the
   request and `clear_expected()` when the cloud rejects it. Controls keep
   reading the coordinator data (cloud plus written values), never UDP.
