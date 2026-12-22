@@ -208,7 +208,7 @@ number.
   `operating` (fan moving air, default) or `on_time` (powered on). Which basis the
   device counts is not documented; `filter_alarm_hours` shows the hours at which
   the device actually switched to Bad so the user can verify.
-* Reset: detected on the transition Medium/Bad to Good, or by `reset_filter()`.
+* Reset: detected on the transition Medium/Bad to Good, or by `reset_filter()` once the unit confirms the reset (an unconfirmed reset keeps the counters).
 * `filter_remaining_hours = max(0, 3000 - filter_hours)`, 0 when Bad.
 * `filter_alarm_predicted = now + remaining / usage rate`. The usage rate is the
   operating share of the last 7 days (daily buckets, up to 14 days kept) over

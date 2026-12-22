@@ -492,10 +492,14 @@ async def test_idle_frame_confirms_switching_off(hass: HomeAssistant, cloud) -> 
 async def test_filter_reset_resets_the_engine_too(
     hass: HomeAssistant, houses_payload, status_payload
 ) -> None:
-    """The reset button restarts the filter counters of the engine."""
+    """The reset button restarts the filter counters once the unit confirms it."""
     status_payload["filtersStatus"] = "Bad"
     api = mock_api(houses_payload, status_payload)
-    api.async_reset_filter = AsyncMock()
+
+    async def reset(*_args: Any, **_kwargs: Any) -> None:
+        status_payload["filtersStatus"] = "Good"
+
+    api.async_reset_filter = AsyncMock(side_effect=reset)
     with patch_session(api), fake_listeners():
         entry = await setup_entry(hass)
         analytics = entry.runtime_data.analytics
@@ -509,6 +513,21 @@ async def test_filter_reset_resets_the_engine_too(
         assert after["filter_reset"] is not None
         assert after["filter_s"] < 5.0
         assert entity_id(hass, "sensor", f"{MASTER}_filter_last_reset")
+
+
+async def test_an_unconfirmed_filter_reset_keeps_the_counters(
+    hass: HomeAssistant, houses_payload, status_payload
+) -> None:
+    """A reset the unit does not show keeps the filter counters running."""
+    status_payload["filtersStatus"] = "Bad"
+    api = mock_api(houses_payload, status_payload)
+    api.async_reset_filter = AsyncMock()  # accepted, but the status stays Bad
+    with patch_session(api), fake_listeners():
+        entry = await setup_entry(hass)
+        await entry.runtime_data.coordinator.async_reset_filter(MASTER)
+        await hass.async_block_till_done()
+        engine = entry.runtime_data.analytics.engine
+        assert engine.export_state()["devices"][MASTER]["filter_reset"] is None
 
 
 async def test_failed_filter_reset_leaves_the_engine_alone(

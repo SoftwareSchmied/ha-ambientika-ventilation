@@ -2099,8 +2099,6 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             self._write_failed_at.pop(serial, None)
             generation = self._mark_command(serial)
             self._set_filter_reset_status(serial, "running")
-            if self.command_observer is not None and not slave:
-                self.command_observer.filter_reset(serial)
 
         self._filter_reset_tasks[serial] = (
             self.config_entry.async_create_background_task(
@@ -2160,6 +2158,10 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
         if matched and latest is not None:
             self.filter_acks.discard(serial, "the unit's own counter cleared")
             self._set_filter_reset_status(serial, "confirmed")
+            if self.command_observer is not None and not slave:
+                # The derived filter counters restart with the confirmation, not
+                # with the accepted request: an unconfirmed reset keeps them.
+                self.command_observer.filter_reset(serial)
         elif slave:
             self._record_slave_maintenance(
                 serial, latest.filter_status if latest is not None else reported
