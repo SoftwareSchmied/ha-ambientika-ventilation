@@ -18,7 +18,8 @@ and keeps the options of the others.
 Sources (use either or both): one or more sensors in Bq/m³ (the highest value
 counts; pCi/L is converted) and/or a binary entity that is on while a radon
 alarm is active. Protection starts at the threshold (default 300 Bq/m³, 50 to
-1000) and ends when the value is below threshold minus hysteresis (default 50).
+1000) and ends when the value is below threshold minus hysteresis (default 50); with
+a hysteresis of 0 it ends only when the value falls below the threshold.
 Either source keeps the protection on. While it is active every controllable
 unit (masters and Gemini units; slaves follow their master) runs **Intake** at
 the chosen fan speed (low, medium or high). Afterwards each unit gets back the
@@ -30,8 +31,7 @@ meter counts as disconnected after the meter timeout (default 30 minutes; 0 =
 as soon as it is unavailable). A lost meter never ends an alarm by itself.
 The hysteresis must be smaller than the threshold. A source that keeps its
 value but never reports it again also counts as disconnected after the meter
-timeout; a state report of an unchanged value keeps it connected. Humidity
-values outside 0 to 100 % are treated like an unavailable source.
+timeout; a state report of an unchanged value keeps it connected.
 
 ## Dew-point control
 
@@ -43,7 +43,9 @@ Choose exactly one source:
 - **four sensors** (indoor and outdoor temperature and humidity): ventilation
   is blocked when the outdoor dew point is at or above the indoor dew point
   minus the margin (default 1.0 °C) and released when it is at or below that
-  value minus the hysteresis (default 0.5 °C).
+  value minus the hysteresis (default 0.5 °C). A humidity outside 0 to 100 % is
+  not usable: the sensor counts like an unavailable source, so the source
+  timeout and the lost-source action apply.
 
 While blocked, the selected units (all by default) are switched **Off**, with
 fan speed and humidity level kept; afterwards they get their baseline back.

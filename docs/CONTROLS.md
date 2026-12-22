@@ -52,7 +52,9 @@ deliberate superset: the unit reports Medium for a while before the controls
 lock at Bad, and people who clean the filter early would otherwise have to wait
 until their unit blocks its controls. The reset sends the same command as the
 app and is verified by reading the status back. Nothing changes for Bad: the
-controls stay locked until the filter status is reset.
+controls stay locked until the filter status is reset. The derived filter
+counters (`filter_hours` and the values built on it) restart only after the
+unit confirms the reset; if the status does not change, they keep counting.
 
 ## Filter reset of slaves
 

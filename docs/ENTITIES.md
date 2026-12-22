@@ -142,7 +142,10 @@ The reset button (`<serial>_reset_filter`) is available when the filter status
 is Medium or Bad. The press returns once the reset is sent. In the background
 the unit is then read back up to three times, about 12 s apart; the status is
 shown as reported, never assumed to be Good. A second press while this runs is
-ignored.
+ignored. The button carries the attribute `reset_status` (idle, running,
+confirmed, unconfirmed, acknowledged), the same outcome as the diagnostic
+sensor above. The derived filter counters restart only after the unit confirms
+the reset, not when the cloud merely accepts the request.
 
 ### Filter reset of slaves
 
