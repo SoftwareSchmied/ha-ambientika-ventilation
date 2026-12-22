@@ -19,7 +19,13 @@ retry; commands and discovery retry with bounded exponential backoff and
 jitter. Requests are limited to three in parallel, with a separate lane for
 commands. Each request times out after 10 seconds. A failure of one optional
 resource or device retains its last good data and does not block other devices.
-Affected entities are marked unavailable until their next successful update. An
+A failed poll keeps the previous values: the entities become unavailable only
+after the configured number of failed polls in a row (option **Failed polls
+before unavailable**, default 3), and this holds for the values that come from
+the local and cloud merge (physical stage, power, running) as well. A unit that
+reports itself offline, or whose status cannot be read, is unavailable at once
+and recovers with its next successful update. The cloud reachable sensor stays on
+while the cloud answers, also when every unit is offline. An
 empty discovery answer for an account that had devices is treated as a cloud
 error and the known devices are kept. The integration uses its own connection
 pool that keeps connections open for two minutes, which avoids a new TLS

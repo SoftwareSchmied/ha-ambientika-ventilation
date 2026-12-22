@@ -99,7 +99,8 @@ Non-Gemini installations are controlled through the master of each ventilation z
 |---|---|
 | Ghost masters, cloud and local data | Tested on hardware |
 | Schedule writes (calendar and actions) | Not yet verified against a unit with an active schedule |
-| Rename, slave units (including the filter maintenance record) and Turbo writes | Not yet tested on hardware |
+| Rename of a device, a zone and a house | Tested on hardware |
+| Slave units (including the filter maintenance record) and Turbo writes | Not yet tested on hardware |
 | NeuraCell-X radon and dew-point protection | Not yet tested on hardware. It needs a radon sensor or NeuraCell-X hardware and is a convenience, never your only radon or moisture safeguard |
 
 Please report unexpected behaviour with the diagnostics download.

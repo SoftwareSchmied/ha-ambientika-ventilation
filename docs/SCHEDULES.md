@@ -76,16 +76,17 @@ data:
 
 The actions `ambientika_ventilation.rename_device`, `rename_zone` and
 `rename_house` rename the object in the Ambientika cloud, exactly like the
-official app does. They are **from the official app; validate on your
-installation.** Target any entity, device or area of a unit; the zone and house are
+official app does. They come from the official app and were tested on hardware
+(renaming a device, a zone and a house, each followed by renaming it back). Target any entity, device or area of a unit; the zone and house are
 the ones that unit belongs to. An area works when it leads to exactly one device,
 zone or house (several units of one zone are fine for `rename_zone`, but an area
 with two units cannot rename a device). One call renames one device, zone or house, and
 you give `name`. The name is trimmed, must not be empty and has at most 50
 characters. After a successful rename the name of the Home Assistant device
 follows (for devices and houses), unless you gave it your own name; your own
-name is never touched. The integration also runs an early discovery so the
-sensors that show house and zone names update soon.
+name is never touched. The integration also runs an early discovery. The name the cloud accepted is
+shown at once (also by the sensors that show device, zone and house names) and
+is kept until the cloud reports it, at most ten minutes.
 
 ```yaml
 action: ambientika_ventilation.rename_zone

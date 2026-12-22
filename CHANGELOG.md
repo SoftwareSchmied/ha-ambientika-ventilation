@@ -102,7 +102,7 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
   longer stay unknown for hours while a unit is off. When the live mean ends
   (about ten minutes after the ventilation stopped) the last mean is held for up
   to the hold time (12 hours, like `room_humidity`). While it is held the entity has the attributes `held`
-  (true) and `held_since` (when the mean was last live); both change only when a
+  (true) and `held_since` (when the mean was last live, ISO 8601); both change only when a
   unit stops or starts again. The held mean also survives a restart.
 - `comfort` (humidity comfort) is derived from the held humidity, consistent with
   `room_humidity`: it is no longer unknown while the unit is off. Whether the

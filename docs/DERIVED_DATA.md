@@ -119,7 +119,9 @@ Magnus formulas (Sonntag 1990), with `es = 6.112 hPa * exp(17.62 T / (243.12 + T
   mapping is inferred); mode Away uses a fixed 60 %.
 * `humidity_setpoint_distance` = RH - setpoint (positive: above setpoint).
 * `comfort`: RH < 30 too_dry, < 40 dry, 40 to 60 comfortable, up to 70 humid,
-  above too_humid. Only when the measurement is currently valid.
+  above too_humid. Taken from the held room humidity like `room_humidity`, so it
+  is not unknown while the unit is off; `measurement_context` tells whether the
+  reading is current.
 
 The temperature has a resolution of 1 C, so AH is uncertain by about +-0.6 g/m3.
 The raw sensors are never smoothed; the averages below are separate sensors.
@@ -133,8 +135,9 @@ continuously for `settle_s` = 300 s (5 minutes). The engine publishes
 `measurement_valid`, `measurement_context` (stopped, settling, exhaust, intake,
 reversing, running, unknown) and the held values `room_temperature` /
 `room_humidity` that only change on valid readings. All derivations (dew point,
-AH, distance, heat, drying potential) use the held values; they expire after
-12 h. The raw sensors stay unchanged and untouched.
+AH, distance, heat, drying potential) use the held values; temperature and
+humidity expire after 12 h each on their own, so a reading that stays invalid is
+not kept alive by the other. The raw sensors stay unchanged and untouched.
 
 The reversal pause also counts as ventilating, so a valid measurement is not
 interrupted every 70 s. Without UDP an idle unit that the cloud reports as
@@ -156,9 +159,12 @@ measurement) are a **time-weighted sliding mean of valid room readings**:
   (1 to 240 minutes, default 30), `w_i` the held seconds inside the window.
 * Unknown while the weight is below 120 s (or the window, if shorter), while
   fewer than two readings carry weight, and when the newest valid reading is
-  older than `max(600 s, 2 poll intervals)`. After the unit stops, the average
-  therefore stands for at most about ten minutes and then becomes unknown;
-  `room_temperature` / `room_humidity` keep the last valid value for 12 h.
+  older than `max(600 s, 2 poll intervals)`. When the live mean ends (about ten
+  minutes after the unit stopped), the last mean is held for up to the hold time
+  (12 h, like `room_humidity`) instead of turning unknown. While it is held the
+  entity has the attributes `held` (true) and `held_since` (ISO 8601 time the mean
+  was last live); both change only when a unit stops or starts again. The held
+  mean survives a restart.
 * Per unit, window and both hysteresis values can be overridden on the options
   page "Averaging per unit" (stored as `averaging_overrides` by serial); an
   empty field uses the global value.
@@ -213,7 +219,8 @@ number.
 * `filter_alarm_predicted = now + remaining / usage rate`. The usage rate is the
   operating share of the last 7 days (daily buckets, up to 14 days kept) over
   the tracked time (counted from local midnight of the first of the 7 days, or
-  from the start of tracking); needs at least 1 h of tracking and some usage.
+  from the start of tracking); needs at least 1 h of tracking and some usage. A
+  prediction that lies more than ten years ahead is not shown (unknown).
 * `filter_clean_due` = reset + 91 days, `filter_replace_due` = reset + 730 days
   (manual: clean every 3 months, replace after at most 2 years). Before a reset
   was seen, the start of tracking is used.
@@ -227,10 +234,12 @@ number.
 * `timed_exhaust_active`: mode TimedExpulsion and on. `timed_exhaust_ends` = first
   observation of the mode + 20 min (estimate; later than reality if the mode was
   already active when the integration started).
-* `smart_behaviour` (mode Smart only): `idle`, `heat_recovery`,
+* `smart_behaviour` (mode Smart): `idle`, `heat_recovery`,
   `night_heat_recovery`, `free_cooling`. Free cooling is detected by coupling `same`
   or by a constant direction for more than 150 s (two half cycles) in opposite
   coupling, which alternation would not allow. `free_cooling_active` follows.
+  While the unit is switched off the value is `idle`; in every other mode that is
+  not Smart it is unknown.
 * `damper_state` (estimate): opening for 40 s after start, then open; closing
   for 5 minutes after the stop (manual: "several minutes"), then closed.
 
@@ -238,7 +247,9 @@ number.
 
 `*_alarm_duration` (h, total), `*_alarm_today` (min, resets at local midnight),
 `*_alarm_current` (the start of the running episode, a timestamp; unknown while no alarm runs, so it writes one row per alarm) for the humidity and the night
-alarm.
+alarm. A running alarm keeps its start over a restart of Home Assistant when the
+restart took at most 15 minutes and the unit does not report the alarm as over;
+otherwise the alarm starts fresh with the first update.
 
 ### Commands (F18)
 
@@ -332,7 +343,11 @@ unit is online (for example no outdoor source).
 (seconds by key), `reversals`, `volume_m3`, `energy_kwh`, `recovered_kwh`,
 `loss_kwh`, alarm seconds (total and today), `today` (date), `filter_s`,
 `filter_status`, `filter_reset`, `tracking_since`, `filter_medium_s`,
-`filter_bad_s`, `usage` (date to seconds), `held` (temperature, humidity, `at`),
+`filter_bad_s`, `usage` (date to seconds), `held` (temperature, humidity and, per value, the time it was last valid; the
+common `at` is kept for the diagnostics and for older stores), `average` (the
+last mean and its time), `latency` (last, cloud, local, sum and count of the
+average), `alarm_starts` (start of a running humidity and night alarm and the
+save time),
 `timed_started` and `commands` counters. Per zone or house scope (`zone:<id>`,
 `house`, `house:<id>`): `totals` (`energy_kwh`, `volume_m3`, `recovered_kwh`),
 `seen`, and `members` (per unit the counters last seen as `base`, `away`, `gone`
@@ -454,7 +469,11 @@ configured), `room_volume`, `udp` (meaningful only with the local source).
 The counters (runtimes, energy, filter hours, command statistics) are kept in
 Home Assistant's `.storage` every five minutes and when the integration
 unloads, and continue after a restart. Time while Home Assistant was down is
-never credited.
+never credited. The counters of a unit are dropped only when its device leaves
+the device registry (the stale-device rule, or you removing it); a discovery
+answer that leaves the unit out, or an empty answer at startup, keeps them.
+The derived filter counters restart only after the unit confirms a filter reset,
+not when the cloud merely accepts the request.
 
 Options in the same dialog as above (**Configure**):
 
@@ -468,6 +487,8 @@ Options in the same dialog as above (**Configure**):
 | Failed polls before unavailable | 1 to 10 (default 3) | Failed cloud polls in a row after which the entities become unavailable; until then they keep their last values. A unit that reports itself offline is unavailable at once. |
 | Command merge window | 0 to 10000 ms (default 400) | Commands for one unit within this window are sent as one request; 0 sends each command alone. |
 | Create raw source variants | On, off | Enables the additional cloud and local variants. Switching it off disables again the variants the integration enabled; your own choices stay. |
+| Polling interval | 30 to 600 s (default 60) | How often the cloud status is polled; see [RELIABILITY.md](RELIABILITY.md). A hand-edited value that is not a usable number does not fail the setup; it is limited to one day at most. |
+| Average window, humidity average hysteresis, temperature average hysteresis | 1 to 240 min (default 30), 0 to 10 %, 0 to 5 K (default 0) | Global values of the averages; see "Averaged temperature and humidity". |
 | Averaging per unit (own menu entry) | Window 1 to 240 min, humidity hysteresis 0 to 10 %, temperature hysteresis 0 to 5 K, one page per unit | Overrides the global averaging values for that unit. An empty field uses the global value. |
 | Room volumes (second step) | m³ per unit, listed by unit name | Enables the air change rate of that unit. Leave a unit empty to skip it. |
 

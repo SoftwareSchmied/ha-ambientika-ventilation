@@ -31,9 +31,9 @@ separate architecture and is not part of this cloud integration.
 | `POST /Schedule/{deviceId}/timeslots` | object `TimeSlot` | Create one weekly slot | Write | On demand + schedule re-read | Calendar, actions | Enabled |
 | `PUT /Schedule/{deviceId}/timeslots/{id}` | object `TimeSlot` | Replace one slot | Write | On demand + schedule re-read | Calendar, actions | Enabled |
 | `DELETE /Schedule/{deviceId}/timeslots/{id}` | none | Delete one slot | Write | On demand + schedule re-read | Calendar, actions | Enabled |
-| `POST /house/rename-house` | `{houseId, newName}` | Rename a house (**from the official app; validate on your installation**) | Write | On demand + early discovery | Action `rename_house` | Enabled |
-| `POST /house/rename-zone` | `{zoneId, newName}` | Rename a zone (**from the official app; validate on your installation**) | Write | On demand + early discovery | Action `rename_zone` | Enabled |
-| `POST /house/rename-device` | `{deviceId, newName}` | Rename a device (**from the official app; validate on your installation**) | Write | On demand + early discovery | Action `rename_device` | Enabled |
+| `POST /house/rename-house` | `{houseId, newName}` | Rename a house (from the official app; tested on hardware) | Write | On demand + early discovery | Action `rename_house` | Enabled |
+| `POST /house/rename-zone` | `{zoneId, newName}` | Rename a zone (from the official app; tested on hardware) | Write | On demand + early discovery | Action `rename_zone` | Enabled |
+| `POST /house/rename-device` | `{deviceId, newName}` | Rename a device (from the official app; tested on hardware) | Write | On demand + early discovery | Action `rename_device` | Enabled |
 | `/Users/feature-flags` | booleans | Server features (`turboMode`, `weeklyScheduler`, ...); a missing `turboMode` counts as off; the last successful read is stored | Read | Start + 6 h | Diagnostics, Turbo | N/A |
 | `/Users/refresh-token` | token | JWT expiry | Read | Before expiry | Internal | N/A |
 
