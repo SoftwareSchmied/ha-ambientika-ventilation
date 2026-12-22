@@ -120,12 +120,6 @@ def test_room_values_are_held_for_twelve_hours_then_unknown() -> None:
         assert derived.values[key] is None, key
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-ANALYTICS-03: one shared timestamp keeps a stale humidity (or "
-    "temperature) alive while the other reading keeps arriving "
-    "(analytics.py _validity: held_at is set for either reading)",
-)
 def test_a_humidity_that_stays_invalid_expires_after_twelve_hours() -> None:
     clock = WallClock()
     engine = AnalyticsEngine()
@@ -140,10 +134,6 @@ def test_a_humidity_that_stays_invalid_expires_after_twelve_hours() -> None:
     assert derived.values["dew_point"] is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-ANALYTICS-03: same shared timestamp for the temperature",
-)
 def test_a_temperature_that_stays_invalid_expires_after_twelve_hours() -> None:
     clock = WallClock()
     engine = AnalyticsEngine()

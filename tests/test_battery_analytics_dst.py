@@ -25,26 +25,15 @@ def _alarm_since(start_utc: datetime, hours: float) -> tuple[datetime, datetime]
     return reported, start_utc
 
 
-BUG = pytest.mark.xfail(
-    strict=True,
-    reason="BUG-ANALYTICS-04: *_alarm_current is computed with wall-clock "
-    "arithmetic (analytics.py _started/_alarms: wall - timedelta) and is an "
-    "hour off when a DST change happened during the alarm",
-)
-
-
 @pytest.mark.parametrize(
     ("start", "hours"),
     [
         pytest.param(datetime(2026, 3, 28, 22, 0, tzinfo=UTC), 1.5, id="before_spring"),
-        pytest.param(
-            datetime(2026, 3, 29, 0, 30, tzinfo=UTC), 3.0, id="across_spring", marks=BUG
-        ),
+        pytest.param(datetime(2026, 3, 29, 0, 30, tzinfo=UTC), 3.0, id="across_spring"),
         pytest.param(
             datetime(2026, 10, 24, 22, 30, tzinfo=UTC),
             3.0,
             id="across_autumn",
-            marks=BUG,
         ),
         pytest.param(datetime(2026, 11, 10, 22, 0, tzinfo=UTC), 3.0, id="ordinary"),
     ],

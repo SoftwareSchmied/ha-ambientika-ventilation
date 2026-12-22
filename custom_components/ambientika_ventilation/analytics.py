@@ -55,6 +55,8 @@ from .weather_input import (
 )
 
 ALARM_RESTORE_GAP_S: Final = 900.0
+PREDICTION_MAX_S: Final = 10 * 365.25 * 86400.0
+"""A filter prediction further away than this is not shown."""
 """A running alarm keeps its start over a restart shorter than this."""
 STATE_VERSION: Final = 2
 """Store format. 2 added the scope totals; version 1 is still read (the totals
@@ -227,7 +229,7 @@ def _number(value: Any) -> float | None:
         return None
     try:
         number = float(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
     return number if math.isfinite(number) else None
 
@@ -390,6 +392,8 @@ class _Device:
     held_temperature: float | None = None
     held_humidity: float | None = None
     held_at: datetime | None = None
+    held_temperature_at: datetime | None = None
+    held_humidity_at: datetime | None = None
     avg_temperature: WindowMean = field(default_factory=WindowMean)
     avg_humidity: WindowMean = field(default_factory=WindowMean)
     avg_last: dict[str, tuple[float, datetime]] = field(default_factory=dict)
@@ -560,12 +564,26 @@ class _Gate:
 
 
 def _dt(raw: Any) -> datetime | None:
+    """Return a stored time, None for anything that is not a plausible aware time."""
     if not isinstance(raw, str):
         return None
     try:
-        return datetime.fromisoformat(raw)
+        value = datetime.fromisoformat(raw)
     except ValueError:
         return None
+    if value.tzinfo is None or not 2000 <= value.year <= 2200:
+        return None
+    return value
+
+
+def _elapsed(later: datetime, earlier: datetime) -> float:
+    """Return the seconds between two times, as real time across a clock change."""
+    return (later.astimezone(UTC) - earlier.astimezone(UTC)).total_seconds()
+
+
+def _before(wall: datetime, seconds: float) -> datetime:
+    """Return the time ``seconds`` before ``wall``, in real time over clock changes."""
+    return (wall.astimezone(UTC) - timedelta(seconds=seconds)).astimezone(wall.tzinfo)
 
 
 def _fl(raw: Any) -> float:
@@ -814,6 +832,8 @@ class AnalyticsEngine:
                     "temperature": dev.held_temperature,
                     "humidity": dev.held_humidity,
                     "at": _iso(dev.held_at),
+                    "temperature_at": _iso(dev.held_temperature_at),
+                    "humidity_at": _iso(dev.held_humidity_at),
                 },
                 "average": {
                     name: {"value": value, "at": _iso(at)}
@@ -933,6 +953,13 @@ class AnalyticsEngine:
             dev.held_temperature = _number(held.get("temperature"))
             dev.held_humidity = _number(held.get("humidity"))
             dev.held_at = _dt(held.get("at"))
+            # Stores before the separate times: both values share the one time.
+            dev.held_temperature_at = _dt(held.get("temperature_at")) or (
+                dev.held_at if dev.held_temperature is not None else None
+            )
+            dev.held_humidity_at = _dt(held.get("humidity_at")) or (
+                dev.held_at if dev.held_humidity is not None else None
+            )
         average = stored.get("average")
         if isinstance(average, Mapping):
             # Absent in stores written before: the means start unknown.
@@ -1012,7 +1039,8 @@ class AnalyticsEngine:
                 dev.stage_s[moment.stage] = dev.stage_s.get(moment.stage, 0.0) + dt
         if moment.power_on:
             dev.on_s += dt
-        if moment.mode:
+        if moment.mode and (moment.mode in dev.mode_s or len(dev.mode_s) < 32):
+            # (bounded: an unknown mode string must not grow the store without end)
             dev.mode_s[moment.mode] = dev.mode_s.get(moment.mode, 0.0) + dt
         if moment.direction:
             dev.direction_s[moment.direction] = (
@@ -1098,17 +1126,25 @@ class AnalyticsEngine:
         if valid:
             if psy.plausible(snap.temperature, 0.0):
                 dev.held_temperature = snap.temperature
+                dev.held_temperature_at = wall
             if psy.plausible(0.0, snap.humidity):
                 dev.held_humidity = snap.humidity
+                dev.held_humidity_at = wall
             dev.held_at = wall
         return settled, valid
 
     def _held(self, dev: _Device, wall: datetime) -> tuple[float | None, float | None]:
-        if dev.held_at is None:
-            return None, None
-        if (wall - dev.held_at).total_seconds() > self.config.hold_max_age_s:
-            return None, None
-        return dev.held_temperature, dev.held_humidity
+        max_age = self.config.hold_max_age_s
+
+        def fresh(at: datetime | None) -> bool:
+            return at is not None and _elapsed(wall, at) <= max_age
+
+        # Each value ages on its own: one that stays invalid ends after the
+        # hold time even while the other one is still read.
+        return (
+            dev.held_temperature if fresh(dev.held_temperature_at) else None,
+            dev.held_humidity if fresh(dev.held_humidity_at) else None,
+        )
 
     def _events(self, dev: _Device, snap: Snapshot, now: float, wall: datetime) -> None:
         status = snap.filter_status
@@ -1142,7 +1178,7 @@ class AnalyticsEngine:
     def _started(since: float | None, now: float, wall: datetime) -> datetime | None:
         if since is None:
             return None
-        return wall - timedelta(seconds=max(now - since, 0.0))
+        return _before(wall, max(now - since, 0.0))
 
     def _restore_alarms(
         self, dev: _Device, snap: Snapshot, now: float, wall: datetime
@@ -1159,7 +1195,7 @@ class AnalyticsEngine:
         humidity, night, saved = restore
         if saved is None:
             return
-        gap = (wall - saved).total_seconds()
+        gap = _elapsed(wall, saved)
         if not 0 <= gap <= ALARM_RESTORE_GAP_S:
             return
         for start, active, since in (
@@ -1167,7 +1203,7 @@ class AnalyticsEngine:
             (night, snap.night_alarm, "night_alarm_since"),
         ):
             if start is not None and active is not False:
-                setattr(dev, since, now - max((wall - start).total_seconds(), 0.0))
+                setattr(dev, since, now - max(_elapsed(wall, start), 0.0))
                 if active is None:
                     dev.alarm_unconfirmed[since] = now + ALARM_RESTORE_GAP_S
 
@@ -1470,7 +1506,7 @@ class AnalyticsEngine:
         if last is None:
             return None, None
         value, at = last
-        if (wall - at).total_seconds() > self.config.hold_max_age_s:
+        if _elapsed(wall, at) > self.config.hold_max_age_s:
             return None, None
         return value, at
 
@@ -1530,10 +1566,16 @@ class AnalyticsEngine:
             dev.tracking_since,
             datetime.combine(first, time.min, tzinfo=wall.tzinfo),
         )
-        covered = (wall - start).total_seconds()
+        covered = _elapsed(wall, start)
         if covered < 3600.0 or used <= 0:
             return None
-        return wall + timedelta(seconds=remaining_s / (used / covered))
+        try:
+            seconds = remaining_s / (used / covered)
+            if not math.isfinite(seconds) or seconds > PREDICTION_MAX_S:
+                return None
+            return wall + timedelta(seconds=seconds)
+        except OverflowError:
+            return None
 
     def _automatics(
         self,
@@ -1631,7 +1673,7 @@ class AnalyticsEngine:
             # running duration would change every minute.
             if since is None:
                 return None
-            return wall - timedelta(seconds=max(now - since, 0.0))
+            return _before(wall, max(now - since, 0.0))
 
         return {
             "humidity_alarm_duration": dev.humidity_alarm_s / 3600.0,

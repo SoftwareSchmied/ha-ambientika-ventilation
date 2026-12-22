@@ -241,34 +241,12 @@ def _with_field(path: tuple[str, ...], value: Any) -> dict[str, Any]:
     return data
 
 
-BAD_TIMESTAMP_BUG = {
-    (("filter_reset",), FAR_FUTURE),
-    (("tracking_since",), NAIVE),
-    (("tracking_since",), FAR_FUTURE),
-    (("held", "at"), NAIVE),
-    (("alarm_starts", "saved_at"), NAIVE),
-    (("average", "temperature", "at"), NAIVE),
-}
-"""Cases that raise today (analytics.py lines 1107, 1159, 1452, 1486, 1508)."""
-
-
 def _timestamp_params() -> list[Any]:
-    params = []
-    for path in TIME_FIELDS:
-        for name, value in (("naive", NAIVE), ("far_future", FAR_FUTURE)):
-            marks = []
-            if (path, value) in BAD_TIMESTAMP_BUG:
-                marks.append(
-                    pytest.mark.xfail(
-                        strict=True,
-                        reason="BUG-ANALYTICS-02: a bad timestamp in the store "
-                        "makes every update of the unit raise",
-                    )
-                )
-            params.append(
-                pytest.param(path, value, marks=marks, id=f"{'.'.join(path)}-{name}")
-            )
-    return params
+    return [
+        pytest.param(path, value, id=f"{'.'.join(path)}-{name}")
+        for path in TIME_FIELDS
+        for name, value in (("naive", NAIVE), ("far_future", FAR_FUTURE))
+    ]
 
 
 @pytest.mark.parametrize(("path", "value"), _timestamp_params())
@@ -284,11 +262,6 @@ def test_store_with_a_bad_timestamp_does_not_break_updates(
         clock.advance(60)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-ANALYTICS-02: an integer too large for a float in the store "
-    "raises OverflowError on import (analytics.py _number)",
-)
 def test_store_with_a_huge_integer_is_ignored() -> None:
     data = json.loads(
         json.dumps(STORE_BETA2).replace('"on_s": ', '"on_s": ' + "9" * 400 + ', "x": ')

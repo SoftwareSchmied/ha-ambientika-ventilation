@@ -143,7 +143,7 @@ def room_volumes(entry: ConfigEntry[Any]) -> dict[str, float]:
         for serial, raw in stored.items():
             try:
                 volume = float(raw)
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 continue
             if 0 < volume <= MAX_ROOM_VOLUME:
                 volumes[str(serial)] = volume
@@ -231,7 +231,7 @@ def _bounded(raw: object, low: float, high: float, default: float) -> float:
     """Return an option number clamped to its range (default if unusable)."""
     try:
         number = float(raw)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return float(default)
     if number != number:
         return float(default)
@@ -297,6 +297,7 @@ class AmbientikaAnalytics:
         self._pending: dict[str, dict[int, _Pending]] = {}
         self._active = False
         self._unit_running: dict[str, bool] = {}
+        self._unit_failing: set[str] = set()
         self._tick_day: date | None = None
         self._save_pending = False
         self._poll_refreshed = False
@@ -607,27 +608,44 @@ class AmbientikaAnalytics:
             self._active = False
         stopped = False
         for unit in units.values():
-            snapshot = self._snapshot(unit)
-            running = bool(snapshot.power or snapshot.running)
-            if snapshot.power is None and snapshot.running is None:
-                # No statement at all (status lost): the unit has not been
-                # seen stopping, so this is no reason to write the held back
-                # values around the 5 minute throttle.
-                self._unit_running.setdefault(unit.serial, False)
-            else:
-                stopped = stopped or (
-                    self._unit_running.get(unit.serial, False) and not running
-                )
-                self._unit_running[unit.serial] = running
-            self._active = self._active or running
-            derived = self.engine.update(unit.serial, snapshot, now, wall, outdoor)
-            self._publish(unit.serial, derived.values, derived.changed)
+            try:
+                just_stopped = self._update_unit(unit, now, wall, outdoor)
+            except Exception:
+                # One unit must never stop the others or the zone and house sums.
+                if unit.serial in self._unit_failing:
+                    _LOGGER.debug("Derived data of a unit failed again", exc_info=True)
+                else:
+                    self._unit_failing.add(unit.serial)
+                    _LOGGER.exception("Derived data update of a unit failed")
+                continue
+            self._unit_failing.discard(unit.serial)
+            stopped = stopped or just_stopped
         self._publish_totals(units, now)
         self._publish_availability()
         if stopped:
             self._flush(now, force=True)  # the shown counters are exact at a stop
         self.updates += 1
         self._schedule_save()
+
+    def _update_unit(
+        self, unit: _Unit, now: float, wall: datetime, outdoor: Any
+    ) -> bool:
+        """Update one unit and return whether it was just seen stopping."""
+        snapshot = self._snapshot(unit)
+        running = bool(snapshot.power or snapshot.running)
+        stopped = False
+        if snapshot.power is None and snapshot.running is None:
+            # No statement at all (status lost): the unit has not been seen
+            # stopping, so this is no reason to write the held back values
+            # around the 5 minute throttle.
+            self._unit_running.setdefault(unit.serial, False)
+        else:
+            stopped = self._unit_running.get(unit.serial, False) and not running
+            self._unit_running[unit.serial] = running
+        self._active = self._active or running
+        derived = self.engine.update(unit.serial, snapshot, now, wall, outdoor)
+        self._publish(unit.serial, derived.values, derived.changed)
+        return stopped
 
     def _publish_totals(self, units: Mapping[str, _Unit], now: float) -> None:
         outdoor = self.weather.current(now)

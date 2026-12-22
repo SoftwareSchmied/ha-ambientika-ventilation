@@ -11,11 +11,6 @@ from .analytics_helpers import snap
 from .battery_analytics_helpers import WallClock
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-ANALYTICS-01: filter_alarm_predicted overflows for a unit that "
-    "ran only a few seconds in the usage window (analytics.py _predict)",
-)
 def test_prediction_survives_a_barely_used_unit() -> None:
     """A unit that ran for 1 s in a week must not break the whole update."""
     clock = WallClock()

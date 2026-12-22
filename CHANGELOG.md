@@ -177,6 +177,17 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
   setup; it is limited to the allowed range.
 - An automatic detection of local reception that finishes while the entry
   unloads can no longer start the listeners again.
+- The predicted filter alarm no longer fails for a unit that ran only a few
+  seconds in the last week (a prediction beyond ten years is not shown), and an
+  error while updating one unit's derived values no longer stops the other
+  units and the zone and house totals; it is logged once per unit.
+- Damaged values in the stored counters or in the options (times without an
+  offset or far outside any real date, numbers too large to use) are ignored
+  instead of stopping the updates or the setup.
+- The held room temperature and humidity expire after the hold time each on
+  their own; a reading that stays invalid is no longer kept alive by the other.
+- The start of a night or humidity alarm that spans a change between summer and
+  winter time is correct (it was one hour off).
 
 ## [1.0.0-beta.2] - 2026-12-20
 

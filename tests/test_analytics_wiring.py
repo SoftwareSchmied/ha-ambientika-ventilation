@@ -617,7 +617,10 @@ async def test_a_failing_update_is_logged_once_and_spares_the_listeners(
         for _ in range(20):
             analytics.refresh()
             analytics._on_coordinator()
-    errors = [r for r in caplog.records if "Derived data update failed" in r.message]
-    assert len([r for r in errors if r.levelname == "ERROR"]) == 1
+    errors = [
+        r for r in caplog.records if "Derived data update of a unit failed" in r.message
+    ]
+    # once per unit, not once per update
+    assert len([r for r in errors if r.levelname == "ERROR"]) == len(analytics.units())
     analytics.refresh()
-    assert analytics._refresh_failing is False
+    assert not analytics._unit_failing

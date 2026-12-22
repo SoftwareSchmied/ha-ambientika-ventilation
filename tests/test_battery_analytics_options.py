@@ -119,11 +119,6 @@ def test_any_stored_option_gives_a_valid_engine_configuration(seed: int) -> None
         assert averaging_overrides(entry) == config.averaging
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-ANALYTICS-02: an integer too large for a float in the stored "
-    "options raises OverflowError (analytics_manager.py _bounded, room_volumes)",
-)
 @pytest.mark.parametrize(
     "key", [CONF_AVERAGE_WINDOW_MIN, CONF_SCAN_INTERVAL, CONF_ROOM_VOLUMES]
 )

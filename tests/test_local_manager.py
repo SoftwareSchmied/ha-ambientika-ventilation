@@ -211,9 +211,7 @@ async def test_a_probe_finishing_after_the_stop_does_not_restart_reception(
             return {1: [object()]}
 
         probe.side_effect = slow
-        manager, _hub, _clock, _coordinator, _entry = build(
-            hass, {"local_udp": "auto"}
-        )
+        manager, _hub, _clock, _coordinator, _entry = build(hass, {"local_udp": "auto"})
         await manager.async_start()
         await hass.async_block_till_done()
         await manager.async_stop()
