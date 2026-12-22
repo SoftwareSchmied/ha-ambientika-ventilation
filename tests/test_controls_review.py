@@ -147,3 +147,9 @@ async def test_editing_a_slot_title_does_not_resend_a_speed_the_cloud_never_take
     kwargs = coordinator.async_update_time_slot.await_args.kwargs
     assert "fan_speed" not in kwargs
     assert kwargs["operating_mode"] == "Intake"
+
+
+def test_turn_on_from_the_retired_turbo_mode_falls_back_like_off() -> None:
+    """The report-only Turbo mode is no target: the last user mode comes back."""
+    assert turn_on_mode("Turbo", "Intake", "Diamond") == "Intake"
+    assert turn_on_mode("Turbo", None, "Diamond") == "ManualHeatRecovery"
