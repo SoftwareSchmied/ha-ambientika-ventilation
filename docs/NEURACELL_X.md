@@ -28,6 +28,10 @@ A radon meter that comes back from unavailable and reports 0 within three
 minutes is ignored, because such meters report 0 until they have measured. A
 meter counts as disconnected after the meter timeout (default 30 minutes; 0 =
 as soon as it is unavailable). A lost meter never ends an alarm by itself.
+The hysteresis must be smaller than the threshold. A source that keeps its
+value but never reports it again also counts as disconnected after the meter
+timeout; a state report of an unchanged value keeps it connected. Humidity
+values outside 0 to 100 % are treated like an unavailable source.
 
 ## Dew-point control
 
@@ -80,7 +84,9 @@ block is released, or radon protection takes over.
   `.storage` (`ambientika_ventilation.neuracell.<entry id>`) and removed with the
   entry. After a start, stored baselines wait 90 seconds so the sources can
   report; a unit that someone changed while Home Assistant was down keeps its
-  new state. The protection inputs themselves are not stored.
+  new state. The protection inputs themselves are not stored, so a source that has
+  not reported 90 seconds after a start counts as lost and the lost-source
+  action applies until it reports.
 - **Not supported:** reading a radon meter or dew-point controller as a device
   from the Ambientika cloud. The integration only knows ventilation units, so
   such devices cannot be selected; use the Home Assistant entities of the meter.

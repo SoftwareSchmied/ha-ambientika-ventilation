@@ -569,7 +569,7 @@ async def test_radon_page_limits_and_saving_of_edge_values(
     hass: HomeAssistant, cloud: Cloud, clock: Clock
 ) -> None:
     entry = await start(hass, clock)
-    for threshold, hysteresis in ((50, 0), (1000, 500), (300, 50), (51, 499)):
+    for threshold, hysteresis in ((50, 0), (1000, 500), (300, 50), (51, 50)):
         result = await open_page(hass, entry.entry_id, "radon")
         assert result["type"] is FlowResultType.FORM
         done = await hass.config_entries.options.async_configure(
@@ -602,6 +602,27 @@ async def test_radon_page_limits_and_saving_of_edge_values(
         with pytest.raises(InvalidData):
             await hass.config_entries.options.async_configure(result["flow_id"], bad)
         hass.config_entries.options.async_abort(result["flow_id"])
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_radon_page_rejects_a_hysteresis_not_below_the_threshold(
+    hass: HomeAssistant, cloud: Cloud, clock: Clock
+) -> None:
+    entry = await start(hass, clock)
+    result = await open_page(hass, entry.entry_id, "radon")
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            "radon_entities": [RADON],
+            "radon_threshold": 100,
+            "radon_hysteresis": 100,
+            "radon_protection_fan": "high",
+            "radon_meter_timeout": 30,
+        },
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"radon_hysteresis": "radon_hysteresis_too_high"}
+    hass.config_entries.options.async_abort(result["flow_id"])
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 

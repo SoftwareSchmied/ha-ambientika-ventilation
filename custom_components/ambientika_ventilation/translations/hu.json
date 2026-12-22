@@ -1101,7 +1101,8 @@
     },
     "error": {
       "dewpoint_one_source": "Csak egy forrást válasszon: egy blokkoló entitást, egy vezérlő entitást vagy a négy érzékelőt.",
-      "dewpoint_four_sensors": "A négy érzékelő (beltéri és kültéri hőmérséklet és páratartalom) együtt szükséges."
+      "dewpoint_four_sensors": "A négy érzékelő (beltéri és kültéri hőmérséklet és páratartalom) együtt szükséges.",
+      "radon_hysteresis_too_high": "A hiszterézisnek kisebbnek kell lennie a riasztási küszöbértéknél."
     },
     "abort": {
       "no_units": "Ennek a fióknak nincsenek beállítható egységei",

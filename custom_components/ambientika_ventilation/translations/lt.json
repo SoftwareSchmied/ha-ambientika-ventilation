@@ -1101,7 +1101,8 @@
     },
     "error": {
       "dewpoint_one_source": "Pasirinkite tik vieną šaltinį: blokavimo esybę, valdiklio esybę arba keturis jutiklius.",
-      "dewpoint_four_sensors": "Keturių jutiklių (vidaus ir lauko temperatūros bei drėgmės) reikia kartu."
+      "dewpoint_four_sensors": "Keturių jutiklių (vidaus ir lauko temperatūros bei drėgmės) reikia kartu.",
+      "radon_hysteresis_too_high": "Histerezė turi būti mažesnė už aliarmo slenkstį."
     },
     "abort": {
       "no_units": "Ši paskyra neturi konfigūruotinų įrenginių",

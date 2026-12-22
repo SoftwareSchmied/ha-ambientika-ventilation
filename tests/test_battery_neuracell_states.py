@@ -262,11 +262,6 @@ def test_radon_starts_at_the_threshold_and_ends_at_threshold_minus_hysteresis() 
         assert c.radon_active is alarm, value
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-NEURACELL-02: with hysteresis 0 a reading exactly at the threshold "
-    "starts and ends the protection on every evaluation (neuracell.py:411/417)",
-)
 def test_no_flapping_at_exactly_the_threshold_with_zero_hysteresis() -> None:
     c = NeuraCellController(
         NeuraCellConfig(radon_sources=("R",), radon_threshold=300, radon_hysteresis=0),
@@ -451,11 +446,13 @@ def test_a_returning_meter_with_zero_is_ignored_for_three_minutes() -> None:
 # --- restore after a restart (docs: "Restore is confirmed by the next real status") ---
 
 
-def _loaded_hold_after_restart() -> tuple[NeuraCellController, UnitState]:
+def _loaded_hold_after_restart(
+    mode: str = "Auto",
+) -> tuple[NeuraCellController, UnitState]:
     config = NeuraCellConfig(radon_sources=("R",))
     first = NeuraCellController(config, 0.0)
     first.update_radon_value("R", 500.0, 1.0)
-    unit = UnitState(U, "Auto", "Medium", "Normal")
+    unit = UnitState(U, mode, "Medium", "Normal")
     for command in first.plan(1.0, {U: unit}):
         first.command_done(command, 1.0, ok=True)
     snapshot = first.snapshot(1_800_000_000.0)
@@ -465,12 +462,6 @@ def _loaded_hold_after_restart() -> tuple[NeuraCellController, UnitState]:
     return second, UnitState(U, "Intake", "Low", "Normal")
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-NEURACELL-01: a hold loaded from the store keeps from_disk after its "
-    "own restore command, so the next pass drops it as 'changed while Home "
-    "Assistant was down' (neuracell.py:631-639)",
-)
 def test_restore_after_a_restart_is_verified_and_repeated_like_any_other() -> None:
     controller, intake = _loaded_hold_after_restart()
     now = 10_200.0  # past the startup grace period
@@ -487,13 +478,9 @@ def test_restore_after_a_restart_is_verified_and_repeated_like_any_other() -> No
     assert again.kind == "restore"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-NEURACELL-01: a change made while a restore after a restart is "
-    "pending is reported as held but then dropped (neuracell.py:631-639)",
-)
 def test_a_change_during_a_pending_restore_after_a_restart_is_applied() -> None:
-    controller, intake = _loaded_hold_after_restart()
+    # A mode with a settable fan speed: in Auto the fan speed is not applicable.
+    controller, intake = _loaded_hold_after_restart("ManualHeatRecovery")
     now = 10_200.0
     [command] = controller.plan(now, {U: intake})
     controller.command_done(command, now, ok=True, confirmed=True)

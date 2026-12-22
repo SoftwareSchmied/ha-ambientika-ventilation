@@ -1101,7 +1101,8 @@
     },
     "error": {
       "dewpoint_one_source": "Vali ainult üks allikas: blokeerimisolem, regulaatori olem või neli andurit.",
-      "dewpoint_four_sensors": "Neli andurit (sise- ja välistemperatuur ning -niiskus) on vaja koos."
+      "dewpoint_four_sensors": "Neli andurit (sise- ja välistemperatuur ning -niiskus) on vaja koos.",
+      "radon_hysteresis_too_high": "Hüstereesi peab olema väiksem kui alarmiläviväärtus."
     },
     "abort": {
       "no_units": "Sellel kontol pole seadistatavaid seadmeid",

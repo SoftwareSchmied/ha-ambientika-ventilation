@@ -1101,7 +1101,8 @@
     },
     "error": {
       "dewpoint_one_source": "Kies slechts één bron: een blokkeerentiteit, een regelaar-entiteit of de vier sensoren.",
-      "dewpoint_four_sensors": "De vier sensoren (temperatuur en luchtvochtigheid binnen en buiten) zijn samen nodig."
+      "dewpoint_four_sensors": "De vier sensoren (temperatuur en luchtvochtigheid binnen en buiten) zijn samen nodig.",
+      "radon_hysteresis_too_high": "De hysterese moet kleiner zijn dan de alarmdrempel."
     },
     "abort": {
       "no_units": "Dit account heeft geen eenheden om te configureren",

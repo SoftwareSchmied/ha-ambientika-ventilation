@@ -347,15 +347,6 @@ def test_unreliable_units_never_break_the_invariants_and_end_restored(
 def _restart_seed(seed: int) -> Any:
     # Seeds that run into BUG-NEURACELL-01 (a hold loaded from the store keeps
     # from_disk after its own restore command); the fix turns them green.
-    if seed in {3022}:
-        return pytest.param(
-            seed,
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="BUG-NEURACELL-01: restore after a restart is dropped as "
-                "'changed while down' (neuracell.py:631-639)",
-            ),
-        )
     return seed
 
 

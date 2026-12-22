@@ -407,7 +407,10 @@ class NeuraCellController:
         level = self.radon_level
         if level is None:
             return
-        clear_at = max(0.0, cfg.radon_threshold - cfg.radon_hysteresis)
+        # A hysteresis of the threshold or more would never end the protection.
+        clear_at = cfg.radon_threshold - min(
+            cfg.radon_hysteresis, max(cfg.radon_threshold - 1, 0.0)
+        )
         if not self._flags.radon_value_alarm and level >= cfg.radon_threshold:
             LOGGER.warning(
                 "Radon %.0f Bq/m3 reached the threshold: protection on", level
@@ -415,7 +418,7 @@ class NeuraCellController:
             self._flags.radon_value_alarm = True
         elif (
             self._flags.radon_value_alarm
-            and level <= clear_at
+            and (level <= clear_at if cfg.radon_hysteresis > 0 else level < clear_at)
             and not self._source_missing(now)
         ):
             LOGGER.warning("Radon %.0f Bq/m3 is back to safe: protection off", level)
@@ -637,6 +640,7 @@ class NeuraCellController:
                 )
                 self._drop(serial)
                 return None
+        hold.from_disk = False
         if not hold.restoring:
             hold.restoring = True
             hold.attempts = 0

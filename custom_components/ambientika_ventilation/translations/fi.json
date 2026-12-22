@@ -1101,7 +1101,8 @@
     },
     "error": {
       "dewpoint_one_source": "Valitse vain yksi lähde: estoentiteetti, säädinentiteetti tai neljä anturia.",
-      "dewpoint_four_sensors": "Neljä anturia (sisä- ja ulkolämpötila sekä -kosteus) tarvitaan yhdessä."
+      "dewpoint_four_sensors": "Neljä anturia (sisä- ja ulkolämpötila sekä -kosteus) tarvitaan yhdessä.",
+      "radon_hysteresis_too_high": "Hystereesin on oltava pienempi kuin hälytysraja."
     },
     "abort": {
       "no_units": "Tilillä ei ole määritettäviä laitteita",

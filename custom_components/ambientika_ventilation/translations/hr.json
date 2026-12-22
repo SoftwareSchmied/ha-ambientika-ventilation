@@ -1101,7 +1101,8 @@
     },
     "error": {
       "dewpoint_one_source": "Odaberite samo jedan izvor: entitet blokade, entitet regulatora ili četiri senzora.",
-      "dewpoint_four_sensors": "Četiri senzora (unutarnja i vanjska temperatura i vlažnost) potrebna su zajedno."
+      "dewpoint_four_sensors": "Četiri senzora (unutarnja i vanjska temperatura i vlažnost) potrebna su zajedno.",
+      "radon_hysteresis_too_high": "Histereza mora biti manja od praga alarma."
     },
     "abort": {
       "no_units": "Ovaj račun nema jedinica za konfiguriranje",

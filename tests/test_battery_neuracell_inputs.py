@@ -154,11 +154,6 @@ def test_radon_units(text: str, unit: str | None, expected: float) -> None:
     assert read_radon(State("sensor.r", text, attributes)) == pytest.approx(expected)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-NEURACELL-03: a huge pCi/L reading overflows to inf in the "
-    "conversion and reaches the level sensor (neuracell_ha.py:231)",
-)
 def test_a_huge_picocurie_reading_never_becomes_infinite() -> None:
     value = read_radon(State("sensor.r", "1e308", {"unit_of_measurement": "pCi/L"}))
     assert value is None or math.isfinite(value)

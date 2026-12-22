@@ -695,11 +695,16 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Configure the radon protection (off while no source is set)."""
-        options = self.config_entry.options
+        options: Mapping[str, Any] = self.config_entry.options
+        errors: dict[str, str] = {}
         if user_input is not None:
-            return self._save_page(RADON_PAGE_KEYS, user_input)
+            errors = _radon_errors(user_input)
+            if not errors:
+                return self._save_page(RADON_PAGE_KEYS, user_input)
+            options = {**options, **user_input}
         return self.async_show_form(
             step_id="radon",
+            errors=errors,
             data_schema=vol.Schema(
                 {
                     vol.Optional(
@@ -879,6 +884,15 @@ def _fan_selector() -> SelectSelector:
             translation_key="protection_fan",
         )
     )
+
+
+def _radon_errors(user_input: dict[str, Any]) -> dict[str, str]:
+    """Return form errors: the hysteresis must stay below the threshold."""
+    threshold = user_input.get(CONF_RADON_THRESHOLD, DEFAULT_RADON_THRESHOLD)
+    hysteresis = user_input.get(CONF_RADON_HYSTERESIS, DEFAULT_RADON_HYSTERESIS)
+    if hysteresis >= threshold:
+        return {CONF_RADON_HYSTERESIS: "radon_hysteresis_too_high"}
+    return {}
 
 
 def _dewpoint_errors(user_input: dict[str, Any]) -> dict[str, str]:

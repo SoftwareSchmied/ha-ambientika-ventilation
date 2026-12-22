@@ -160,6 +160,12 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
   status payloads.
 - The length of the last outage of a unit is never negative after a clock change.
 - A unit that goes missing from discovery a second time is found again early.
+- NeuraCell-X: a stored baseline restored after a restart is now verified and
+  repeated like any other restore. Radon protection no longer toggles at a
+  reading equal to the threshold with a hysteresis of 0. A huge pCi/L reading
+  no longer becomes infinite. The radon options page requires the hysteresis to
+  be smaller than the threshold. Dew-point humidity outside 0 to 100 % counts as
+  an unusable source, so the timeout and fallback apply.
 
 ## [1.0.0-beta.2] - 2026-12-20
 
