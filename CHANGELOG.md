@@ -166,6 +166,17 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
 - The options of the actions `set_state` and `set_time_slot` (operating mode,
   fan speed, humidity target, twilight sensor) show translated names in all
   languages instead of the raw values.
+- A device that left the account is removed with the current registry call;
+  the former call is deprecated in Home Assistant and stops working in 2027.8.
+- The sensors "Runtime intake" and "Runtime exhaust" of the airflow direction
+  have names of their own ("... direction"); they no longer repeat the names of
+  the mode sensors, so no entity id gets the suffix `_2`.
+- The averages page of the options reports an entry that is not loaded as such,
+  and the number fields of the options refuse NaN.
+- A hand-edited scan interval that is not a usable number no longer fails the
+  setup; it is limited to the allowed range.
+- An automatic detection of local reception that finishes while the entry
+  unloads can no longer start the listeners again.
 
 ## [1.0.0-beta.2] - 2026-12-20
 
