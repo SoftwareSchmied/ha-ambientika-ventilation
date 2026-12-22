@@ -4,19 +4,11 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-import pytest
 from custom_components.ambientika_ventilation.analytics import AnalyticsEngine
 
 from .analytics_helpers import WALL0, Clock, snap, step
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-MONKEY-01: the filter prediction overflows for a unit that ran "
-        "only seconds in the last days"
-    ),
-)
 def test_filter_prediction_with_almost_no_usage_does_not_raise() -> None:
     """A tiny usage gives a date beyond the calendar: no prediction, no exception.
 
@@ -42,13 +34,6 @@ def test_filter_prediction_with_almost_no_usage_does_not_raise() -> None:
     assert out.values["filter_alarm_predicted"] is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-MONKEY-02: a unit that is missing from one discovery answer loses "
-        "its lifetime counters at once"
-    ),
-)
 async def test_a_unit_missing_from_one_discovery_keeps_its_counters(
     hass, hass_storage, houses_payload, status_payload, freezer
 ) -> None:
@@ -91,13 +76,6 @@ async def test_a_unit_missing_from_one_discovery_keeps_its_counters(
         monkey.restore()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-MONKEY-03: an empty discovery answer at setup is accepted and the "
-        "stored lifetime counters of all units are dropped"
-    ),
-)
 async def test_empty_discovery_at_start_keeps_the_counters(
     hass, hass_storage, houses_payload, status_payload, freezer
 ) -> None:

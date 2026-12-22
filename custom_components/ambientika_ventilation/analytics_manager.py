@@ -90,6 +90,7 @@ from .const import (
     MAX_TEMPERATURE_AVG_HYSTERESIS,
     MIN_AVERAGE_WINDOW_MIN,
     MIN_SCAN_INTERVAL,
+    STALE_DEVICE_MIN_AGE,
 )
 from .coordinator import AmbientikaCoordinator
 from .datapoints import Source
@@ -298,6 +299,7 @@ class AmbientikaAnalytics:
         self._active = False
         self._unit_running: dict[str, bool] = {}
         self._unit_failing: set[str] = set()
+        self._missing_since: dict[str, float] = {}
         self._tick_day: date | None = None
         self._save_pending = False
         self._poll_refreshed = False
@@ -602,9 +604,7 @@ class AmbientikaAnalytics:
             wanted = set(serials)
             units = {s: u for s, u in units.items() if s in wanted}
         else:
-            for serial in set(self.engine.serials) - units.keys():
-                self.engine.forget(serial)
-                self._values.pop(serial, None)
+            self._forget_gone_units(units.keys(), now)
             self._active = False
         stopped = False
         for unit in units.values():
@@ -626,6 +626,24 @@ class AmbientikaAnalytics:
             self._flush(now, force=True)  # the shown counters are exact at a stop
         self.updates += 1
         self._schedule_save()
+
+    def _forget_gone_units(self, present: Iterable[str], now: float) -> None:
+        """Drop the counters of a unit only after it stayed away for the stale time.
+
+        One discovery answer without a unit (or an empty one at the start) is
+        no reason to lose its lifetime counters: the stale-device rules keep the
+        unit for the same time. It counts on when it returns before that.
+        """
+        present = set(present)
+        for serial in present:
+            self._missing_since.pop(serial, None)
+        limit = STALE_DEVICE_MIN_AGE.total_seconds()
+        for serial in set(self.engine.serials) - present:
+            since = self._missing_since.setdefault(serial, now)
+            if now - since >= limit:
+                self._missing_since.pop(serial, None)
+                self.engine.forget(serial)
+                self._values.pop(serial, None)
 
     def _update_unit(
         self, unit: _Unit, now: float, wall: datetime, outdoor: Any

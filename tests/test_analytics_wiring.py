@@ -157,6 +157,58 @@ async def test_only_a_real_stop_forces_the_held_back_values_out(
     assert analytics._unit_running[MASTER] is False
 
 
+async def test_a_unit_missing_for_a_while_keeps_its_counters_until_it_is_stale(
+    hass: HomeAssistant, cloud, hass_storage
+) -> None:
+    """One answer without the unit never drops its counters; the stale time does."""
+    entry = await setup_entry(hass)
+    analytics = entry.runtime_data.analytics
+    clock = use_clock(entry.runtime_data)
+    analytics.refresh()
+    analytics.engine._devices[MASTER].operating_s = 5000.0
+    everyone = analytics.units
+
+    def without_master() -> dict[str, Any]:
+        return {s: u for s, u in everyone().items() if s != MASTER}
+
+    with patch.object(analytics, "units", without_master):
+        analytics.refresh()
+        assert MASTER in analytics.engine.serials
+        clock.now += 8 * 3600
+        analytics.refresh()
+        assert MASTER in analytics.engine.serials
+        assert analytics.engine.export_state()["devices"][MASTER]["operating_s"] == (
+            5000.0
+        )
+    # It returns before the stale time: the counter goes on.
+    clock.now += 600
+    analytics.refresh()
+    assert analytics.engine.export_state()["devices"][MASTER]["operating_s"] >= 5000.0
+    assert MASTER not in analytics._missing_since
+    # It stays away for the stale time (a day): the counters are dropped.
+    with patch.object(analytics, "units", without_master):
+        analytics.refresh()
+        clock.now += 24 * 3600 + 1
+        analytics.refresh()
+        assert MASTER not in analytics.engine.serials
+
+
+async def test_stored_counters_survive_an_empty_start(
+    hass: HomeAssistant, cloud, hass_storage
+) -> None:
+    """A start without any unit (empty or broken answer) keeps the stored counters."""
+    entry = await setup_entry(hass)
+    analytics = entry.runtime_data.analytics
+    clock = use_clock(entry.runtime_data)
+    analytics.engine._devices[MASTER].operating_s = 7000.0
+    with patch.object(analytics, "units", lambda: {}):
+        analytics.refresh()
+        clock.now += 3600
+        analytics.refresh()
+        saved = analytics.engine.export_state()
+    assert saved["devices"][MASTER]["operating_s"] == 7000.0
+
+
 async def test_counters_are_saved_every_five_minutes_not_rescheduled(
     hass: HomeAssistant, cloud, hass_storage
 ) -> None:
@@ -522,13 +574,17 @@ async def test_listener_errors_do_not_stop_the_update(
 async def test_units_that_left_the_account_are_forgotten(
     hass: HomeAssistant, cloud
 ) -> None:
-    """Restored counters of a unit the cloud no longer reports are dropped."""
+    """Restored counters of a unit the cloud no longer reports are dropped (later)."""
     entry = await setup_entry(hass)
     analytics = entry.runtime_data.analytics
+    clock = use_clock(entry.runtime_data)
     analytics.engine.import_state(
         {"version": 1, "devices": {"GONE": {"operating_s": 5.0}}}
     )
     assert "GONE" in analytics.engine.serials
+    analytics.refresh()
+    assert "GONE" in analytics.engine.serials  # kept until the stale time
+    clock.now += 24 * 3600 + 1
     analytics.refresh()
     assert "GONE" not in analytics.engine.serials
 
