@@ -41,7 +41,9 @@ the Ambientika cloud.
 - **Stale devices:** A device the cloud no longer reports can be deleted
   manually. It is also removed automatically after it was missing from four
   consecutive successful discoveries (about 24 hours). Failed or empty
-  discoveries never remove anything.
+  discoveries never remove anything. The stored counters of a unit are kept
+  until its device is removed, so a single discovery answer that leaves the unit
+  out loses nothing.
 
 ## Updating, downgrading and running next to the vendor integration
 
@@ -60,8 +62,7 @@ beta versions for the repository; every update needs a restart.
 
 An update from a beta removes the retired "last seen" sensors (`last_seen`,
 `last_seen_cloud`, `last_seen_local`, `heartbeat_age`, `cloud_last_success`
-and `measurement_last_valid`) and the duplicate twin `operating_mode_raw_num`
-(use `operating_mode_num`). Change automations, dashboards and templates
+and `measurement_last_valid`). Change automations, dashboards and templates
 that use them to the connection sensors, see [When did a unit last answer?](RELIABILITY.md#when-did-a-unit-last-answer).
 
 One limitation applies to an update from beta.1: raw source variants (the
