@@ -128,11 +128,6 @@ def test_clean_name_random_inputs_obey_the_documented_rules() -> None:
         assert all(unicodedata.category(c) != "Cc" for c in name)
 
 
-@pytest.mark.xfail(
-    strict=False,
-    reason="DOUBT-WRITE-02: a name made only of zero-width characters is sent "
-    "(the official app trims the same way, so this may be intended)",
-)
 async def test_invisible_only_names_are_refused(hass) -> None:
     coordinator, api = rename_build(hass)
     for value in ("\u200b", "\u200b\u200b", "\u2060\ufeff", "\u200d"):

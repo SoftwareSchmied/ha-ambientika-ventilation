@@ -24,14 +24,17 @@ def clean_name(value: object) -> str:
     The name must be text, not empty after trimming and at most
     :data:`MAX_NAME_LENGTH` characters long. Control characters (line breaks,
     tabs, NUL and the like) are replaced by a space, because they have no place
-    in a name shown in the app and in Home Assistant.
+    in a name shown in the app and in Home Assistant. A name that
+    consists only of invisible format characters (zero-width space and joiners,
+    byte order mark) counts as empty; inside a name they are kept.
     """
     if not isinstance(value, str):
         raise InvalidNameError("rename_name_empty")
     name = "".join(
         " " if unicodedata.category(char) == "Cc" else char for char in value
     ).strip()
-    if not name:
+    visible = "".join(c for c in name if unicodedata.category(c) != "Cf").strip()
+    if not visible:
         raise InvalidNameError("rename_name_empty")
     if len(name) > MAX_NAME_LENGTH:
         raise InvalidNameError("rename_name_too_long")
