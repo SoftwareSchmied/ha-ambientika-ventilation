@@ -142,8 +142,8 @@ _STAGE_NAMES: Final = {
 }
 DIRECTIONS: Final = ("exhaust", "intake", "stopped")
 _DIRECTION_NAMES: Final = {
-    "exhaust": ("exhaust", "Abluft"),
-    "intake": ("intake", "Zuluft"),
+    "exhaust": ("exhaust direction", "Abluftrichtung"),
+    "intake": ("intake direction", "Zuluftrichtung"),
     "stopped": ("stopped or reversing", "Stillstand oder Umkehr"),
 }
 

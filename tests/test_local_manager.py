@@ -197,6 +197,33 @@ async def test_auto_mode_enables_the_listener_after_a_successful_probe(
     assert MASTER in saved["topology"]["devices"]
 
 
+async def test_a_probe_finishing_after_the_stop_does_not_restart_reception(
+    hass, hass_storage
+) -> None:
+    """A probe that is still running at the unload must not bind sockets later."""
+    import asyncio
+
+    release = asyncio.Event()
+    with fake_listeners() as probe:
+
+        async def slow(*_args: Any, **_kwargs: Any) -> dict[int, list[Any]]:
+            await release.wait()
+            return {1: [object()]}
+
+        probe.side_effect = slow
+        manager, _hub, _clock, _coordinator, _entry = build(
+            hass, {"local_udp": "auto"}
+        )
+        await manager.async_start()
+        await hass.async_block_till_done()
+        await manager.async_stop()
+        release.set()
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert FakeListener.instances == []
+        assert manager._listeners == {}
+        assert manager._enabled is False
+
+
 async def test_auto_mode_stays_cloud_only_when_nothing_is_heard(
     hass, hass_storage, caplog
 ) -> None:

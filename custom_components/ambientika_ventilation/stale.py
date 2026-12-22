@@ -111,9 +111,9 @@ class StaleDeviceTracker:
                 "%d discoveries",
                 count,
             )
-            registry.async_update_device(
-                device_entry.id, remove_config_entry_id=self._entry.entry_id
-            )
+            # The device only belongs to this entry (its identifiers carry our
+            # domain), so it is removed as a whole.
+            registry.async_remove_device(device_entry.id)
             self._missing.pop(key, None)
             removed.append(key)
         for key in set(self._missing) - present:

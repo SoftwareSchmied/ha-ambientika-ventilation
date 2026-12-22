@@ -75,7 +75,9 @@ itself; disable the older ones by hand in the entity list.
 Going back to 0.9.3 (or to beta.1) works, but it is not a clean undo:
 
 - The entry data and its version stay readable; the options and the extra
-  entry data key of newer versions are ignored by older ones.
+  entry data key of newer versions are ignored by older ones. An entry that
+  was set up with a token only (no stored password) cannot be read by 0.9.3,
+  which needs the password: add the entry again after the downgrade.
 - Entities and devices that only the newer version provides (climate,
   calendar, house, cloud service and NeuraCell-X devices, derived data) stay in
   the registry and show as "no longer provided" until you delete them. Their

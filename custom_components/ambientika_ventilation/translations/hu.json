@@ -438,10 +438,10 @@
         "name": "Üzemidő Turbó fokozat"
       },
       "runtime_direction_exhaust": {
-        "name": "Üzemidő elszívás"
+        "name": "Üzemidő elszívás (irány)"
       },
       "runtime_direction_intake": {
-        "name": "Üzemidő befúvás"
+        "name": "Üzemidő befúvás (irány)"
       },
       "runtime_direction_stopped": {
         "name": "Üzemidő leállítva vagy irányváltás"

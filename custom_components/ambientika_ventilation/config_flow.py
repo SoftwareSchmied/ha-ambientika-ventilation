@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import math
 from collections.abc import Mapping
 from typing import Any
 
@@ -397,7 +398,7 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                             CONF_SCAN_INTERVAL,
                             int(DEFAULT_SCAN_INTERVAL.total_seconds()),
                         ),
-                    ): NumberSelector(
+                    ): FiniteNumberSelector(
                         NumberSelectorConfig(
                             min=MIN_SCAN_INTERVAL,
                             max=MAX_SCAN_INTERVAL,
@@ -450,7 +451,7 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                             CONF_AVAILABILITY_FAILURE_THRESHOLD,
                             DEFAULT_AVAILABILITY_FAILURE_THRESHOLD,
                         ),
-                    ): NumberSelector(
+                    ): FiniteNumberSelector(
                         NumberSelectorConfig(
                             min=MIN_AVAILABILITY_FAILURE_THRESHOLD,
                             max=MAX_AVAILABILITY_FAILURE_THRESHOLD,
@@ -463,7 +464,7 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                         default=options.get(
                             CONF_COMMAND_COALESCE_MS, DEFAULT_COMMAND_COALESCE_MS
                         ),
-                    ): NumberSelector(
+                    ): FiniteNumberSelector(
                         NumberSelectorConfig(
                             min=MIN_COMMAND_COALESCE_MS,
                             max=MAX_COMMAND_COALESCE_MS,
@@ -495,7 +496,7 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                         default=options.get(
                             CONF_FILTER_ACK_TTL_DAYS, DEFAULT_FILTER_ACK_TTL_DAYS
                         ),
-                    ): NumberSelector(
+                    ): FiniteNumberSelector(
                         NumberSelectorConfig(
                             min=MIN_FILTER_ACK_TTL_DAYS,
                             max=MAX_FILTER_ACK_TTL_DAYS,
@@ -510,7 +511,7 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                         default=options.get(
                             CONF_AVERAGE_WINDOW_MIN, DEFAULT_AVERAGE_WINDOW_MIN
                         ),
-                    ): NumberSelector(
+                    ): FiniteNumberSelector(
                         NumberSelectorConfig(
                             min=MIN_AVERAGE_WINDOW_MIN,
                             max=MAX_AVERAGE_WINDOW_MIN,
@@ -524,7 +525,7 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                         default=options.get(
                             CONF_HUMIDITY_AVG_HYSTERESIS, DEFAULT_AVG_HYSTERESIS
                         ),
-                    ): NumberSelector(
+                    ): FiniteNumberSelector(
                         NumberSelectorConfig(
                             min=0,
                             max=MAX_HUMIDITY_AVG_HYSTERESIS,
@@ -538,7 +539,7 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                         default=options.get(
                             CONF_TEMPERATURE_AVG_HYSTERESIS, DEFAULT_AVG_HYSTERESIS
                         ),
-                    ): NumberSelector(
+                    ): FiniteNumberSelector(
                         NumberSelectorConfig(
                             min=0,
                             max=MAX_TEMPERATURE_AVG_HYSTERESIS,
@@ -570,7 +571,7 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
                 {
                     vol.Optional(
                         label, description={"suggested_value": stored.get(serial)}
-                    ): NumberSelector(
+                    ): FiniteNumberSelector(
                         NumberSelectorConfig(
                             min=1,
                             max=MAX_ROOM_VOLUME,
@@ -593,6 +594,8 @@ class AmbientikaOptionsFlow(OptionsFlowWithReload):
             self._avg_queue = list(self._units.items())
             self._avg_result = {}
             if not self._avg_queue:
+                if getattr(self.config_entry, "runtime_data", None) is None:
+                    return self.async_abort(reason="entry_not_loaded")
                 return self.async_abort(reason="no_units")
         else:
             _label, serial = self._avg_queue.pop(0)
@@ -859,8 +862,21 @@ _COMPUTED_PAGE_KEYS = (
 )
 
 
-def _number(minimum: float, maximum: float, step: float, unit: str) -> NumberSelector:
-    return NumberSelector(
+class FiniteNumberSelector(NumberSelector):
+    """A number selector that refuses NaN (it is neither below nor above a limit)."""
+
+    def __call__(self, data: Any) -> float:
+        """Return the number; a value that is not finite is invalid."""
+        value = super().__call__(data)
+        if not math.isfinite(value):
+            raise vol.Invalid("The number must be finite")
+        return value
+
+
+def _number(
+    minimum: float, maximum: float, step: float, unit: str
+) -> FiniteNumberSelector:
+    return FiniteNumberSelector(
         NumberSelectorConfig(
             min=minimum,
             max=maximum,

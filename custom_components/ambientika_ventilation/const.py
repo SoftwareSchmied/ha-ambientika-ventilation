@@ -161,8 +161,9 @@ def turn_on_mode(
 ) -> str | None:
     """Return the mode a "turn on" request writes (None keeps the current mode).
 
-    From Off (or the retired, report-only Turbo mode) the last user operating mode comes back when the device type
-    offers it. A speed request in a mode that takes no speed needs heat recovery.
+    From Off (or the retired, report-only Turbo mode) the last user operating
+    mode comes back when the device type offers it. A speed request in a mode
+    that takes no speed needs heat recovery.
     """
     if current_mode not in ("Off", "Turbo"):  # Turbo: the retired mode, no target
         mode = current_mode

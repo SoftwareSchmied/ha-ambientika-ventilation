@@ -308,8 +308,8 @@ enabled and one more in total; the totals above are without a room volume).
 | Sensor | `<serial>_runtime_stage_medium` | Runtime stage Medium | h | Disabled | Yes |  |
 | Sensor | `<serial>_runtime_stage_high` | Runtime stage High | h | Disabled | Yes |  |
 | Sensor | `<serial>_runtime_stage_turbo` | Runtime stage Turbo | h | Disabled | Yes |  |
-| Sensor | `<serial>_runtime_direction_exhaust` | Runtime exhaust | h | Disabled | Yes | udp |
-| Sensor | `<serial>_runtime_direction_intake` | Runtime intake | h | Disabled | Yes | udp |
+| Sensor | `<serial>_runtime_direction_exhaust` | Runtime exhaust direction | h | Disabled | Yes | udp |
+| Sensor | `<serial>_runtime_direction_intake` | Runtime intake direction | h | Disabled | Yes | udp |
 | Sensor | `<serial>_runtime_direction_stopped` | Runtime stopped or reversing | h | Disabled | Yes | udp |
 | Sensor | `<serial>_reversals` | Direction reversals |  | Disabled | Yes | udp |
 | Sensor | `<serial>_heat_recovery_cycles` | Heat recovery cycles |  | Disabled | Yes | udp |

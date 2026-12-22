@@ -324,13 +324,6 @@ async def test_house_device_of_a_vanished_house_stays(
     assert houses
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-LIFECYCLE-06: coordinator.py:298 catches TypeError and ValueError "
-        "for a bad scan_interval but not OverflowError (int(1e300), int(inf))"
-    ),
-)
 @pytest.mark.parametrize("value", [1e300, float("inf")], ids=["huge", "inf"])
 async def test_unreadable_scan_interval_falls_back_to_the_default(
     hass: HomeAssistant, cloud, value: float
@@ -341,14 +334,6 @@ async def test_unreadable_scan_interval_falls_back_to_the_default(
     assert entry.state is ConfigEntryState.LOADED
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-LIFECYCLE-05: sensor names runtime_mode_intake and "
-        "runtime_direction_intake are both 'Runtime intake' (strings.json), "
-        "so the second entity gets the id suffix _2 on every unit"
-    ),
-)
 async def test_no_two_entities_of_one_device_share_a_name(
     hass: HomeAssistant, cloud, everything_enabled
 ) -> None:
@@ -363,13 +348,6 @@ async def test_no_two_entities_of_one_device_share_a_name(
     assert suffixed == []
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-LIFECYCLE-05: runtime intake / extraction sensor names are equal "
-        "in 13 languages"
-    ),
-)
 def test_entity_names_are_unique_per_platform_in_every_language() -> None:
     """The same rule as above for all 25 languages (unit sensors only)."""
     import json

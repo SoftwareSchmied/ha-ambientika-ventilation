@@ -259,9 +259,17 @@ def test_selectors_translate_every_option() -> None:
         "protection_fan": set(const.PROTECTION_FANS),
         "dewpoint_lost_action": set(LOST_ACTIONS),
     }
+    # The option lists of the actions set_state and set_time_slot are translated too.
+    expected |= {
+        "operating_mode": set(),
+        "fan_speed": set(),
+        "humidity_level": set(),
+        "light_sensor_level": set(),
+    }
     assert set(selectors) == set(expected)
     for key, options in expected.items():
-        assert set(selectors[key]["options"]) == options, key
+        if options:
+            assert set(selectors[key]["options"]) == options, key
 
 
 def test_issues_fill_their_placeholders() -> None:
@@ -590,14 +598,6 @@ def test_every_repair_issue_has_text_and_a_constant() -> None:
     assert len(created) <= len(STRINGS["issues"]) + 2
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-LIFECYCLE-02: the description of 'Create raw source variants' still "
-        "promises last-seen variants, which 1.0.0 retired (only power and running "
-        "have variants); the text is in all 25 languages"
-    ),
-)
 def test_raw_variant_option_describes_only_variants_that_exist() -> None:
     """The option text lists the variants the integration really creates."""
     from custom_components.ambientika_ventilation.datapoints import variant_keys

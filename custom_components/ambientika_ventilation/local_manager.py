@@ -88,6 +88,7 @@ class AmbientikaLocal:
         self._probe_detected = False
         self._probe_report: dict[str, Any] = {}
         self._enabled = False
+        self._stopped = False
         self._dirty = False
         self._listeners: dict[int, AmbientikaUdpListener] = {}
         self._sync_lock = asyncio.Lock()
@@ -132,6 +133,7 @@ class AmbientikaLocal:
 
     async def async_start(self) -> None:
         """Start the listeners or schedule the probe, depending on the mode."""
+        self._stopped = False
         if self.mode == LOCAL_UDP_OFF:
             return
         if self.mode == LOCAL_UDP_ON or self._probe_detected:
@@ -145,6 +147,7 @@ class AmbientikaLocal:
     async def async_stop(self) -> None:
         """Stop all listeners and withdraw the repair issues."""
         self._enabled = False
+        self._stopped = True  # a probe that is still running must not restart us
         async with self._sync_lock:
             listeners = list(self._listeners.values())
             self._listeners.clear()
@@ -282,6 +285,8 @@ class AmbientikaLocal:
                 for house, zones in sorted(houses.items())
             )
         )
+        if self._stopped:
+            return
         self._probe_detected = any(results)
         self.probe_state = PROBE_DETECTED if self._probe_detected else PROBE_NOTHING
         self._schedule_save()

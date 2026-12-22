@@ -438,10 +438,10 @@
         "name": "Laufzeit Stufe Turbo"
       },
       "runtime_direction_exhaust": {
-        "name": "Laufzeit Abluft"
+        "name": "Laufzeit Abluftrichtung"
       },
       "runtime_direction_intake": {
-        "name": "Laufzeit Zuluft"
+        "name": "Laufzeit Zuluftrichtung"
       },
       "runtime_direction_stopped": {
         "name": "Laufzeit Stillstand oder Umkehr"

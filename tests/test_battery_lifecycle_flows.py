@@ -546,17 +546,6 @@ async def test_infinite_numbers_are_refused(hass: HomeAssistant, cloud) -> None:
     assert not set(BOUNDS) & set(entry.options)
 
 
-@pytest.mark.xfail(
-    condition=selector_accepts_nan(),
-    strict=True,
-    reason=(
-        "BUG-LIFECYCLE-03: NaN passes the number selector (it is neither below the "
-        "minimum nor above the maximum). The general page then fails with a "
-        "ValueError in int() (config_flow.py:341-367) or stores NaN as an option "
-        "(humidity/temperature average hysteresis, config_flow.py:368-373). Only a "
-        "hand-made client can send NaN; the frontend cannot."
-    ),
-)
 async def test_nan_never_reaches_the_options(hass: HomeAssistant, cloud) -> None:
     """A JSON client can send NaN; the flow must refuse it or ignore it."""
     entry = await loaded(hass, cloud)
@@ -791,14 +780,6 @@ async def test_options_of_an_entry_that_is_not_loaded(
         assert flow["reason"] in {"no_units", "entry_not_loaded"}
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG-LIFECYCLE-04: the averaging page of an entry that is only waiting for "
-        "the cloud aborts with 'This account has no units to configure'; the "
-        "dew-point page uses the right reason (entry not loaded)"
-    ),
-)
 async def test_averaging_page_of_an_unloaded_entry_says_it_is_not_loaded(
     hass: HomeAssistant, cloud
 ) -> None:

@@ -76,6 +76,7 @@ from .const import (
     MAX_BACKOFF_INTERVAL,
     MAX_COMMAND_COALESCE_MS,
     MAX_FILTER_ACK_TTL_DAYS,
+    MAX_SCAN_INTERVAL,
     MIN_AVAILABILITY_FAILURE_THRESHOLD,
     MIN_COMMAND_COALESCE_MS,
     MIN_FILTER_ACK_TTL_DAYS,
@@ -295,8 +296,8 @@ class AmbientikaCoordinator(DataUpdateCoordinator[AmbientikaData]):
             CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL.total_seconds()
         )
         try:
-            seconds = max(MIN_SCAN_INTERVAL, int(configured))
-        except (TypeError, ValueError):
+            seconds = min(MAX_SCAN_INTERVAL, max(MIN_SCAN_INTERVAL, int(configured)))
+        except (TypeError, ValueError, OverflowError):
             seconds = int(DEFAULT_SCAN_INTERVAL.total_seconds())
         self.base_interval = timedelta(seconds=seconds)
         super().__init__(

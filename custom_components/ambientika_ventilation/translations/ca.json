@@ -438,10 +438,10 @@
         "name": "Temps al nivell Turbo"
       },
       "runtime_direction_exhaust": {
-        "name": "Temps en extracció"
+        "name": "Temps en extracció (direcció)"
       },
       "runtime_direction_intake": {
-        "name": "Temps en impulsió"
+        "name": "Temps en impulsió (direcció)"
       },
       "runtime_direction_stopped": {
         "name": "Temps aturat o en inversió"

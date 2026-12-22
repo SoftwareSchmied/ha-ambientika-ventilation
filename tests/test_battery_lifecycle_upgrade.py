@@ -679,15 +679,6 @@ def test_old_entries_are_real_entries() -> None:
     assert [r for r in old_unique_ids("1.0.0-beta.2", "E") if r[1] == "H"]
 
 
-@pytest.mark.xfail(
-    condition=DEPRECATES_DEVICE_MOVE,
-    strict=True,
-    reason=(
-        "BUG-LIFECYCLE-01: stale.py removes a device with "
-        "async_update_device(remove_config_entry_id=...), which Home Assistant "
-        "deprecates and stops supporting in 2027.8.0"
-    ),
-)
 async def test_stale_device_removal_uses_no_deprecated_registry_call(
     hass: HomeAssistant, cloud, caplog: pytest.LogCaptureFixture
 ) -> None:

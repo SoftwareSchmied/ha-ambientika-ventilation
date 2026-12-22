@@ -370,8 +370,8 @@ configured), `room_volume`, `udp` (meaningful only with the local source).
 | `runtime_stage_medium` | device | h | duration | total_increasing | no | yes | 2 | 0.01 | 600 s | Runtime stage Medium | Laufzeit Stufe Mittel |  |
 | `runtime_stage_high` | device | h | duration | total_increasing | no | yes | 2 | 0.01 | 600 s | Runtime stage High | Laufzeit Stufe Hoch |  |
 | `runtime_stage_turbo` | device | h | duration | total_increasing | no | yes | 2 | 0.01 | 600 s | Runtime stage Turbo | Laufzeit Stufe Turbo |  |
-| `runtime_direction_exhaust` | device | h | duration | total_increasing | no | yes | 2 | 0.01 | 600 s | Runtime exhaust | Laufzeit Abluft | udp |
-| `runtime_direction_intake` | device | h | duration | total_increasing | no | yes | 2 | 0.01 | 600 s | Runtime intake | Laufzeit Zuluft | udp |
+| `runtime_direction_exhaust` | device | h | duration | total_increasing | no | yes | 2 | 0.01 | 600 s | Runtime exhaust direction | Laufzeit Abluftrichtung | udp |
+| `runtime_direction_intake` | device | h | duration | total_increasing | no | yes | 2 | 0.01 | 600 s | Runtime intake direction | Laufzeit Zuluftrichtung | udp |
 | `runtime_direction_stopped` | device | h | duration | total_increasing | no | yes | 2 | 0.01 | 600 s | Runtime stopped or reversing | Laufzeit Stillstand oder Umkehr | udp |
 | `reversals` | device |  |  | total_increasing | no | yes | 0 | 1 | 300 s | Direction reversals | Richtungswechsel | udp |
 | `heat_recovery_cycles` | device |  |  | total_increasing | no | yes | 0 | 1 | 300 s | Heat recovery cycles | Wärmerückgewinnungs-Zyklen | udp |

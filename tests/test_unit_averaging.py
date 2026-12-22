@@ -185,12 +185,12 @@ async def test_general_page_keeps_the_overrides(hass: HomeAssistant, cloud) -> N
     assert entry.options["averaging_overrides"] == overrides
 
 
-async def test_averaging_page_without_units_aborts(hass: HomeAssistant) -> None:
+async def test_averaging_page_of_an_unloaded_entry_aborts(hass: HomeAssistant) -> None:
     entry = MockConfigEntry(domain="ambientika_ventilation", data={}, options={})
     entry.add_to_hass(hass)
     result = await open_page(hass, entry.entry_id, "averaging")
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "no_units"
+    assert result["reason"] == "entry_not_loaded"
 
 
 # --- reported-value sensors ---------------------------------------------------------
