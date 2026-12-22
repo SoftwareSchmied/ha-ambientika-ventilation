@@ -35,6 +35,7 @@ from homeassistant.const import (
     STATE_UNKNOWN,
 )
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.event import (
     async_track_state_change_event,
@@ -90,7 +91,6 @@ from .const import (
     MAX_TEMPERATURE_AVG_HYSTERESIS,
     MIN_AVERAGE_WINDOW_MIN,
     MIN_SCAN_INTERVAL,
-    STALE_DEVICE_MIN_AGE,
 )
 from .coordinator import AmbientikaCoordinator
 from .datapoints import Source
@@ -99,6 +99,7 @@ from .hub import DATA_SOURCE_LOCAL, AmbientikaHub
 from .local.models import Coupling
 from .local_manager import AmbientikaLocal
 from .models import AmbientikaDevice
+from .stale import device_serials
 from .store_util import async_load_store
 from .weather_input import WeatherInput
 
@@ -299,7 +300,6 @@ class AmbientikaAnalytics:
         self._active = False
         self._unit_running: dict[str, bool] = {}
         self._unit_failing: set[str] = set()
-        self._missing_since: dict[str, float] = {}
         self._tick_day: date | None = None
         self._save_pending = False
         self._poll_refreshed = False
@@ -604,7 +604,7 @@ class AmbientikaAnalytics:
             wanted = set(serials)
             units = {s: u for s, u in units.items() if s in wanted}
         else:
-            self._forget_gone_units(units.keys(), now)
+            self._forget_gone_units(units.keys())
             self._active = False
         stopped = False
         for unit in units.values():
@@ -627,23 +627,27 @@ class AmbientikaAnalytics:
         self.updates += 1
         self._schedule_save()
 
-    def _forget_gone_units(self, present: Iterable[str], now: float) -> None:
-        """Drop the counters of a unit only after it stayed away for the stale time.
+    def _forget_gone_units(self, present: Iterable[str]) -> None:
+        """Drop the counters of a unit only when its device is gone from the registry.
 
-        One discovery answer without a unit (or an empty one at the start) is
-        no reason to lose its lifetime counters: the stale-device rules keep the
-        unit for the same time. It counts on when it returns before that.
+        One discovery answer without a unit, or an empty one at the start, is no
+        reason to lose its lifetime counters. The stale-device rules (several
+        successful, non-empty discoveries and a day) or the user remove the
+        device; only then the counters go as well.
         """
         present = set(present)
-        for serial in present:
-            self._missing_since.pop(serial, None)
-        limit = STALE_DEVICE_MIN_AGE.total_seconds()
-        for serial in set(self.engine.serials) - present:
-            since = self._missing_since.setdefault(serial, now)
-            if now - since >= limit:
-                self._missing_since.pop(serial, None)
-                self.engine.forget(serial)
-                self._values.pop(serial, None)
+        gone = set(self.engine.serials) - present
+        if not gone:
+            return
+        registry = dr.async_get(self._hass)
+        known: set[str] = set()
+        for entry in dr.async_entries_for_config_entry(
+            registry, self._entry.entry_id
+        ):
+            known |= device_serials(entry)
+        for serial in gone - known:
+            self.engine.forget(serial)
+            self._values.pop(serial, None)
 
     def _update_unit(
         self, unit: _Unit, now: float, wall: datetime, outdoor: Any

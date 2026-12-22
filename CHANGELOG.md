@@ -210,8 +210,8 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
   be smaller than the threshold. Dew-point humidity outside 0 to 100 % counts as
   an unusable source, so the timeout and fallback apply.
 - The stored counters of a unit are no longer lost when one discovery answer
-  leaves the unit out or is empty at startup. They are dropped only after the
-  unit has been missing for 24 hours.
+  leaves the unit out or is empty at startup. They are dropped only when the
+  device is removed from the registry (stale-device rule or by you).
 - The derived filter counters restart only after the unit confirms a filter
   reset, not when the cloud merely accepts the request.
 

@@ -14,9 +14,11 @@ from custom_components.ambientika_ventilation.api import (
 )
 from custom_components.ambientika_ventilation.const import DOMAIN
 from custom_components.ambientika_ventilation.local.models import Coupling, Direction
+from custom_components.ambientika_ventilation.stale import device_serials
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
 
 from .ha_testing import MockConfigEntry
@@ -157,10 +159,10 @@ async def test_only_a_real_stop_forces_the_held_back_values_out(
     assert analytics._unit_running[MASTER] is False
 
 
-async def test_a_unit_missing_for_a_while_keeps_its_counters_until_it_is_stale(
+async def test_a_unit_missing_for_a_while_keeps_its_counters_until_its_device_is_removed(
     hass: HomeAssistant, cloud, hass_storage
 ) -> None:
-    """One answer without the unit never drops its counters; the stale time does."""
+    """Empty answers for days keep the counters; removing the device drops them."""
     entry = await setup_entry(hass)
     analytics = entry.runtime_data.analytics
     clock = use_clock(entry.runtime_data)
@@ -173,22 +175,21 @@ async def test_a_unit_missing_for_a_while_keeps_its_counters_until_it_is_stale(
 
     with patch.object(analytics, "units", without_master):
         analytics.refresh()
-        assert MASTER in analytics.engine.serials
-        clock.now += 8 * 3600
+        clock.now += 3 * 24 * 3600
         analytics.refresh()
         assert MASTER in analytics.engine.serials
         assert analytics.engine.export_state()["devices"][MASTER]["operating_s"] == (
             5000.0
         )
-    # It returns before the stale time: the counter goes on.
-    clock.now += 600
+    # It returns: the counter goes on.
     analytics.refresh()
     assert analytics.engine.export_state()["devices"][MASTER]["operating_s"] >= 5000.0
-    assert MASTER not in analytics._missing_since
-    # It stays away for the stale time (a day): the counters are dropped.
+    # The device leaves the registry (stale rule or the user): the counters go.
+    registry = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
+        if MASTER in device_serials(device):
+            registry.async_remove_device(device.id)
     with patch.object(analytics, "units", without_master):
-        analytics.refresh()
-        clock.now += 24 * 3600 + 1
         analytics.refresh()
         assert MASTER not in analytics.engine.serials
 
@@ -593,7 +594,7 @@ async def test_listener_errors_do_not_stop_the_update(
 async def test_units_that_left_the_account_are_forgotten(
     hass: HomeAssistant, cloud
 ) -> None:
-    """Restored counters of a unit the cloud no longer reports are dropped (later)."""
+    """Restored counters of a unit without a device of the entry are dropped."""
     entry = await setup_entry(hass)
     analytics = entry.runtime_data.analytics
     clock = use_clock(entry.runtime_data)
@@ -602,10 +603,7 @@ async def test_units_that_left_the_account_are_forgotten(
     )
     assert "GONE" in analytics.engine.serials
     analytics.refresh()
-    assert "GONE" in analytics.engine.serials  # kept until the stale time
-    clock.now += 24 * 3600 + 1
-    analytics.refresh()
-    assert "GONE" not in analytics.engine.serials
+    assert "GONE" not in analytics.engine.serials  # no device of this entry
 
 
 async def test_only_expired_commands_leave_the_pending_list(
