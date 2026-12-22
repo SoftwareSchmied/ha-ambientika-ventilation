@@ -214,6 +214,9 @@ from a beta, note the one breaking change: the "last seen" sensors are retired
   device is removed from the registry (stale-device rule or by you).
 - The derived filter counters restart only after the unit confirms a filter
   reset, not when the cloud merely accepts the request.
+- A reversal of the airflow seen by local reception no longer asks the cloud for
+  an extra read; only another coupling or fan stage does. This halves the cloud
+  requests of a unit in heat recovery.
 
 ### Known limitations
 

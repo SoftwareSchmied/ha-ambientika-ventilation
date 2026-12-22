@@ -173,7 +173,8 @@ for example a cloud outage while UDP still flows) or `offline`.
   reading the coordinator data (cloud plus written values), never UDP.
 - `local_manager.AmbientikaLocal` owns one `AmbientikaUdpListener` per house id
   of the topology, feeds `hub.update_local()`, asks the coordinator for a
-  refresh at most every 30 s after a UDP-detected change, runs the automatic
+  refresh at most every 30 s after a UDP-detected change of the coupling or
+  the fan stage (not after a plain reversal), runs the automatic
   probe and raises the repair issues.
 - Reception mode (option `local_udp`): `off` never listens; `on` always
   listens and raises a repair issue when a port cannot be bound or no frame

@@ -40,8 +40,10 @@ What the local data adds:
 - The fan, its presets and the selects always follow the setting reported by
   the cloud and your last command, never the broadcast. An idle unit in Away
   mode therefore stays "on".
-- A physical change seen locally asks the cloud for confirmation at most once
-  every 30 seconds. If the cloud is unreachable, the local values keep the
+- A changed setting seen locally (another coupling, for example after a mode
+  change or switching off, or another fan stage) asks the cloud for
+  confirmation at most once every 30 seconds. A reversal only flips the
+  direction and is not a reason for an extra cloud read. If the cloud is unreachable, the local values keep the
   state of the unit current (data source `degraded`).
 - Cloud health (reachable, consecutive failures, success rate, latency) is
   shown on an extra "Ambientika cloud" device.

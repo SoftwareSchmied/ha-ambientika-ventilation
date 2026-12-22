@@ -95,6 +95,7 @@ class AmbientikaLocal:
         self._last_frame_at: float | None = None
         self._last_refresh_at: float | None = None
         self._refreshes_requested = 0
+        self._settings_seen: dict[tuple[int, int], tuple[str, int, str]] = {}
         self._bind_issue = False
         self._no_frames_issue = False
         self._issue_suffix = entry.entry_id
@@ -248,6 +249,7 @@ class AmbientikaLocal:
             return
         self._last_frame_at = self._clock()
         self._clear_issues()
+        setting_changed = self._setting_changed(state)
         if changed and serials:
             self._coordinator.note_local_activity(serials)
             for listener in list(self._change_listeners):
@@ -255,10 +257,29 @@ class AmbientikaLocal:
                     listener(serials)
                 except Exception:
                     _LOGGER.exception("Local change listener failed")
-            self._request_refresh()
+            if setting_changed:
+                self._request_refresh()
+
+    def _setting_changed(self, state: LocalZoneState) -> bool:
+        """Return whether a frame shows another coupling or fan stage.
+
+        A reversal of a running unit only flips the direction bits (the stage is
+        kept while the fan stands still), and the cloud has nothing new to
+        report for it. Only a change of the coupling (operating mode family,
+        off) or of the stage is worth an early cloud read; the regular poll
+        covers everything else.
+        """
+        frame = state.frame
+        if frame is None:
+            return False
+        key = (state.house_id, state.zone_index)
+        signature = (str(frame.coupling), frame.coupling_raw, str(frame.speed))
+        previous = self._settings_seen.get(key)
+        self._settings_seen[key] = signature
+        return previous != signature
 
     def _request_refresh(self) -> None:
-        """Ask the cloud to confirm a physical change, at most every 30 s."""
+        """Ask the cloud to confirm a changed setting, at most every 30 s."""
         now = self._clock()
         if (
             self._last_refresh_at is not None

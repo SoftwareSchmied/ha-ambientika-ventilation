@@ -9,7 +9,12 @@ from unittest.mock import AsyncMock, MagicMock
 
 from custom_components.ambientika_ventilation.const import DOMAIN
 from custom_components.ambientika_ventilation.datapoints import Source
-from custom_components.ambientika_ventilation.local.models import Freshness
+from custom_components.ambientika_ventilation.local.models import (
+    Coupling,
+    Direction,
+    Freshness,
+    LocalSpeed,
+)
 from custom_components.ambientika_ventilation.local_manager import (
     PROBE_DETECTED,
     PROBE_NOTHING,
@@ -119,24 +124,42 @@ async def test_udp_changes_request_a_cloud_refresh_at_most_every_30_seconds(
         (listener,) = FakeListener.instances
         refreshes = coordinator.async_request_refresh
 
-        for n in range(1, 4):
+        stages = (LocalSpeed.LOW, LocalSpeed.MEDIUM, LocalSpeed.HIGH)
+        for n, stage in enumerate(stages, start=1):
             clock.advance(5)
-            listener.on_state(local(clock, n=n), True)
+            listener.on_state(local(clock, n=n, speed=stage), True)
         await hass.async_block_till_done(wait_background_tasks=True)
         assert refreshes.await_count == 1
 
         clock.advance(31)
-        listener.on_state(local(clock, n=4), True)
+        listener.on_state(local(clock, n=4, speed=LocalSpeed.LOW), True)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert refreshes.await_count == 2
+
+        # A reversal only flips the direction: the cloud has nothing new.
+        for n, direction in ((5, Direction.STOPPED), (6, Direction.INTAKE)):
+            clock.advance(40)
+            listener.on_state(
+                local(clock, n=n, speed=LocalSpeed.LOW, direction=direction), True
+            )
         await hass.async_block_till_done(wait_background_tasks=True)
         assert refreshes.await_count == 2
 
         # Heartbeats and frames of zones without a device never ask the cloud.
         clock.advance(40)
-        listener.on_state(local(clock, n=5), False)
-        listener.on_state(local(clock, n=6, zone=9), True)
+        listener.on_state(local(clock, n=7, speed=LocalSpeed.HIGH), False)
+        listener.on_state(local(clock, n=8, zone=9, speed=LocalSpeed.MEDIUM), True)
         await hass.async_block_till_done(wait_background_tasks=True)
         assert refreshes.await_count == 2
-        assert manager.diagnostics()["refreshes_requested"] == 2
+
+        # Another coupling (here: the unit went idle) is a setting change.
+        clock.advance(40)
+        listener.on_state(
+            local(clock, n=9, speed=LocalSpeed.HIGH, coupling=Coupling.IDLE), True
+        )
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert refreshes.await_count == 3
+        assert manager.diagnostics()["refreshes_requested"] == 3
 
 
 async def test_topology_changes_update_zones_and_houses(hass) -> None:
