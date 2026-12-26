@@ -7,6 +7,11 @@ updates:
     groups:
       python-development:
         patterns: ["*"]
+    ignore:
+      # habluetooth 10 removed recover_adapter, which the Home Assistant test
+      # plugin still patches for every test. Drop this once the plugin follows.
+      - dependency-name: habluetooth
+        versions: [">=10"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
