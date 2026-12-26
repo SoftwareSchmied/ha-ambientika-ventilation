@@ -24,12 +24,12 @@ test = [
   "homeassistant==2026.12.3",
   "pytest-homeassistant==2026.12.3",
   # habluetooth 10 removed a function the Home Assistant test plugin patches.
-  "habluetooth==9.0.0",
+  "habluetooth==10.0.1",
   "pytest==9.2.0",
   "pytest-asyncio==1.5.0",
   "pytest-cov==7.1.0",
-  "ruff==0.17.4",
-  "mypy==2.4.1",
+  "ruff==0.17.8",
+  "mypy==2.5.0",
 ]
 
 [tool.setuptools]
